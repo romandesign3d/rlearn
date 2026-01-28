@@ -1,0 +1,486 @@
+id: 9
+order: 9
+title:
+  ru: "Команды chmod и chown - права доступа и владельцы"
+  en: "chmod and chown commands - permissions and ownership"
+
+description:
+  ru: "Изучаем систему прав доступа к файлам в Linux"
+  en: "Learning the file permission system in Linux"
+
+theory:
+  - content:
+      ru: |
+        # Система прав доступа в Linux
+        
+        В Linux каждый файл имеет три типа прав доступа для трёх категорий пользователей:
+        
+        **Категории пользователей:**
+        - **Owner (u)** - владелец файла
+        - **Group (g)** - группа пользователей
+        - **Others (o)** - все остальные
+        
+        **Типы прав:**
+        - **r (read)** - чтение (4)
+        - **w (write)** - запись (2)
+        - **x (execute)** - выполнение (1)
+      en: |
+        # Linux Permission System
+        
+        In Linux, each file has three types of permissions for three categories of users:
+        
+        **User categories:**
+        - **Owner (u)** - file owner
+        - **Group (g)** - user group
+        - **Others (o)** - everyone else
+        
+        **Permission types:**
+        - **r (read)** - read (4)
+        - **w (write)** - write (2)
+        - **x (execute)** - execute (1)
+
+  - content:
+      ru: |
+        ## Просмотр прав доступа
+        
+        Используйте `ls -l` для просмотра прав:
+        
+        ```bash
+        $ ls -l file.txt
+        -rw-r--r-- 1 user group 1024 Jan 28 10:00 file.txt
+        ```
+        
+        Разбор: `-rw-r--r--`
+        - Первый символ: тип файла (`-` = файл, `d` = директория, `l` = ссылка)
+        - Символы 2-4: права владельца (rw- = чтение и запись)
+        - Символы 5-7: права группы (r-- = только чтение)
+        - Символы 8-10: права остальных (r-- = только чтение)
+      en: |
+        ## Viewing permissions
+        
+        Use `ls -l` to view permissions:
+        
+        ```bash
+        $ ls -l file.txt
+        -rw-r--r-- 1 user group 1024 Jan 28 10:00 file.txt
+        ```
+        
+        Breakdown: `-rw-r--r--`
+        - First character: file type (`-` = file, `d` = directory, `l` = link)
+        - Characters 2-4: owner permissions (rw- = read and write)
+        - Characters 5-7: group permissions (r-- = read only)
+        - Characters 8-10: others permissions (r-- = read only)
+
+  - content:
+      ru: |
+        # Команда chmod
+        
+        Команда `chmod` (change mode) изменяет права доступа к файлам.
+        
+        **Есть два способа задания прав:**
+        1. **Символьный (symbolic)**: `chmod u+x file`
+        2. **Числовой (numeric)**: `chmod 755 file`
+      en: |
+        # The chmod command
+        
+        The `chmod` (change mode) command changes file permissions.
+        
+        **Two ways to specify permissions:**
+        1. **Symbolic**: `chmod u+x file`
+        2. **Numeric**: `chmod 755 file`
+
+  - content:
+      ru: |
+        ## Символьный способ
+        
+        **Формат:** `chmod [кто][операция][права] файл`
+        
+        **Кто (who):**
+        - `u` - user (владелец)
+        - `g` - group (группа)
+        - `o` - others (остальные)
+        - `a` - all (все)
+        
+        **Операция:**
+        - `+` - добавить право
+        - `-` - убрать право
+        - `=` - установить точно
+        
+        **Примеры:**
+        ```bash
+        chmod u+x script.sh      # добавить владельцу право на выполнение
+        chmod g-w file.txt       # убрать у группы право на запись
+        chmod o=r file.txt       # дать остальным только чтение
+        chmod a+r file.txt       # дать всем право на чтение
+        ```
+      en: |
+        ## Symbolic mode
+        
+        **Format:** `chmod [who][operation][permissions] file`
+        
+        **Who:**
+        - `u` - user (owner)
+        - `g` - group
+        - `o` - others
+        - `a` - all
+        
+        **Operation:**
+        - `+` - add permission
+        - `-` - remove permission
+        - `=` - set exactly
+        
+        **Examples:**
+        ```bash
+        chmod u+x script.sh      # add execute permission for owner
+        chmod g-w file.txt       # remove write permission from group
+        chmod o=r file.txt       # set read-only for others
+        chmod a+r file.txt       # give read permission to all
+        ```
+    examples:
+      - command: "chmod u+x script.sh"
+        output: |
+          $ ls -l script.sh
+          -rw-r--r-- 1 user user 256 Jan 28 10:00 script.sh
+          $ chmod u+x script.sh
+          $ ls -l script.sh
+          -rwxr--r-- 1 user user 256 Jan 28 10:00 script.sh
+        description:
+          ru: "Добавили право на выполнение владельцу"
+          en: "Added execute permission for owner"
+
+  - content:
+      ru: |
+        ## Числовой способ (восьмеричная нотация)
+        
+        Каждое право имеет числовое значение:
+        - **r (read)** = 4
+        - **w (write)** = 2
+        - **x (execute)** = 1
+        
+        Права складываются:
+        - **7** = rwx (4+2+1)
+        - **6** = rw- (4+2)
+        - **5** = r-x (4+1)
+        - **4** = r-- (4)
+        - **0** = --- (нет прав)
+        
+        **Формат:** три цифры для owner, group, others
+        
+        **Примеры:**
+        ```bash
+        chmod 755 script.sh    # rwxr-xr-x
+        chmod 644 file.txt     # rw-r--r--
+        chmod 600 secret.txt   # rw------- (только владелец)
+        chmod 777 public.txt   # rwxrwxrwx (все права всем)
+        ```
+      en: |
+        ## Numeric mode (octal notation)
+        
+        Each permission has a numeric value:
+        - **r (read)** = 4
+        - **w (write)** = 2
+        - **x (execute)** = 1
+        
+        Permissions are added:
+        - **7** = rwx (4+2+1)
+        - **6** = rw- (4+2)
+        - **5** = r-x (4+1)
+        - **4** = r-- (4)
+        - **0** = --- (no permissions)
+        
+        **Format:** three digits for owner, group, others
+        
+        **Examples:**
+        ```bash
+        chmod 755 script.sh    # rwxr-xr-x
+        chmod 644 file.txt     # rw-r--r--
+        chmod 600 secret.txt   # rw------- (owner only)
+        chmod 777 public.txt   # rwxrwxrwx (all permissions to all)
+        ```
+    examples:
+      - command: "chmod 755 script.sh"
+        output: |
+          $ chmod 755 script.sh
+          $ ls -l script.sh
+          -rwxr-xr-x 1 user user 256 Jan 28 10:00 script.sh
+        description:
+          ru: "Установили права 755 (владелец: rwx, остальные: r-x)"
+          en: "Set permissions to 755 (owner: rwx, others: r-x)"
+
+  - content:
+      ru: |
+        ## Общие комбинации прав
+        
+        **755** (`rwxr-xr-x`) - стандарт для исполняемых файлов и директорий
+        - Владелец: читать, писать, выполнять
+        - Остальные: читать, выполнять
+        
+        **644** (`rw-r--r--`) - стандарт для обычных файлов
+        - Владелец: читать, писать
+        - Остальные: только читать
+        
+        **600** (`rw-------`) - приватные файлы
+        - Только владелец может читать и писать
+        
+        **700** (`rwx------`) - приватные скрипты
+        - Только владелец имеет все права
+        
+        **777** (`rwxrwxrwx`) - все права всем (⚠️ опасно! не рекомендуется)
+      en: |
+        ## Common permission combinations
+        
+        **755** (`rwxr-xr-x`) - standard for executables and directories
+        - Owner: read, write, execute
+        - Others: read, execute
+        
+        **644** (`rw-r--r--`) - standard for regular files
+        - Owner: read, write
+        - Others: read only
+        
+        **600** (`rw-------`) - private files
+        - Only owner can read and write
+        
+        **700** (`rwx------`) - private scripts
+        - Only owner has all permissions
+        
+        **777** (`rwxrwxrwx`) - all permissions to all (⚠️ dangerous! not recommended)
+
+  - content:
+      ru: |
+        ## Флаг -R (--recursive)
+        
+        Флаг `-R` применяет права рекурсивно ко всем файлам в директории.
+        
+        **Использование:**
+        ```bash
+        chmod -R 755 directory
+        ```
+        
+        ⚠️ Будьте осторожны с этим флагом!
+      en: |
+        ## The -R (--recursive) flag
+        
+        The `-R` flag applies permissions recursively to all files in directory.
+        
+        **Usage:**
+        ```bash
+        chmod -R 755 directory
+        ```
+        
+        ⚠️ Be careful with this flag!
+
+  - content:
+      ru: |
+        # Команда chown
+        
+        Команда `chown` (change owner) изменяет владельца и группу файла.
+        
+        **Базовое использование:**
+        ```bash
+        chown user file              # изменить владельца
+        chown user:group file        # изменить владельца и группу
+        chown :group file            # изменить только группу
+        ```
+        
+        **Примечание:** обычно требуются права суперпользователя (sudo).
+      en: |
+        # The chown command
+        
+        The `chown` (change owner) command changes file owner and group.
+        
+        **Basic usage:**
+        ```bash
+        chown user file              # change owner
+        chown user:group file        # change owner and group
+        chown :group file            # change group only
+        ```
+        
+        **Note:** usually requires superuser privileges (sudo).
+    examples:
+      - command: "chown alice document.txt"
+        output: |
+          $ ls -l document.txt
+          -rw-r--r-- 1 bob users 1024 Jan 28 10:00 document.txt
+          $ chown alice document.txt
+          $ ls -l document.txt
+          -rw-r--r-- 1 alice users 1024 Jan 28 10:00 document.txt
+        description:
+          ru: "Изменили владельца файла"
+          en: "Changed file owner"
+
+  - content:
+      ru: |
+        ## Флаг -R (рекурсивно)
+        
+        Применяет изменение владельца рекурсивно:
+        
+        ```bash
+        chown -R user:group directory
+        ```
+      en: |
+        ## The -R flag (recursive)
+        
+        Applies ownership change recursively:
+        
+        ```bash
+        chown -R user:group directory
+        ```
+
+  - content:
+      ru: |
+        ## Команда chgrp
+        
+        Команда `chgrp` изменяет только группу (альтернатива `chown :group`).
+        
+        **Использование:**
+        ```bash
+        chgrp groupname file
+        ```
+      en: |
+        ## The chgrp command
+        
+        The `chgrp` command changes only the group (alternative to `chown :group`).
+        
+        **Usage:**
+        ```bash
+        chgrp groupname file
+        ```
+
+  - content:
+      ru: |
+        ## Специальные права: SUID, SGID, Sticky Bit
+        
+        **SUID (Set User ID)** - 4xxx
+        - Файл выполняется с правами владельца
+        - Пример: `chmod 4755 file`
+        
+        **SGID (Set Group ID)** - 2xxx
+        - Файл выполняется с правами группы
+        - Для директорий: новые файлы наследуют группу
+        - Пример: `chmod 2755 file`
+        
+        **Sticky Bit** - 1xxx
+        - Для директорий: удалять файлы может только владелец
+        - Используется в /tmp
+        - Пример: `chmod 1777 directory`
+      en: |
+        ## Special permissions: SUID, SGID, Sticky Bit
+        
+        **SUID (Set User ID)** - 4xxx
+        - File executes with owner's permissions
+        - Example: `chmod 4755 file`
+        
+        **SGID (Set Group ID)** - 2xxx
+        - File executes with group's permissions
+        - For directories: new files inherit group
+        - Example: `chmod 2755 file`
+        
+        **Sticky Bit** - 1xxx
+        - For directories: only owner can delete files
+        - Used in /tmp
+        - Example: `chmod 1777 directory`
+
+tasks:
+  - id: 1
+    description:
+      ru: "Добавьте право на выполнение владельцу файла script.sh"
+      en: "Add execute permission for owner to file script.sh"
+    solution: "chmod u+x script.sh"
+    mock_output: |
+      $ chmod u+x script.sh
+      $ ls -l script.sh
+      -rwxr--r-- 1 user user 256 Jan 28 10:00 script.sh
+    hints:
+      - ru: "Используйте символьный режим: u+x"
+        en: "Use symbolic mode: u+x"
+
+  - id: 2
+    description:
+      ru: "Установите права 755 для файла app.sh"
+      en: "Set permissions to 755 for file app.sh"
+    solution: "chmod 755 app.sh"
+    mock_output: |
+      $ chmod 755 app.sh
+      $ ls -l app.sh
+      -rwxr-xr-x 1 user user 512 Jan 28 10:00 app.sh
+    hints:
+      - ru: "Используйте числовой режим: chmod 755"
+        en: "Use numeric mode: chmod 755"
+
+  - id: 3
+    description:
+      ru: "Установите права 644 для файла data.txt"
+      en: "Set permissions to 644 for file data.txt"
+    solution: "chmod 644 data.txt"
+    mock_output: |
+      $ chmod 644 data.txt
+      $ ls -l data.txt
+      -rw-r--r-- 1 user user 1024 Jan 28 10:00 data.txt
+    hints:
+      - ru: "644 = rw-r--r-- (стандарт для обычных файлов)"
+        en: "644 = rw-r--r-- (standard for regular files)"
+
+  - id: 4
+    description:
+      ru: "Уберите право на запись у группы для файла config.txt"
+      en: "Remove write permission from group for file config.txt"
+    solution: "chmod g-w config.txt"
+    mock_output: |
+      $ chmod g-w config.txt
+      $ ls -l config.txt
+      -rw-r--r-- 1 user group 512 Jan 28 10:00 config.txt
+    hints:
+      - ru: "Используйте g-w (group minus write)"
+        en: "Use g-w (group minus write)"
+
+  - id: 5
+    description:
+      ru: "Дайте всем пользователям право на чтение файла readme.txt"
+      en: "Give all users read permission for file readme.txt"
+    solution: "chmod a+r readme.txt"
+    mock_output: |
+      $ chmod a+r readme.txt
+      $ ls -l readme.txt
+      -rw-r--r-- 1 user user 256 Jan 28 10:00 readme.txt
+    hints:
+      - ru: "Используйте a+r (all plus read)"
+        en: "Use a+r (all plus read)"
+
+  - id: 6
+    description:
+      ru: "Установите права 600 для файла secret.txt (только владелец может читать и писать)"
+      en: "Set permissions to 600 for file secret.txt (only owner can read and write)"
+    solution: "chmod 600 secret.txt"
+    mock_output: |
+      $ chmod 600 secret.txt
+      $ ls -l secret.txt
+      -rw------- 1 user user 128 Jan 28 10:00 secret.txt
+    hints:
+      - ru: "600 = rw------- (приватный файл)"
+        en: "600 = rw------- (private file)"
+
+  - id: 7
+    description:
+      ru: "Установите права 755 рекурсивно для директории scripts"
+      en: "Set permissions to 755 recursively for directory scripts"
+    solution: "chmod -R 755 scripts"
+    mock_output: |
+      $ chmod -R 755 scripts
+      $ ls -ld scripts
+      drwxr-xr-x 3 user user 4096 Jan 28 10:00 scripts
+    hints:
+      - ru: "Используйте флаг -R для рекурсивного применения"
+        en: "Use -R flag for recursive application"
+
+  - id: 8
+    description:
+      ru: "Измените владельца файла document.txt на пользователя alice"
+      en: "Change owner of file document.txt to user alice"
+    solution: "chown alice document.txt"
+    mock_output: |
+      $ chown alice document.txt
+      $ ls -l document.txt
+      -rw-r--r-- 1 alice users 1024 Jan 28 10:00 document.txt
+    hints:
+      - ru: "Используйте команду chown с именем пользователя"
+        en: "Use chown command with username"

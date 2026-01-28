@@ -1,0 +1,414 @@
+id: 7
+order: 7
+title:
+  ru: "Команды ln и rmdir - ссылки и удаление директорий"
+  en: "ln and rmdir commands - links and removing directories"
+
+description:
+  ru: "Изучаем создание ссылок и безопасное удаление директорий"
+  en: "Learning to create links and safely remove directories"
+
+theory:
+  - content:
+      ru: |
+        # Команда ln
+        
+        Команда `ln` (link) создаёт ссылки на файлы.
+        В Linux существует два типа ссылок: жёсткие (hard) и символические (soft/symbolic).
+        
+        **Базовое использование:**
+        ```bash
+        ln target link_name
+        ```
+      en: |
+        # The ln command
+        
+        The `ln` (link) command creates links to files.
+        In Linux, there are two types of links: hard and soft/symbolic.
+        
+        **Basic usage:**
+        ```bash
+        ln target link_name
+        ```
+
+  - content:
+      ru: |
+        ## Жёсткие ссылки (Hard Links)
+        
+        Жёсткая ссылка - это дополнительное имя для существующего файла.
+        Оба файла указывают на одни и те же данные на диске.
+        
+        **Создание жёсткой ссылки:**
+        ```bash
+        ln original.txt hardlink.txt
+        ```
+        
+        **Особенности:**
+        - Оба файла равноправны
+        - Удаление одного не влияет на другой
+        - Нельзя создать для директорий
+        - Нельзя создать на другом разделе диска
+        - Один и тот же inode номер
+      en: |
+        ## Hard Links
+        
+        A hard link is an additional name for an existing file.
+        Both files point to the same data on disk.
+        
+        **Creating a hard link:**
+        ```bash
+        ln original.txt hardlink.txt
+        ```
+        
+        **Features:**
+        - Both files are equal
+        - Deleting one doesn't affect the other
+        - Cannot be created for directories
+        - Cannot be created on another disk partition
+        - Same inode number
+    examples:
+      - command: "ln data.txt backup.txt"
+        output: |
+          $ ln data.txt backup.txt
+          $ ls -li
+          12345 -rw-r--r-- 2 user user 1024 Jan 28 10:00 backup.txt
+          12345 -rw-r--r-- 2 user user 1024 Jan 28 10:00 data.txt
+        description:
+          ru: "Оба файла имеют одинаковый inode (12345)"
+          en: "Both files have the same inode (12345)"
+
+  - content:
+      ru: |
+        ## Символические ссылки (Symbolic Links)
+        
+        Символическая ссылка (симлинк) - это специальный файл, содержащий путь к другому файлу.
+        Это аналог ярлыка в Windows.
+        
+        **Создание символической ссылки:**
+        ```bash
+        ln -s target link_name
+        ```
+        
+        **Особенности:**
+        - Это отдельный файл, указывающий на другой файл
+        - Можно создавать для директорий
+        - Можно создавать на других разделах
+        - Разные inode номера
+        - Если оригинал удалён, ссылка становится "битой"
+      en: |
+        ## Symbolic Links
+        
+        A symbolic link (symlink) is a special file containing a path to another file.
+        It's similar to a shortcut in Windows.
+        
+        **Creating a symbolic link:**
+        ```bash
+        ln -s target link_name
+        ```
+        
+        **Features:**
+        - It's a separate file pointing to another file
+        - Can be created for directories
+        - Can be created on other partitions
+        - Different inode numbers
+        - If original is deleted, link becomes "broken"
+    examples:
+      - command: "ln -s /usr/bin/python3 python"
+        output: |
+          $ ln -s /usr/bin/python3 python
+          $ ls -l
+          lrwxrwxrwx 1 user user 16 Jan 28 10:00 python -> /usr/bin/python3
+        description:
+          ru: "Создали символическую ссылку (обратите внимание на стрелку ->)"
+          en: "Created symbolic link (note the arrow ->)"
+
+  - content:
+      ru: |
+        ## Сравнение типов ссылок
+        
+        **Жёсткие ссылки:**
+        - ✓ Файл останется доступен, даже если оригинал удалён
+        - ✗ Нельзя для директорий
+        - ✗ Только в пределах одной файловой системы
+        
+        **Символические ссылки:**
+        - ✓ Можно для директорий
+        - ✓ Можно между разными файловыми системами
+        - ✗ Если оригинал удалён, ссылка не работает
+        - ✗ Небольшой оверхед при доступе
+      en: |
+        ## Comparison of link types
+        
+        **Hard links:**
+        - ✓ File remains accessible even if original is deleted
+        - ✗ Cannot be used for directories
+        - ✗ Only within one file system
+        
+        **Symbolic links:**
+        - ✓ Can be used for directories
+        - ✓ Can span different file systems
+        - ✗ If original is deleted, link doesn't work
+        - ✗ Small overhead when accessing
+
+  - content:
+      ru: |
+        ## Использование ln -s для директорий
+        
+        Символические ссылки часто используются для создания быстрого доступа к директориям:
+        
+        ```bash
+        ln -s /var/www/html/project ~/project
+        ```
+        
+        Теперь можно перейти в проект через `cd ~/project` вместо длинного пути.
+      en: |
+        ## Using ln -s for directories
+        
+        Symbolic links are often used to create quick access to directories:
+        
+        ```bash
+        ln -s /var/www/html/project ~/project
+        ```
+        
+        Now you can access project via `cd ~/project` instead of long path.
+
+  - content:
+      ru: |
+        # Команда rmdir
+        
+        Команда `rmdir` (remove directory) удаляет **пустые** директории.
+        
+        **Базовое использование:**
+        ```bash
+        rmdir dirname
+        ```
+        
+        **Важно:** `rmdir` работает только с пустыми директориями!
+        Для непустых используйте `rm -r`.
+      en: |
+        # The rmdir command
+        
+        The `rmdir` (remove directory) command removes **empty** directories.
+        
+        **Basic usage:**
+        ```bash
+        rmdir dirname
+        ```
+        
+        **Important:** `rmdir` only works with empty directories!
+        For non-empty ones use `rm -r`.
+    examples:
+      - command: "rmdir empty_folder"
+        output: |
+          $ ls
+          empty_folder/  data.txt
+          $ rmdir empty_folder
+          $ ls
+          data.txt
+        description:
+          ru: "Удалили пустую директорию"
+          en: "Removed empty directory"
+
+  - content:
+      ru: |
+        ## Попытка удалить непустую директорию
+        
+        Если директория не пуста, `rmdir` выдаст ошибку:
+        
+        ```bash
+        $ rmdir folder_with_files
+        rmdir: failed to remove 'folder_with_files': Directory not empty
+        ```
+        
+        Это защитный механизм от случайного удаления данных.
+      en: |
+        ## Attempting to remove non-empty directory
+        
+        If directory is not empty, `rmdir` will show an error:
+        
+        ```bash
+        $ rmdir folder_with_files
+        rmdir: failed to remove 'folder_with_files': Directory not empty
+        ```
+        
+        This is a safety mechanism against accidental data deletion.
+
+  - content:
+      ru: |
+        ## Флаг -p (--parents)
+        
+        Флаг `-p` удаляет директорию и её родительские директории, если они пустые.
+        
+        **Использование:**
+        ```bash
+        rmdir -p path/to/empty/dir
+        ```
+        
+        Удалит `dir`, затем `empty`, затем `to`, затем `path` (если все пустые).
+      en: |
+        ## The -p (--parents) flag
+        
+        The `-p` flag removes directory and its parent directories if they're empty.
+        
+        **Usage:**
+        ```bash
+        rmdir -p path/to/empty/dir
+        ```
+        
+        Will remove `dir`, then `empty`, then `to`, then `path` (if all empty).
+
+  - content:
+      ru: |
+        ## Флаг -v (--verbose)
+        
+        Флаг `-v` выводит информацию о каждой удаляемой директории.
+        
+        **Использование:**
+        ```bash
+        rmdir -v dirname
+        ```
+      en: |
+        ## The -v (--verbose) flag
+        
+        The `-v` flag prints information about each removed directory.
+        
+        **Usage:**
+        ```bash
+        rmdir -v dirname
+        ```
+    examples:
+      - command: "rmdir -v temp"
+        output: |
+          $ rmdir -v temp
+          rmdir: removing directory, 'temp'
+        description:
+          ru: "Получили подтверждение удаления"
+          en: "Got deletion confirmation"
+
+  - content:
+      ru: |
+        ## Удаление нескольких директорий
+        
+        Можно удалить несколько пустых директорий одной командой:
+        
+        ```bash
+        rmdir dir1 dir2 dir3
+        ```
+      en: |
+        ## Removing multiple directories
+        
+        You can remove multiple empty directories with one command:
+        
+        ```bash
+        rmdir dir1 dir2 dir3
+        ```
+
+  - content:
+      ru: |
+        ## rmdir vs rm -r
+        
+        **rmdir:**
+        - ✓ Безопасно - работает только с пустыми директориями
+        - ✗ Не может удалить непустую директорию
+        
+        **rm -r:**
+        - ✓ Удаляет любые директории
+        - ✗ Опасно - удаляет всё содержимое без возможности восстановления
+        
+        **Рекомендация:** Используйте `rmdir` когда возможно, `rm -r` только когда необходимо.
+      en: |
+        ## rmdir vs rm -r
+        
+        **rmdir:**
+        - ✓ Safe - only works with empty directories
+        - ✗ Cannot remove non-empty directory
+        
+        **rm -r:**
+        - ✓ Removes any directories
+        - ✗ Dangerous - removes all contents without recovery
+        
+        **Recommendation:** Use `rmdir` when possible, `rm -r` only when necessary.
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте жёсткую ссылку backup.txt на файл original.txt"
+      en: "Create hard link backup.txt to file original.txt"
+    solution: "ln original.txt backup.txt"
+    mock_output: |
+      $ ln original.txt backup.txt
+      $ ls -li
+      12345 -rw-r--r-- 2 user user 1024 Jan 28 10:00 backup.txt
+      12345 -rw-r--r-- 2 user user 1024 Jan 28 10:00 original.txt
+    hints:
+      - ru: "Используйте ln без флагов для жёсткой ссылки"
+        en: "Use ln without flags for hard link"
+      - ru: "Синтаксис: ln target link_name"
+        en: "Syntax: ln target link_name"
+
+  - id: 2
+    description:
+      ru: "Создайте символическую ссылку link.txt на файл data.txt"
+      en: "Create symbolic link link.txt to file data.txt"
+    solution: "ln -s data.txt link.txt"
+    mock_output: |
+      $ ln -s data.txt link.txt
+      $ ls -l
+      lrwxrwxrwx 1 user user 8 Jan 28 10:00 link.txt -> data.txt
+      -rw-r--r-- 1 user user 1024 Jan 28 10:00 data.txt
+    hints:
+      - ru: "Используйте флаг -s для символической ссылки"
+        en: "Use -s flag for symbolic link"
+
+  - id: 3
+    description:
+      ru: "Создайте символическую ссылку myproject на директорию /var/www/project"
+      en: "Create symbolic link myproject to directory /var/www/project"
+    solution: "ln -s /var/www/project myproject"
+    mock_output: |
+      $ ln -s /var/www/project myproject
+      $ ls -l
+      lrwxrwxrwx 1 user user 16 Jan 28 10:00 myproject -> /var/www/project
+    hints:
+      - ru: "Для директорий используйте ln -s"
+        en: "For directories use ln -s"
+
+  - id: 4
+    description:
+      ru: "Удалите пустую директорию temp_folder"
+      en: "Remove empty directory temp_folder"
+    solution: "rmdir temp_folder"
+    mock_output: |
+      $ rmdir temp_folder
+      $ ls temp_folder
+      ls: cannot access 'temp_folder': No such file or directory
+    hints:
+      - ru: "Используйте команду rmdir с именем директории"
+        en: "Use rmdir command with directory name"
+
+  - id: 5
+    description:
+      ru: "Удалите пустую директорию old с выводом информации (verbose)"
+      en: "Remove empty directory old with verbose output"
+    solution: "rmdir -v old"
+    mock_output: |
+      $ rmdir -v old
+      rmdir: removing directory, 'old'
+    hints:
+      - ru: "Используйте флаг -v для verbose режима"
+        en: "Use -v flag for verbose mode"
+
+  - id: 6
+    description:
+      ru: "Удалите три пустые директории: tmp1, tmp2, tmp3 одной командой"
+      en: "Remove three empty directories: tmp1, tmp2, tmp3 with one command"
+    solution: "rmdir tmp1 tmp2 tmp3"
+    mock_output: |
+      $ rmdir tmp1 tmp2 tmp3
+      $ ls
+      (directories removed)
+    hints:
+      - ru: "Перечислите все директории через пробел"
+        en: "List all directories separated by space"
+      - ru: "Синтаксис: rmdir dir1 dir2 dir3"
+        en: "Syntax: rmdir dir1 dir2 dir3"

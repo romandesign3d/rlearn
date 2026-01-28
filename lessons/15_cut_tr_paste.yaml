@@ -1,0 +1,575 @@
+id: 15
+order: 15
+title:
+  ru: "Команды cut, tr, paste - манипуляции с текстом"
+  en: "cut, tr, paste commands - text manipulations"
+
+description:
+  ru: "Изучаем инструменты для работы с колонками и преобразования символов"
+  en: "Learning tools for working with columns and character transformations"
+
+theory:
+  - content:
+      ru: |
+        # Команда cut
+        
+        `cut` вырезает части каждой строки файла.
+        Работает с колонками (полями) или позициями символов.
+        
+        **Базовое использование:**
+        ```bash
+        cut -d'delimiter' -f'fields' file
+        ```
+      en: |
+        # The cut command
+        
+        `cut` cuts out parts of each line of a file.
+        Works with columns (fields) or character positions.
+        
+        **Basic usage:**
+        ```bash
+        cut -d'delimiter' -f'fields' file
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -f (--fields)
+        
+        Флаг `-f` выбирает поля (колонки).
+        
+        **Использование:**
+        ```bash
+        cut -f 1 file.txt           # первая колонка
+        cut -f 1,3 file.txt         # 1-я и 3-я колонки
+        cut -f 1-3 file.txt         # колонки с 1 по 3
+        cut -f 2- file.txt          # со 2-й до конца
+        cut -f -3 file.txt          # с начала до 3-й
+        ```
+        
+        По умолчанию разделитель - табуляция.
+      en: |
+        ## The -f (--fields) flag
+        
+        The `-f` flag selects fields (columns).
+        
+        **Usage:**
+        ```bash
+        cut -f 1 file.txt           # first column
+        cut -f 1,3 file.txt         # 1st and 3rd columns
+        cut -f 1-3 file.txt         # columns 1 through 3
+        cut -f 2- file.txt          # from 2nd to end
+        cut -f -3 file.txt          # from start to 3rd
+        ```
+        
+        Default delimiter is tab.
+    examples:
+      - command: "cut -f 1 data.tsv"
+        output: |
+          $ cut -f 1 data.tsv
+          Name
+          Alice
+          Bob
+          Charlie
+        description:
+          ru: "Вырезали первую колонку из TSV файла"
+          en: "Cut first column from TSV file"
+
+  - content:
+      ru: |
+        ## Флаг -d (--delimiter)
+        
+        Флаг `-d` указывает разделитель полей.
+        
+        **Использование:**
+        ```bash
+        cut -d',' -f 1 file.csv     # разделитель запятая
+        cut -d':' -f 1 /etc/passwd  # разделитель двоеточие
+        cut -d' ' -f 2 file.txt     # разделитель пробел
+        ```
+      en: |
+        ## The -d (--delimiter) flag
+        
+        The `-d` flag specifies field delimiter.
+        
+        **Usage:**
+        ```bash
+        cut -d',' -f 1 file.csv     # comma delimiter
+        cut -d':' -f 1 /etc/passwd  # colon delimiter
+        cut -d' ' -f 2 file.txt     # space delimiter
+        ```
+    examples:
+      - command: "cut -d',' -f 2,3 data.csv"
+        output: |
+          $ cut -d',' -f 2,3 data.csv
+          Age,City
+          25,London
+          30,Paris
+          28,Berlin
+        description:
+          ru: "Вырезали 2-ю и 3-ю колонки из CSV"
+          en: "Cut 2nd and 3rd columns from CSV"
+
+  - content:
+      ru: |
+        ## Флаг -c (--characters)
+        
+        Флаг `-c` выбирает символы по позиции.
+        
+        **Использование:**
+        ```bash
+        cut -c 1-5 file.txt         # символы с 1 по 5
+        cut -c 1,3,5 file.txt       # 1-й, 3-й, 5-й символы
+        cut -c 10- file.txt         # с 10-го до конца
+        ```
+      en: |
+        ## The -c (--characters) flag
+        
+        The `-c` flag selects characters by position.
+        
+        **Usage:**
+        ```bash
+        cut -c 1-5 file.txt         # characters 1 through 5
+        cut -c 1,3,5 file.txt       # 1st, 3rd, 5th characters
+        cut -c 10- file.txt         # from 10th to end
+        ```
+    examples:
+      - command: "cut -c 1-10 text.txt"
+        output: |
+          $ cut -c 1-10 text.txt
+          Hello Worl
+          This is a 
+          Cut comma
+        description:
+          ru: "Вырезали первые 10 символов каждой строки"
+          en: "Cut first 10 characters of each line"
+
+  - content:
+      ru: |
+        # Команда tr
+        
+        `tr` (translate) преобразует или удаляет символы.
+        Читает из stdin, пишет в stdout.
+        
+        **Базовое использование:**
+        ```bash
+        tr 'set1' 'set2'
+        ```
+        
+        Заменяет символы из set1 на соответствующие символы из set2.
+      en: |
+        # The tr command
+        
+        `tr` (translate) transforms or deletes characters.
+        Reads from stdin, writes to stdout.
+        
+        **Basic usage:**
+        ```bash
+        tr 'set1' 'set2'
+        ```
+        
+        Replaces characters from set1 with corresponding characters from set2.
+    examples:
+      - command: "echo 'hello' | tr 'a-z' 'A-Z'"
+        output: |
+          $ echo 'hello' | tr 'a-z' 'A-Z'
+          HELLO
+        description:
+          ru: "Преобразовали в верхний регистр"
+          en: "Converted to uppercase"
+
+  - content:
+      ru: |
+        ## Флаг -d (--delete)
+        
+        Флаг `-d` удаляет указанные символы.
+        
+        **Использование:**
+        ```bash
+        echo "hello123" | tr -d '0-9'        # удалить цифры
+        echo "a b c" | tr -d ' '             # удалить пробелы
+        cat file.txt | tr -d '\r'            # удалить возврат каретки
+        ```
+      en: |
+        ## The -d (--delete) flag
+        
+        The `-d` flag deletes specified characters.
+        
+        **Usage:**
+        ```bash
+        echo "hello123" | tr -d '0-9'        # delete digits
+        echo "a b c" | tr -d ' '             # delete spaces
+        cat file.txt | tr -d '\r'            # delete carriage return
+        ```
+    examples:
+      - command: "echo 'hello123world' | tr -d '0-9'"
+        output: |
+          $ echo 'hello123world' | tr -d '0-9'
+          helloworld
+        description:
+          ru: "Удалили все цифры"
+          en: "Deleted all digits"
+
+  - content:
+      ru: |
+        ## Флаг -s (--squeeze-repeats)
+        
+        Флаг `-s` сжимает повторяющиеся символы.
+        
+        **Использование:**
+        ```bash
+        echo "hello    world" | tr -s ' '    # множественные пробелы -> один
+        echo "aaa" | tr -s 'a'               # aaa -> a
+        ```
+      en: |
+        ## The -s (--squeeze-repeats) flag
+        
+        The `-s` flag squeezes repeated characters.
+        
+        **Usage:**
+        ```bash
+        echo "hello    world" | tr -s ' '    # multiple spaces -> one
+        echo "aaa" | tr -s 'a'               # aaa -> a
+        ```
+    examples:
+      - command: "echo 'hello    world' | tr -s ' '"
+        output: |
+          $ echo 'hello    world' | tr -s ' '
+          hello world
+        description:
+          ru: "Сжали множественные пробелы в один"
+          en: "Squeezed multiple spaces to one"
+
+  - content:
+      ru: |
+        ## Полезные применения tr
+        
+        **Преобразование регистра:**
+        ```bash
+        echo "Hello World" | tr 'a-z' 'A-Z'          # в верхний
+        echo "HELLO WORLD" | tr 'A-Z' 'a-z'          # в нижний
+        ```
+        
+        **Замена символов:**
+        ```bash
+        echo "hello world" | tr ' ' '_'              # пробелы на подчеркивания
+        echo "1,2,3,4" | tr ',' '\n'                 # запятые на переносы строк
+        ```
+        
+        **ROT13 шифрование:**
+        ```bash
+        echo "hello" | tr 'a-zA-Z' 'n-za-mN-ZA-M'
+        ```
+        
+        **Удаление непечатаемых символов:**
+        ```bash
+        cat file.txt | tr -d '\r'                    # Windows -> Unix
+        cat file.txt | tr -cd '[:print:]\n'          # оставить только печатаемые
+        ```
+      en: |
+        ## Useful tr applications
+        
+        **Case conversion:**
+        ```bash
+        echo "Hello World" | tr 'a-z' 'A-Z'          # to upper
+        echo "HELLO WORLD" | tr 'A-Z' 'a-z'          # to lower
+        ```
+        
+        **Character replacement:**
+        ```bash
+        echo "hello world" | tr ' ' '_'              # spaces to underscores
+        echo "1,2,3,4" | tr ',' '\n'                 # commas to newlines
+        ```
+        
+        **ROT13 encryption:**
+        ```bash
+        echo "hello" | tr 'a-zA-Z' 'n-za-mN-ZA-M'
+        ```
+        
+        **Remove unprintable characters:**
+        ```bash
+        cat file.txt | tr -d '\r'                    # Windows -> Unix
+        cat file.txt | tr -cd '[:print:]\n'          # keep only printable
+        ```
+
+  - content:
+      ru: |
+        # Команда paste
+        
+        `paste` объединяет строки файлов горизонтально (по колонкам).
+        
+        **Базовое использование:**
+        ```bash
+        paste file1 file2
+        ```
+        
+        Строки из file1 и file2 объединяются через табуляцию.
+      en: |
+        # The paste command
+        
+        `paste` merges lines of files horizontally (by columns).
+        
+        **Basic usage:**
+        ```bash
+        paste file1 file2
+        ```
+        
+        Lines from file1 and file2 are joined with tab.
+    examples:
+      - command: "paste names.txt ages.txt"
+        output: |
+          $ paste names.txt ages.txt
+          Alice   25
+          Bob     30
+          Charlie 28
+        description:
+          ru: "Объединили два файла по колонкам"
+          en: "Merged two files by columns"
+
+  - content:
+      ru: |
+        ## Флаг -d (--delimiters)
+        
+        Флаг `-d` указывает разделитель при объединении.
+        
+        **Использование:**
+        ```bash
+        paste -d',' file1 file2        # разделитель запятая
+        paste -d':' file1 file2        # разделитель двоеточие
+        paste -d' ' file1 file2        # разделитель пробел
+        ```
+      en: |
+        ## The -d (--delimiters) flag
+        
+        The `-d` flag specifies delimiter when merging.
+        
+        **Usage:**
+        ```bash
+        paste -d',' file1 file2        # comma delimiter
+        paste -d':' file1 file2        # colon delimiter
+        paste -d' ' file1 file2        # space delimiter
+        ```
+    examples:
+      - command: "paste -d',' names.txt ages.txt"
+        output: |
+          $ paste -d',' names.txt ages.txt
+          Alice,25
+          Bob,30
+          Charlie,28
+        description:
+          ru: "Объединили файлы через запятую"
+          en: "Merged files with comma"
+
+  - content:
+      ru: |
+        ## Флаг -s (--serial)
+        
+        Флаг `-s` объединяет строки одного файла в одну строку.
+        
+        **Использование:**
+        ```bash
+        paste -s file.txt              # все строки в одну (через табуляцию)
+        paste -s -d',' file.txt        # все строки в одну через запятую
+        ```
+      en: |
+        ## The -s (--serial) flag
+        
+        The `-s` flag merges lines of one file into single line.
+        
+        **Usage:**
+        ```bash
+        paste -s file.txt              # all lines to one (tab-separated)
+        paste -s -d',' file.txt        # all lines to one (comma-separated)
+        ```
+    examples:
+      - command: "paste -s -d',' names.txt"
+        output: |
+          $ paste -s -d',' names.txt
+          Alice,Bob,Charlie
+        description:
+          ru: "Все строки в одну через запятую"
+          en: "All lines into one with commas"
+
+  - content:
+      ru: |
+        # Практические примеры
+        
+        **Извлечь имена пользователей из /etc/passwd:**
+        ```bash
+        cut -d':' -f1 /etc/passwd
+        ```
+        
+        **Создать CSV из двух файлов:**
+        ```bash
+        paste -d',' names.txt emails.txt ages.txt > users.csv
+        ```
+        
+        **Преобразовать пробелы в подчеркивания в именах файлов:**
+        ```bash
+        for f in *\ *; do mv "$f" "$(echo $f | tr ' ' '_')"; done
+        ```
+        
+        **Извлечь IP адреса (первая колонка логов):**
+        ```bash
+        cut -d' ' -f1 access.log | sort | uniq -c | sort -rn
+        ```
+        
+        **Транспонировать CSV (строки в колонки):**
+        ```bash
+        cat data.csv | tr ',' '\n'
+        ```
+        
+        **Нумерация строк:**
+        ```bash
+        cat -n file.txt | tr -s ' ' | cut -d' ' -f1-2
+        ```
+      en: |
+        # Practical examples
+        
+        **Extract usernames from /etc/passwd:**
+        ```bash
+        cut -d':' -f1 /etc/passwd
+        ```
+        
+        **Create CSV from two files:**
+        ```bash
+        paste -d',' names.txt emails.txt ages.txt > users.csv
+        ```
+        
+        **Convert spaces to underscores in filenames:**
+        ```bash
+        for f in *\ *; do mv "$f" "$(echo $f | tr ' ' '_')"; done
+        ```
+        
+        **Extract IP addresses (first column of logs):**
+        ```bash
+        cut -d' ' -f1 access.log | sort | uniq -c | sort -rn
+        ```
+        
+        **Transpose CSV (rows to columns):**
+        ```bash
+        cat data.csv | tr ',' '\n'
+        ```
+        
+        **Line numbering:**
+        ```bash
+        cat -n file.txt | tr -s ' ' | cut -d' ' -f1-2
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Извлеките первую колонку из файла data.csv (разделитель запятая)"
+      en: "Extract first column from file data.csv (comma delimiter)"
+    solution: "cut -d',' -f1 data.csv"
+    mock_output: |
+      $ cut -d',' -f1 data.csv
+      Name
+      Alice
+      Bob
+      Charlie
+    hints:
+      - ru: "Используйте cut -d',' -f1"
+        en: "Use cut -d',' -f1"
+
+  - id: 2
+    description:
+      ru: "Извлеките первые 5 символов каждой строки из file.txt"
+      en: "Extract first 5 characters of each line from file.txt"
+    solution: "cut -c1-5 file.txt"
+    mock_output: |
+      $ cut -c1-5 file.txt
+      Hello
+      This 
+      Test
+    hints:
+      - ru: "Используйте cut -c1-5 для символов с 1 по 5"
+        en: "Use cut -c1-5 for characters 1 through 5"
+
+  - id: 3
+    description:
+      ru: "Преобразуйте текст 'hello world' в верхний регистр"
+      en: "Convert text 'hello world' to uppercase"
+    solution: "echo 'hello world' | tr 'a-z' 'A-Z'"
+    mock_output: |
+      $ echo 'hello world' | tr 'a-z' 'A-Z'
+      HELLO WORLD
+    hints:
+      - ru: "Используйте tr 'a-z' 'A-Z' для преобразования регистра"
+        en: "Use tr 'a-z' 'A-Z' for case conversion"
+
+  - id: 4
+    description:
+      ru: "Удалите все цифры из текста 'abc123def456'"
+      en: "Delete all digits from text 'abc123def456'"
+    solution: "echo 'abc123def456' | tr -d '0-9'"
+    mock_output: |
+      $ echo 'abc123def456' | tr -d '0-9'
+      abcdef
+    hints:
+      - ru: "Используйте tr -d '0-9' для удаления цифр"
+        en: "Use tr -d '0-9' to delete digits"
+
+  - id: 5
+    description:
+      ru: "Замените все пробелы на подчеркивания в тексте 'hello world test'"
+      en: "Replace all spaces with underscores in text 'hello world test'"
+    solution: "echo 'hello world test' | tr ' ' '_'"
+    mock_output: |
+      $ echo 'hello world test' | tr ' ' '_'
+      hello_world_test
+    hints:
+      - ru: "Используйте tr ' ' '_' для замены пробелов"
+        en: "Use tr ' ' '_' to replace spaces"
+
+  - id: 6
+    description:
+      ru: "Объедините файлы file1.txt и file2.txt по колонкам (разделитель табуляция)"
+      en: "Merge files file1.txt and file2.txt by columns (tab delimiter)"
+    solution: "paste file1.txt file2.txt"
+    mock_output: |
+      $ paste file1.txt file2.txt
+      Alice   25
+      Bob     30
+    hints:
+      - ru: "Используйте paste для объединения файлов"
+        en: "Use paste to merge files"
+
+  - id: 7
+    description:
+      ru: "Объедините файлы names.txt и ages.txt через запятую"
+      en: "Merge files names.txt and ages.txt with comma"
+    solution: "paste -d',' names.txt ages.txt"
+    mock_output: |
+      $ paste -d',' names.txt ages.txt
+      Alice,25
+      Bob,30
+      Charlie,28
+    hints:
+      - ru: "Используйте paste -d',' для разделителя запятая"
+        en: "Use paste -d',' for comma delimiter"
+
+  - id: 8
+    description:
+      ru: "Сожмите множественные пробелы в один в тексте 'hello    world'"
+      en: "Squeeze multiple spaces to one in text 'hello    world'"
+    solution: "echo 'hello    world' | tr -s ' '"
+    mock_output: |
+      $ echo 'hello    world' | tr -s ' '
+      hello world
+    hints:
+      - ru: "Используйте tr -s ' ' для сжатия пробелов"
+        en: "Use tr -s ' ' to squeeze spaces"
+
+  - id: 9
+    description:
+      ru: "Извлеките 2-ю и 3-ю колонки из CSV файла data.csv"
+      en: "Extract 2nd and 3rd columns from CSV file data.csv"
+    solution: "cut -d',' -f2,3 data.csv"
+    mock_output: |
+      $ cut -d',' -f2,3 data.csv
+      Age,City
+      25,London
+      30,Paris
+    hints:
+      - ru: "Используйте cut -d',' -f2,3 для нескольких колонок"
+        en: "Use cut -d',' -f2,3 for multiple columns"

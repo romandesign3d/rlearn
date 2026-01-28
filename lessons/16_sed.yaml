@@ -1,0 +1,407 @@
+id: 16
+order: 16
+title:
+  ru: "Команда sed - потоковое редактирование текста"
+  en: "sed command - stream text editing"
+
+description:
+  ru: "Изучаем мощный инструмент для автоматизированного редактирования текста"
+  en: "Learning powerful tool for automated text editing"
+
+theory:
+  - content:
+      ru: |
+        # Команда sed
+        
+        `sed` (Stream EDitor) - потоковый редактор для обработки и преобразования текста.
+        
+        **Базовое использование:**
+        ```bash
+        sed 's/old/new/' file.txt
+        ```
+        
+        `s` - substitute (замена)
+      en: |
+        # The sed command
+        
+        `sed` (Stream EDitor) - stream editor for processing and transforming text.
+        
+        **Basic usage:**
+        ```bash
+        sed 's/old/new/' file.txt
+        ```
+        
+        `s` - substitute
+    examples:
+      - command: "sed 's/hello/hi/' file.txt"
+        output: |
+          $ sed 's/hello/hi/' file.txt
+          hi world
+          hi there
+        description:
+          ru: "Заменили первое 'hello' на 'hi' в каждой строке"
+          en: "Replaced first 'hello' with 'hi' in each line"
+
+  - content:
+      ru: |
+        ## Глобальная замена - флаг g
+        
+        Флаг `g` (global) заменяет все вхождения в строке.
+        
+        **Использование:**
+        ```bash
+        sed 's/old/new/g' file.txt        # все вхождения
+        sed 's/old/new/2' file.txt        # только 2-е вхождение
+        sed 's/old/new/2g' file.txt       # со 2-го до конца
+        ```
+      en: |
+        ## Global replacement - g flag
+        
+        The `g` (global) flag replaces all occurrences in line.
+        
+        **Usage:**
+        ```bash
+        sed 's/old/new/g' file.txt        # all occurrences
+        sed 's/old/new/2' file.txt        # only 2nd occurrence
+        sed 's/old/new/2g' file.txt       # from 2nd to end
+        ```
+    examples:
+      - command: "sed 's/a/A/g' file.txt"
+        output: |
+          $ sed 's/a/A/g' file.txt
+          AppleAnd BAnAnA
+        description:
+          ru: "Заменили все 'a' на 'A'"
+          en: "Replaced all 'a' with 'A'"
+
+  - content:
+      ru: |
+        ## Флаг -i (изменить файл)
+        
+        Флаг `-i` изменяет файл напрямую (вместо вывода в stdout).
+        
+        **Использование:**
+        ```bash
+        sed -i 's/old/new/g' file.txt           # Linux
+        sed -i '.bak' 's/old/new/g' file.txt    # macOS (создаст backup)
+        sed -i'' 's/old/new/g' file.txt         # macOS без backup
+        ```
+        
+        ⚠️ Будьте осторожны! Изменения необратимы!
+      en: |
+        ## The -i flag (edit file)
+        
+        The `-i` flag modifies file directly (instead of stdout output).
+        
+        **Usage:**
+        ```bash
+        sed -i 's/old/new/g' file.txt           # Linux
+        sed -i '.bak' 's/old/new/g' file.txt    # macOS (creates backup)
+        sed -i'' 's/old/new/g' file.txt         # macOS without backup
+        ```
+        
+        ⚠️ Be careful! Changes are irreversible!
+
+  - content:
+      ru: |
+        ## Удаление строк - команда d
+        
+        Команда `d` удаляет строки.
+        
+        **Использование:**
+        ```bash
+        sed '5d' file.txt                # удалить 5-ю строку
+        sed '1,3d' file.txt              # удалить строки 1-3
+        sed '/pattern/d' file.txt        # удалить строки с pattern
+        sed '/^$/d' file.txt             # удалить пустые строки
+        sed '/^#/d' file.txt             # удалить комментарии
+        ```
+      en: |
+        ## Deleting lines - d command
+        
+        The `d` command deletes lines.
+        
+        **Usage:**
+        ```bash
+        sed '5d' file.txt                # delete 5th line
+        sed '1,3d' file.txt              # delete lines 1-3
+        sed '/pattern/d' file.txt        # delete lines with pattern
+        sed '/^$/d' file.txt             # delete empty lines
+        sed '/^#/d' file.txt             # delete comments
+        ```
+    examples:
+      - command: "sed '/^#/d' config.txt"
+        output: |
+          $ sed '/^#/d' config.txt
+          server=localhost
+          port=8080
+        description:
+          ru: "Удалили строки комментариев"
+          en: "Deleted comment lines"
+
+  - content:
+      ru: |
+        ## Печать строк - команда p
+        
+        Команда `p` печатает строки. Используется с `-n` для подавления дублирования.
+        
+        **Использование:**
+        ```bash
+        sed -n '5p' file.txt             # вывести только 5-ю строку
+        sed -n '1,10p' file.txt          # вывести строки 1-10
+        sed -n '/pattern/p' file.txt     # вывести строки с pattern
+        ```
+      en: |
+        ## Printing lines - p command
+        
+        The `p` command prints lines. Used with `-n` to suppress duplication.
+        
+        **Usage:**
+        ```bash
+        sed -n '5p' file.txt             # print only 5th line
+        sed -n '1,10p' file.txt          # print lines 1-10
+        sed -n '/pattern/p' file.txt     # print lines with pattern
+        ```
+
+  - content:
+      ru: |
+        ## Множественные команды
+        
+        **Использование нескольких команд:**
+        ```bash
+        sed 's/old/new/g; s/foo/bar/g' file.txt           # через ;
+        sed -e 's/old/new/g' -e 's/foo/bar/g' file.txt    # через -e
+        ```
+        
+        **Скрипт sed:**
+        ```bash
+        sed -f script.sed file.txt
+        ```
+        
+        Где script.sed содержит команды:
+        ```
+        s/old/new/g
+        s/foo/bar/g
+        /pattern/d
+        ```
+      en: |
+        ## Multiple commands
+        
+        **Using multiple commands:**
+        ```bash
+        sed 's/old/new/g; s/foo/bar/g' file.txt           # with ;
+        sed -e 's/old/new/g' -e 's/foo/bar/g' file.txt    # with -e
+        ```
+        
+        **sed script:**
+        ```bash
+        sed -f script.sed file.txt
+        ```
+        
+        Where script.sed contains commands:
+        ```
+        s/old/new/g
+        s/foo/bar/g
+        /pattern/d
+        ```
+
+  - content:
+      ru: |
+        ## Регулярные выражения в sed
+        
+        **Специальные символы:**
+        - `.` - любой символ
+        - `*` - 0 или более предыдущего
+        - `^` - начало строки
+        - `$` - конец строки
+        - `[...]` - набор символов
+        - `\(...\)` - группировка
+        - `\1, \2` - обратные ссылки
+        
+        **Примеры:**
+        ```bash
+        sed 's/^/> /' file.txt                    # добавить > в начало
+        sed 's/$/;/' file.txt                     # добавить ; в конец
+        sed 's/[0-9]\+/NUM/g' file.txt            # числа заменить на NUM
+        sed 's/\(.*\)/[\1]/' file.txt             # обернуть в []
+        ```
+      en: |
+        ## Regular expressions in sed
+        
+        **Special characters:**
+        - `.` - any character
+        - `*` - 0 or more of previous
+        - `^` - start of line
+        - `$` - end of line
+        - `[...]` - character set
+        - `\(...\)` - grouping
+        - `\1, \2` - back references
+        
+        **Examples:**
+        ```bash
+        sed 's/^/> /' file.txt                    # add > to start
+        sed 's/$/;/' file.txt                     # add ; to end
+        sed 's/[0-9]\+/NUM/g' file.txt            # replace numbers with NUM
+        sed 's/\(.*\)/[\1]/' file.txt             # wrap in []
+        ```
+
+  - content:
+      ru: |
+        # Практические примеры
+        
+        **Удалить пустые строки:**
+        ```bash
+        sed '/^$/d' file.txt
+        ```
+        
+        **Удалить пробелы в начале и конце:**
+        ```bash
+        sed 's/^[ \t]*//; s/[ \t]*$//' file.txt
+        ```
+        
+        **Заменить несколько пробелов на один:**
+        ```bash
+        sed 's/  \+/ /g' file.txt
+        ```
+        
+        **Извлечь email из текста:**
+        ```bash
+        sed -n 's/.*\([a-zA-Z0-9._%+-]\+@[a-zA-Z0-9.-]\+\.[a-zA-Z]\{2,\}\).*/\1/p' file.txt
+        ```
+        
+        **Закомментировать строки:**
+        ```bash
+        sed 's/^/# /' file.txt
+        ```
+        
+        **Пронумеровать строки:**
+        ```bash
+        sed = file.txt | sed 'N; s/\n/ /'
+        ```
+      en: |
+        # Practical examples
+        
+        **Delete empty lines:**
+        ```bash
+        sed '/^$/d' file.txt
+        ```
+        
+        **Remove leading/trailing spaces:**
+        ```bash
+        sed 's/^[ \t]*//; s/[ \t]*$//' file.txt
+        ```
+        
+        **Replace multiple spaces with one:**
+        ```bash
+        sed 's/  \+/ /g' file.txt
+        ```
+        
+        **Extract email from text:**
+        ```bash
+        sed -n 's/.*\([a-zA-Z0-9._%+-]\+@[a-zA-Z0-9.-]\+\.[a-zA-Z]\{2,\}\).*/\1/p' file.txt
+        ```
+        
+        **Comment out lines:**
+        ```bash
+        sed 's/^/# /' file.txt
+        ```
+        
+        **Number lines:**
+        ```bash
+        sed = file.txt | sed 'N; s/\n/ /'
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Замените первое вхождение 'cat' на 'dog' в каждой строке"
+      en: "Replace first occurrence of 'cat' with 'dog' in each line"
+    solution: "sed 's/cat/dog/' file.txt"
+    mock_output: |
+      $ sed 's/cat/dog/' file.txt
+      I have a dog
+      The dog is sleeping
+    hints:
+      - ru: "Используйте sed 's/old/new/' без флага g"
+        en: "Use sed 's/old/new/' without g flag"
+
+  - id: 2
+    description:
+      ru: "Замените все вхождения 'hello' на 'hi' глобально"
+      en: "Replace all occurrences of 'hello' with 'hi' globally"
+    solution: "sed 's/hello/hi/g' file.txt"
+    mock_output: |
+      $ sed 's/hello/hi/g' file.txt
+      hi world, hi everyone
+      hi there, hi friend
+    hints:
+      - ru: "Добавьте флаг g для глобальной замены"
+        en: "Add g flag for global replacement"
+
+  - id: 3
+    description:
+      ru: "Удалите все пустые строки из файла"
+      en: "Delete all empty lines from file"
+    solution: "sed '/^$/d' file.txt"
+    mock_output: |
+      $ sed '/^$/d' file.txt
+      Line 1
+      Line 2
+      Line 3
+    hints:
+      - ru: "Используйте /^$/d для удаления пустых строк"
+        en: "Use /^$/d to delete empty lines"
+
+  - id: 4
+    description:
+      ru: "Удалите строки, начинающиеся с # (комментарии)"
+      en: "Delete lines starting with # (comments)"
+    solution: "sed '/^#/d' file.txt"
+    mock_output: |
+      $ sed '/^#/d' file.txt
+      server=localhost
+      port=8080
+    hints:
+      - ru: "Используйте /^#/d для удаления комментариев"
+        en: "Use /^#/d to delete comments"
+
+  - id: 5
+    description:
+      ru: "Выведите только строки с 5 по 10"
+      en: "Print only lines 5 through 10"
+    solution: "sed -n '5,10p' file.txt"
+    mock_output: |
+      $ sed -n '5,10p' file.txt
+      Line 5
+      Line 6
+      ...
+      Line 10
+    hints:
+      - ru: "Используйте sed -n с диапазоном и командой p"
+        en: "Use sed -n with range and p command"
+
+  - id: 6
+    description:
+      ru: "Добавьте символ '>' в начало каждой строки"
+      en: "Add '>' character at the beginning of each line"
+    solution: "sed 's/^/> /' file.txt"
+    mock_output: |
+      $ sed 's/^/> /' file.txt
+      > Line 1
+      > Line 2
+      > Line 3
+    hints:
+      - ru: "Используйте s/^/> / для замены начала строки"
+        en: "Use s/^/> / to replace start of line"
+
+  - id: 7
+    description:
+      ru: "Замените все цифры на символ '#'"
+      en: "Replace all digits with '#' character"
+    solution: "sed 's/[0-9]/#/g' file.txt"
+    mock_output: |
+      $ sed 's/[0-9]/#/g' file.txt
+      File ### created in ####
+    hints:
+      - ru: "Используйте [0-9] для обозначения цифр"
+        en: "Use [0-9] to denote digits"

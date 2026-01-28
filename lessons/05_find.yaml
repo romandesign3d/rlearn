@@ -1,0 +1,509 @@
+id: 5
+order: 5
+title:
+  ru: "Команда find - поиск файлов и директорий"
+  en: "The find command - searching for files and directories"
+
+description:
+  ru: "Изучаем мощный инструмент поиска файлов в Linux"
+  en: "Learning the powerful file search tool in Linux"
+
+theory:
+  - content:
+      ru: |
+        # Команда find
+        
+        Команда `find` - один из самых мощных инструментов для поиска файлов в Linux.
+        Она ищет файлы и директории по различным критериям.
+        
+        **Базовое использование:**
+        ```bash
+        find /path/to/search
+        ```
+        
+        Это выведет все файлы и директории в указанном пути.
+      en: |
+        # The find command
+        
+        The `find` command is one of the most powerful file search tools in Linux.
+        It searches for files and directories based on various criteria.
+        
+        **Basic usage:**
+        ```bash
+        find /path/to/search
+        ```
+        
+        This will list all files and directories in the specified path.
+    examples:
+      - command: "find ."
+        output: |
+          $ find .
+          .
+          ./file1.txt
+          ./dir1
+          ./dir1/file2.txt
+        description:
+          ru: "Вывели все файлы в текущей директории (. = текущая директория)"
+          en: "Listed all files in current directory (. = current directory)"
+
+  - content:
+      ru: |
+        ## Поиск по имени: -name
+        
+        Флаг `-name` ищет файлы по имени (чувствителен к регистру).
+        
+        **Использование:**
+        ```bash
+        find /path -name "filename"
+        ```
+        
+        Можно использовать wildcards (* и ?):
+        ```bash
+        find . -name "*.txt"      # все .txt файлы
+        find . -name "file?.txt"  # file1.txt, fileA.txt и т.д.
+        ```
+      en: |
+        ## Search by name: -name
+        
+        The `-name` flag searches for files by name (case-sensitive).
+        
+        **Usage:**
+        ```bash
+        find /path -name "filename"
+        ```
+        
+        You can use wildcards (* and ?):
+        ```bash
+        find . -name "*.txt"      # all .txt files
+        find . -name "file?.txt"  # file1.txt, fileA.txt etc.
+        ```
+    examples:
+      - command: "find . -name '*.log'"
+        output: |
+          $ find . -name '*.log'
+          ./app.log
+          ./error.log
+          ./logs/access.log
+        description:
+          ru: "Нашли все .log файлы"
+          en: "Found all .log files"
+
+  - content:
+      ru: |
+        ## Поиск без учета регистра: -iname
+        
+        Флаг `-iname` работает как `-name`, но не чувствителен к регистру.
+        
+        **Использование:**
+        ```bash
+        find . -iname "readme*"
+        ```
+        
+        Найдёт: README.md, readme.txt, ReadMe.doc и т.д.
+      en: |
+        ## Case-insensitive search: -iname
+        
+        The `-iname` flag works like `-name`, but is case-insensitive.
+        
+        **Usage:**
+        ```bash
+        find . -iname "readme*"
+        ```
+        
+        Will find: README.md, readme.txt, ReadMe.doc etc.
+
+  - content:
+      ru: |
+        ## Поиск по типу: -type
+        
+        Флаг `-type` ищет файлы определённого типа:
+        
+        - `f` - обычные файлы
+        - `d` - директории
+        - `l` - символические ссылки
+        
+        **Использование:**
+        ```bash
+        find . -type f    # только файлы
+        find . -type d    # только директории
+        ```
+      en: |
+        ## Search by type: -type
+        
+        The `-type` flag searches for files of a specific type:
+        
+        - `f` - regular files
+        - `d` - directories
+        - `l` - symbolic links
+        
+        **Usage:**
+        ```bash
+        find . -type f    # files only
+        find . -type d    # directories only
+        ```
+    examples:
+      - command: "find . -type d"
+        output: |
+          $ find . -type d
+          .
+          ./projects
+          ./docs
+          ./projects/web
+        description:
+          ru: "Нашли только директории"
+          en: "Found only directories"
+
+  - content:
+      ru: |
+        ## Поиск по размеру: -size
+        
+        Флаг `-size` ищет файлы по размеру.
+        
+        **Единицы измерения:**
+        - `c` - байты
+        - `k` - килобайты
+        - `M` - мегабайты
+        - `G` - гигабайты
+        
+        **Операторы:**
+        - `+` - больше чем
+        - `-` - меньше чем
+        - без оператора - точное совпадение
+        
+        **Примеры:**
+        ```bash
+        find . -size +10M     # больше 10 МБ
+        find . -size -1k      # меньше 1 КБ
+        find . -size 100c     # точно 100 байт
+        ```
+      en: |
+        ## Search by size: -size
+        
+        The `-size` flag searches for files by size.
+        
+        **Units:**
+        - `c` - bytes
+        - `k` - kilobytes
+        - `M` - megabytes
+        - `G` - gigabytes
+        
+        **Operators:**
+        - `+` - greater than
+        - `-` - less than
+        - no operator - exact match
+        
+        **Examples:**
+        ```bash
+        find . -size +10M     # larger than 10 MB
+        find . -size -1k      # smaller than 1 KB
+        find . -size 100c     # exactly 100 bytes
+        ```
+    examples:
+      - command: "find . -type f -size +1M"
+        output: |
+          $ find . -type f -size +1M
+          ./video.mp4
+          ./backup.zip
+          ./photo.jpg
+        description:
+          ru: "Нашли файлы больше 1 МБ"
+          en: "Found files larger than 1 MB"
+
+  - content:
+      ru: |
+        ## Поиск по времени модификации: -mtime
+        
+        Флаг `-mtime` ищет файлы по времени последнего изменения (в днях).
+        
+        **Использование:**
+        ```bash
+        find . -mtime -7     # изменённые за последние 7 дней
+        find . -mtime +30    # не изменявшиеся более 30 дней
+        find . -mtime 1      # изменённые ровно 1 день назад
+        ```
+        
+        **Похожие флаги:**
+        - `-atime` - время последнего доступа
+        - `-ctime` - время изменения метаданных
+      en: |
+        ## Search by modification time: -mtime
+        
+        The `-mtime` flag searches for files by last modification time (in days).
+        
+        **Usage:**
+        ```bash
+        find . -mtime -7     # modified in last 7 days
+        find . -mtime +30    # not modified for more than 30 days
+        find . -mtime 1      # modified exactly 1 day ago
+        ```
+        
+        **Similar flags:**
+        - `-atime` - last access time
+        - `-ctime` - metadata change time
+
+  - content:
+      ru: |
+        ## Ограничение глубины поиска: -maxdepth
+        
+        Флаг `-maxdepth` ограничивает глубину рекурсивного поиска.
+        
+        **Использование:**
+        ```bash
+        find . -maxdepth 1 -name "*.txt"    # только в текущей директории
+        find . -maxdepth 2 -type d          # максимум 2 уровня вложенности
+        ```
+        
+        `-mindepth` - минимальная глубина поиска.
+      en: |
+        ## Limit search depth: -maxdepth
+        
+        The `-maxdepth` flag limits the depth of recursive search.
+        
+        **Usage:**
+        ```bash
+        find . -maxdepth 1 -name "*.txt"    # current directory only
+        find . -maxdepth 2 -type d          # maximum 2 levels deep
+        ```
+        
+        `-mindepth` - minimum search depth.
+
+  - content:
+      ru: |
+        ## Исключение директорий: -not или !
+        
+        Для исключения результатов используйте `-not` или `!`.
+        
+        **Использование:**
+        ```bash
+        find . -type f -not -name "*.txt"   # все файлы кроме .txt
+        find . -type d ! -name "test*"      # директории кроме начинающихся с test
+        ```
+      en: |
+        ## Exclude directories: -not or !
+        
+        To exclude results use `-not` or `!`.
+        
+        **Usage:**
+        ```bash
+        find . -type f -not -name "*.txt"   # all files except .txt
+        find . -type d ! -name "test*"      # directories except starting with test
+        ```
+
+  - content:
+      ru: |
+        ## Комбинирование условий
+        
+        **И (AND):** `-and` или просто пробел
+        ```bash
+        find . -type f -name "*.txt"    # файлы И .txt
+        ```
+        
+        **ИЛИ (OR):** `-or`
+        ```bash
+        find . -name "*.txt" -or -name "*.log"    # .txt ИЛИ .log
+        ```
+        
+        **Группировка:** используйте скобки (нужно экранировать!)
+        ```bash
+        find . \( -name "*.txt" -or -name "*.log" \) -and -size +1k
+        ```
+      en: |
+        ## Combining conditions
+        
+        **AND:** `-and` or just space
+        ```bash
+        find . -type f -name "*.txt"    # files AND .txt
+        ```
+        
+        **OR:** `-or`
+        ```bash
+        find . -name "*.txt" -or -name "*.log"    # .txt OR .log
+        ```
+        
+        **Grouping:** use parentheses (need to escape!)
+        ```bash
+        find . \( -name "*.txt" -or -name "*.log" \) -and -size +1k
+        ```
+
+  - content:
+      ru: |
+        ## Выполнение действий: -exec и -delete
+        
+        `-exec` выполняет команду для каждого найденного файла:
+        ```bash
+        find . -name "*.txt" -exec cat {} \;
+        ```
+        `{}` заменяется на имя файла, `\;` завершает команду.
+        
+        `-delete` удаляет найденные файлы:
+        ```bash
+        find . -name "*.tmp" -delete
+        ```
+        
+        **⚠️ ОСТОРОЖНО** с `-delete`!
+      en: |
+        ## Execute actions: -exec and -delete
+        
+        `-exec` executes a command for each found file:
+        ```bash
+        find . -name "*.txt" -exec cat {} \;
+        ```
+        `{}` is replaced with filename, `\;` terminates the command.
+        
+        `-delete` deletes found files:
+        ```bash
+        find . -name "*.tmp" -delete
+        ```
+        
+        **⚠️ BE CAREFUL** with `-delete`!
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите все файлы в текущей директории"
+      en: "Find all files in current directory"
+    solution: "find ."
+    mock_output: |
+      $ find .
+      .
+      ./file1.txt
+      ./dir1
+      ./dir1/file2.txt
+    hints:
+      - ru: "Используйте find с точкой (текущая директория)"
+        en: "Use find with dot (current directory)"
+
+  - id: 2
+    description:
+      ru: "Найдите все файлы с расширением .txt в текущей директории"
+      en: "Find all files with .txt extension in current directory"
+    solution: "find . -name '*.txt'"
+    mock_output: |
+      $ find . -name '*.txt'
+      ./readme.txt
+      ./notes.txt
+      ./docs/guide.txt
+    hints:
+      - ru: "Используйте флаг -name с паттерном *.txt"
+        en: "Use -name flag with pattern *.txt"
+      - ru: "Не забудьте кавычки вокруг *.txt"
+        en: "Don't forget quotes around *.txt"
+
+  - id: 3
+    description:
+      ru: "Найдите только директории в текущей директории"
+      en: "Find only directories in current directory"
+    solution: "find . -type d"
+    mock_output: |
+      $ find . -type d
+      .
+      ./projects
+      ./docs
+      ./images
+    hints:
+      - ru: "Используйте флаг -type с аргументом d (directory)"
+        en: "Use -type flag with argument d (directory)"
+
+  - id: 4
+    description:
+      ru: "Найдите файлы больше 1 мегабайта"
+      en: "Find files larger than 1 megabyte"
+    solution: "find . -size +1M"
+    mock_output: |
+      $ find . -size +1M
+      ./video.mp4
+      ./backup.tar.gz
+      ./photo.jpg
+    hints:
+      - ru: "Используйте флаг -size с +1M (+ означает больше)"
+        en: "Use -size flag with +1M (+ means greater than)"
+
+  - id: 5
+    description:
+      ru: "Найдите все файлы с расширением .log, игнорируя регистр"
+      en: "Find all files with .log extension, ignoring case"
+    solution: "find . -iname '*.log'"
+    mock_output: |
+      $ find . -iname '*.log'
+      ./app.log
+      ./Error.LOG
+      ./system.Log
+    hints:
+      - ru: "Используйте флаг -iname вместо -name для поиска без учета регистра"
+        en: "Use -iname flag instead of -name for case-insensitive search"
+
+  - id: 6
+    description:
+      ru: "Найдите только файлы (не директории) в текущей директории"
+      en: "Find only files (not directories) in current directory"
+    solution: "find . -type f"
+    mock_output: |
+      $ find . -type f
+      ./readme.txt
+      ./script.sh
+      ./data.csv
+    hints:
+      - ru: "Используйте -type f (f = file)"
+        en: "Use -type f (f = file)"
+
+  - id: 7
+    description:
+      ru: "Найдите все .txt файлы только в текущей директории (без поддиректорий)"
+      en: "Find all .txt files only in current directory (no subdirectories)"
+    solution: "find . -maxdepth 1 -name '*.txt'"
+    mock_output: |
+      $ find . -maxdepth 1 -name '*.txt'
+      ./readme.txt
+      ./notes.txt
+    hints:
+      - ru: "Используйте флаг -maxdepth 1 для ограничения глубины поиска"
+        en: "Use -maxdepth 1 flag to limit search depth"
+      - ru: "Комбинируйте с -name '*.txt'"
+        en: "Combine with -name '*.txt'"
+
+  - id: 8
+    description:
+      ru: "Найдите файлы меньше 100 килобайт"
+      en: "Find files smaller than 100 kilobytes"
+    solution: "find . -size -100k"
+    mock_output: |
+      $ find . -size -100k
+      ./small.txt
+      ./config.json
+      ./tiny.dat
+    hints:
+      - ru: "Используйте -size -100k (- означает меньше, k = килобайты)"
+        en: "Use -size -100k (- means less than, k = kilobytes)"
+
+  - id: 9
+    description:
+      ru: "Найдите все .txt или .log файлы"
+      en: "Find all .txt or .log files"
+    solution: "find . -name '*.txt' -or -name '*.log'"
+    mock_output: |
+      $ find . -name '*.txt' -or -name '*.log'
+      ./readme.txt
+      ./app.log
+      ./notes.txt
+      ./error.log
+    hints:
+      - ru: "Используйте -or для объединения условий"
+        en: "Use -or to combine conditions"
+      - ru: "Синтаксис: find . -name '*.txt' -or -name '*.log'"
+        en: "Syntax: find . -name '*.txt' -or -name '*.log'"
+
+  - id: 10
+    description:
+      ru: "Найдите все файлы, кроме .txt файлов"
+      en: "Find all files except .txt files"
+    solution: "find . -type f -not -name '*.txt'"
+    mock_output: |
+      $ find . -type f -not -name '*.txt'
+      ./script.sh
+      ./data.csv
+      ./image.png
+    hints:
+      - ru: "Используйте -not для отрицания условия"
+        en: "Use -not to negate condition"
+      - ru: "Комбинируйте -type f с -not -name '*.txt'"
+        en: "Combine -type f with -not -name '*.txt'"

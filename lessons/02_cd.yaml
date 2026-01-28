@@ -1,0 +1,253 @@
+id: 2
+order: 2
+title:
+  ru: "Команда cd - навигация по файловой системе"
+  en: "The cd command - navigating the file system"
+
+description:
+  ru: "Изучаем команду cd для перемещения между директориями"
+  en: "Learning the cd command for moving between directories"
+
+theory:
+  - content:
+      ru: |
+        # Команда cd
+        
+        Команда `cd` (change directory) используется для перемещения между директориями.
+        Это вторая по важности команда после `ls`.
+        
+        **Базовое использование:**
+        ```bash
+        cd /path/to/directory
+        ```
+      en: |
+        # The cd command
+        
+        The `cd` (change directory) command is used to navigate between directories.
+        This is the second most important command after `ls`.
+        
+        **Basic usage:**
+        ```bash
+        cd /path/to/directory
+        ```
+
+  - content:
+      ru: |
+        ## Файловая система Linux
+        
+        В Linux файловая система имеет древовидную структуру:
+        
+        ```
+        /                     (корневая директория - root)
+        ├── home/            (домашние директории пользователей)
+        │   ├── user1/
+        │   └── user2/
+        ├── etc/             (конфигурационные файлы)
+        ├── var/             (переменные данные)
+        └── usr/             (программы пользователей)
+        ```
+        
+        **Типы путей:**
+        
+        1. **Абсолютный путь** - начинается с `/` (корня):
+           ```bash
+           /home/user/Documents
+           ```
+        
+        2. **Относительный путь** - относительно текущей директории:
+           ```bash
+           Documents/work
+           ./Documents
+           ```
+      en: |
+        ## Linux File System
+        
+        In Linux, the file system has a tree structure:
+        
+        ```
+        /                     (root directory)
+        ├── home/            (user home directories)
+        │   ├── user1/
+        │   └── user2/
+        ├── etc/             (configuration files)
+        ├── var/             (variable data)
+        └── usr/             (user programs)
+        ```
+        
+        **Path types:**
+        
+        1. **Absolute path** - starts with `/` (root):
+           ```bash
+           /home/user/Documents
+           ```
+        
+        2. **Relative path** - relative to current directory:
+           ```bash
+           Documents/work
+           ./Documents
+           ```
+    examples:
+      - command: "cd /home/user"
+        output: |
+          $ cd /home/user
+          $ pwd
+          /home/user
+        description:
+          ru: "Переход по абсолютному пути"
+          en: "Navigating using absolute path"
+      - command: "cd Documents"
+        output: |
+          $ cd Documents
+          $ pwd
+          /home/user/Documents
+        description:
+          ru: "Переход по относительному пути"
+          en: "Navigating using relative path"
+
+  - content:
+      ru: |
+        ## Специальные обозначения
+        
+        В Bash есть специальные символы для навигации:
+        
+        - `.` - текущая директория
+        - `..` - родительская директория (на уровень выше)
+        - `~` - домашняя директория пользователя
+        - `-` - предыдущая директория
+        
+        **Примеры:**
+        ```bash
+        cd ..        # на один уровень выше
+        cd ../..     # на два уровня выше
+        cd ~         # в домашнюю директорию
+        cd -         # вернуться в предыдущую директорию
+        ```
+      en: |
+        ## Special Notations
+        
+        Bash has special symbols for navigation:
+        
+        - `.` - current directory
+        - `..` - parent directory (one level up)
+        - `~` - user's home directory
+        - `-` - previous directory
+        
+        **Examples:**
+        ```bash
+        cd ..        # one level up
+        cd ../..     # two levels up
+        cd ~         # to home directory
+        cd -         # return to previous directory
+        ```
+    examples:
+      - command: "cd .."
+        output: |
+          $ pwd
+          /home/user/Documents/work
+          $ cd ..
+          $ pwd
+          /home/user/Documents
+        description:
+          ru: "Переход на уровень выше"
+          en: "Going one level up"
+      - command: "cd ~"
+        output: |
+          $ pwd
+          /var/log
+          $ cd ~
+          $ pwd
+          /home/user
+        description:
+          ru: "Переход в домашнюю директорию"
+          en: "Going to home directory"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Перейдите в директорию Documents (относительный путь)"
+      en: "Navigate to the Documents directory (relative path)"
+    solution: "cd Documents"
+    mock_output: |
+      $ cd Documents
+      $ pwd
+      /home/user/Documents
+    hints:
+      - ru: "Используйте относительный путь: просто имя директории"
+        en: "Use relative path: just the directory name"
+
+  - id: 2
+    description:
+      ru: "Перейдите на один уровень вверх (в родительскую директорию)"
+      en: "Go one level up (to parent directory)"
+    solution: "cd .."
+    mock_output: |
+      $ pwd
+      /home/user/Documents
+      $ cd ..
+      $ pwd
+      /home/user
+    hints:
+      - ru: "Используйте специальный символ для родительской директории"
+        en: "Use the special symbol for parent directory"
+      - ru: "Две точки (..) обозначают родительскую директорию"
+        en: "Two dots (..) denote the parent directory"
+
+  - id: 3
+    description:
+      ru: "Перейдите в домашнюю директорию используя тильду"
+      en: "Navigate to home directory using tilde"
+    solution: "cd ~"
+    mock_output: |
+      $ pwd
+      /var/log/nginx
+      $ cd ~
+      $ pwd
+      /home/user
+    hints:
+      - ru: "Тильда (~) - это символ домашней директории"
+        en: "Tilde (~) is the home directory symbol"
+
+  - id: 4
+    description:
+      ru: "Перейдите в абсолютный путь /var/log"
+      en: "Navigate to absolute path /var/log"
+    solution: "cd /var/log"
+    mock_output: |
+      $ cd /var/log
+      $ pwd
+      /var/log
+    hints:
+      - ru: "Абсолютный путь начинается с /"
+        en: "Absolute path starts with /"
+
+  - id: 5
+    description:
+      ru: "Перейдите на два уровня вверх"
+      en: "Go two levels up"
+    solution: "cd ../.."
+    mock_output: |
+      $ pwd
+      /home/user/Documents/work
+      $ cd ../..
+      $ pwd
+      /home/user
+    hints:
+      - ru: "Комбинируйте .. через слэш"
+        en: "Combine .. with slash"
+      - ru: "Используйте ../.. для двух уровней вверх"
+        en: "Use ../.. for two levels up"
+
+  - id: 6
+    description:
+      ru: "Вернитесь в предыдущую директорию используя дефис"
+      en: "Return to previous directory using dash"
+    solution: "cd -"
+    mock_output: |
+      $ pwd
+      /var/log
+      $ cd -
+      $ pwd
+      /home/user
+    hints:
+      - ru: "Используйте дефис (-) для возврата в предыдущую директорию"
+        en: "Use dash (-) to return to previous directory"

@@ -1,0 +1,711 @@
+id: 13
+order: 13
+title:
+  ru: "Утилиты для работы с текстом - head, tail, wc, sort, uniq, tee"
+  en: "Text processing utilities - head, tail, wc, sort, uniq, tee"
+
+description:
+  ru: "Изучаем набор инструментов для обработки текстовых данных"
+  en: "Learning a set of tools for text data processing"
+
+theory:
+  - content:
+      ru: |
+        # Команда head
+        
+        `head` выводит начало файла (по умолчанию первые 10 строк).
+        
+        **Базовое использование:**
+        ```bash
+        head file.txt
+        ```
+      en: |
+        # The head command
+        
+        `head` outputs the beginning of file (default: first 10 lines).
+        
+        **Basic usage:**
+        ```bash
+        head file.txt
+        ```
+    examples:
+      - command: "head data.txt"
+        output: |
+          $ head data.txt
+          Line 1
+          Line 2
+          Line 3
+          ...
+          Line 10
+        description:
+          ru: "Вывели первые 10 строк"
+          en: "Output first 10 lines"
+
+  - content:
+      ru: |
+        ## Флаг -n (--lines)
+        
+        Флаг `-n` указывает количество строк.
+        
+        **Использование:**
+        ```bash
+        head -n 5 file.txt       # первые 5 строк
+        head -5 file.txt         # краткая форма
+        ```
+      en: |
+        ## The -n (--lines) flag
+        
+        The `-n` flag specifies number of lines.
+        
+        **Usage:**
+        ```bash
+        head -n 5 file.txt       # first 5 lines
+        head -5 file.txt         # short form
+        ```
+    examples:
+      - command: "head -n 3 file.txt"
+        output: |
+          $ head -n 3 file.txt
+          First line
+          Second line
+          Third line
+        description:
+          ru: "Вывели первые 3 строки"
+          en: "Output first 3 lines"
+
+  - content:
+      ru: |
+        ## Флаг -c (--bytes)
+        
+        Флаг `-c` выводит первые N байтов.
+        
+        **Использование:**
+        ```bash
+        head -c 100 file.txt     # первые 100 байтов
+        ```
+      en: |
+        ## The -c (--bytes) flag
+        
+        The `-c` flag outputs first N bytes.
+        
+        **Usage:**
+        ```bash
+        head -c 100 file.txt     # first 100 bytes
+        ```
+
+  - content:
+      ru: |
+        # Команда tail
+        
+        `tail` выводит конец файла (по умолчанию последние 10 строк).
+        
+        **Базовое использование:**
+        ```bash
+        tail file.txt
+        ```
+        
+        Очень полезно для просмотра логов!
+      en: |
+        # The tail command
+        
+        `tail` outputs the end of file (default: last 10 lines).
+        
+        **Basic usage:**
+        ```bash
+        tail file.txt
+        ```
+        
+        Very useful for viewing logs!
+    examples:
+      - command: "tail app.log"
+        output: |
+          $ tail app.log
+          [2026-01-28 10:45] INFO: Request processed
+          [2026-01-28 10:46] INFO: User logged in
+          ...
+          [2026-01-28 10:50] INFO: Server running
+        description:
+          ru: "Вывели последние 10 строк лога"
+          en: "Output last 10 lines of log"
+
+  - content:
+      ru: |
+        ## Флаг -n (--lines)
+        
+        Флаг `-n` указывает количество строк.
+        
+        **Использование:**
+        ```bash
+        tail -n 20 file.txt      # последние 20 строк
+        tail -20 file.txt        # краткая форма
+        ```
+      en: |
+        ## The -n (--lines) flag
+        
+        The `-n` flag specifies number of lines.
+        
+        **Usage:**
+        ```bash
+        tail -n 20 file.txt      # last 20 lines
+        tail -20 file.txt        # short form
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -f (--follow)
+        
+        Флаг `-f` следит за изменениями файла в реальном времени.
+        
+        **Использование:**
+        ```bash
+        tail -f /var/log/app.log
+        ```
+        
+        **Это золотой стандарт для мониторинга логов!**
+        Новые строки автоматически выводятся на экран.
+        Нажмите Ctrl+C для выхода.
+      en: |
+        ## The -f (--follow) flag
+        
+        The `-f` flag monitors file changes in real-time.
+        
+        **Usage:**
+        ```bash
+        tail -f /var/log/app.log
+        ```
+        
+        **This is the gold standard for log monitoring!**
+        New lines are automatically output to screen.
+        Press Ctrl+C to exit.
+    examples:
+      - command: "tail -f app.log"
+        output: |
+          $ tail -f app.log
+          [2026-01-28 10:50] INFO: Watching log...
+          [2026-01-28 10:51] INFO: New entry appears here
+          (continues updating...)
+        description:
+          ru: "Следим за логом в реальном времени"
+          en: "Monitoring log in real-time"
+
+  - content:
+      ru: |
+        # Команда wc
+        
+        `wc` (word count) подсчитывает строки, слова и символы.
+        
+        **Базовое использование:**
+        ```bash
+        wc file.txt
+        ```
+        
+        Выводит: `строки слова символы имя_файла`
+      en: |
+        # The wc command
+        
+        `wc` (word count) counts lines, words and characters.
+        
+        **Basic usage:**
+        ```bash
+        wc file.txt
+        ```
+        
+        Outputs: `lines words characters filename`
+    examples:
+      - command: "wc file.txt"
+        output: |
+          $ wc file.txt
+          42  256  1543 file.txt
+        description:
+          ru: "42 строки, 256 слов, 1543 символа"
+          en: "42 lines, 256 words, 1543 characters"
+
+  - content:
+      ru: |
+        ## Флаги wc
+        
+        - `-l` - только строки (lines)
+        - `-w` - только слова (words)
+        - `-c` - только байты (bytes)
+        - `-m` - только символы (characters)
+        
+        **Примеры:**
+        ```bash
+        wc -l file.txt           # количество строк
+        wc -w file.txt           # количество слов
+        wc -c file.txt           # количество байтов
+        ```
+      en: |
+        ## wc flags
+        
+        - `-l` - lines only
+        - `-w` - words only
+        - `-c` - bytes only
+        - `-m` - characters only
+        
+        **Examples:**
+        ```bash
+        wc -l file.txt           # line count
+        wc -w file.txt           # word count
+        wc -c file.txt           # byte count
+        ```
+    examples:
+      - command: "wc -l data.txt"
+        output: |
+          $ wc -l data.txt
+          100 data.txt
+        description:
+          ru: "В файле 100 строк"
+          en: "File has 100 lines"
+
+  - content:
+      ru: |
+        # Команда sort
+        
+        `sort` сортирует строки файла.
+        
+        **Базовое использование:**
+        ```bash
+        sort file.txt
+        ```
+        
+        По умолчанию сортирует в алфавитном порядке.
+      en: |
+        # The sort command
+        
+        `sort` sorts lines in file.
+        
+        **Basic usage:**
+        ```bash
+        sort file.txt
+        ```
+        
+        Sorts alphabetically by default.
+    examples:
+      - command: "sort names.txt"
+        output: |
+          $ sort names.txt
+          Alice
+          Bob
+          Charlie
+          David
+        description:
+          ru: "Отсортировали имена по алфавиту"
+          en: "Sorted names alphabetically"
+
+  - content:
+      ru: |
+        ## Флаги sort
+        
+        - `-r` - обратная сортировка (reverse)
+        - `-n` - числовая сортировка (numeric)
+        - `-h` - человекочитаемые размеры (human-readable)
+        - `-k` - сортировка по колонке (key)
+        - `-u` - уникальные строки (unique, как sort | uniq)
+        - `-f` - игнорировать регистр (fold-case)
+        
+        **Примеры:**
+        ```bash
+        sort -r file.txt         # обратный порядок
+        sort -n numbers.txt      # числовая сортировка
+        sort -h sizes.txt        # 1K, 2M, 3G правильно
+        ```
+      en: |
+        ## sort flags
+        
+        - `-r` - reverse sort
+        - `-n` - numeric sort
+        - `-h` - human-readable sizes
+        - `-k` - sort by column (key)
+        - `-u` - unique lines (same as sort | uniq)
+        - `-f` - ignore case (fold-case)
+        
+        **Examples:**
+        ```bash
+        sort -r file.txt         # reverse order
+        sort -n numbers.txt      # numeric sort
+        sort -h sizes.txt        # 1K, 2M, 3G correctly
+        ```
+    examples:
+      - command: "sort -n numbers.txt"
+        output: |
+          $ sort -n numbers.txt
+          1
+          5
+          10
+          100
+          1000
+        description:
+          ru: "Числовая сортировка (а не лексикографическая)"
+          en: "Numeric sort (not lexicographic)"
+
+  - content:
+      ru: |
+        # Команда uniq
+        
+        `uniq` удаляет или подсчитывает дубликаты **смежных** строк.
+        
+        **Важно:** Работает только с отсортированными данными!
+        
+        **Базовое использование:**
+        ```bash
+        sort file.txt | uniq     # удалить дубликаты
+        ```
+      en: |
+        # The uniq command
+        
+        `uniq` removes or counts **adjacent** duplicate lines.
+        
+        **Important:** Only works with sorted data!
+        
+        **Basic usage:**
+        ```bash
+        sort file.txt | uniq     # remove duplicates
+        ```
+    examples:
+      - command: "sort data.txt | uniq"
+        output: |
+          $ sort data.txt | uniq
+          apple
+          banana
+          orange
+        description:
+          ru: "Удалили дубликаты (сначала отсортировали!)"
+          en: "Removed duplicates (sorted first!)"
+
+  - content:
+      ru: |
+        ## Флаги uniq
+        
+        - `-c` - подсчитать количество повторений (count)
+        - `-d` - показать только дубликаты (duplicates)
+        - `-u` - показать только уникальные (unique)
+        - `-i` - игнорировать регистр (ignore-case)
+        
+        **Примеры:**
+        ```bash
+        sort file.txt | uniq -c      # посчитать повторения
+        sort file.txt | uniq -d      # только дубликаты
+        sort file.txt | uniq -u      # только уникальные
+        ```
+      en: |
+        ## uniq flags
+        
+        - `-c` - count occurrences
+        - `-d` - show only duplicates
+        - `-u` - show only unique
+        - `-i` - ignore case
+        
+        **Examples:**
+        ```bash
+        sort file.txt | uniq -c      # count occurrences
+        sort file.txt | uniq -d      # only duplicates
+        sort file.txt | uniq -u      # only unique
+        ```
+    examples:
+      - command: "sort data.txt | uniq -c"
+        output: |
+          $ sort data.txt | uniq -c
+                3 apple
+                1 banana
+                2 orange
+        description:
+          ru: "Подсчитали количество каждого элемента"
+          en: "Counted occurrences of each item"
+
+  - content:
+      ru: |
+        # Команда tee
+        
+        `tee` читает из stdin и пишет одновременно в stdout и в файл(ы).
+        
+        **Базовое использование:**
+        ```bash
+        command | tee file.txt
+        ```
+        
+        Вывод команды идёт и на экран, и в файл.
+        Полезно для сохранения вывода с одновременным просмотром!
+      en: |
+        # The tee command
+        
+        `tee` reads from stdin and writes simultaneously to stdout and file(s).
+        
+        **Basic usage:**
+        ```bash
+        command | tee file.txt
+        ```
+        
+        Command output goes both to screen and file.
+        Useful for saving output while viewing it!
+    examples:
+      - command: "ls | tee files.txt"
+        output: |
+          $ ls | tee files.txt
+          file1.txt
+          file2.txt
+          dir1/
+          (также сохранено в files.txt)
+        description:
+          ru: "Вывели на экран И сохранили в файл"
+          en: "Output to screen AND saved to file"
+
+  - content:
+      ru: |
+        ## Флаг -a (--append)
+        
+        Флаг `-a` добавляет в файл вместо перезаписи.
+        
+        **Использование:**
+        ```bash
+        command | tee -a file.txt
+        ```
+        
+        **Разница:**
+        - `tee file.txt` - перезаписывает файл
+        - `tee -a file.txt` - добавляет в конец
+      en: |
+        ## The -a (--append) flag
+        
+        The `-a` flag appends to file instead of overwriting.
+        
+        **Usage:**
+        ```bash
+        command | tee -a file.txt
+        ```
+        
+        **Difference:**
+        - `tee file.txt` - overwrites file
+        - `tee -a file.txt` - appends to end
+
+  - content:
+      ru: |
+        # Комбинирование утилит
+        
+        Сила этих команд - в их комбинировании через pipes!
+        
+        **Примеры:**
+        
+        **Топ-10 самых часто встречающихся слов:**
+        ```bash
+        cat file.txt | tr ' ' '\n' | sort | uniq -c | sort -rn | head -10
+        ```
+        
+        **Подсчёт уникальных IP адресов:**
+        ```bash
+        cat access.log | awk '{print $1}' | sort | uniq | wc -l
+        ```
+        
+        **Мониторинг ошибок в реальном времени:**
+        ```bash
+        tail -f /var/log/app.log | grep ERROR
+        ```
+        
+        **Топ-10 самых больших файлов:**
+        ```bash
+        du -sh * | sort -rh | head -10
+        ```
+        
+        **Сохранение и просмотр вывода:**
+        ```bash
+        make | tee build.log
+        ```
+        
+        **Количество строк кода в проекте:**
+        ```bash
+        find . -name "*.py" | xargs wc -l | tail -1
+        ```
+      en: |
+        # Combining utilities
+        
+        The power of these commands is in combining them via pipes!
+        
+        **Examples:**
+        
+        **Top-10 most frequent words:**
+        ```bash
+        cat file.txt | tr ' ' '\n' | sort | uniq -c | sort -rn | head -10
+        ```
+        
+        **Count unique IP addresses:**
+        ```bash
+        cat access.log | awk '{print $1}' | sort | uniq | wc -l
+        ```
+        
+        **Monitor errors in real-time:**
+        ```bash
+        tail -f /var/log/app.log | grep ERROR
+        ```
+        
+        **Top-10 largest files:**
+        ```bash
+        du -sh * | sort -rh | head -10
+        ```
+        
+        **Save and view output:**
+        ```bash
+        make | tee build.log
+        ```
+        
+        **Lines of code in project:**
+        ```bash
+        find . -name "*.py" | xargs wc -l | tail -1
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите первые 5 строк файла data.txt"
+      en: "Output first 5 lines of file data.txt"
+    solution: "head -n 5 data.txt"
+    mock_output: |
+      $ head -n 5 data.txt
+      Line 1
+      Line 2
+      Line 3
+      Line 4
+      Line 5
+    hints:
+      - ru: "Используйте head с флагом -n"
+        en: "Use head with -n flag"
+
+  - id: 2
+    description:
+      ru: "Выведите последние 10 строк файла log.txt"
+      en: "Output last 10 lines of file log.txt"
+    solution: "tail log.txt"
+    mock_output: |
+      $ tail log.txt
+      (last 10 lines)
+    hints:
+      - ru: "Используйте tail без флагов (по умолчанию 10 строк)"
+        en: "Use tail without flags (default is 10 lines)"
+
+  - id: 3
+    description:
+      ru: "Подсчитайте количество строк в файле document.txt"
+      en: "Count lines in file document.txt"
+    solution: "wc -l document.txt"
+    mock_output: |
+      $ wc -l document.txt
+      150 document.txt
+    hints:
+      - ru: "Используйте wc с флагом -l"
+        en: "Use wc with -l flag"
+
+  - id: 4
+    description:
+      ru: "Отсортируйте содержимое файла names.txt"
+      en: "Sort contents of file names.txt"
+    solution: "sort names.txt"
+    mock_output: |
+      $ sort names.txt
+      Alice
+      Bob
+      Charlie
+    hints:
+      - ru: "Используйте команду sort с именем файла"
+        en: "Use sort command with filename"
+
+  - id: 5
+    description:
+      ru: "Отсортируйте файл numbers.txt в числовом порядке"
+      en: "Sort file numbers.txt in numeric order"
+    solution: "sort -n numbers.txt"
+    mock_output: |
+      $ sort -n numbers.txt
+      1
+      5
+      10
+      100
+    hints:
+      - ru: "Используйте флаг -n для числовой сортировки"
+        en: "Use -n flag for numeric sorting"
+
+  - id: 6
+    description:
+      ru: "Удалите дубликаты из отсортированного файла data.txt"
+      en: "Remove duplicates from sorted file data.txt"
+    solution: "sort data.txt | uniq"
+    mock_output: |
+      $ sort data.txt | uniq
+      apple
+      banana
+      orange
+    hints:
+      - ru: "Сначала отсортируйте, затем используйте uniq"
+        en: "First sort, then use uniq"
+      - ru: "Используйте pipe: sort file | uniq"
+        en: "Use pipe: sort file | uniq"
+
+  - id: 7
+    description:
+      ru: "Подсчитайте количество повторений каждой строки в data.txt"
+      en: "Count occurrences of each line in data.txt"
+    solution: "sort data.txt | uniq -c"
+    mock_output: |
+      $ sort data.txt | uniq -c
+            3 apple
+            1 banana
+            2 orange
+    hints:
+      - ru: "Используйте sort | uniq -c"
+        en: "Use sort | uniq -c"
+
+  - id: 8
+    description:
+      ru: "Выведите последние 20 строк лога app.log"
+      en: "Output last 20 lines of log app.log"
+    solution: "tail -n 20 app.log"
+    mock_output: |
+      $ tail -n 20 app.log
+      (last 20 lines)
+    hints:
+      - ru: "Используйте tail -n 20"
+        en: "Use tail -n 20"
+
+  - id: 9
+    description:
+      ru: "Выведите список файлов и сохраните его в files.txt, одновременно показав на экране"
+      en: "List files and save to files.txt while also displaying on screen"
+    solution: "ls | tee files.txt"
+    mock_output: |
+      $ ls | tee files.txt
+      file1.txt
+      file2.txt
+      (также сохранено в files.txt)
+    hints:
+      - ru: "Используйте tee для вывода на экран и в файл"
+        en: "Use tee to output to screen and file"
+
+  - id: 10
+    description:
+      ru: "Отсортируйте файл в обратном порядке"
+      en: "Sort file in reverse order"
+    solution: "sort -r file.txt"
+    mock_output: |
+      $ sort -r file.txt
+      zebra
+      monkey
+      apple
+    hints:
+      - ru: "Используйте флаг -r для обратной сортировки"
+        en: "Use -r flag for reverse sorting"
+
+  - id: 11
+    description:
+      ru: "Выведите топ-5 самых часто встречающихся строк в data.txt"
+      en: "Output top-5 most frequent lines in data.txt"
+    solution: "sort data.txt | uniq -c | sort -rn | head -5"
+    mock_output: |
+      $ sort data.txt | uniq -c | sort -rn | head -5
+           10 apple
+            7 banana
+            5 orange
+            3 grape
+            2 mango
+    hints:
+      - ru: "Комбинируйте: sort | uniq -c | sort -rn | head -5"
+        en: "Combine: sort | uniq -c | sort -rn | head -5"
+      - ru: "1) sort - сортировка, 2) uniq -c - подсчет, 3) sort -rn - обратная числовая сортировка, 4) head -5 - первые 5"
+        en: "1) sort - sorting, 2) uniq -c - counting, 3) sort -rn - reverse numeric sort, 4) head -5 - first 5"
