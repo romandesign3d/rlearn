@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bash Learning - Обучение Bash</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 </head>
+
 <body>
     <div class="container">
         <!-- Левая панель с меню тем -->
@@ -16,39 +20,44 @@
             <div class="logo">
                 <h1>🐚 Bash Learning</h1>
             </div>
-            
+
             <div class="locale-selector">
                 <select id="locale-select">
                     <option value="ru">🇷🇺 Русский</option>
                     <option value="en">🇬🇧 English</option>
                 </select>
             </div>
-            
+
             <nav class="lessons-menu" id="lessons-menu">
                 <!-- Динамически заполняется через JS -->
             </nav>
-            
+
             <div class="sidebar-footer">
                 <button id="reset-progress-btn" class="btn-secondary">
                     Сбросить прогресс
                 </button>
             </div>
         </aside>
-        
+
         <!-- Основная область контента -->
         <main class="main-content">
+            <div class="top-controls">
+                <button id="reload-lessons-btn" class="btn-icon" title="Обновить уроки">
+                    ↻
+                </button>
+            </div>
             <!-- Область теории и заданий -->
             <div class="content-area">
                 <div class="lesson-header" id="lesson-header">
                     <h2 id="lesson-title">Выберите урок</h2>
                     <p id="lesson-description"></p>
                 </div>
-                
+
                 <!-- Теория -->
                 <div class="theory-section" id="theory-section">
                     <!-- Динамически заполняется через JS -->
                 </div>
-                
+
                 <!-- Текущее задание -->
                 <div class="task-section" id="task-section">
                     <div class="task-header">
@@ -56,16 +65,23 @@
                         <span id="task-counter" class="task-counter"></span>
                     </div>
                     <div id="task-description"></div>
-                    
+
                     <div id="task-hints" class="hints-section"></div>
-                    
+
                     <div id="solution-section" class="solution-section" style="display: none;">
                         <h4>Правильное решение:</h4>
                         <pre><code id="solution-code"></code></pre>
                     </div>
+
+                    <div id="alternative-solutions-section" class="alternative-solutions-section"
+                        style="display: none;">
+                        <h4>💡 Альтернативные решения:</h4>
+                        <div id="alternative-solutions-list"></div>
+                        <button id="next-task-btn" class="btn-next-task">Следующее задание →</button>
+                    </div>
                 </div>
             </div>
-            
+
             <!-- Эмуляция терминала -->
             <div class="terminal-wrapper">
                 <div class="terminal-header">
@@ -76,28 +92,23 @@
                     </div>
                     <div class="terminal-title">bash terminal</div>
                 </div>
-                
+
                 <div class="terminal" id="terminal">
                     <div id="terminal-output"></div>
                     <div class="terminal-input-line">
                         <span class="prompt">user@bash-learning:~$</span>
-                        <input 
-                            type="text" 
-                            id="terminal-input" 
-                            class="terminal-input" 
-                            autocomplete="off" 
-                            spellcheck="false"
-                            placeholder="Введите команду..."
-                        />
+                        <input type="text" id="terminal-input" class="terminal-input" autocomplete="off"
+                            spellcheck="false" placeholder="Введите команду..." />
                     </div>
                 </div>
             </div>
         </main>
     </div>
-    
+
     <!-- Модальное окно для уведомлений -->
     <div id="notification" class="notification"></div>
-    
-    <script src="/static/js/app.js"></script>
+
+    <script src="/static/js/app.js?v=4"></script>
 </body>
+
 </html>

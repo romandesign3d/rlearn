@@ -1,0 +1,565 @@
+id: 43
+order: 43
+title:
+  ru: "Read и пользовательский ввод - интерактивные скрипты"
+  en: "Read and user input - interactive scripts"
+
+description:
+  ru: "Изучаем команду read для создания интерактивных скриптов с вводом данных пользователем"
+  en: "Learning read command for creating interactive scripts with user input"
+
+theory:
+  - content:
+      ru: |
+        # Команда read
+        
+        Команда `read` используется для чтения пользовательского ввода в переменную.
+        
+        **Базовое использование:**
+        ```bash
+        read variable_name
+        # Ждет ввода пользователя, затем сохраняет в переменную
+        ```
+        
+        **Простой пример:**
+        ```bash
+        echo "Как вас зовут?"
+        read name
+        echo "Привет, $name!"
+        ```
+        
+        Когда скрипт выполняет `read`, он останавливается и ждет,
+        пока пользователь не введет данные и не нажмет Enter.
+      en: |
+        # The read command
+        
+        The `read` command is used to read user input into a variable.
+        
+        **Basic usage:**
+        ```bash
+        read variable_name
+        # Waits for user input, then saves to variable
+        ```
+        
+        **Simple example:**
+        ```bash
+        echo "What's your name?"
+        read name
+        echo "Hello, $name!"
+        ```
+        
+        When script executes `read`, it stops and waits
+        until user enters data and presses Enter.
+    examples:
+      - command: |
+          echo "Enter your age:"
+          read age
+          echo "You are $age years old"
+        output: |
+          $ echo "Enter your age:"
+          Enter your age:
+          $ read age
+          25
+          $ echo "You are $age years old"
+          You are 25 years old
+        description:
+          ru: "Запросили возраст у пользователя и сохранили в переменную"
+          en: "Asked user for age and saved to variable"
+
+  - content:
+      ru: |
+        ## Флаг -p: prompt (приглашение)
+        
+        Флаг `-p` позволяет вывести приглашение на той же строке, где происходит ввод:
+        
+        ```bash
+        read -p "Введите имя: " name
+        echo "Привет, $name!"
+        ```
+        
+        **Преимущества:**
+        - Компактный код (одна строка вместо двух)
+        - Приглашение и ввод на одной строке
+        - Более удобный интерфейс
+        
+        **Еще примеры:**
+        ```bash
+        read -p "Продолжить? (y/n): " answer
+        
+        read -p "Введите число: " number
+        echo "Вы ввели: $number"
+        ```
+      en: |
+        ## Flag -p: prompt
+        
+        The `-p` flag displays prompt on the same line where input happens:
+        
+        ```bash
+        read -p "Enter name: " name
+        echo "Hello, $name!"
+        ```
+        
+        **Advantages:**
+        - Compact code (one line instead of two)
+        - Prompt and input on same line
+        - More convenient interface
+        
+        **More examples:**
+        ```bash
+        read -p "Continue? (y/n): " answer
+        
+        read -p "Enter number: " number
+        echo "You entered: $number"
+        ```
+    examples:
+      - command: "read -p 'Enter your city: ' city; echo \"You live in $city\""
+        output: |
+          $ read -p 'Enter your city: ' city
+          Enter your city: Boston
+          $ echo "You live in $city"
+          You live in Boston
+        description:
+          ru: "Использовали -p для приглашения на одной строке"
+          en: "Used -p for prompt on same line"
+
+  - content:
+      ru: |
+        ## Флаг -s: silent (скрытый ввод)
+        
+        Флаг `-s` скрывает вводимый текст - полезно для паролей:
+        
+        ```bash
+        read -sp "Введите пароль: " password
+        echo  # перевод строки после ввода
+        echo "Пароль сохранен (но не показан)"
+        ```
+        
+        **Когда использовать:**
+        - Ввод паролей
+        - Ввод секретных ключей
+        - Любая конфиденциальная информация
+        
+        **Важно:** После `-s` добавьте `echo` для перевода строки,
+        иначе следующий вывод будет на той же строке.
+      en: |
+        ## Flag -s: silent (hidden input)
+        
+        The `-s` flag hides entered text - useful for passwords:
+        
+        ```bash
+        read -sp "Enter password: " password
+        echo  # newline after input
+        echo "Password saved (but not shown)"
+        ```
+        
+        **When to use:**
+        - Password input
+        - Secret key input
+        - Any confidential information
+        
+        **Important:** After `-s` add `echo` for newline,
+        otherwise next output will be on same line.
+    examples:
+      - command: |
+          read -sp "Password: " pass
+          echo
+          echo "Password length: ${#pass}"
+        output: |
+          $ read -sp "Password: " pass
+          Password: 
+          $ echo "Password length: ${#pass}"
+          Password length: 8
+        description:
+          ru: "Ввели пароль скрыто, затем показали его длину"
+          en: "Entered password hidden, then showed its length"
+
+  - content:
+      ru: |
+        ## Флаг -t: timeout (таймаут)
+        
+        Флаг `-t` устанавливает время ожидания ввода в секундах:
+        
+        ```bash
+        if read -t 5 -p "Введите ответ (5 сек): " answer; then
+            echo "Вы ввели: $answer"
+        else
+            echo "Время вышло!"
+        fi
+        ```
+        
+        **Возвращаемое значение:**
+        - 0: если пользователь успел ввести данные
+        - >0: если время вышло
+        
+        **Применение:**
+        - Автоматизированные скрипты
+        - Значения по умолчанию
+        - Защита от зависания скрипта
+      en: |
+        ## Flag -t: timeout
+        
+        The `-t` flag sets input timeout in seconds:
+        
+        ```bash
+        if read -t 5 -p "Enter answer (5 sec): " answer; then
+            echo "You entered: $answer"
+        else
+            echo "Time's up!"
+        fi
+        ```
+        
+        **Return value:**
+        - 0: if user entered data in time
+        - >0: if timeout occurred
+        
+        **Usage:**
+        - Automated scripts
+        - Default values
+        - Prevent script hanging
+    examples:
+      - command: |
+          read -t 3 -p "Quick! Enter name: " name
+          if [ $? -eq 0 ]; then
+              echo "Hello, $name"
+          else
+              echo "Too slow!"
+          fi
+        output: |
+          $ read -t 3 -p "Quick! Enter name: " name
+          Quick! Enter name: 
+          $ echo "Too slow!"
+          Too slow!
+        description:
+          ru: "Таймаут 3 секунды - если не успели, выводим 'Too slow!'"
+          en: "Timeout 3 seconds - if didn't make it, print 'Too slow!'"
+
+  - content:
+      ru: |
+        ## Чтение нескольких переменных
+        
+        `read` может читать несколько значений, разделенных пробелами:
+        
+        ```bash
+        read -p "Введите имя и возраст: " name age
+        echo "Имя: $name, Возраст: $age"
+        ```
+        
+        **Пример с тремя переменными:**
+        ```bash
+        read -p "Введите день месяц год: " day month year
+        echo "Дата: $day.$month.$year"
+        ```
+        
+        **Что происходит:**
+        - Ввод: `John 25`
+        - name = `John`
+        - age = `25`
+        
+        **Если переменных меньше, чем слов:**
+        - Ввод: `John 25 USA`
+        - name = `John`
+        - age = `25 USA` (все оставшееся)
+      en: |
+        ## Reading multiple variables
+        
+        `read` can read multiple values separated by spaces:
+        
+        ```bash
+        read -p "Enter name and age: " name age
+        echo "Name: $name, Age: $age"
+        ```
+        
+        **Example with three variables:**
+        ```bash
+        read -p "Enter day month year: " day month year
+        echo "Date: $day.$month.$year"
+        ```
+        
+        **What happens:**
+        - Input: `John 25`
+        - name = `John`
+        - age = `25`
+        
+        **If fewer variables than words:**
+        - Input: `John 25 USA`
+        - name = `John`
+        - age = `25 USA` (everything remaining)
+    examples:
+      - command: "read -p 'Enter first last: ' first last; echo \"Name: $first $last\""
+        output: |
+          $ read -p 'Enter first last: ' first last
+          Enter first last: Alice Smith
+          $ echo "Name: $first $last"
+          Name: Alice Smith
+        description:
+          ru: "Прочитали два слова в две переменные"
+          en: "Read two words into two variables"
+
+  - content:
+      ru: |
+        ## Флаг -a: чтение в массив
+        
+        Флаг `-a` сохраняет каждое слово в элемент массива:
+        
+        ```bash
+        read -p "Введите несколько чисел: " -a numbers
+        echo "Первое число: ${numbers[0]}"
+        echo "Второе число: ${numbers[1]}"
+        echo "Все числа: ${numbers[@]}"
+        echo "Количество: ${#numbers[@]}"
+        ```
+        
+        **Пример:**
+        - Ввод: `10 20 30 40 50`
+        - numbers[0] = 10
+        - numbers[1] = 20
+        - numbers[2] = 30
+        - и т.д.
+      en: |
+        ## Flag -a: read into array
+        
+        The `-a` flag saves each word into array element:
+        
+        ```bash
+        read -p "Enter several numbers: " -a numbers
+        echo "First number: ${numbers[0]}"
+        echo "Second number: ${numbers[1]}"
+        echo "All numbers: ${numbers[@]}"
+        echo "Count: ${#numbers[@]}"
+        ```
+        
+        **Example:**
+        - Input: `10 20 30 40 50`
+        - numbers[0] = 10
+        - numbers[1] = 20
+        - numbers[2] = 30
+        - etc.
+    examples:
+      - command: "read -p 'Enter colors: ' -a colors; echo \"First: ${colors[0]}, All: ${colors[@]}\""
+        output: |
+          $ read -p 'Enter colors: ' -a colors
+          Enter colors: red green blue yellow
+          $ echo "First: ${colors[0]}, All: ${colors[@]}"
+          First: red, All: red green blue yellow
+        description:
+          ru: "Прочитали несколько слов в массив"
+          en: "Read multiple words into array"
+
+  - content:
+      ru: |
+        ## IFS и разделители
+        
+        Переменная `IFS` (Internal Field Separator) определяет разделители для `read`.
+        По умолчанию это пробел, табуляция и перевод строки.
+        
+        **Чтение CSV:**
+        ```bash
+        IFS=',' read -p "Введите имя,возраст,город: " name age city
+        echo "Имя: $name"
+        echo "Возраст: $age"
+        echo "Город: $city"
+        ```
+        
+        **Чтение по двоеточию:**
+        ```bash
+        IFS=':' read -p "username:password: " user pass
+        echo "User: $user"
+        echo "Pass: $pass"
+        ```
+        
+        **Важно:** IFS влияет только на этот `read`, не меняя глобально.
+      en: |
+        ## IFS and separators
+        
+        The `IFS` (Internal Field Separator) variable defines separators for `read`.
+        By default it's space, tab and newline.
+        
+        **Reading CSV:**
+        ```bash
+        IFS=',' read -p "Enter name,age,city: " name age city
+        echo "Name: $name"
+        echo "Age: $age"
+        echo "City: $city"
+        ```
+        
+        **Reading by colon:**
+        ```bash
+        IFS=':' read -p "username:password: " user pass
+        echo "User: $user"
+        echo "Pass: $pass"
+        ```
+        
+        **Important:** IFS affects only this `read`, not globally.
+    examples:
+      - command: "IFS=',' read -p 'Enter a,b,c: ' a b c; echo \"a=$a b=$b c=$c\""
+        output: |
+          $ IFS=',' read -p 'Enter a,b,c: ' a b c
+          Enter a,b,c: 10,20,30
+          $ echo "a=$a b=$b c=$c"
+          a=10 b=20 c=30
+        description:
+          ru: "Использовали запятую как разделитель"
+          en: "Used comma as separator"
+
+  - content:
+      ru: |
+        ## Команда select - интерактивное меню
+        
+        `select` создает пронумерованное меню для выбора:
+        
+        ```bash
+        select option in "Вариант 1" "Вариант 2" "Выход"; do
+            case $option in
+                "Вариант 1")
+                    echo "Вы выбрали 1"
+                    ;;
+                "Вариант 2")
+                    echo "Вы выбрали 2"
+                    ;;
+                "Выход")
+                    echo "До свидания!"
+                    break
+                    ;;
+                *)
+                    echo "Неверный выбор"
+                    ;;
+            esac
+        done
+        ```
+        
+        **Как работает:**
+        1. Выводит пронумерованный список
+        2. Показывает приглашение PS3
+        3. Ждет ввода числа
+        4. Сохраняет выбранный текст в переменную
+      en: |
+        ## The select command - interactive menu
+        
+        `select` creates numbered menu for selection:
+        
+        ```bash
+        select option in "Option 1" "Option 2" "Exit"; do
+            case $option in
+                "Option 1")
+                    echo "You chose 1"
+                    ;;
+                "Option 2")
+                    echo "You chose 2"
+                    ;;
+                "Exit")
+                    echo "Goodbye!"
+                    break
+                    ;;
+                *)
+                    echo "Invalid choice"
+                    ;;
+            esac
+        done
+        ```
+        
+        **How it works:**
+        1. Prints numbered list
+        2. Shows PS3 prompt
+        3. Waits for number input
+        4. Saves selected text to variable
+    examples:
+      - command: |
+          PS3="Выберите действие: "
+          select action in "List" "Create" "Delete" "Quit"; do
+              case $action in
+                  "List") echo "Listing..."; break;;
+                  "Create") echo "Creating..."; break;;
+                  "Delete") echo "Deleting..."; break;;
+                  "Quit") echo "Bye!"; break;;
+              esac
+          done
+        output: |
+          $ select action in "List" "Create" "Delete" "Quit"
+          1) List
+          2) Create
+          3) Delete
+          4) Quit
+          Выберите действие: 2
+          Creating...
+        description:
+          ru: "Создали интерактивное меню с 4 опциями"
+          en: "Created interactive menu with 4 options"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте read с флагом -p для запроса имени пользователя (приглашение 'Enter name: '). Сохраните в переменную username и выведите 'Hello, USERNAME'"
+      en: "Use read with -p flag to ask for username (prompt 'Enter name: '). Save to variable username and print 'Hello, USERNAME'"
+    solution: "read -p 'Enter name: ' username; echo \"Hello, $username\""
+    hints:
+      - ru: "Формат: read -p 'prompt' variable"
+        en: "Format: read -p 'prompt' variable"
+      - ru: "После read используйте ; для следующей команды"
+        en: "After read use ; for next command"
+      - ru: "Выведите: echo \"Hello, $username\""
+        en: "Print: echo \"Hello, $username\""
+
+  - id: 2
+    description:
+      ru: "Используйте read с флагами -s и -p для безопасного ввода пароля (приглашение 'Password: '). После ввода выведите 'Password saved' на новой строке"
+      en: "Use read with -s and -p flags for secure password input (prompt 'Password: '). After input print 'Password saved' on new line"
+    solution: "read -sp 'Password: ' pass; echo; echo 'Password saved'"
+    hints:
+      - ru: "Комбинируйте флаги: -sp"
+        en: "Combine flags: -sp"
+      - ru: "После read добавьте echo для перевода строки"
+        en: "After read add echo for newline"
+      - ru: "Затем echo 'Password saved'"
+        en: "Then echo 'Password saved'"
+
+  - id: 3
+    description:
+      ru: "Используйте read с таймаутом 5 секунд (-t 5) и приглашением 'Quick answer: '. Сохраните в answer. Если успели - выведите answer, иначе 'Timeout!'"
+      en: "Use read with 5 second timeout (-t 5) and prompt 'Quick answer: '. Save to answer. If succeeded - print answer, otherwise 'Timeout!'"
+    solution: "if read -t 5 -p 'Quick answer: ' answer; then echo \"$answer\"; else echo 'Timeout!'; fi"
+    hints:
+      - ru: "Используйте if с read: if read -t 5 -p ...; then"
+        en: "Use if with read: if read -t 5 -p ...; then"
+      - ru: "В then выведите answer, в else 'Timeout!'"
+        en: "In then print answer, in else 'Timeout!'"
+      - ru: "Завершите через fi"
+        en: "End with fi"
+
+  - id: 4
+    description:
+      ru: "Прочитайте две переменные: first и last (приглашение 'Enter first last: '). Выведите 'Full name: FIRST LAST'"
+      en: "Read two variables: first and last (prompt 'Enter first last: '). Print 'Full name: FIRST LAST'"
+    solution: "read -p 'Enter first last: ' first last; echo \"Full name: $first $last\""
+    hints:
+      - ru: "read может принять несколько переменных через пробел"
+        en: "read can accept multiple variables separated by space"
+      - ru: "Формат: read -p '...' var1 var2"
+        en: "Format: read -p '...' var1 var2"
+      - ru: "Выведите обе переменные в одной строке"
+        en: "Print both variables in one line"
+
+  - id: 5
+    description:
+      ru: "Прочитайте несколько слов в массив items (флаг -a, приглашение 'Enter items: '). Выведите первый элемент через ${items[0]}"
+      en: "Read multiple words into array items (flag -a, prompt 'Enter items: '). Print first element via ${items[0]}"
+    solution: "read -p 'Enter items: ' -a items; echo ${items[0]}"
+    hints:
+      - ru: "Используйте флаг -a для чтения в массив"
+        en: "Use flag -a to read into array"
+      - ru: "Формат: read -p '...' -a arrayname"
+        en: "Format: read -p '...' -a arrayname"
+      - ru: "Первый элемент: ${items[0]}"
+        en: "First element: ${items[0]}"
+
+  - id: 6
+    description:
+      ru: "Прочитайте три значения, разделенные запятой, используя IFS=','. Приглашение 'a,b,c: '. Переменные: a, b, c. Выведите 'Sum: СУММА'"
+      en: "Read three values separated by comma using IFS=','. Prompt 'a,b,c: '. Variables: a, b, c. Print 'Sum: SUM'"
+    solution: "IFS=',' read -p 'a,b,c: ' a b c; echo \"Sum: $((a + b + c))\""
+    hints:
+      - ru: "Установите IFS перед read: IFS=',' read ..."
+        en: "Set IFS before read: IFS=',' read ..."
+      - ru: "Прочитайте три переменные: a b c"
+        en: "Read three variables: a b c"
+      - ru: "Вычислите сумму: $((a + b + c))"
+        en: "Calculate sum: $((a + b + c))"

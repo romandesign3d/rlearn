@@ -1,0 +1,518 @@
+id: 8
+order: 8
+title:
+  ru: "grep: регулярные выражения и продвинутые возможности"
+  en: "grep: regular expressions and advanced features"
+
+description:
+  ru: "Осваиваем regex и расширенные возможности grep"
+  en: "Mastering regex and extended grep features"
+
+theory:
+  - content:
+      ru: |
+        # Регулярные выражения в grep
+        
+        `grep` поддерживает регулярные выражения (regex) для сложных паттернов поиска.
+        
+        **Основные метасимволы:**
+        - `.` — любой символ
+        - `^` — начало строки
+        - `$` — конец строки
+        - `*` — 0 или более предыдущего символа
+        - `[abc]` — любой из символов a, b, c
+        - `[0-9]` — любая цифра
+        - `[a-z]` — любая строчная буква
+        - `\` — экранирование специальных символов
+      en: |
+        # Regular expressions in grep
+        
+        `grep` supports regular expressions (regex) for complex search patterns.
+        
+        **Basic metacharacters:**
+        - `.` — any character
+        - `^` — start of line
+        - `$` — end of line
+        - `*` — 0 or more of previous character
+        - `[abc]` — any of characters a, b, c
+        - `[0-9]` — any digit
+        - `[a-z]` — any lowercase letter
+        - `\` — escape special characters
+    examples:
+      - command: "grep '^#' script.sh"
+        output: |
+          $ grep '^#' script.sh
+          #!/bin/bash
+          # Configuration
+          # Author: user
+        description:
+          ru: "Нашли строки, начинающиеся с #"
+          en: "Found lines starting with #"
+
+  - content:
+      ru: |
+        ## Поиск по началу и концу строки
+        
+        **Начало строки (`^`):**
+        ```bash
+        grep '^error' log.txt    # строки, начинающиеся с 'error'
+        grep '^[A-Z]' file.txt   # строки, начинающиеся с заглавной буквы
+        ```
+        
+        **Конец строки (`$`):**
+        ```bash
+        grep 'error$' log.txt    # строки, заканчивающиеся на 'error'
+        grep '[0-9]$' file.txt   # строки, заканчивающиеся цифрой
+        ```
+        
+        **Пустые строки:**
+        ```bash
+        grep '^$' file.txt       # только пустые строки
+        ```
+      en: |
+        ## Search by line start and end
+        
+        **Start of line (`^`):**
+        ```bash
+        grep '^error' log.txt    # lines starting with 'error'
+        grep '^[A-Z]' file.txt   # lines starting with capital letter
+        ```
+        
+        **End of line (`$`):**
+        ```bash
+        grep 'error$' log.txt    # lines ending with 'error'
+        grep '[0-9]$' file.txt   # lines ending with digit
+        ```
+        
+        **Empty lines:**
+        ```bash
+        grep '^$' file.txt       # only empty lines
+        ```
+
+  - content:
+      ru: |
+        ## Символьные классы
+        
+        Квадратные скобки `[ ]` определяют набор символов:
+        
+        ```bash
+        grep '[aeiou]' file.txt     # любая гласная
+        grep '[0-9]' file.txt       # любая цифра
+        grep '[A-Z]' file.txt       # любая заглавная буква
+        grep '[a-zA-Z]' file.txt    # любая буква
+        grep '[^0-9]' file.txt      # НЕ цифра (^ внутри [] означает отрицание)
+        ```
+        
+        **Диапазоны:**
+        ```bash
+        grep '[0-5]' file.txt       # цифры от 0 до 5
+        grep '[a-m]' file.txt       # буквы от a до m
+        ```
+      en: |
+        ## Character classes
+        
+        Square brackets `[ ]` define a set of characters:
+        
+        ```bash
+        grep '[aeiou]' file.txt     # any vowel
+        grep '[0-9]' file.txt       # any digit
+        grep '[A-Z]' file.txt       # any capital letter
+        grep '[a-zA-Z]' file.txt    # any letter
+        grep '[^0-9]' file.txt      # NOT a digit (^ inside [] means negation)
+        ```
+        
+        **Ranges:**
+        ```bash
+        grep '[0-5]' file.txt       # digits from 0 to 5
+        grep '[a-m]' file.txt       # letters from a to m
+        ```
+
+  - content:
+      ru: |
+        ## Точка и звездочка
+        
+        **Точка (`.`) — любой символ:**
+        ```bash
+        grep 'e.r' file.txt         # ear, err, e3r и т.д.
+        grep '...' file.txt         # любые 3 символа подряд
+        ```
+        
+        **Звездочка (`*`) — 0 или более:**
+        ```bash
+        grep 'ab*c' file.txt        # ac, abc, abbc, abbbc и т.д.
+        grep 'a.*z' file.txt        # a, потом что угодно, потом z
+        ```
+        
+        **Комбинация `.*` — что угодно:**
+        ```bash
+        grep 'start.*end' file.txt  # строки с 'start' и 'end'
+        ```
+      en: |
+        ## Dot and asterisk
+        
+        **Dot (`.`) — any character:**
+        ```bash
+        grep 'e.r' file.txt         # ear, err, e3r etc.
+        grep '...' file.txt         # any 3 characters in a row
+        ```
+        
+        **Asterisk (`*`) — 0 or more:**
+        ```bash
+        grep 'ab*c' file.txt        # ac, abc, abbc, abbbc etc.
+        grep 'a.*z' file.txt        # a, then anything, then z
+        ```
+        
+        **Combination `.*` — anything:**
+        ```bash
+        grep 'start.*end' file.txt  # lines with 'start' and 'end'
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -E (--extended-regexp)
+        
+        Флаг `-E` включает расширенные регулярные выражения (egrep).
+        
+        **Дополнительные возможности:**
+        - `+` — 1 или более (вместо `*` для 0 или более)
+        - `?` — 0 или 1 раз
+        - `|` — ИЛИ (альтернатива)
+        - `()` — группировка
+        - `{}` — точное количество повторений
+        
+        **Без `-E` эти символы нужно экранировать `\+`, `\?`, `\|` и т.д.**
+        
+        ```bash
+        grep -E 'error|warning' log.txt         # error ИЛИ warning
+        grep -E '[0-9]+' file.txt               # одна или более цифр
+        grep -E 'colou?r' file.txt              # color или colour
+        grep -E '(test){2}' file.txt            # testtest
+        grep -E '[0-9]{3}' file.txt             # ровно 3 цифры
+        grep -E '[0-9]{2,4}' file.txt           # от 2 до 4 цифр
+        ```
+      en: |
+        ## The -E (--extended-regexp) flag
+        
+        The `-E` flag enables extended regular expressions (egrep).
+        
+        **Additional capabilities:**
+        - `+` — 1 or more (instead of `*` for 0 or more)
+        - `?` — 0 or 1 time
+        - `|` — OR (alternative)
+        - `()` — grouping
+        - `{}` — exact number of repetitions
+        
+        **Without `-E` these symbols need escaping `\+`, `\?`, `\|` etc.**
+        
+        ```bash
+        grep -E 'error|warning' log.txt         # error OR warning
+        grep -E '[0-9]+' file.txt               # one or more digits
+        grep -E 'colou?r' file.txt              # color or colour
+        grep -E '(test){2}' file.txt            # testtest
+        grep -E '[0-9]{3}' file.txt             # exactly 3 digits
+        grep -E '[0-9]{2,4}' file.txt           # from 2 to 4 digits
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -o (--only-matching)
+        
+        Флаг `-o` показывает только совпавшую часть, а не всю строку.
+        
+        **Использование:**
+        ```bash
+        grep -o '[0-9]\+' file.txt              # только числа
+        grep -oE '[a-z]+@[a-z]+\.[a-z]+' file   # только email-адреса
+        ```
+        
+        Очень полезно для извлечения данных!
+      en: |
+        ## The -o (--only-matching) flag
+        
+        The `-o` flag shows only matched part, not entire line.
+        
+        **Usage:**
+        ```bash
+        grep -o '[0-9]\+' file.txt              # only numbers
+        grep -oE '[a-z]+@[a-z]+\.[a-z]+' file   # only email addresses
+        ```
+        
+        Very useful for data extraction!
+    examples:
+      - command: "grep -oE '[0-9]+' data.txt"
+        output: |
+          $ grep -oE '[0-9]+' data.txt
+          123
+          456
+          789
+        description:
+          ru: "Извлекли только числа из файла"
+          en: "Extracted only numbers from file"
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Поиск IP адресов:**
+        ```bash
+        grep -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' access.log
+        ```
+        
+        **Поиск email адресов:**
+        ```bash
+        grep -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}' file.txt
+        ```
+        
+        **Поиск строк с 3+ цифрами подряд:**
+        ```bash
+        grep -E '[0-9]{3,}' file.txt
+        ```
+        
+        **Исключение комментариев и пустых строк:**
+        ```bash
+        grep -vE '^(#|$)' config.txt
+        ```
+        
+        **Поиск URL:**
+        ```bash
+        grep -oE 'https?://[^ ]+' file.txt
+        ```
+        
+        **Поиск TODO/FIXME/XXX:**
+        ```bash
+        grep -E 'TODO|FIXME|XXX' *.py
+        ```
+      en: |
+        ## Practical examples
+        
+        **Search for IP addresses:**
+        ```bash
+        grep -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' access.log
+        ```
+        
+        **Search for email addresses:**
+        ```bash
+        grep -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}' file.txt
+        ```
+        
+        **Search for lines with 3+ consecutive digits:**
+        ```bash
+        grep -E '[0-9]{3,}' file.txt
+        ```
+        
+        **Exclude comments and empty lines:**
+        ```bash
+        grep -vE '^(#|$)' config.txt
+        ```
+        
+        **Search for URLs:**
+        ```bash
+        grep -oE 'https?://[^ ]+' file.txt
+        ```
+        
+        **Search for TODO/FIXME/XXX:**
+        ```bash
+        grep -E 'TODO|FIXME|XXX' *.py
+        ```
+
+  - content:
+      ru: |
+        ## Экранирование специальных символов
+        
+        Чтобы искать сами специальные символы, их нужно экранировать:
+        
+        ```bash
+        grep '\.' file.txt          # точка как символ
+        grep '\$' file.txt          # знак доллара
+        grep '\*' file.txt          # звездочка
+        grep '\[' file.txt          # квадратная скобка
+        grep '\\' file.txt          # обратный слеш
+        ```
+        
+        **Или использовать `-F` (fixed string):**
+        ```bash
+        grep -F '$100' file.txt     # искать буквально '$100'
+        ```
+      en: |
+        ## Escaping special characters
+        
+        To search for special characters literally, escape them:
+        
+        ```bash
+        grep '\.' file.txt          # dot as character
+        grep '\$' file.txt          # dollar sign
+        grep '\*' file.txt          # asterisk
+        grep '\[' file.txt          # square bracket
+        grep '\\' file.txt          # backslash
+        ```
+        
+        **Or use `-F` (fixed string):**
+        ```bash
+        grep -F '$100' file.txt     # search literally for '$100'
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите строки, начинающиеся с символа '#' в script.sh"
+      en: "Find lines starting with '#' character in script.sh"
+    solution:
+      - "grep '^#' script.sh"
+      - "grep \"^#\" script.sh"
+    mock_output: |
+      $ grep '^#' script.sh
+      #!/bin/bash
+      # This is a comment
+      # Author: user
+    hints:
+      - ru: "Используйте ^ для обозначения начала строки"
+        en: "Use ^ to denote start of line"
+
+  - id: 2
+    description:
+      ru: "Найдите пустые строки в file.txt"
+      en: "Find empty lines in file.txt"
+    solution:
+      - "grep '^$' file.txt"
+      - "grep \"^$\" file.txt"
+    mock_output: |
+      $ grep '^$' file.txt
+      
+      
+      
+    hints:
+      - ru: "Пустая строка начинается и сразу заканчивается: ^$"
+        en: "Empty line starts and immediately ends: ^$"
+
+  - id: 3
+    description:
+      ru: "Найдите строки, содержащие хотя бы одну цифру в data.txt"
+      en: "Find lines containing at least one digit in data.txt"
+    solution:
+      - "grep '[0-9]' data.txt"
+      - "grep \"[0-9]\" data.txt"
+    mock_output: |
+      $ grep '[0-9]' data.txt
+      User ID: 12345
+      Port: 8080
+      Version 2.1
+    hints:
+      - ru: "Используйте [0-9] для поиска любой цифры"
+        en: "Use [0-9] to search for any digit"
+
+  - id: 4
+    description:
+      ru: "Найдите строки, начинающиеся с заглавной буквы в text.txt"
+      en: "Find lines starting with capital letter in text.txt"
+    solution:
+      - "grep '^[A-Z]' text.txt"
+      - "grep \"^[A-Z]\" text.txt"
+    mock_output: |
+      $ grep '^[A-Z]' text.txt
+      Hello world
+      This is a test
+      Another line
+    hints:
+      - ru: "Комбинируйте ^ (начало строки) с [A-Z] (заглавная буква)"
+        en: "Combine ^ (start of line) with [A-Z] (capital letter)"
+
+  - id: 5
+    description:
+      ru: "Найдите строки, содержащие 'error' ИЛИ 'warning' в log.txt"
+      en: "Find lines containing 'error' OR 'warning' in log.txt"
+    solution:
+      - "grep -E 'error|warning' log.txt"
+      - "grep -E \"error|warning\" log.txt"
+    mock_output: |
+      $ grep -E 'error|warning' log.txt
+      [10:30] ERROR: Connection failed
+      [10:45] WARNING: Low memory
+      [11:00] ERROR: Timeout
+    hints:
+      - ru: "Используйте -E и символ | для ИЛИ"
+        en: "Use -E and | symbol for OR"
+
+  - id: 6
+    description:
+      ru: "Найдите строки с ровно 3 цифрами подряд в file.txt"
+      en: "Find lines with exactly 3 consecutive digits in file.txt"
+    solution:
+      - "grep -E '[0-9]{3}' file.txt"
+      - "grep -E \"[0-9]{3}\" file.txt"
+      - "grep -E '[0-9]{3,}' file.txt"
+      - "grep -E \"[0-9]{3,}\" file.txt"
+    mock_output: |
+      $ grep -E '[0-9]{3}' file.txt
+      Code: 123
+      Port 8080
+      ID: 456789
+    hints:
+      - ru: "Используйте -E с {3} для точного количества или {3,} для «3 и более»"
+        en: "Use -E with {3} for exact count or {3,} for 3 or more"
+
+  - id: 7
+    description:
+      ru: "Извлеките только числа из file.txt (покажите только совпадения)"
+      en: "Extract only numbers from file.txt (show only matches)"
+    solution:
+      - "grep -oE '[0-9]+' file.txt"
+      - "grep -oE \"[0-9]+\" file.txt"
+    mock_output: |
+      $ grep -oE '[0-9]+' file.txt
+      123
+      456
+      8080
+      999
+    hints:
+      - ru: "Комбинируйте -o (только совпадения) с -E и [0-9]+"
+        en: "Combine -o (only matches) with -E and [0-9]+"
+
+  - id: 8
+    description:
+      ru: "Найдите строки, заканчивающиеся точкой в text.txt"
+      en: "Find lines ending with period in text.txt"
+    solution:
+      - >-
+        grep '\.$' text.txt
+    mock_output: |
+      $ grep '\.$' text.txt
+      This is a sentence.
+      End of paragraph.
+      Final line.
+    hints:
+      - ru: 'Используйте $ для конца строки и экранируйте точку \.'
+        en: 'Use $ for end of line and escape period \.'
+
+  - id: 9
+    description:
+      ru: "Исключите пустые строки и комментарии (начинающиеся с #) из config.txt"
+      en: "Exclude empty lines and comments (starting with #) from config.txt"
+    solution:
+      - "grep -vE '^(#|$)' config.txt"
+      - "grep -vE \"^(#|$)\" config.txt"
+    mock_output: |
+      $ grep -vE '^(#|$)' config.txt
+      server=localhost
+      port=8080
+      debug=false
+    hints:
+      - ru: "Используйте -v для инверсии и -E с (паттерн1|паттерн2)"
+        en: "Use -v for inversion and -E with (pattern1|pattern2)"
+
+  - id: 10
+    description:
+      ru: "Найдите строки с IP адресами (формат: N.N.N.N) в access.log"
+      en: "Find lines with IP addresses (format: N.N.N.N) in access.log"
+    solution:
+      - >-
+        grep -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' access.log
+    mock_output: |
+      $ grep -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' access.log
+      192.168.1.1 - GET /index.html
+      10.0.0.5 - POST /api/data
+      172.16.0.100 - GET /images/logo.png
+    hints:
+      - ru: "Используйте -E с паттерном [0-9]{1,3} для каждой части IP"
+        en: "Use -E with pattern [0-9]{1,3} for each IP part"
+      - ru: 'Точку нужно экранировать: \.'
+        en: 'Escape the dot: \.'

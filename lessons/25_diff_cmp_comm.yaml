@@ -1,5 +1,5 @@
-id: 18
-order: 18
+id: 25
+order: 25
 title:
   ru: "Команды diff, cmp, comm - сравнение файлов"
   en: "diff, cmp, comm commands - file comparison"

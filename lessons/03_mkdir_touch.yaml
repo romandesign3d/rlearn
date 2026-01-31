@@ -305,7 +305,10 @@ tasks:
     description:
       ru: "Создайте три файла: file1.txt, file2.txt, file3.txt одной командой"
       en: "Create three files: file1.txt, file2.txt, file3.txt with one command"
-    solution: "touch file1.txt file2.txt file3.txt"
+    solution:
+      - "touch file1.txt file2.txt file3.txt"
+      - "touch file{1..3}.txt"
+      - "touch {file1.txt,file2.txt,file3.txt}"
     mock_output: |
       $ touch file1.txt file2.txt file3.txt
       $ ls
@@ -313,5 +316,7 @@ tasks:
     hints:
       - ru: "Перечислите все файлы через пробел после команды touch"
         en: "List all files separated by space after touch command"
+      - ru: "Можно использовать brace expansion: file{1..3}.txt"
+        en: "You can use brace expansion: file{1..3}.txt"
       - ru: "Синтаксис: touch file1 file2 file3"
         en: "Syntax: touch file1 file2 file3"

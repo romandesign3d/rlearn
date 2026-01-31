@@ -1,0 +1,151 @@
+id: 29
+order: 29
+title:
+  ru: "Аргументы скрипта - передача параметров"
+  en: "Script arguments - passing parameters"
+
+description:
+  ru: "Учимся принимать и обрабатывать входные данные в скриптах"
+  en: "Learning to accept and process input data in scripts"
+
+theory:
+  - content:
+      ru: |
+        # Аргументы командной строки
+        
+        Скрипты могут принимать параметры при запуске: `./script.sh arg1 arg2`
+        
+        **Доступ к аргументам:**
+        - `$1`, `$2`, `$3`... - позиционные аргументы
+        - `$0` - имя запущенного скрипта
+        - `$#` - количество переданных аргументов
+        - `$@` - все аргументы (как список)
+        - `$*` - все аргументы (как одна строка)
+        
+        **Пример:**
+        ```bash
+        echo "Script: $0"
+        echo "First param: $1"
+        echo "Total params: $#"
+        ```
+      en: |
+        # Command line arguments
+        
+        Scripts can accept parameters when running: `./script.sh arg1 arg2`
+        
+        **Accessing arguments:**
+        - `$1`, `$2`, `$3`... - positional arguments
+        - `$0` - name of running script
+        - `$#` - number of passed arguments
+        - `$@` - all arguments (as list)
+        - `$*` - all arguments (as one string)
+        
+        **Example:**
+        ```bash
+        echo "Script: $0"
+        echo "First param: $1"
+        echo "Total params: $#"
+        ```
+    examples:
+      - command: "./script.sh apple banana"
+        output: |
+          Script: ./script.sh
+          First param: apple
+          Total params: 2
+        description:
+          ru: "Запустили скрипт с двумя аргументами"
+          en: "Ran script with two arguments"
+
+  - content:
+      ru: |
+        # Проверка наличия аргументов
+        
+        Часто нужно проверить, передал ли пользователь аргументы.
+        
+        **Команда test `[ ]`:**
+        - `-z "$1"` - строка пустая (аргумент не передан)
+        - `-n "$1"` - строка не пустая (аргумент передан)
+        
+        **Выход с ошибкой (exit):**
+        Команда `exit` завершает скрипт.
+        - `exit 0` - успех
+        - `exit 1` (или >0) - ошибка
+        
+        ```bash
+        if [ -z "$1" ]; then
+          echo "Error: No argument provided!"
+          exit 1
+        fi
+        ```
+      en: |
+        # Checking arguments
+        
+        Often need to check if user provided arguments.
+        
+        **Test command `[ ]`:**
+        - `-z "$1"` - string empty (argument not missing)
+        - `-n "$1"` - string not empty (argument provided)
+        
+        **Exit with error (exit):**
+        The `exit` command terminates the script.
+        - `exit 0` - success
+        - `exit 1` (or >0) - error
+        
+        ```bash
+        if [ -z "$1" ]; then
+          echo "Error: No argument provided!"
+          exit 1
+        fi
+        ```
+    examples:
+      - command: "[ -z '' ] && echo Empty"
+        output: |
+          Empty
+        description:
+          ru: "Проверка на пустоту сработала"
+          en: "Empty check passed"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите первый аргумент переданный скрипту"
+      en: "Print the first argument passed to script"
+    solution: "echo $1"
+    mock_output: |
+      some_argument
+    hints:
+      - ru: "Используйте переменную $1"
+        en: "Use variable $1"
+
+  - id: 2
+    description:
+      ru: "Выведите количество переданных аргументов"
+      en: "Print number of passed arguments"
+    solution: "echo $#"
+    mock_output: |
+      3
+    hints:
+      - ru: "Используйте переменную $#"
+        en: "Use variable $#"
+
+  - id: 3
+    description:
+      ru: "Выведите все аргументы одной строкой"
+      en: "Print all arguments as a single string"
+    solution: "echo $*"
+    mock_output: |
+      arg1 arg2 arg3
+    hints:
+      - ru: "Используйте $* или $@"
+        en: "Use $* or $@"
+
+  - id: 4
+    description:
+      ru: "Проверьте, что первый аргумент пустой, и если да - выведите 'Empty'"
+      en: "Check if first argument is empty, and if so - print 'Empty'"
+    solution: "[ -z \"$1\" ] && echo 'Empty'"
+    mock_output: |
+      Empty
+    hints:
+      - ru: "Используйте [ -z \"$1\" ]"
+        en: "Use [ -z \"$1\" ]"

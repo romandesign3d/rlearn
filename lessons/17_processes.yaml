@@ -1,0 +1,172 @@
+id: 17
+order: 17
+title:
+  ru: "Процессы - управление программами"
+  en: "Processes - program management"
+
+description:
+  ru: "Изучаем управление запущенными программами: ps, kill, top"
+  en: "Learning to manage running programs: ps, kill, top"
+
+theory:
+  - content:
+      ru: |
+        # Что такое процесс?
+        
+        **Процесс** - это запущенная программа. У каждого процесса есть уникальный идентификатор **PID** (Process ID).
+        
+        **Основные команды:**
+        - `ps` - показать текущие процессы
+        - `top` / `htop` - диспетчер задач в реальном времени
+        - `kill` - отправить сигнал процессу (например, завершить)
+        
+        **Пример ps:**
+        ```bash
+        ps aux          # показать все процессы всех пользователей
+        ps -ef          # альтернативный формат вывода
+        ```
+      en: |
+        # What is a process?
+        
+        A **process** is a running program. Each process has a unique identifier **PID** (Process ID).
+        
+        **Main commands:**
+        - `ps` - show current processes
+        - `top` / `htop` - real-time task manager
+        - `kill` - send signal to process (e.g. terminate)
+        
+        **ps example:**
+        ```bash
+        ps aux          # show all processes of all users
+        ps -ef          # alternative output format
+        ```
+    examples:
+      - command: "ps"
+        output: |
+          PID TTY           TIME CMD
+          123 ttys000    0:00.05 -zsh
+          456 ttys000    0:00.01 ps
+        description:
+          ru: "Показали процессы в текущей сессии"
+          en: "Showed processes in current session"
+
+  - content:
+      ru: |
+        # Завершение процессов (kill)
+        
+        Команда `kill` отправляет сигналы процессам. По умолчанию - сигнал завершения.
+        
+        **Использование:**
+        ```bash
+        kill 1234             # завершить процесс с PID 1234
+        kill -9 1234          # принудительно убить (SIGKILL)
+        killall chrome        # завершить все процессы с именем chrome
+        ```
+        
+        **Важные сигналы:**
+        - `15` (SIGTERM) - вежливая просьба завершиться (по умолчанию)
+        - `9` (SIGKILL) - немедленное убийство (без сохранения данных)
+      en: |
+        # Terminating processes (kill)
+        
+        The `kill` command sends signals to processes. Default is termination signal.
+        
+        **Usage:**
+        ```bash
+        kill 1234             # terminate process with PID 1234
+        kill -9 1234          # force kill (SIGKILL)
+        killall chrome        # terminate all processes named chrome
+        ```
+        
+        **Important signals:**
+        - `15` (SIGTERM) - polite termination request (default)
+        - `9` (SIGKILL) - immediate kill (no data saving)
+    examples:
+      - command: "kill 1234"
+        output: |
+          (процесс с PID 1234 завершается)
+        description:
+          ru: "Завершили процесс по PID"
+          en: "Terminated process by PID"
+
+  - content:
+      ru: |
+        # Фоновый режим (jobs, bg, fg)
+        
+        **Запуск в фоне:** добавьте `&` в конце команды.
+        ```bash
+        sleep 100 &
+        ```
+        
+        **Управление:**
+        - `jobs` - список фоновых задач
+        - `fg %1` - вернуть задачу 1 на передний план (foreground)
+        - `bg %1` - продолжить выполнение задачи 1 в фоне (background)
+        - `Ctrl+Z` - приостановить текущую программу (stopped)
+      en: |
+        # Background mode (jobs, bg, fg)
+        
+        **Running in background:** add `&` at end of command.
+        ```bash
+        sleep 100 &
+        ```
+        
+        **Management:**
+        - `jobs` - list background jobs
+        - `fg %1` - bring job 1 to foreground
+        - `bg %1` - continue job 1 in background
+        - `Ctrl+Z` - suspend current program (stopped)
+    examples:
+      - command: "sleep 10 &"
+        output: |
+          [1] 12345
+        description:
+          ru: "Запустили sleep в фоне, получили Job ID [1] и PID 12345"
+          en: "Started sleep in background, got Job ID [1] and PID 12345"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите список всех запущенных процессов"
+      en: "List all running processes"
+    solution: "ps aux"
+    mock_output: |
+      USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+      root         1  0.0  0.1 168532 12564 ?        Ss   Jan01   0:05 /sbin/init
+      user      1001  0.0  0.2  45678  4567 pts/0    Ss   10:00   0:00 -bash
+    hints:
+      - ru: "Используйте ps с флагами aux"
+        en: "Use ps with aux flags"
+
+  - id: 2
+    description:
+      ru: "Завершите процесс с PID 12345"
+      en: "Terminate process with PID 12345"
+    solution: "kill 12345"
+    mock_output: |
+      (процесс завершен)
+    hints:
+      - ru: "Используйте команду kill и PID"
+        en: "Use kill command and PID"
+
+  - id: 3
+    description:
+      ru: "Запустите команду sleep 60 в фоновом режиме"
+      en: "Run command sleep 60 in background"
+    solution: "sleep 60 &"
+    mock_output: |
+      [1] 12345
+    hints:
+      - ru: "Добавьте & в конце команды"
+        en: "Add & at the end of command"
+
+  - id: 4
+    description:
+      ru: "Принудительно убейте процесс 9999 (SIGKILL)"
+      en: "Force kill process 9999 (SIGKILL)"
+    solution: "kill -9 9999"
+    mock_output: |
+      (процесс убит)
+    hints:
+      - ru: "Используйте флаг -9"
+        en: "Use -9 flag"

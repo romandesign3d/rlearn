@@ -1,0 +1,662 @@
+id: 46
+order: 46
+title:
+  ru: "getopts - парсинг опций командной строки"
+  en: "getopts - parsing command line options"
+
+description:
+  ru: "Изучаем встроенную команду getopts для профессиональной обработки флагов и опций"
+  en: "Learning built-in getopts command for professional flag and option handling"
+
+theory:
+  - content:
+      ru: |
+        # Команда getopts
+        
+        `getopts` - встроенная команда для парсинга опций командной строки в скриптах.
+        
+        **Зачем нужен getopts:**
+        - Стандартный способ обработки флагов (-v, -h, -f file)
+        - Автоматическая валидация опций
+        - Поддержка опций с аргументами
+        - Профессиональный вид скриптов
+        
+        **Базовый синтаксис:**
+        ```bash
+        while getopts "ab:c" opt; do
+            case $opt in
+                a) echo "Option -a" ;;
+                b) echo "Option -b with arg: $OPTARG" ;;
+                c) echo "Option -c" ;;
+            esac
+        done
+        ```
+        
+        **Строка опций:**
+        - `a` - опция без аргумента
+        - `b:` - опция с обязательным аргументом
+        - `abc:` - три опции: a, b без аргументов, c с аргументом
+      en: |
+        # The getopts command
+        
+        `getopts` is built-in command for parsing command line options in scripts.
+        
+        **Why getopts is needed:**
+        - Standard way to handle flags (-v, -h, -f file)
+        - Automatic option validation
+        - Support for options with arguments
+        - Professional-looking scripts
+        
+        **Basic syntax:**
+        ```bash
+        while getopts "ab:c" opt; do
+            case $opt in
+                a) echo "Option -a" ;;
+                b) echo "Option -b with arg: $OPTARG" ;;
+                c) echo "Option -c" ;;
+            esac
+        done
+        ```
+        
+        **Option string:**
+        - `a` - option without argument
+        - `b:` - option with required argument
+        - `abc:` - three options: a, b without args, c with arg
+    examples:
+      - command: |
+          while getopts "vh" opt; do
+              case $opt in
+                  v) echo "Verbose mode" ;;
+                  h) echo "Help requested" ;;
+              esac
+          done
+        output: |
+          $ script.sh -v
+          Verbose mode
+          $ script.sh -h
+          Help requested
+        description:
+          ru: "Простой парсинг двух флагов: -v и -h"
+          en: "Simple parsing of two flags: -v and -h"
+
+  - content:
+      ru: |
+        ## Опции без аргументов
+        
+        **Простые флаги:**
+        ```bash
+        #!/bin/bash
+        
+        verbose=false
+        debug=false
+        
+        while getopts "vd" opt; do
+            case $opt in
+                v) verbose=true ;;
+                d) debug=true ;;
+                *) echo "Unknown option: -$OPTARG" ;;
+            esac
+        done
+        
+        $verbose && echo "Verbose mode enabled"
+        $debug && echo "Debug mode enabled"
+        ```
+        
+        **Вызов:**
+        ```bash
+        ./script.sh -v       # только verbose
+        ./script.sh -d       # только debug
+        ./script.sh -vd      # оба режима
+        ./script.sh -v -d    # то же самое
+        ```
+        
+        Опции можно комбинировать: `-vd` = `-v -d`
+      en: |
+        ## Options without arguments
+        
+        **Simple flags:**
+        ```bash
+        #!/bin/bash
+        
+        verbose=false
+        debug=false
+        
+        while getopts "vd" opt; do
+            case $opt in
+                v) verbose=true ;;
+                d) debug=true ;;
+                *) echo "Unknown option: -$OPTARG" ;;
+            esac
+        done
+        
+        $verbose && echo "Verbose mode enabled"
+        $debug && echo "Debug mode enabled"
+        ```
+        
+        **Usage:**
+        ```bash
+        ./script.sh -v       # verbose only
+        ./script.sh -d       # debug only
+        ./script.sh -vd      # both modes
+        ./script.sh -v -d    # same thing
+        ```
+        
+        Options can be combined: `-vd` = `-v -d`
+    examples:
+      - command: |
+          while getopts "abc" opt; do
+              case $opt in
+                  a) echo "Flag A" ;;
+                  b) echo "Flag B" ;;
+                  c) echo "Flag C" ;;
+              esac
+          done
+        output: |
+          $ script.sh -a -c
+          Flag A
+          Flag C
+          $ script.sh -abc
+          Flag A
+          Flag B
+          Flag C
+        description:
+          ru: "Обработали несколько флагов"
+          en: "Processed multiple flags"
+
+  - content:
+      ru: |
+        ## Опции с аргументами
+        
+        **Двоеточие после буквы** означает, что опция требует аргумент:
+        
+        ```bash
+        #!/bin/bash
+        
+        output_file=""
+        format="json"
+        
+        while getopts "o:f:" opt; do
+            case $opt in
+                o) output_file=$OPTARG ;;
+                f) format=$OPTARG ;;
+                *) echo "Error" ;;
+            esac
+        done
+        
+        echo "Output: $output_file"
+        echo "Format: $format"
+        ```
+        
+        **Вызов:**
+        ```bash
+        ./script.sh -o result.txt -f xml
+        # Output: result.txt
+        # Format: xml
+        ```
+        
+        **$OPTARG** - содержит значение аргумента текущей опции.
+      en: |
+        ## Options with arguments
+        
+        **Colon after letter** means option requires argument:
+        
+        ```bash
+        #!/bin/bash
+        
+        output_file=""
+        format="json"
+        
+        while getopts "o:f:" opt; do
+            case $opt in
+                o) output_file=$OPTARG ;;
+                f) format=$OPTARG ;;
+                *) echo "Error" ;;
+            esac
+        done
+        
+        echo "Output: $output_file"
+        echo "Format: $format"
+        ```
+        
+        **Usage:**
+        ```bash
+        ./script.sh -o result.txt -f xml
+        # Output: result.txt
+        # Format: xml
+        ```
+        
+        **$OPTARG** - contains argument value of current option.
+    examples:
+      - command: |
+          while getopts "u:p:" opt; do
+              case $opt in
+                  u) echo "Username: $OPTARG" ;;
+                  p) echo "Password: $OPTARG" ;;
+              esac
+          done
+        output: |
+          $ script.sh -u admin -p secret123
+          Username: admin
+          Password: secret123
+        description:
+          ru: "Обработали опции с аргументами"
+          en: "Processed options with arguments"
+
+  - content:
+      ru: |
+        ## Комбинирование опций
+        
+        Можно миксовать опции с аргументами и без:
+        
+        ```bash
+        #!/bin/bash
+        
+        verbose=false
+        output=""
+        count=10
+        
+        while getopts "vo:n:" opt; do
+            case $opt in
+                v) verbose=true ;;
+                o) output=$OPTARG ;;
+                n) count=$OPTARG ;;
+                \?) echo "Invalid option: -$OPTARG" >&2; exit 1 ;;
+                :) echo "Option -$OPTARG requires argument" >&2; exit 1 ;;
+            esac
+        done
+        
+        $verbose && echo "Verbose: ON"
+        echo "Output: $output"
+        echo "Count: $count"
+        ```
+        
+        **Вызов:**
+        ```bash
+        ./script.sh -v -o file.txt -n 20
+        # Verbose: ON
+        # Output: file.txt
+        # Count: 20
+        ```
+      en: |
+        ## Combining options
+        
+        Can mix options with and without arguments:
+        
+        ```bash
+        #!/bin/bash
+        
+        verbose=false
+        output=""
+        count=10
+        
+        while getopts "vo:n:" opt; do
+            case $opt in
+                v) verbose=true ;;
+                o) output=$OPTARG ;;
+                n) count=$OPTARG ;;
+                \?) echo "Invalid option: -$OPTARG" >&2; exit 1 ;;
+                :) echo "Option -$OPTARG requires argument" >&2; exit 1 ;;
+            esac
+        done
+        
+        $verbose && echo "Verbose: ON"
+        echo "Output: $output"
+        echo "Count: $count"
+        ```
+        
+        **Usage:**
+        ```bash
+        ./script.sh -v -o file.txt -n 20
+        # Verbose: ON
+        # Output: file.txt
+        # Count: 20
+        ```
+    examples:
+      - command: |
+          while getopts "hf:n:" opt; do
+              case $opt in
+                  h) echo "Help mode" ;;
+                  f) echo "File: $OPTARG" ;;
+                  n) echo "Number: $OPTARG" ;;
+              esac
+          done
+        output: |
+          $ script.sh -h -f data.txt -n 42
+          Help mode
+          File: data.txt
+          Number: 42
+        description:
+          ru: "Комбинация флага и опций с аргументами"
+          en: "Combination of flag and options with arguments"
+
+  - content:
+      ru: |
+        ## Обработка ошибок
+        
+        **Два специальных case:**
+        - `\?)` - неизвестная опция
+        - `:)` - опция без обязательного аргумента
+        
+        **Тихий режим (двоеточие в начале):**
+        ```bash
+        while getopts ":vf:o:" opt; do
+            case $opt in
+                v) verbose=true ;;
+                f) file=$OPTARG ;;
+                o) output=$OPTARG ;;
+                \?) echo "Invalid option: -$OPTARG" >&2
+                    exit 1 ;;
+                :) echo "Option -$OPTARG needs argument" >&2
+                   exit 1 ;;
+            esac
+        done
+        ```
+        
+        Двоеточие в начале строки опций (`:vf:o:`) включает тихий режим:
+        - Отключает автоматические сообщения об ошибках
+        - Позволяет обрабатывать ошибки вручную
+      en: |
+        ## Error handling
+        
+        **Two special cases:**
+        - `\?)` - unknown option
+        - `:)` - option without required argument
+        
+        **Silent mode (colon at start):**
+        ```bash
+        while getopts ":vf:o:" opt; do
+            case $opt in
+                v) verbose=true ;;
+                f) file=$OPTARG ;;
+                o) output=$OPTARG ;;
+                \?) echo "Invalid option: -$OPTARG" >&2
+                    exit 1 ;;
+                :) echo "Option -$OPTARG needs argument" >&2
+                   exit 1 ;;
+            esac
+        done
+        ```
+        
+        Colon at start of option string (`:vf:o:`) enables silent mode:
+        - Disables automatic error messages
+        - Allows manual error handling
+    examples:
+      - command: |
+          while getopts ":f:" opt; do
+              case $opt in
+                  f) echo "File: $OPTARG" ;;
+                  \?) echo "Unknown: -$OPTARG" ;;
+                  :) echo "-$OPTARG needs arg" ;;
+              esac
+          done
+        output: |
+          $ script.sh -f test.txt
+          File: test.txt
+          $ script.sh -x
+          Unknown: -x
+          $ script.sh -f
+          -f needs arg
+        description:
+          ru: "Обработали разные ошибки"
+          en: "Handled different errors"
+
+  - content:
+      ru: |
+        ## OPTIND и сдвиг аргументов
+        
+        **$OPTIND** - индекс следующего аргумента для обработки:
+        
+        ```bash
+        while getopts "vf:" opt; do
+            case $opt in
+                v) verbose=true ;;
+                f) file=$OPTARG ;;
+            esac
+        done
+        
+        # Сдвинуть позицию к неопциональным аргументам
+        shift $((OPTIND - 1))
+        
+        # Теперь $1, $2, ... - это не опции, а обычные аргументы
+        echo "Remaining args: $@"
+        ```
+        
+        **Пример:**
+        ```bash
+        ./script.sh -v -f data.txt input1.txt input2.txt
+        # После shift:
+        # $1 = input1.txt
+        # $2 = input2.txt
+        ```
+        
+        **Сброс OPTIND** (если вызываете getopts повторно):
+        ```bash
+        OPTIND=1
+        ```
+      en: |
+        ## OPTIND and argument shifting
+        
+        **$OPTIND** - index of next argument to process:
+        
+        ```bash
+        while getopts "vf:" opt; do
+            case $opt in
+                v) verbose=true ;;
+                f) file=$OPTARG ;;
+            esac
+        done
+        
+        # Shift position to non-option arguments
+        shift $((OPTIND - 1))
+        
+        # Now $1, $2, ... are not options, but regular arguments
+        echo "Remaining args: $@"
+        ```
+        
+        **Example:**
+        ```bash
+        ./script.sh -v -f data.txt input1.txt input2.txt
+        # After shift:
+        # $1 = input1.txt
+        # $2 = input2.txt
+        ```
+        
+        **Reset OPTIND** (if calling getopts again):
+        ```bash
+        OPTIND=1
+        ```
+    examples:
+      - command: |
+          while getopts "n:" opt; do
+              case $opt in
+                  n) echo "Name: $OPTARG" ;;
+              esac
+          done
+          shift $((OPTIND - 1))
+          echo "Files: $@"
+        output: |
+          $ script.sh -n John file1 file2 file3
+          Name: John
+          Files: file1 file2 file3
+        description:
+          ru: "Обработали опции и оставшиеся аргументы"
+          en: "Processed options and remaining arguments"
+
+  - content:
+      ru: |
+        ## Полный пример скрипта с getopts
+        
+        ```bash
+        #!/bin/bash
+        
+        # Значения по умолчанию
+        verbose=false
+        output=""
+        mode="normal"
+        
+        # Функция помощи
+        usage() {
+            echo "Usage: $0 [-v] [-o output] [-m mode] files..."
+            echo "  -v          Verbose mode"
+            echo "  -o output   Output file"
+            echo "  -m mode     Mode (normal/fast/slow)"
+            echo "  -h          Show this help"
+            exit 1
+        }
+        
+        # Парсинг опций
+        while getopts ":vo:m:h" opt; do
+            case $opt in
+                v) verbose=true ;;
+                o) output=$OPTARG ;;
+                m) mode=$OPTARG ;;
+                h) usage ;;
+                \?) echo "Invalid: -$OPTARG" >&2; usage ;;
+                :) echo "-$OPTARG needs arg" >&2; usage ;;
+            esac
+        done
+        
+        shift $((OPTIND - 1))
+        
+        # Проверка обязательных аргументов
+        [ $# -eq 0 ] && echo "No files!" && usage
+        
+        # Основной код
+        $verbose && echo "Processing $# files..."
+        echo "Output: ${output:-stdout}"
+        echo "Mode: $mode"
+        echo "Files: $@"
+        ```
+      en: |
+        ## Complete script example with getopts
+        
+        ```bash
+        #!/bin/bash
+        
+        # Default values
+        verbose=false
+        output=""
+        mode="normal"
+        
+        # Help function
+        usage() {
+            echo "Usage: $0 [-v] [-o output] [-m mode] files..."
+            echo "  -v          Verbose mode"
+            echo "  -o output   Output file"
+            echo "  -m mode     Mode (normal/fast/slow)"
+            echo "  -h          Show this help"
+            exit 1
+        }
+        
+        # Parse options
+        while getopts ":vo:m:h" opt; do
+            case $opt in
+                v) verbose=true ;;
+                o) output=$OPTARG ;;
+                m) mode=$OPTARG ;;
+                h) usage ;;
+                \?) echo "Invalid: -$OPTARG" >&2; usage ;;
+                :) echo "-$OPTARG needs arg" >&2; usage ;;
+            esac
+        done
+        
+        shift $((OPTIND - 1))
+        
+        # Check required arguments
+        [ $# -eq 0 ] && echo "No files!" && usage
+        
+        # Main code
+        $verbose && echo "Processing $# files..."
+        echo "Output: ${output:-stdout}"
+        echo "Mode: $mode"
+        echo "Files: $@"
+        ```
+    examples:
+      - command: "./script.sh -v -o result.txt -m fast file1 file2"
+        output: |
+          Processing 2 files...
+          Output: result.txt
+          Mode: fast
+          Files: file1 file2
+        description:
+          ru: "Профессиональный скрипт с опциями"
+          en: "Professional script with options"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте цикл getopts для обработки двух флагов: -v и -h. В case выведите 'Verbose' для -v и 'Help' для -h. Строка опций: 'vh'"
+      en: "Create getopts loop to handle two flags: -v and -h. In case print 'Verbose' for -v and 'Help' for -h. Option string: 'vh'"
+    solution: "while getopts 'vh' opt; do case $opt in v) echo 'Verbose';; h) echo 'Help';; esac; done"
+    hints:
+      - ru: "Формат: while getopts 'vh' opt; do"
+        en: "Format: while getopts 'vh' opt; do"
+      - ru: "Внутри case обработайте v и h"
+        en: "Inside case handle v and h"
+      - ru: "Завершите: esac; done"
+        en: "End with: esac; done"
+
+  - id: 2
+    description:
+      ru: "Создайте getopts для обработки опции -f с аргументом (строка 'f:'). Выведите 'File: АРГУМЕНТ'. Используйте $OPTARG"
+      en: "Create getopts to handle option -f with argument (string 'f:'). Print 'File: ARGUMENT'. Use $OPTARG"
+    solution: "while getopts 'f:' opt; do case $opt in f) echo \"File: $OPTARG\";; esac; done"
+    hints:
+      - ru: "Двоеточие после f означает аргумент: 'f:'"
+        en: "Colon after f means argument: 'f:'"
+      - ru: "Аргумент доступен в $OPTARG"
+        en: "Argument available in $OPTARG"
+      - ru: "case $opt in f) echo \"File: $OPTARG\";;"
+        en: "case $opt in f) echo \"File: $OPTARG\";;"
+
+  - id: 3
+    description:
+      ru: "Создайте getopts с тремя опциями: -a (флаг), -b (флаг), -c с аргументом. Выведите их значения. Строка: 'abc:'"
+      en: "Create getopts with three options: -a (flag), -b (flag), -c with argument. Print their values. String: 'abc:'"
+    solution: "while getopts 'abc:' opt; do case $opt in a) echo 'A';; b) echo 'B';; c) echo \"C: $OPTARG\";; esac; done"
+    hints:
+      - ru: "a и b без двоеточия, c с двоеточием"
+        en: "a and b without colon, c with colon"
+      - ru: "Для c используйте $OPTARG"
+        en: "For c use $OPTARG"
+      - ru: "Три case ветки: a, b, c"
+        en: "Three case branches: a, b, c"
+
+  - id: 4
+    description:
+      ru: "Добавьте обработку ошибок в getopts (строка ':f:'). Добавьте case для \\?) выводящий 'Invalid', и :) выводящий 'Missing arg'"
+      en: "Add error handling to getopts (string ':f:'). Add case for \\?) printing 'Invalid', and :) printing 'Missing arg'"
+    solution: "while getopts ':f:' opt; do case $opt in f) echo \"File: $OPTARG\";; \\?) echo 'Invalid';; :) echo 'Missing arg';; esac; done"
+    hints:
+      - ru: "Двоеточие в начале: ':f:' для тихого режима"
+        en: "Colon at start: ':f:' for silent mode"
+      - ru: "\\?) для неизвестных опций"
+        en: "\\?) for unknown options"
+      - ru: ":) для пропущенных аргументов"
+        en: ":) for missing arguments"
+
+  - id: 5
+    description:
+      ru: "Создайте getopts (строка 'n:') и после цикла выполните shift $((OPTIND - 1)). Затем выведите 'Args: $@' (оставшиеся аргументы)"
+      en: "Create getopts (string 'n:') and after loop execute shift $((OPTIND - 1)). Then print 'Args: $@' (remaining arguments)"
+    solution: "while getopts 'n:' opt; do case $opt in n) echo \"Name: $OPTARG\";; esac; done; shift $((OPTIND - 1)); echo \"Args: $@\""
+    hints:
+      - ru: "После done выполните shift $((OPTIND - 1))"
+        en: "After done execute shift $((OPTIND - 1))"
+      - ru: "Это сдвинет к неопциональным аргументам"
+        en: "This shifts to non-optional arguments"
+      - ru: "$@ содержит оставшиеся аргументы"
+        en: "$@ contains remaining arguments"
+
+  - id: 6
+    description:
+      ru: "Создайте getopts с опциями v, f:, o: и обработчиком для всех. Выведите 'Verbose', 'File: X', 'Output: Y' соответственно"
+      en: "Create getopts with options v, f:, o: and handler for all. Print 'Verbose', 'File: X', 'Output: Y' respectively"
+    solution: "while getopts 'vf:o:' opt; do case $opt in v) echo 'Verbose';; f) echo \"File: $OPTARG\";; o) echo \"Output: $OPTARG\";; esac; done"
+    hints:
+      - ru: "Строка опций: 'vf:o:'"
+        en: "Option string: 'vf:o:'"
+      - ru: "v без аргумента, f и o с аргументами"
+        en: "v without argument, f and o with arguments"
+      - ru: "Три case ветки с соответствующим выводом"
+        en: "Three case branches with corresponding output"

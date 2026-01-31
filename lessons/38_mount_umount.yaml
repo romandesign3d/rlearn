@@ -1,0 +1,290 @@
+id: 38
+order: 38
+title:
+  ru: "mount и umount - монтирование дисков"
+  en: "mount and umount - mounting disks"
+
+description:
+  ru: "Подключение и отключение файловых систем и разделов"
+  en: "Attaching and detaching filesystems and partitions"
+
+theory:
+  - content:
+      ru: |
+        # Команда mount
+        
+        `mount` подключает файловую систему к точке монтирования (директории).
+        
+        **Базовое использование:**
+        ```bash
+        mount device mount_point
+        mount /dev/sdb1 /mnt/data
+        ```
+        
+        **Требования:** Обычно нужны права root. Точка монтирования должна существовать.
+      en: |
+        # The mount command
+        
+        `mount` attaches a filesystem to a mount point (directory).
+        
+        **Basic usage:**
+        ```bash
+        mount device mount_point
+        mount /dev/sdb1 /mnt/data
+        ```
+        
+        **Requirements:** Usually root privileges. Mount point directory must exist.
+    examples:
+      - command: "mount | head -3"
+        output: |
+          /dev/sda1 on / type ext4 (rw,relatime)
+          /dev/sdb1 on /mnt/data type ext4 (rw)
+        description:
+          ru: "Список смонтированных файловых систем"
+          en: "List mounted filesystems"
+
+  - content:
+      ru: |
+        # Просмотр смонтированных систем
+        
+        **mount** без аргументов — список всех смонтированных ФС.
+        **mount | grep device** — только конкретное устройство.
+        
+        **findmnt** — дерево точек монтирования (удобнее для чтения):
+        ```bash
+        findmnt
+        findmnt /mnt/data
+        ```
+        
+        **/proc/mounts** — тот же список в виде файла.
+      en: |
+        # Viewing mounted systems
+        
+        **mount** with no args — list all mounted filesystems.
+        **mount | grep device** — only specific device.
+        
+        **findmnt** — tree of mount points (easier to read):
+        ```bash
+        findmnt
+        findmnt /mnt/data
+        ```
+        
+        **/proc/mounts** — same list as a file.
+    examples:
+      - command: "findmnt -l | head -5"
+        output: |
+          TARGET    SOURCE    FSTYPE  OPTIONS
+          /         /dev/sda1 ext4    rw,relatime
+          /mnt/data /dev/sdb1 ext4    rw
+        description:
+          ru: "Список в табличном виде"
+          en: "List in table form"
+
+  - content:
+      ru: |
+        # Команда umount
+        
+        `umount` отключает файловую систему от точки монтирования.
+        
+        **Синтаксис:**
+        ```bash
+        umount mount_point
+        umount /mnt/data
+        umount device
+        umount /dev/sdb1
+        ```
+        
+        **Важно:** Перед umount никто не должен использовать файлы на этой ФС (закройте все каталоги, выйдите из /mnt/data).
+      en: |
+        # The umount command
+        
+        `umount` detaches filesystem from mount point.
+        
+        **Syntax:**
+        ```bash
+        umount mount_point
+        umount /mnt/data
+        umount device
+        umount /dev/sdb1
+        ```
+        
+        **Important:** Before umount no one should be using files on that FS (close all dirs, leave /mnt/data).
+    examples:
+      - command: "umount /mnt/usb"
+        output: |
+          (ФС отмонтирована)
+        description:
+          ru: "Отмонтировать по точке монтирования"
+          en: "Unmount by mount point"
+
+  - content:
+      ru: |
+        # Флаги mount и umount
+        
+        **mount -t type** — указать тип ФС (ext4, ntfs, vfat и т.д.):
+        ```bash
+        mount -t vfat /dev/sdc1 /mnt/usb
+        ```
+        
+        **mount -o options** — опции монтирования:
+        - `ro` — только чтение
+        - `rw` — чтение и запись
+        - `noexec` — запретить выполнение файлов
+        
+        **umount -l** — lazy unmount (отмонтировать когда перестанут использоваться).
+        **umount -f** — принудительное отмонтирование (опасно).
+      en: |
+        # mount and umount flags
+        
+        **mount -t type** — specify FS type (ext4, ntfs, vfat, etc.):
+        ```bash
+        mount -t vfat /dev/sdc1 /mnt/usb
+        ```
+        
+        **mount -o options** — mount options:
+        - `ro` — read-only
+        - `rw` — read-write
+        - `noexec` — disallow execution
+        
+        **umount -l** — lazy unmount (unmount when no longer in use).
+        **umount -f** — force unmount (risky).
+
+  - content:
+      ru: |
+        # Файл /etc/fstab
+        
+        В `/etc/fstab` перечислены файловые системы для автоматического монтирования при загрузке.
+        
+        **Формат строки:**
+        ```
+        device  mount_point  type  options  dump  fsck
+        /dev/sdb1  /mnt/data  ext4  defaults  0  2
+        ```
+        
+        **Монтировать всё из fstab:** `mount -a`
+        **Монтировать по метке или UUID:** в fstab часто используют `UUID=...` вместо `/dev/sdX`, чтобы имя устройства не менялось.
+      en: |
+        # The /etc/fstab file
+        
+        `/etc/fstab` lists filesystems for automatic mount at boot.
+        
+        **Line format:**
+        ```
+        device  mount_point  type  options  dump  fsck
+        /dev/sdb1  /mnt/data  ext4  defaults  0  2
+        ```
+        
+        **Mount all from fstab:** `mount -a`
+        **Mount by label or UUID:** fstab often uses `UUID=...` instead of `/dev/sdX` so device name doesn't change.
+    examples:
+      - command: "cat /etc/fstab | grep -v '^#'"
+        output: |
+          /dev/sda1  /  ext4  defaults  0  1
+          /dev/sdb1  /mnt/data  ext4  defaults  0  2
+        description:
+          ru: "Содержимое fstab (без комментариев)"
+          en: "fstab contents (no comments)"
+
+  - content:
+      ru: |
+        # Полезные команды
+        
+        **lsblk** — список блок-устройств (диски и разделы) в виде дерева:
+        ```bash
+        lsblk
+        lsblk -f   # с UUID и типом ФС
+        ```
+        
+        **blkid** — UUID и тип ФС для устройств:
+        ```bash
+        blkid /dev/sdb1
+        ```
+        
+        **df -h** — занятое место на смонтированных ФС (уже изучали в уроке df/du).
+      en: |
+        # Useful commands
+        
+        **lsblk** — list block devices (disks and partitions) as tree:
+        ```bash
+        lsblk
+        lsblk -f   # with UUID and FS type
+        ```
+        
+        **blkid** — UUID and FS type for devices:
+        ```bash
+        blkid /dev/sdb1
+        ```
+        
+        **df -h** — space on mounted FS (covered in df/du lesson).
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите список всех смонтированных файловых систем"
+      en: "Print list of all mounted filesystems"
+    solution: "mount"
+    mock_output: |
+      /dev/sda1 on / type ext4 (rw)
+      /dev/sdb1 on /mnt/data type ext4 (rw)
+    hints:
+      - ru: "Команда mount без аргументов"
+        en: "mount with no arguments"
+
+  - id: 2
+    description:
+      ru: "Смонтируйте устройство /dev/sdb1 в точку /mnt/data"
+      en: "Mount device /dev/sdb1 at /mnt/data"
+    solution: "mount /dev/sdb1 /mnt/data"
+    mock_output: |
+      (устройство смонтировано)
+    hints:
+      - ru: "mount device mount_point"
+        en: "mount device mount_point"
+
+  - id: 3
+    description:
+      ru: "Отмонтируйте точку монтирования /mnt/usb"
+      en: "Unmount mount point /mnt/usb"
+    solution: "umount /mnt/usb"
+    mock_output: |
+      (отмонтировано)
+    hints:
+      - ru: "umount mount_point"
+        en: "umount mount_point"
+
+  - id: 4
+    description:
+      ru: "Смонтируйте USB-флешку (vfat) /dev/sdc1 в /mnt/usb с указанием типа"
+      en: "Mount USB flash (vfat) /dev/sdc1 at /mnt/usb with type"
+    solution: "mount -t vfat /dev/sdc1 /mnt/usb"
+    mock_output: |
+      (смонтировано)
+    hints:
+      - ru: "mount -t vfat device mount_point"
+        en: "mount -t vfat device mount_point"
+
+  - id: 5
+    description:
+      ru: "Выведите дерево блок-устройств (диски и разделы)"
+      en: "Print tree of block devices (disks and partitions)"
+    solution: "lsblk"
+    mock_output: |
+      NAME   MAJ:MIN SIZE TYPE MOUNTPOINT
+      sda      8:0   50G disk
+      sda1     8:1   50G part /
+      sdb      8:16  1T  disk
+      sdb1     8:17  1T  part /mnt/data
+    hints:
+      - ru: "Команда lsblk"
+        en: "lsblk command"
+
+  - id: 6
+    description:
+      ru: "Смонтируйте все файловые системы из /etc/fstab"
+      en: "Mount all filesystems from /etc/fstab"
+    solution: "mount -a"
+    mock_output: |
+      (все из fstab смонтированы)
+    hints:
+      - ru: "mount -a"
+        en: "mount -a"

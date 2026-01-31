@@ -1,0 +1,573 @@
+id: 10
+order: 10
+title:
+  ru: "Продвинутые возможности команды ls"
+  en: "Advanced ls command features"
+
+description:
+  ru: "Изучаем расширенные флаги ls для эффективной работы"
+  en: "Learning extended ls flags for efficient work"
+
+theory:
+  - content:
+      ru: |
+        # Продвинутые флаги ls
+        
+        Команда `ls` имеет множество полезных флагов для сортировки,
+        фильтрации и форматирования вывода.
+        
+        В этом уроке изучим расширенные возможности для продвинутой работы.
+      en: |
+        # Advanced ls flags
+        
+        The `ls` command has many useful flags for sorting,
+        filtering and formatting output.
+        
+        In this lesson we'll learn advanced features for efficient work.
+
+  - content:
+      ru: |
+        ## Флаг -S (сортировка по размеру)
+        
+        Флаг `-S` сортирует файлы **по размеру** (от большего к меньшему).
+        
+        **Использование:**
+        ```bash
+        ls -lhS
+        ```
+        
+        Очень удобно для поиска больших файлов!
+        
+        **Примеры:**
+        ```bash
+        ls -S           # простой список по размеру
+        ls -lS          # подробный список по размеру
+        ls -lhS         # с человекочитаемыми размерами
+        ```
+      en: |
+        ## The -S flag (sort by size)
+        
+        The `-S` flag sorts files **by size** (largest to smallest).
+        
+        **Usage:**
+        ```bash
+        ls -lhS
+        ```
+        
+        Very convenient for finding large files!
+        
+        **Examples:**
+        ```bash
+        ls -S           # simple list by size
+        ls -lS          # detailed list by size
+        ls -lhS         # with human-readable sizes
+        ```
+    examples:
+      - command: "ls -lhS"
+        output: |
+          $ ls -lhS
+          -rw-r--r-- 1 user user 5.2M Jan 28 10:30 video.mp4
+          -rw-r--r-- 1 user user 1.5M Jan 28 10:29 image.jpg
+          -rw-r--r-- 1 user user  45K Jan 28 10:28 document.pdf
+          -rw-r--r-- 1 user user 1.2K Jan 28 10:27 notes.txt
+        description:
+          ru: "Файлы отсортированы по размеру"
+          en: "Files sorted by size"
+
+  - content:
+      ru: |
+        ## Флаг -t (сортировка по времени)
+        
+        Флаг `-t` сортирует файлы **по времени изменения** (новые сверху).
+        
+        **Использование:**
+        ```bash
+        ls -lt
+        ```
+        
+        Полезно для поиска недавно изменённых файлов.
+        
+        **Примеры:**
+        ```bash
+        ls -t           # по времени
+        ls -lt          # подробно по времени
+        ls -ltu         # по времени последнего доступа (-u)
+        ```
+      en: |
+        ## The -t flag (sort by time)
+        
+        The `-t` flag sorts files **by modification time** (newest first).
+        
+        **Usage:**
+        ```bash
+        ls -lt
+        ```
+        
+        Useful for finding recently modified files.
+        
+        **Examples:**
+        ```bash
+        ls -t           # by time
+        ls -lt          # detailed by time
+        ls -ltu         # by last access time (-u)
+        ```
+    examples:
+      - command: "ls -lt"
+        output: |
+          $ ls -lt
+          -rw-r--r-- 1 user user 1234 Jan 29 10:30 recent.txt
+          -rw-r--r-- 1 user user 5678 Jan 28 15:20 yesterday.txt
+          -rw-r--r-- 1 user user 9012 Jan 27 09:15 older.txt
+        description:
+          ru: "Файлы отсортированы по времени изменения"
+          en: "Files sorted by modification time"
+
+  - content:
+      ru: |
+        ## Флаг -r (обратный порядок)
+        
+        Флаг `-r` **разворачивает** порядок сортировки.
+        
+        **Использование:**
+        ```bash
+        ls -r           # алфавит наоборот
+        ls -lSr         # по размеру от меньшего к большему
+        ls -ltr         # по времени от старых к новым
+        ```
+        
+        Комбинируется с любой другой сортировкой!
+      en: |
+        ## The -r flag (reverse order)
+        
+        The `-r` flag **reverses** the sort order.
+        
+        **Usage:**
+        ```bash
+        ls -r           # reverse alphabet
+        ls -lSr         # by size from smallest to largest
+        ls -ltr         # by time from oldest to newest
+        ```
+        
+        Combines with any other sort!
+    examples:
+      - command: "ls -ltr"
+        output: |
+          $ ls -ltr
+          -rw-r--r-- 1 user user 9012 Jan 27 09:15 oldest.txt
+          -rw-r--r-- 1 user user 5678 Jan 28 15:20 middle.txt
+          -rw-r--r-- 1 user user 1234 Jan 29 10:30 newest.txt
+        description:
+          ru: "Файлы от старых к новым"
+          en: "Files from oldest to newest"
+
+  - content:
+      ru: |
+        ## Флаг -R (рекурсивный вывод)
+        
+        Флаг `-R` показывает содержимое **всех вложенных директорий**.
+        
+        **Использование:**
+        ```bash
+        ls -R
+        ```
+        
+        Осторожно! В больших директориях выведет очень много информации.
+        
+        **Примеры:**
+        ```bash
+        ls -R           # всё дерево директорий
+        ls -lR          # подробно всё дерево
+        ls -Ra          # включая скрытые файлы
+        ```
+      en: |
+        ## The -R flag (recursive)
+        
+        The `-R` flag shows contents of **all nested directories**.
+        
+        **Usage:**
+        ```bash
+        ls -R
+        ```
+        
+        Careful! In large directories will output a lot of information.
+        
+        **Examples:**
+        ```bash
+        ls -R           # entire directory tree
+        ls -lR          # detailed entire tree
+        ls -Ra          # including hidden files
+        ```
+    examples:
+      - command: "ls -R"
+        output: |
+          $ ls -R
+          .:
+          docs  images  scripts
+          
+          ./docs:
+          readme.md  guide.pdf
+          
+          ./images:
+          logo.png  banner.jpg
+          
+          ./scripts:
+          deploy.sh  test.sh
+        description:
+          ru: "Показали всю структуру директорий"
+          en: "Showed entire directory structure"
+
+  - content:
+      ru: |
+        ## Флаг -d (только директории)
+        
+        Флаг `-d` показывает информацию о самой директории, а не её содержимом.
+        
+        **Использование:**
+        ```bash
+        ls -ld /etc        # информация о /etc
+        ls -ld */          # список только директорий
+        ```
+        
+        Полезно в комбинации с wildcard `*/` для вывода только папок.
+      en: |
+        ## The -d flag (directories only)
+        
+        The `-d` flag shows information about directory itself, not its contents.
+        
+        **Usage:**
+        ```bash
+        ls -ld /etc        # info about /etc
+        ls -ld */          # list only directories
+        ```
+        
+        Useful combined with wildcard `*/` to show only folders.
+    examples:
+      - command: "ls -ld */"
+        output: |
+          $ ls -ld */
+          drwxr-xr-x 5 user user 160 Jan 28 10:30 Documents/
+          drwxr-xr-x 3 user user  96 Jan 28 10:31 Downloads/
+          drwxr-xr-x 2 user user  64 Jan 28 10:32 Pictures/
+        description:
+          ru: "Показали только директории"
+          en: "Showed only directories"
+
+  - content:
+      ru: |
+        ## Флаг -1 (по одному файлу на строку)
+        
+        Флаг `-1` (цифра один) выводит **по одному файлу на строку**.
+        
+        **Использование:**
+        ```bash
+        ls -1
+        ```
+        
+        Полезно для скриптов и обработки списка файлов.
+        
+        **Примеры:**
+        ```bash
+        ls -1           # по одному на строку
+        ls -1a          # включая скрытые
+        ```
+      en: |
+        ## The -1 flag (one per line)
+        
+        The `-1` (digit one) flag outputs **one file per line**.
+        
+        **Usage:**
+        ```bash
+        ls -1
+        ```
+        
+        Useful for scripts and processing file lists.
+        
+        **Examples:**
+        ```bash
+        ls -1           # one per line
+        ls -1a          # including hidden
+        ```
+    examples:
+      - command: "ls -1"
+        output: |
+          $ ls -1
+          Documents
+          Downloads
+          Pictures
+          Videos
+        description:
+          ru: "По одному файлу на строку"
+          en: "One file per line"
+
+  - content:
+      ru: |
+        ## Флаг --color (цветной вывод)
+        
+        Флаг `--color` включает цветное выделение разных типов файлов.
+        
+        **Использование:**
+        ```bash
+        ls --color=auto        # автоматически (если терминал поддерживает)
+        ls --color=always      # всегда включено
+        ls --color=never       # отключено
+        ```
+        
+        **Цвета по умолчанию:**
+        - Директории — синий
+        - Исполняемые файлы — зелёный
+        - Архивы — красный
+        - Ссылки — голубой
+        
+        На macOS используйте `-G` вместо `--color`.
+      en: |
+        ## The --color flag (colored output)
+        
+        The `--color` flag enables color highlighting for different file types.
+        
+        **Usage:**
+        ```bash
+        ls --color=auto        # automatically (if terminal supports)
+        ls --color=always      # always on
+        ls --color=never       # disabled
+        ```
+        
+        **Default colors:**
+        - Directories — blue
+        - Executable files — green
+        - Archives — red
+        - Links — cyan
+        
+        On macOS use `-G` instead of `--color`.
+
+  - content:
+      ru: |
+        ## Флаг -X (сортировка по расширению)
+        
+        Флаг `-X` группирует файлы **по расширению**.
+        
+        **Использование:**
+        ```bash
+        ls -X
+        ls -lX          # подробно по расширению
+        ```
+        
+        Полезно когда нужно увидеть все файлы одного типа вместе.
+      en: |
+        ## The -X flag (sort by extension)
+        
+        The `-X` flag groups files **by extension**.
+        
+        **Usage:**
+        ```bash
+        ls -X
+        ls -lX          # detailed by extension
+        ```
+        
+        Useful when you need to see all files of one type together.
+
+  - content:
+      ru: |
+        ## Комбинирование флагов
+        
+        Флаги можно комбинировать для мощных комбинаций:
+        
+        ```bash
+        ls -lhSr        # по размеру от меньшего, человекочитаемо
+        ls -latr        # всё, включая скрытые, по времени от старых
+        ls -ld */       # только директории, подробно
+        ls -1a          # всё по одному на строку
+        ls -RaSh        # рекурсивно, всё, по размеру, человекочитаемо
+        ```
+        
+        **Популярные комбинации:**
+        - `ls -lah` — всё подробно с размерами
+        - `ls -lt` — недавно изменённые
+        - `ls -lSh` — самые большие файлы
+        - `ls -latr` — история изменений
+      en: |
+        ## Combining flags
+        
+        Flags can be combined for powerful combinations:
+        
+        ```bash
+        ls -lhSr        # by size smallest first, human-readable
+        ls -latr        # all including hidden, by time oldest first
+        ls -ld */       # only directories, detailed
+        ls -1a          # all one per line
+        ls -RaSh        # recursive, all, by size, human-readable
+        ```
+        
+        **Popular combinations:**
+        - `ls -lah` — everything detailed with sizes
+        - `ls -lt` — recently modified
+        - `ls -lSh` — largest files
+        - `ls -latr` — change history
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите подробный список файлов, отсортированный по размеру (от большего к меньшему)"
+      en: "List files in detail sorted by size (largest to smallest)"
+    solution:
+      - "ls -lS"
+      - "ls -Sl"
+    mock_output: |
+      $ ls -lS
+      -rw-r--r-- 1 user user 5242880 Jan 28 10:30 large.dat
+      -rw-r--r-- 1 user user  524288 Jan 28 10:29 medium.dat
+      -rw-r--r-- 1 user user    1024 Jan 28 10:28 small.dat
+    hints:
+      - ru: "Используйте флаги -l (подробно) и -S (по размеру)"
+        en: "Use flags -l (detailed) and -S (by size)"
+
+  - id: 2
+    description:
+      ru: "Выведите файлы по времени изменения (новые сверху) с человекочитаемыми размерами"
+      en: "List files by modification time (newest first) with human-readable sizes"
+    solution:
+      - "ls -lht"
+      - "ls -lth"
+    mock_output: |
+      $ ls -lht
+      -rw-r--r-- 1 user user 1.2M Jan 29 10:30 recent.txt
+      -rw-r--r-- 1 user user  45K Jan 28 15:20 older.txt
+      -rw-r--r-- 1 user user 512B Jan 27 09:15 oldest.txt
+    hints:
+      - ru: "Комбинируйте -l, -h (размеры) и -t (время)"
+        en: "Combine -l, -h (sizes) and -t (time)"
+
+  - id: 3
+    description:
+      ru: "Выведите файлы по размеру от меньшего к большему с подробной информацией"
+      en: "List files by size from smallest to largest with details"
+    solution:
+      - "ls -lSr"
+      - "ls -lrS"
+    mock_output: |
+      $ ls -lSr
+      -rw-r--r-- 1 user user    512 Jan 28 10:28 tiny.txt
+      -rw-r--r-- 1 user user   5120 Jan 28 10:29 small.txt
+      -rw-r--r-- 1 user user 524288 Jan 28 10:30 large.txt
+    hints:
+      - ru: "Используйте -S для сортировки по размеру и -r для обратного порядка"
+        en: "Use -S for size sorting and -r for reverse order"
+
+  - id: 4
+    description:
+      ru: "Выведите рекурсивно все файлы, включая скрытые"
+      en: "List recursively all files including hidden ones"
+    solution:
+      - "ls -Ra"
+      - "ls -aR"
+    mock_output: |
+      $ ls -Ra
+      .:
+      .hidden  Documents  file.txt
+      
+      ./Documents:
+      .config  readme.md
+    hints:
+      - ru: "Комбинируйте -R (рекурсивно) и -a (все файлы)"
+        en: "Combine -R (recursive) and -a (all files)"
+
+  - id: 5
+    description:
+      ru: "Выведите только директории с подробной информацией"
+      en: "List only directories with detailed information"
+    solution:
+      - "ls -ld */"
+    mock_output: |
+      $ ls -ld */
+      drwxr-xr-x 5 user user 160 Jan 28 10:30 Documents/
+      drwxr-xr-x 3 user user  96 Jan 28 10:31 Downloads/
+      drwxr-xr-x 2 user user  64 Jan 28 10:32 Pictures/
+    hints:
+      - ru: "Используйте -l и -d с шаблоном */"
+        en: "Use -l and -d with pattern */"
+
+  - id: 6
+    description:
+      ru: "Выведите все файлы по одному на строку, включая скрытые"
+      en: "List all files one per line, including hidden ones"
+    solution:
+      - "ls -1a"
+      - "ls -a1"
+    mock_output: |
+      $ ls -1a
+      .
+      ..
+      .bashrc
+      .profile
+      Documents
+      Downloads
+      file.txt
+    hints:
+      - ru: "Комбинируйте флаги -1 (по одному) и -a (все)"
+        en: "Combine flags -1 (one per line) and -a (all)"
+
+  - id: 7
+    description:
+      ru: "Выведите файлы по времени изменения от старых к новым"
+      en: "List files by modification time from oldest to newest"
+    solution:
+      - "ls -ltr"
+      - "ls -lrt"
+    mock_output: |
+      $ ls -ltr
+      -rw-r--r-- 1 user user 512 Jan 27 09:15 oldest.txt
+      -rw-r--r-- 1 user user 1024 Jan 28 15:20 middle.txt
+      -rw-r--r-- 1 user user 2048 Jan 29 10:30 newest.txt
+    hints:
+      - ru: "Используйте -t для сортировки по времени и -r для обратного порядка"
+        en: "Use -t for time sorting and -r for reverse order"
+
+  - id: 8
+    description:
+      ru: "Выведите все файлы с человекочитаемыми размерами, отсортированные по размеру"
+      en: "List all files with human-readable sizes, sorted by size"
+    solution:
+      - "ls -lahS"
+      - "ls -lhSa"
+      - "ls -lhSa"
+    mock_output: |
+      $ ls -lahS
+      total 20M
+      -rw-r--r-- 1 user user 15M Jan 28 10:30 huge.dat
+      -rw-r--r-- 1 user user 5.0M Jan 28 10:29 large.dat
+      drwxr-xr-x 2 user user 4.0K Jan 28 10:28 Documents
+      -rw-r--r-- 1 user user  256 Jan 28 10:27 .hidden
+    hints:
+      - ru: "Комбинируйте -l, -a, -h и -S"
+        en: "Combine -l, -a, -h and -S"
+
+  - id: 9
+    description:
+      ru: "Выведите подробную информацию о самой директории /home (не её содержимое)"
+      en: "Show detailed information about /home directory itself (not its contents)"
+    solution:
+      - "ls -ld /home"
+    mock_output: |
+      $ ls -ld /home
+      drwxr-xr-x 15 root root 4096 Jan 28 10:30 /home
+    hints:
+      - ru: "Используйте -l и -d для вывода информации о самой директории"
+        en: "Use -l and -d to show info about directory itself"
+
+  - id: 10
+    description:
+      ru: "Выведите все файлы (включая скрытые) с полной информацией, отсортированные по времени от старых к новым, с человекочитаемыми размерами"
+      en: "List all files (including hidden) with full details, sorted by time from oldest to newest, with human-readable sizes"
+    solution:
+      - "ls -lahtr"
+      - "ls -lhatr"
+      - "ls -lhtra"
+    mock_output: |
+      $ ls -lahtr
+      drwxr-xr-x 5 root root 4.0K Jan 01 2025 ..
+      drwxr-xr-x 3 user user 4.0K Jan 27 09:15 .
+      -rw-r--r-- 1 user user  256 Jan 27 09:16 .bashrc
+      -rw-r--r-- 1 user user 1.5K Jan 28 10:30 file.txt
+      -rw-r--r-- 1 user user 5.2M Jan 29 10:30 recent.dat
+    hints:
+      - ru: "Комбинируйте -l (подробно), -a (все), -h (размеры), -t (время), -r (обратный)"
+        en: "Combine -l (detailed), -a (all), -h (sizes), -t (time), -r (reverse)"

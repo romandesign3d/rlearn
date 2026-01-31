@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import List, Optional
 
 
 class CommandRequest(BaseModel):
@@ -15,6 +16,7 @@ class CommandResponse(BaseModel):
     attempts: int
     show_solution: bool = False
     solution: str | None = None
+    alternative_solutions: Optional[List[str]] = None  # Альтернативные решения для показа при правильном ответе
     task_completed: bool = False
     lesson_completed: bool = False
     next_lesson_unlocked: bool = False

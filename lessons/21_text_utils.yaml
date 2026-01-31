@@ -1,5 +1,5 @@
-id: 13
-order: 13
+id: 21
+order: 21
 title:
   ru: "Утилиты для работы с текстом - head, tail, wc, sort, uniq, tee"
   en: "Text processing utilities - head, tail, wc, sort, uniq, tee"

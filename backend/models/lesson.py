@@ -1,5 +1,5 @@
-from typing import List, Dict, Optional
-from pydantic import BaseModel
+from typing import List, Dict, Optional, Union
+from pydantic import BaseModel, field_validator
 
 
 class LocalizedText(BaseModel):
@@ -25,9 +25,23 @@ class Task(BaseModel):
     """Задание для пользователя"""
     id: int
     description: LocalizedText
-    solution: str  # Правильный ответ (скрыт от пользователя)
+    solution: Union[str, List[str]]  # Правильный ответ или список альтернативных ответов
     hints: Optional[List[LocalizedText]] = None
     mock_output: Optional[str] = None  # Псевдо-вывод для терминала
+    
+    @field_validator('solution')
+    @classmethod
+    def ensure_solution_list(cls, v):
+        """Конвертирует solution в список для единообразной обработки"""
+        if isinstance(v, str):
+            return [v]
+        return v
+    
+    def get_solutions(self) -> List[str]:
+        """Возвращает список всех возможных решений"""
+        if isinstance(self.solution, list):
+            return self.solution
+        return [self.solution]
 
 
 class Lesson(BaseModel):

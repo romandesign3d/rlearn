@@ -1,0 +1,598 @@
+id: 42
+order: 42
+title:
+  ru: "Ассоциативные массивы - хранение пар ключ-значение"
+  en: "Associative arrays - storing key-value pairs"
+
+description:
+  ru: "Изучаем ассоциативные массивы (словари, хеш-таблицы) для работы с данными по ключам"
+  en: "Learning associative arrays (dictionaries, hash tables) for working with key-value data"
+
+theory:
+  - content:
+      ru: |
+        # Ассоциативные массивы в Bash
+        
+        **Ассоциативный массив** (или словарь, хеш-таблица) - это структура данных,
+        где каждому **ключу** соответствует **значение**.
+        
+        **Отличие от обычных массивов:**
+        - Обычный массив: индексы - числа (0, 1, 2, ...)
+        - Ассоциативный массив: индексы - строки (любые слова)
+        
+        **Пример:**
+        ```bash
+        # Обычный массив
+        colors=(red green blue)
+        echo ${colors[0]}  # red
+        
+        # Ассоциативный массив
+        declare -A person
+        person[name]="John"
+        person[age]="30"
+        person[city]="New York"
+        echo ${person[name]}  # John
+        ```
+        
+        **Требуется Bash 4.0+** (проверить: `bash --version`)
+      en: |
+        # Associative arrays in Bash
+        
+        **Associative array** (or dictionary, hash table) is a data structure
+        where each **key** corresponds to a **value**.
+        
+        **Difference from regular arrays:**
+        - Regular array: indices are numbers (0, 1, 2, ...)
+        - Associative array: indices are strings (any words)
+        
+        **Example:**
+        ```bash
+        # Regular array
+        colors=(red green blue)
+        echo ${colors[0]}  # red
+        
+        # Associative array
+        declare -A person
+        person[name]="John"
+        person[age]="30"
+        person[city]="New York"
+        echo ${person[name]}  # John
+        ```
+        
+        **Requires Bash 4.0+** (check: `bash --version`)
+    examples:
+      - command: |
+          declare -A user
+          user[username]="alice"
+          user[email]="alice@example.com"
+          user[role]="admin"
+          echo ${user[username]}
+        output: |
+          $ echo ${user[username]}
+          alice
+        description:
+          ru: "Создали ассоциативный массив и обратились по ключу"
+          en: "Created associative array and accessed by key"
+
+  - content:
+      ru: |
+        ## Создание ассоциативного массива
+        
+        **Способ 1: declare -A и присваивание по ключам**
+        ```bash
+        declare -A colors
+        colors[red]="#FF0000"
+        colors[green]="#00FF00"
+        colors[blue]="#0000FF"
+        ```
+        
+        **Способ 2: declare -A с инициализацией**
+        ```bash
+        declare -A ports=(
+            [http]=80
+            [https]=443
+            [ssh]=22
+            [ftp]=21
+        )
+        ```
+        
+        **Важно:** `declare -A` обязательно перед использованием!
+        Без него Bash создаст обычный массив.
+      en: |
+        ## Creating associative array
+        
+        **Method 1: declare -A and assign by keys**
+        ```bash
+        declare -A colors
+        colors[red]="#FF0000"
+        colors[green]="#00FF00"
+        colors[blue]="#0000FF"
+        ```
+        
+        **Method 2: declare -A with initialization**
+        ```bash
+        declare -A ports=(
+            [http]=80
+            [https]=443
+            [ssh]=22
+            [ftp]=21
+        )
+        ```
+        
+        **Important:** `declare -A` is mandatory before usage!
+        Without it, Bash creates regular array.
+    examples:
+      - command: |
+          declare -A config=(
+              [host]="localhost"
+              [port]="8080"
+              [debug]="true"
+          )
+          echo "Host: ${config[host]}"
+          echo "Port: ${config[port]}"
+        output: |
+          $ echo "Host: ${config[host]}"
+          Host: localhost
+          $ echo "Port: ${config[port]}"
+          Port: 8080
+        description:
+          ru: "Создали ассоциативный массив с начальными значениями"
+          en: "Created associative array with initial values"
+
+  - content:
+      ru: |
+        ## Чтение и запись элементов
+        
+        **Добавление/изменение:**
+        ```bash
+        declare -A person
+        person[name]="Alice"          # добавить
+        person[age]=25                # добавить
+        person[age]=26                # изменить
+        ```
+        
+        **Чтение:**
+        ```bash
+        echo ${person[name]}          # вывести значение
+        echo ${person[unknown]}       # пустая строка, если ключа нет
+        ```
+        
+        **Проверка существования ключа:**
+        ```bash
+        if [ -v person[name] ]; then
+            echo "Ключ 'name' существует"
+        fi
+        
+        # Или с помощью ${...+x}
+        if [ -n "${person[name]+x}" ]; then
+            echo "Ключ 'name' существует"
+        fi
+        ```
+      en: |
+        ## Reading and writing elements
+        
+        **Adding/modifying:**
+        ```bash
+        declare -A person
+        person[name]="Alice"          # add
+        person[age]=25                # add
+        person[age]=26                # modify
+        ```
+        
+        **Reading:**
+        ```bash
+        echo ${person[name]}          # print value
+        echo ${person[unknown]}       # empty string if key doesn't exist
+        ```
+        
+        **Check if key exists:**
+        ```bash
+        if [ -v person[name] ]; then
+            echo "Key 'name' exists"
+        fi
+        
+        # Or using ${...+x}
+        if [ -n "${person[name]+x}" ]; then
+            echo "Key 'name' exists"
+        fi
+        ```
+    examples:
+      - command: |
+          declare -A db
+          db[host]="127.0.0.1"
+          db[port]=5432
+          echo "Database: ${db[host]}:${db[port]}"
+        output: |
+          $ echo "Database: ${db[host]}:${db[port]}"
+          Database: 127.0.0.1:5432
+        description:
+          ru: "Использовали несколько ключей в одной строке"
+          en: "Used multiple keys in one string"
+
+  - content:
+      ru: |
+        ## Получение всех ключей и значений
+        
+        **Все значения:**
+        ```bash
+        echo ${dict[@]}      # все значения
+        echo ${dict[*]}      # все значения (как одна строка)
+        ```
+        
+        **Все ключи:**
+        ```bash
+        echo ${!dict[@]}     # все ключи
+        echo ${!dict[*]}     # все ключи (как одна строка)
+        ```
+        
+        **Количество элементов:**
+        ```bash
+        echo ${#dict[@]}     # количество пар ключ-значение
+        ```
+        
+        **Пример:**
+        ```bash
+        declare -A scores=(
+            [Alice]=95
+            [Bob]=87
+            [Charlie]=92
+        )
+        
+        echo "Имена: ${!scores[@]}"
+        echo "Баллы: ${scores[@]}"
+        echo "Всего студентов: ${#scores[@]}"
+        ```
+      en: |
+        ## Getting all keys and values
+        
+        **All values:**
+        ```bash
+        echo ${dict[@]}      # all values
+        echo ${dict[*]}      # all values (as single string)
+        ```
+        
+        **All keys:**
+        ```bash
+        echo ${!dict[@]}     # all keys
+        echo ${!dict[*]}     # all keys (as single string)
+        ```
+        
+        **Number of elements:**
+        ```bash
+        echo ${#dict[@]}     # number of key-value pairs
+        ```
+        
+        **Example:**
+        ```bash
+        declare -A scores=(
+            [Alice]=95
+            [Bob]=87
+            [Charlie]=92
+        )
+        
+        echo "Names: ${!scores[@]}"
+        echo "Scores: ${scores[@]}"
+        echo "Total students: ${#scores[@]}"
+        ```
+    examples:
+      - command: |
+          declare -A langs=([py]="Python" [js]="JavaScript" [rb]="Ruby")
+          echo "Ключи: ${!langs[@]}"
+          echo "Значения: ${langs[@]}"
+          echo "Количество: ${#langs[@]}"
+        output: |
+          $ echo "Ключи: ${!langs[@]}"
+          Ключи: py js rb
+          $ echo "Значения: ${langs[@]}"
+          Значения: Python JavaScript Ruby
+          $ echo "Количество: ${#langs[@]}"
+          Количество: 3
+        description:
+          ru: "Вывели ключи, значения и количество элементов"
+          en: "Printed keys, values and element count"
+
+  - content:
+      ru: |
+        ## Перебор ассоциативного массива
+        
+        **Перебор всех ключей:**
+        ```bash
+        declare -A person=(
+            [name]="John"
+            [age]="30"
+            [city]="NYC"
+        )
+        
+        for key in "${!person[@]}"; do
+            echo "$key: ${person[$key]}"
+        done
+        ```
+        
+        **Перебор всех значений:**
+        ```bash
+        for value in "${person[@]}"; do
+            echo "Значение: $value"
+        done
+        ```
+        
+        **Внимание:** порядок элементов не гарантируется!
+        Ассоциативные массивы не сохраняют порядок добавления.
+      en: |
+        ## Iterating over associative array
+        
+        **Iterate over all keys:**
+        ```bash
+        declare -A person=(
+            [name]="John"
+            [age]="30"
+            [city]="NYC"
+        )
+        
+        for key in "${!person[@]}"; do
+            echo "$key: ${person[$key]}"
+        done
+        ```
+        
+        **Iterate over all values:**
+        ```bash
+        for value in "${person[@]}"; do
+            echo "Value: $value"
+        done
+        ```
+        
+        **Warning:** element order is not guaranteed!
+        Associative arrays don't preserve insertion order.
+    examples:
+      - command: |
+          declare -A env=([HOME]="/home/user" [USER]="alice" [SHELL]="/bin/bash")
+          for key in "${!env[@]}"; do
+              echo "$key=${env[$key]}"
+          done
+        output: |
+          $ for key in "${!env[@]}"; do echo "$key=${env[$key]}"; done
+          HOME=/home/user
+          USER=alice
+          SHELL=/bin/bash
+        description:
+          ru: "Перебрали все пары ключ-значение"
+          en: "Iterated over all key-value pairs"
+
+  - content:
+      ru: |
+        ## Удаление элементов
+        
+        **Удалить один элемент:**
+        ```bash
+        declare -A data=([a]=1 [b]=2 [c]=3)
+        unset data[b]              # удалить элемент с ключом 'b'
+        echo ${data[@]}            # выведет: 1 3
+        ```
+        
+        **Удалить весь массив:**
+        ```bash
+        unset data                 # удалить весь ассоциативный массив
+        ```
+        
+        **Проверка после удаления:**
+        ```bash
+        if [ -v data[b] ]; then
+            echo "Ключ 'b' существует"
+        else
+            echo "Ключ 'b' удален"
+        fi
+        ```
+      en: |
+        ## Deleting elements
+        
+        **Delete single element:**
+        ```bash
+        declare -A data=([a]=1 [b]=2 [c]=3)
+        unset data[b]              # delete element with key 'b'
+        echo ${data[@]}            # output: 1 3
+        ```
+        
+        **Delete entire array:**
+        ```bash
+        unset data                 # delete entire associative array
+        ```
+        
+        **Check after deletion:**
+        ```bash
+        if [ -v data[b] ]; then
+            echo "Key 'b' exists"
+        else
+            echo "Key 'b' deleted"
+        fi
+        ```
+    examples:
+      - command: |
+          declare -A cache=([page1]="data1" [page2]="data2" [page3]="data3")
+          unset cache[page2]
+          echo "Keys after unset: ${!cache[@]}"
+        output: |
+          $ echo "Keys after unset: ${!cache[@]}"
+          Keys after unset: page1 page3
+        description:
+          ru: "Удалили элемент с ключом 'page2'"
+          en: "Deleted element with key 'page2'"
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Пример 1: Подсчет частоты слов**
+        ```bash
+        declare -A word_count
+        
+        for word in apple banana apple orange banana apple; do
+            ((word_count[$word]++))
+        done
+        
+        for word in "${!word_count[@]}"; do
+            echo "$word: ${word_count[$word]}"
+        done
+        # apple: 3, banana: 2, orange: 1
+        ```
+        
+        **Пример 2: Конфигурация приложения**
+        ```bash
+        declare -A config=(
+            [db_host]="localhost"
+            [db_port]=5432
+            [db_name]="myapp"
+            [debug]="true"
+        )
+        
+        echo "Connecting to ${config[db_host]}:${config[db_port]}"
+        ```
+        
+        **Пример 3: Перевод кодов в названия**
+        ```bash
+        declare -A status_codes=(
+            [200]="OK"
+            [404]="Not Found"
+            [500]="Internal Server Error"
+        )
+        
+        code=404
+        echo "Status: ${status_codes[$code]}"  # Not Found
+        ```
+      en: |
+        ## Practical examples
+        
+        **Example 1: Word frequency count**
+        ```bash
+        declare -A word_count
+        
+        for word in apple banana apple orange banana apple; do
+            ((word_count[$word]++))
+        done
+        
+        for word in "${!word_count[@]}"; do
+            echo "$word: ${word_count[$word]}"
+        done
+        # apple: 3, banana: 2, orange: 1
+        ```
+        
+        **Example 2: Application configuration**
+        ```bash
+        declare -A config=(
+            [db_host]="localhost"
+            [db_port]=5432
+            [db_name]="myapp"
+            [debug]="true"
+        )
+        
+        echo "Connecting to ${config[db_host]}:${config[db_port]}"
+        ```
+        
+        **Example 3: Translate codes to names**
+        ```bash
+        declare -A status_codes=(
+            [200]="OK"
+            [404]="Not Found"
+            [500]="Internal Server Error"
+        )
+        
+        code=404
+        echo "Status: ${status_codes[$code]}"  # Not Found
+        ```
+    examples:
+      - command: |
+          declare -A grades
+          grades[math]=95
+          grades[english]=88
+          grades[science]=92
+          total=0
+          count=0
+          for grade in "${grades[@]}"; do
+              total=$((total + grade))
+              count=$((count + 1))
+          done
+          avg=$((total / count))
+          echo "Средний балл: $avg"
+        output: |
+          $ echo "Средний балл: $avg"
+          Средний балл: 91
+        description:
+          ru: "Вычислили средний балл из ассоциативного массива"
+          en: "Calculated average grade from associative array"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте ассоциативный массив user с ключами: name='Bob', age='25', city='LA'. Выведите значение ключа 'name'"
+      en: "Create associative array user with keys: name='Bob', age='25', city='LA'. Print value of key 'name'"
+    solution: "declare -A user; user[name]='Bob'; user[age]='25'; user[city]='LA'; echo ${user[name]}"
+    hints:
+      - ru: "Используйте declare -A для создания ассоциативного массива"
+        en: "Use declare -A to create associative array"
+      - ru: "Присвойте значения: user[key]='value'"
+        en: "Assign values: user[key]='value'"
+      - ru: "Выведите: echo ${user[name]}"
+        en: "Print: echo ${user[name]}"
+
+  - id: 2
+    description:
+      ru: "Создайте ассоциативный массив colors сразу с инициализацией: red='#FF0000', green='#00FF00', blue='#0000FF'. Выведите значение 'blue'"
+      en: "Create associative array colors with initialization: red='#FF0000', green='#00FF00', blue='#0000FF'. Print value of 'blue'"
+    solution: "declare -A colors=([red]='#FF0000' [green]='#00FF00' [blue]='#0000FF'); echo ${colors[blue]}"
+    hints:
+      - ru: "Синтаксис: declare -A arr=([key1]=val1 [key2]=val2)"
+        en: "Syntax: declare -A arr=([key1]=val1 [key2]=val2)"
+      - ru: "Используйте квадратные скобки для ключей"
+        en: "Use square brackets for keys"
+      - ru: "Выведите ${colors[blue]}"
+        en: "Print ${colors[blue]}"
+
+  - id: 3
+    description:
+      ru: "Создайте ассоциативный массив langs: py='Python', js='JavaScript', go='Go'. Выведите ВСЕ ключи через echo ${!langs[@]}"
+      en: "Create associative array langs: py='Python', js='JavaScript', go='Go'. Print ALL keys via echo ${!langs[@]}"
+    solution: "declare -A langs=([py]='Python' [js]='JavaScript' [go]='Go'); echo ${!langs[@]}"
+    hints:
+      - ru: "Для вывода ключей используйте ${!массив[@]}"
+        en: "To print keys use ${!array[@]}"
+      - ru: "Восклицательный знак ! перед именем массива"
+        en: "Exclamation mark ! before array name"
+      - ru: "echo ${!langs[@]} выведет все ключи"
+        en: "echo ${!langs[@]} prints all keys"
+
+  - id: 4
+    description:
+      ru: "Создайте ассоциативный массив scores: Alice=95, Bob=87, Charlie=92. Выведите количество элементов через ${#scores[@]}"
+      en: "Create associative array scores: Alice=95, Bob=87, Charlie=92. Print number of elements via ${#scores[@]}"
+    solution: "declare -A scores=([Alice]=95 [Bob]=87 [Charlie]=92); echo ${#scores[@]}"
+    hints:
+      - ru: "Для количества элементов: ${#массив[@]}"
+        en: "For element count: ${#array[@]}"
+      - ru: "Решетка # перед именем массива"
+        en: "Hash sign # before array name"
+      - ru: "echo ${#scores[@]}"
+        en: "echo ${#scores[@]}"
+
+  - id: 5
+    description:
+      ru: "Создайте ассоциативный массив ports: http=80, https=443, ssh=22. Переберите все ключи в цикле for и выведите каждый в формате 'key: value'"
+      en: "Create associative array ports: http=80, https=443, ssh=22. Iterate all keys in for loop and print each as 'key: value'"
+    solution: "declare -A ports=([http]=80 [https]=443 [ssh]=22); for key in \"${!ports[@]}\"; do echo \"$key: ${ports[$key]}\"; done"
+    hints:
+      - ru: "Перебирайте ключи: for key in \"${!ports[@]}\""
+        en: "Iterate keys: for key in \"${!ports[@]}\""
+      - ru: "Внутри цикла: echo \"$key: ${ports[$key]}\""
+        en: "Inside loop: echo \"$key: ${ports[$key]}\""
+      - ru: "Обязательно кавычки вокруг ${!ports[@]}"
+        en: "Always quote ${!ports[@]}"
+
+  - id: 6
+    description:
+      ru: "Создайте массив data: a=1, b=2, c=3. Удалите элемент с ключом 'b' (unset data[b]). Выведите оставшиеся ключи"
+      en: "Create array data: a=1, b=2, c=3. Delete element with key 'b' (unset data[b]). Print remaining keys"
+    solution: "declare -A data=([a]=1 [b]=2 [c]=3); unset data[b]; echo ${!data[@]}"
+    hints:
+      - ru: "Удаление: unset массив[ключ]"
+        en: "Deletion: unset array[key]"
+      - ru: "Затем выведите ключи: ${!data[@]}"
+        en: "Then print keys: ${!data[@]}"
+      - ru: "Формат: unset data[b]; echo ${!data[@]}"
+        en: "Format: unset data[b]; echo ${!data[@]}"

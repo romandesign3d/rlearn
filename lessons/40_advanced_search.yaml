@@ -1,0 +1,501 @@
+id: 40
+order: 40
+title:
+  ru: "Расширенный поиск - комбинации find, grep и xargs"
+  en: "Advanced search - combining find, grep and xargs"
+
+description:
+  ru: "Изучаем продвинутые техники поиска файлов по содержимому, размеру, дате и другим критериям"
+  en: "Learning advanced file search techniques by content, size, date and other criteria"
+
+theory:
+  - content:
+      ru: |
+        # Расширенный поиск файлов
+        
+        В реальных задачах часто нужно найти файлы по комбинации критериев:
+        - По содержимому (что внутри)
+        - По размеру (большие или маленькие)
+        - По дате изменения (старые или новые)
+        - По владельцу и правам доступа
+        - По типу файла
+        
+        Для этого комбинируем `find`, `grep` и `xargs`.
+      en: |
+        # Advanced file search
+        
+        In real tasks, you often need to find files by combination of criteria:
+        - By content (what's inside)
+        - By size (large or small)
+        - By modification date (old or new)
+        - By owner and permissions
+        - By file type
+        
+        For this, we combine `find`, `grep` and `xargs`.
+    examples:
+      - command: "find . -type f -name '*.txt' | xargs grep -l 'error'"
+        output: |
+          $ find . -type f -name '*.txt' | xargs grep -l 'error'
+          ./logs/app.txt
+          ./logs/system.txt
+        description:
+          ru: "Нашли все .txt файлы, содержащие слово 'error'"
+          en: "Found all .txt files containing word 'error'"
+
+  - content:
+      ru: |
+        ## Поиск по содержимому
+        
+        **Найти файлы, содержащие паттерн:**
+        ```bash
+        find . -type f | xargs grep -l "pattern"
+        # -l: показать только имена файлов
+        
+        find . -name "*.py" | xargs grep -n "def main"
+        # -n: показать номера строк
+        
+        find . -type f -print0 | xargs -0 grep -H "TODO"
+        # -H: всегда показывать имя файла (безопасно с пробелами)
+        ```
+        
+        **Найти файлы, НЕ содержащие паттерн:**
+        ```bash
+        find . -name "*.sh" | xargs grep -L "#!/bin/bash"
+        # -L: файлы, не содержащие паттерн
+        ```
+      en: |
+        ## Search by content
+        
+        **Find files containing pattern:**
+        ```bash
+        find . -type f | xargs grep -l "pattern"
+        # -l: show only filenames
+        
+        find . -name "*.py" | xargs grep -n "def main"
+        # -n: show line numbers
+        
+        find . -type f -print0 | xargs -0 grep -H "TODO"
+        # -H: always show filename (safe with spaces)
+        ```
+        
+        **Find files NOT containing pattern:**
+        ```bash
+        find . -name "*.sh" | xargs grep -L "#!/bin/bash"
+        # -L: files not containing pattern
+        ```
+    examples:
+      - command: "find . -name '*.log' -type f -print0 | xargs -0 grep -l 'ERROR'"
+        output: |
+          $ find . -name '*.log' -type f -print0 | xargs -0 grep -l 'ERROR'
+          ./app.log
+          ./debug.log
+        description:
+          ru: "Нашли .log файлы с ERROR (безопасно с пробелами)"
+          en: "Found .log files with ERROR (safe with spaces)"
+
+  - content:
+      ru: |
+        ## Поиск по размеру
+        
+        **Найти большие файлы:**
+        ```bash
+        find . -type f -size +100M
+        # файлы больше 100 МБ
+        
+        find . -type f -size +1G
+        # файлы больше 1 ГБ
+        ```
+        
+        **Найти маленькие файлы:**
+        ```bash
+        find . -type f -size -1k
+        # файлы меньше 1 КБ
+        
+        find . -type f -size 0
+        # пустые файлы
+        ```
+        
+        **Диапазон размеров:**
+        ```bash
+        find . -type f -size +10M -size -50M
+        # файлы от 10 до 50 МБ
+        ```
+        
+        Единицы измерения: `c` (байты), `k` (КБ), `M` (МБ), `G` (ГБ)
+      en: |
+        ## Search by size
+        
+        **Find large files:**
+        ```bash
+        find . -type f -size +100M
+        # files larger than 100 MB
+        
+        find . -type f -size +1G
+        # files larger than 1 GB
+        ```
+        
+        **Find small files:**
+        ```bash
+        find . -type f -size -1k
+        # files smaller than 1 KB
+        
+        find . -type f -size 0
+        # empty files
+        ```
+        
+        **Size range:**
+        ```bash
+        find . -type f -size +10M -size -50M
+        # files from 10 to 50 MB
+        ```
+        
+        Size units: `c` (bytes), `k` (KB), `M` (MB), `G` (GB)
+    examples:
+      - command: "find . -type f -size +1M -size -5M"
+        output: |
+          $ find . -type f -size +1M -size -5M
+          ./docs/manual.pdf
+          ./images/photo.jpg
+          ./data/dataset.csv
+        description:
+          ru: "Нашли файлы размером от 1 до 5 МБ"
+          en: "Found files sized from 1 to 5 MB"
+
+  - content:
+      ru: |
+        ## Поиск по дате изменения
+        
+        **Недавно измененные файлы:**
+        ```bash
+        find . -type f -mtime -7
+        # измененные за последние 7 дней
+        
+        find . -type f -mtime -1
+        # измененные за последние 24 часа
+        
+        find . -type f -mmin -60
+        # измененные за последние 60 минут
+        ```
+        
+        **Старые файлы:**
+        ```bash
+        find . -type f -mtime +30
+        # старше 30 дней
+        
+        find . -type f -mtime +365
+        # старше года
+        ```
+        
+        **Диапазон дат:**
+        ```bash
+        find . -type f -mtime +7 -mtime -30
+        # измененные от 7 до 30 дней назад
+        ```
+      en: |
+        ## Search by modification date
+        
+        **Recently modified files:**
+        ```bash
+        find . -type f -mtime -7
+        # modified in last 7 days
+        
+        find . -type f -mtime -1
+        # modified in last 24 hours
+        
+        find . -type f -mmin -60
+        # modified in last 60 minutes
+        ```
+        
+        **Old files:**
+        ```bash
+        find . -type f -mtime +30
+        # older than 30 days
+        
+        find . -type f -mtime +365
+        # older than a year
+        ```
+        
+        **Date range:**
+        ```bash
+        find . -type f -mtime +7 -mtime -30
+        # modified from 7 to 30 days ago
+        ```
+    examples:
+      - command: "find . -type f -name '*.log' -mtime +7"
+        output: |
+          $ find . -type f -name '*.log' -mtime +7
+          ./old_logs/january.log
+          ./old_logs/february.log
+        description:
+          ru: "Нашли .log файлы старше 7 дней"
+          en: "Found .log files older than 7 days"
+
+  - content:
+      ru: |
+        ## Логические операторы
+        
+        **-and (по умолчанию)** - оба условия должны быть истинны:
+        ```bash
+        find . -type f -name "*.txt" -size +1M
+        # .txt файлы И больше 1 МБ
+        ```
+        
+        **-or** - хотя бы одно условие истинно:
+        ```bash
+        find . -type f \( -name "*.txt" -or -name "*.log" \)
+        # .txt ИЛИ .log файлы
+        ```
+        
+        **-not или !** - инвертировать условие:
+        ```bash
+        find . -type f -not -name "*.tmp"
+        # все файлы, кроме .tmp
+        
+        find . -type f ! -user root
+        # файлы, владелец которых не root
+        ```
+      en: |
+        ## Logical operators
+        
+        **-and (default)** - both conditions must be true:
+        ```bash
+        find . -type f -name "*.txt" -size +1M
+        # .txt files AND larger than 1 MB
+        ```
+        
+        **-or** - at least one condition is true:
+        ```bash
+        find . -type f \( -name "*.txt" -or -name "*.log" \)
+        # .txt OR .log files
+        ```
+        
+        **-not or !** - invert condition:
+        ```bash
+        find . -type f -not -name "*.tmp"
+        # all files except .tmp
+        
+        find . -type f ! -user root
+        # files not owned by root
+        ```
+    examples:
+      - command: "find . -type f \\( -name '*.jpg' -or -name '*.png' \\) -size +1M"
+        output: |
+          $ find . -type f \( -name '*.jpg' -or -name '*.png' \) -size +1M
+          ./photos/vacation.jpg
+          ./images/logo.png
+        description:
+          ru: "Нашли изображения (jpg или png) больше 1 МБ"
+          en: "Found images (jpg or png) larger than 1 MB"
+
+  - content:
+      ru: |
+        ## Комплексный поиск и обработка
+        
+        **Пример 1: Найти и удалить старые логи**
+        ```bash
+        find . -name "*.log" -mtime +30 -print0 | xargs -0 rm
+        # Удалить .log файлы старше 30 дней
+        ```
+        
+        **Пример 2: Найти большие файлы с определенным содержимым**
+        ```bash
+        find . -type f -size +10M -print0 | xargs -0 grep -l "deprecated"
+        # Большие файлы (>10MB), содержащие "deprecated"
+        ```
+        
+        **Пример 3: Архивировать старые файлы**
+        ```bash
+        find . -name "*.txt" -mtime +90 -print0 | xargs -0 tar -czf old_files.tar.gz
+        # Заархивировать .txt файлы старше 90 дней
+        ```
+      en: |
+        ## Complex search and processing
+        
+        **Example 1: Find and delete old logs**
+        ```bash
+        find . -name "*.log" -mtime +30 -print0 | xargs -0 rm
+        # Delete .log files older than 30 days
+        ```
+        
+        **Example 2: Find large files with specific content**
+        ```bash
+        find . -type f -size +10M -print0 | xargs -0 grep -l "deprecated"
+        # Large files (>10MB) containing "deprecated"
+        ```
+        
+        **Example 3: Archive old files**
+        ```bash
+        find . -name "*.txt" -mtime +90 -print0 | xargs -0 tar -czf old_files.tar.gz
+        # Archive .txt files older than 90 days
+        ```
+    examples:
+      - command: "find . -type f -name '*.tmp' -size +0 -print0 | xargs -0 wc -l"
+        output: |
+          $ find . -type f -name '*.tmp' -size +0 -print0 | xargs -0 wc -l
+            45 ./cache/session.tmp
+            120 ./temp/output.tmp
+            165 total
+        description:
+          ru: "Подсчитали строки в непустых .tmp файлах"
+          en: "Counted lines in non-empty .tmp files"
+
+  - content:
+      ru: |
+        ## Поиск по владельцу и правам
+        
+        **По владельцу:**
+        ```bash
+        find . -user username
+        # файлы пользователя username
+        
+        find . -group groupname
+        # файлы группы groupname
+        ```
+        
+        **По правам доступа:**
+        ```bash
+        find . -perm 644
+        # точно 644 права
+        
+        find . -perm -644
+        # минимум 644 (могут быть дополнительные)
+        
+        find . -perm /u+x
+        # исполняемые для владельца
+        ```
+        
+        **Найти небезопасные файлы:**
+        ```bash
+        find . -type f -perm /o+w
+        # файлы, доступные для записи всем
+        ```
+      en: |
+        ## Search by owner and permissions
+        
+        **By owner:**
+        ```bash
+        find . -user username
+        # files owned by username
+        
+        find . -group groupname
+        # files owned by groupname
+        ```
+        
+        **By permissions:**
+        ```bash
+        find . -perm 644
+        # exactly 644 permissions
+        
+        find . -perm -644
+        # at least 644 (may have additional)
+        
+        find . -perm /u+x
+        # executable by owner
+        ```
+        
+        **Find unsafe files:**
+        ```bash
+        find . -type f -perm /o+w
+        # files writable by everyone
+        ```
+    examples:
+      - command: "find . -type f -perm /u+x -name '*.sh'"
+        output: |
+          $ find . -type f -perm /u+x -name '*.sh'
+          ./scripts/backup.sh
+          ./scripts/deploy.sh
+        description:
+          ru: "Нашли исполняемые .sh скрипты"
+          en: "Found executable .sh scripts"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите все .py файлы, содержащие слово 'import' (используйте find, xargs и grep -l)"
+      en: "Find all .py files containing word 'import' (use find, xargs and grep -l)"
+    solution: "find . -name '*.py' | xargs grep -l 'import'"
+    hints:
+      - ru: "Используйте find для поиска .py файлов"
+        en: "Use find to search for .py files"
+      - ru: "Передайте результат в xargs через pipe"
+        en: "Pass result to xargs via pipe"
+      - ru: "Используйте grep -l для вывода только имен файлов"
+        en: "Use grep -l to output only filenames"
+
+  - id: 2
+    description:
+      ru: "Найдите все файлы размером больше 10 МБ в текущей директории (используйте find с -size +10M)"
+      en: "Find all files larger than 10 MB in current directory (use find with -size +10M)"
+    solution: "find . -type f -size +10M"
+    hints:
+      - ru: "Используйте -type f для поиска только файлов"
+        en: "Use -type f to search only files"
+      - ru: "Используйте -size +10M для размера больше 10 МБ"
+        en: "Use -size +10M for size larger than 10 MB"
+      - ru: "M означает мегабайты"
+        en: "M stands for megabytes"
+
+  - id: 3
+    description:
+      ru: "Найдите файлы, измененные за последние 7 дней (используйте find с -mtime -7)"
+      en: "Find files modified in last 7 days (use find with -mtime -7)"
+    solution: "find . -type f -mtime -7"
+    hints:
+      - ru: "Используйте -mtime для поиска по времени изменения"
+        en: "Use -mtime to search by modification time"
+      - ru: "-mtime -7 означает последние 7 дней"
+        en: "-mtime -7 means last 7 days"
+      - ru: "Минус перед числом означает 'меньше чем'"
+        en: "Minus before number means 'less than'"
+
+  - id: 4
+    description:
+      ru: "Найдите .log или .txt файлы (используйте find с -or оператором и скобками \\( \\))"
+      en: "Find .log or .txt files (use find with -or operator and parentheses \\( \\))"
+    solution: "find . -type f \\( -name '*.log' -or -name '*.txt' \\)"
+    hints:
+      - ru: "Используйте \\( \\) для группировки условий"
+        en: "Use \\( \\) to group conditions"
+      - ru: "Используйте -or между условиями"
+        en: "Use -or between conditions"
+      - ru: "Формат: find ... \\( -name 'шаблон1' -or -name 'шаблон2' \\)"
+        en: "Format: find ... \\( -name 'pattern1' -or -name 'pattern2' \\)"
+
+  - id: 5
+    description:
+      ru: "Найдите файлы больше 1 МБ, НЕ являющиеся .log файлами (используйте -size +1M и -not -name)"
+      en: "Find files larger than 1 MB that are NOT .log files (use -size +1M and -not -name)"
+    solution: "find . -type f -size +1M -not -name '*.log'"
+    hints:
+      - ru: "Используйте -size +1M для размера"
+        en: "Use -size +1M for size"
+      - ru: "Используйте -not для инверсии условия"
+        en: "Use -not to invert condition"
+      - ru: "Формат: find ... -not -name '*.log'"
+        en: "Format: find ... -not -name '*.log'"
+
+  - id: 6
+    description:
+      ru: "Найдите .sh файлы, исполняемые владельцем (используйте -name '*.sh' и -perm /u+x)"
+      en: "Find .sh files executable by owner (use -name '*.sh' and -perm /u+x)"
+    solution: "find . -type f -name '*.sh' -perm /u+x"
+    hints:
+      - ru: "Используйте -perm для проверки прав доступа"
+        en: "Use -perm to check permissions"
+      - ru: "/u+x означает исполняемый для владельца"
+        en: "/u+x means executable by owner"
+      - ru: "Комбинируйте -name и -perm"
+        en: "Combine -name and -perm"
+
+  - id: 7
+    description:
+      ru: "Найдите .log файлы старше 30 дней и безопасно передайте их в wc -l (используйте -print0 и xargs -0)"
+      en: "Find .log files older than 30 days and safely pass them to wc -l (use -print0 and xargs -0)"
+    solution: "find . -name '*.log' -mtime +30 -print0 | xargs -0 wc -l"
+    hints:
+      - ru: "Используйте -mtime +30 для файлов старше 30 дней"
+        en: "Use -mtime +30 for files older than 30 days"
+      - ru: "Используйте -print0 в find"
+        en: "Use -print0 in find"
+      - ru: "Используйте -0 в xargs для безопасности"
+        en: "Use -0 in xargs for safety"

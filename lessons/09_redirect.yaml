@@ -1,0 +1,501 @@
+id: 9
+order: 9
+title:
+  ru: "Перенаправление вывода: > и >>"
+  en: "Output redirection: > and >>"
+
+description:
+  ru: "Учимся перенаправлять вывод команд в файлы"
+  en: "Learning to redirect command output to files"
+
+theory:
+  - content:
+      ru: |
+        # Перенаправление вывода
+        
+        В Linux можно перенаправить вывод команды в файл вместо терминала.
+        
+        **Два основных оператора:**
+        - `>` — перезаписать файл (создать или заменить содержимое)
+        - `>>` — дописать в конец файла (не удаляя существующее содержимое)
+      en: |
+        # Output redirection
+        
+        In Linux you can redirect command output to a file instead of terminal.
+        
+        **Two main operators:**
+        - `>` — overwrite file (create or replace content)
+        - `>>` — append to end of file (keeping existing content)
+    examples:
+      - command: "echo 'Hello' > file.txt"
+        output: |
+          $ echo 'Hello' > file.txt
+          $ cat file.txt
+          Hello
+        description:
+          ru: "Записали 'Hello' в файл"
+          en: "Wrote 'Hello' to file"
+
+  - content:
+      ru: |
+        ## Оператор > (перезапись)
+        
+        Оператор `>` перенаправляет вывод в файл, **перезаписывая** его содержимое.
+        
+        **Использование:**
+        ```bash
+        command > file.txt
+        ```
+        
+        **Что происходит:**
+        1. Если файл не существует — создаётся
+        2. Если файл существует — его содержимое **удаляется**
+        3. Вывод команды записывается в файл
+        
+        **Команда `date`** выводит текущую дату и время — удобно сохранять в файлы для меток и логов.
+
+        **Примеры:**
+        ```bash
+        echo "Hello" > greeting.txt      # записать текст
+        ls > files.txt                   # список файлов в файл
+        date > timestamp.txt             # текущая дата и время в файл
+        pwd > location.txt               # текущая директория в файл
+        ```
+      en: |
+        ## The > operator (overwrite)
+        
+        The `>` operator redirects output to file, **overwriting** its content.
+        
+        **Usage:**
+        ```bash
+        command > file.txt
+        ```
+        
+        **What happens:**
+        1. If file doesn't exist — it's created
+        2. If file exists — its content is **deleted**
+        3. Command output is written to file
+        
+        **The `date` command** prints current date and time — useful to save into files for timestamps and logs.
+
+        **Examples:**
+        ```bash
+        echo "Hello" > greeting.txt      # write text
+        ls > files.txt                   # file list to file
+        date > timestamp.txt             # current date and time to file
+        pwd > location.txt               # current directory to file
+        ```
+    examples:
+      - command: "ls -l > listing.txt"
+        output: |
+          $ ls -l > listing.txt
+          $ cat listing.txt
+          total 16
+          -rw-r--r-- 1 user user  256 Jan 28 10:30 file1.txt
+          -rw-r--r-- 1 user user  512 Jan 28 10:31 file2.txt
+        description:
+          ru: "Сохранили подробный список файлов"
+          en: "Saved detailed file list"
+
+  - content:
+      ru: |
+        ## Оператор >> (дописывание)
+        
+        Оператор `>>` **добавляет** вывод в конец файла, не удаляя существующее содержимое.
+        
+        **Использование:**
+        ```bash
+        command >> file.txt
+        ```
+        
+        **Что происходит:**
+        1. Если файл не существует — создаётся
+        2. Если файл существует — содержимое **сохраняется**
+        3. Вывод команды **добавляется в конец**
+        
+        **Примеры:**
+        ```bash
+        echo "Line 1" > log.txt          # первая строка
+        echo "Line 2" >> log.txt         # добавить вторую
+        echo "Line 3" >> log.txt         # добавить третью
+        date >> log.txt                  # добавить дату
+        ```
+      en: |
+        ## The >> operator (append)
+        
+        The `>>` operator **adds** output to end of file, keeping existing content.
+        
+        **Usage:**
+        ```bash
+        command >> file.txt
+        ```
+        
+        **What happens:**
+        1. If file doesn't exist — it's created
+        2. If file exists — content is **preserved**
+        3. Command output is **added to the end**
+        
+        **Examples:**
+        ```bash
+        echo "Line 1" > log.txt          # first line
+        echo "Line 2" >> log.txt         # add second
+        echo "Line 3" >> log.txt         # add third
+        date >> log.txt                  # add date
+        ```
+    examples:
+      - command: "echo 'Error 1' >> errors.log; echo 'Error 2' >> errors.log"
+        output: |
+          $ echo 'Error 1' >> errors.log
+          $ echo 'Error 2' >> errors.log
+          $ cat errors.log
+          Error 1
+          Error 2
+        description:
+          ru: "Добавили две записи в лог"
+          en: "Added two entries to log"
+
+  - content:
+      ru: |
+        ## Разница между > и >>
+        
+        **Оператор `>` (перезапись):**
+        ```bash
+        echo "First" > file.txt      # file.txt: First
+        echo "Second" > file.txt     # file.txt: Second (First удалён!)
+        ```
+        
+        **Оператор `>>` (дописывание):**
+        ```bash
+        echo "First" >> file.txt     # file.txt: First
+        echo "Second" >> file.txt    # file.txt: First\nSecond
+        ```
+        
+        **Правило:**
+        - Используйте `>` когда хотите **новый** файл
+        - Используйте `>>` когда хотите **дополнить** файл
+      en: |
+        ## Difference between > and >>
+        
+        **Operator `>` (overwrite):**
+        ```bash
+        echo "First" > file.txt      # file.txt: First
+        echo "Second" > file.txt     # file.txt: Second (First deleted!)
+        ```
+        
+        **Operator `>>` (append):**
+        ```bash
+        echo "First" >> file.txt     # file.txt: First
+        echo "Second" >> file.txt    # file.txt: First\nSecond
+        ```
+        
+        **Rule:**
+        - Use `>` when you want a **new** file
+        - Use `>>` when you want to **add to** file
+
+  - content:
+      ru: |
+        ## Объединение команд: &&
+        
+        Оператор `&&` выполняет **вторую команду только если первая успешно завершилась** (код возврата 0).
+        
+        Это удобно, когда нужно выполнить несколько действий подряд:
+        
+        ```bash
+        echo "Line 1" > file.txt && echo "Line 2" >> file.txt
+        ```
+        
+        Сначала создаётся файл с первой строкой, затем в конец дописывается вторая.
+        
+        **Другой вариант — точка с запятой `;`** выполняет команды по очереди независимо от результата:
+        ```bash
+        cmd1 ; cmd2    # cmd2 выполнится всегда
+        cmd1 && cmd2   # cmd2 выполнится только если cmd1 успешна
+        ```
+      en: |
+        ## Chaining commands: &&
+        
+        The `&&` operator runs the **second command only if the first one succeeded** (exit code 0).
+        
+        Useful when you need to run several actions in sequence:
+        
+        ```bash
+        echo "Line 1" > file.txt && echo "Line 2" >> file.txt
+        ```
+        
+        First the file is created with the first line, then the second line is appended.
+        
+        **Alternative — semicolon `;`** runs commands one after another regardless of result:
+        ```bash
+        cmd1 ; cmd2    # cmd2 always runs
+        cmd1 && cmd2   # cmd2 runs only if cmd1 succeeded
+        ```
+
+  - content:
+      ru: |
+        ## Создание пустого файла
+        
+        Можно создать пустой файл с помощью `>`:
+        
+        ```bash
+        > empty.txt                  # создать пустой файл
+        ```
+        
+        Это эквивалентно `touch empty.txt`, но короче.
+        
+        **Очистка файла:**
+        ```bash
+        > log.txt                    # очистить содержимое файла
+        ```
+      en: |
+        ## Creating empty file
+        
+        You can create empty file using `>`:
+        
+        ```bash
+        > empty.txt                  # create empty file
+        ```
+        
+        This is equivalent to `touch empty.txt`, but shorter.
+        
+        **Clearing file:**
+        ```bash
+        > log.txt                    # clear file content
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Сохранение результатов команды:**
+        ```bash
+        df -h > disk_usage.txt           # использование диска
+        ps aux > processes.txt           # список процессов
+        history > commands.txt           # история команд
+        ```
+        
+        **Создание логов:**
+        ```bash
+        echo "[$(date)] Starting backup" >> backup.log
+        echo "[$(date)] Backup complete" >> backup.log
+        ```
+        
+        **Сохранение вывода find:**
+        ```bash
+        find . -name "*.txt" > text_files.txt
+        ```
+        
+        **Сохранение списка установленных пакетов:**
+        ```bash
+        dpkg -l > installed_packages.txt     # Debian/Ubuntu
+        rpm -qa > installed_packages.txt     # RedHat/CentOS
+        ```
+      en: |
+        ## Practical examples
+        
+        **Saving command results:**
+        ```bash
+        df -h > disk_usage.txt           # disk usage
+        ps aux > processes.txt           # process list
+        history > commands.txt           # command history
+        ```
+        
+        **Creating logs:**
+        ```bash
+        echo "[$(date)] Starting backup" >> backup.log
+        echo "[$(date)] Backup complete" >> backup.log
+        ```
+        
+        **Saving find output:**
+        ```bash
+        find . -name "*.txt" > text_files.txt
+        ```
+        
+        **Saving installed packages list:**
+        ```bash
+        dpkg -l > installed_packages.txt     # Debian/Ubuntu
+        rpm -qa > installed_packages.txt     # RedHat/CentOS
+        ```
+
+  - content:
+      ru: |
+        ## Подавление вывода
+        
+        Можно перенаправить вывод в `/dev/null` чтобы его отбросить:
+        
+        ```bash
+        command > /dev/null              # отбросить вывод
+        ```
+        
+        `/dev/null` — это специальное устройство, которое просто удаляет всё, что в него записывают.
+        
+        Полезно когда вывод команды не нужен.
+      en: |
+        ## Suppressing output
+        
+        You can redirect output to `/dev/null` to discard it:
+        
+        ```bash
+        command > /dev/null              # discard output
+        ```
+        
+        `/dev/null` is a special device that simply deletes everything written to it.
+        
+        Useful when command output is not needed.
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте файл hello.txt с текстом 'Hello World' используя echo и перенаправление"
+      en: "Create file hello.txt with text 'Hello World' using echo and redirection"
+    solution:
+      - "echo 'Hello World' > hello.txt"
+      - "echo \"Hello World\" > hello.txt"
+    mock_output: |
+      $ echo 'Hello World' > hello.txt
+      $ cat hello.txt
+      Hello World
+    hints:
+      - ru: "Используйте echo с оператором >"
+        en: "Use echo with > operator"
+
+  - id: 2
+    description:
+      ru: "Сохраните список файлов текущей директории в файл files.txt"
+      en: "Save current directory file list to files.txt"
+    solution:
+      - "ls > files.txt"
+    mock_output: |
+      $ ls > files.txt
+      $ cat files.txt
+      Documents
+      Downloads
+      Pictures
+      files.txt
+    hints:
+      - ru: "Перенаправьте вывод ls в файл с помощью >"
+        en: "Redirect ls output to file using >"
+
+  - id: 3
+    description:
+      ru: "Добавьте строку 'New line' в конец файла notes.txt"
+      en: "Append line 'New line' to end of notes.txt"
+    solution:
+      - "echo 'New line' >> notes.txt"
+      - "echo \"New line\" >> notes.txt"
+    mock_output: |
+      $ echo 'New line' >> notes.txt
+      $ cat notes.txt
+      Old content
+      New line
+    hints:
+      - ru: "Используйте оператор >> для дописывания"
+        en: "Use >> operator for appending"
+
+  - id: 4
+    description:
+      ru: "Сохраните текущую дату в файл date.txt"
+      en: "Save current date to date.txt"
+    solution:
+      - "date > date.txt"
+    mock_output: |
+      $ date > date.txt
+      $ cat date.txt
+      Thu Jan 29 10:30:00 UTC 2026
+    hints:
+      - ru: "Используйте команду date с перенаправлением >"
+        en: "Use date command with > redirection"
+
+  - id: 5
+    description:
+      ru: "Создайте пустой файл empty.txt используя оператор перенаправления"
+      en: "Create empty file empty.txt using redirection operator"
+    solution:
+      - "> empty.txt"
+    mock_output: |
+      $ > empty.txt
+      $ ls -lh empty.txt
+      -rw-r--r-- 1 user user 0 Jan 29 10:30 empty.txt
+    hints:
+      - ru: "Используйте просто > без команды перед ним"
+        en: "Use just > without command before it"
+
+  - id: 6
+    description:
+      ru: "Сохраните подробный список файлов (ls -l) в файл listing.txt"
+      en: "Save detailed file list (ls -l) to listing.txt"
+    solution:
+      - "ls -l > listing.txt"
+    mock_output: |
+      $ ls -l > listing.txt
+      $ cat listing.txt
+      total 16
+      -rw-r--r-- 1 user user 256 Jan 29 10:30 file1.txt
+      drwxr-xr-x 2 user user 512 Jan 29 10:31 Documents
+    hints:
+      - ru: "Комбинируйте ls -l с оператором >"
+        en: "Combine ls -l with > operator"
+
+  - id: 7
+    description:
+      ru: "Добавьте вывод команды pwd в конец файла log.txt"
+      en: "Append pwd command output to end of log.txt"
+    solution:
+      - "pwd >> log.txt"
+    mock_output: |
+      $ pwd >> log.txt
+      $ cat log.txt
+      Previous log entries
+      /home/user/projects
+    hints:
+      - ru: "Используйте pwd с оператором >>"
+        en: "Use pwd with >> operator"
+
+  - id: 8
+    description:
+      ru: "Запишите текст 'Line 1' в файл test.txt, затем добавьте 'Line 2'"
+      en: "Write text 'Line 1' to test.txt, then append 'Line 2'"
+    solution:
+      - "echo 'Line 1' > test.txt && echo 'Line 2' >> test.txt"
+      - "echo \"Line 1\" > test.txt && echo \"Line 2\" >> test.txt"
+    mock_output: |
+      $ echo 'Line 1' > test.txt && echo 'Line 2' >> test.txt
+      $ cat test.txt
+      Line 1
+      Line 2
+    hints:
+      - ru: "Сначала используйте >, потом >> для добавления"
+        en: "First use >, then >> for appending"
+      - ru: "Объедините команды через &&"
+        en: "Combine commands with &&"
+
+  - id: 9
+    description:
+      ru: "Сохраните список всех .txt файлов в файл text_files.txt"
+      en: "Save list of all .txt files to text_files.txt"
+    solution:
+      - "ls *.txt > text_files.txt"
+    mock_output: |
+      $ ls *.txt > text_files.txt
+      $ cat text_files.txt
+      notes.txt
+      readme.txt
+      data.txt
+      text_files.txt
+    hints:
+      - ru: "Используйте ls с шаблоном *.txt и перенаправлением"
+        en: "Use ls with pattern *.txt and redirection"
+
+  - id: 10
+    description:
+      ru: "Очистите содержимое файла old_log.txt (сделайте его пустым)"
+      en: "Clear contents of old_log.txt (make it empty)"
+    solution:
+      - "> old_log.txt"
+    mock_output: |
+      $ > old_log.txt
+      $ cat old_log.txt
+      $ ls -lh old_log.txt
+      -rw-r--r-- 1 user user 0 Jan 29 10:30 old_log.txt
+    hints:
+      - ru: "Используйте > без команды для очистки файла"
+        en: "Use > without command to clear file"

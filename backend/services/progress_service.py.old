@@ -97,3 +97,15 @@ class ProgressService:
         """Сбросить весь прогресс"""
         self.user_progress = UserProgress()
         self._save_progress()
+    
+    def reset_lesson_progress(self, lesson_id: int):
+        """Сбросить прогресс конкретного урока"""
+        if lesson_id in self.user_progress.lessons:
+            # Сбрасываем прогресс урока
+            self.user_progress.lessons[lesson_id] = LessonProgress(
+                lesson_id=lesson_id,
+                completed=False,
+                current_task_id=1,
+                task_attempts={}
+            )
+            self._save_progress()

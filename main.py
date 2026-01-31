@@ -1,10 +1,24 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from backend.api.routes import router as api_router
+from backend.database import init_db
 
-app = FastAPI(title="Bash Learning App", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Управление жизненным циклом приложения"""
+    # Startup
+    init_db()
+    print("✓ Application started")
+    yield
+    # Shutdown (если нужно)
+    pass
+
+
+app = FastAPI(title="Bash Learning App", version="1.0.0", lifespan=lifespan)
 
 # Подключаем статические файлы
 app.mount("/static", StaticFiles(directory="static"), name="static")

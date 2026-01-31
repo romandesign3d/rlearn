@@ -1,0 +1,633 @@
+id: 44
+order: 44
+title:
+  ru: "String manipulation - манипуляции со строками"
+  en: "String manipulation - working with strings"
+
+description:
+  ru: "Изучаем встроенные возможности Bash для обработки строк без внешних утилит"
+  en: "Learning Bash built-in capabilities for string processing without external utilities"
+
+theory:
+  - content:
+      ru: |
+        # Манипуляции со строками в Bash
+        
+        Bash предоставляет мощные встроенные операции со строками:
+        - Получение длины строки
+        - Извлечение подстроки (срезы)
+        - Удаление паттернов
+        - Замена подстрок
+        - Изменение регистра
+        
+        **Преимущества встроенных операций:**
+        - Быстрее, чем внешние команды (sed, awk, cut)
+        - Не нужно создавать новый процесс
+        - Работают везде, где есть Bash
+        
+        Все операции используют синтаксис `${variable...}`
+      en: |
+        # String manipulation in Bash
+        
+        Bash provides powerful built-in string operations:
+        - Getting string length
+        - Extracting substring (slicing)
+        - Removing patterns
+        - Replacing substrings
+        - Changing case
+        
+        **Advantages of built-in operations:**
+        - Faster than external commands (sed, awk, cut)
+        - No need to create new process
+        - Work everywhere Bash is available
+        
+        All operations use `${variable...}` syntax
+    examples:
+      - command: |
+          text="Hello World"
+          echo "Length: ${#text}"
+          echo "First 5: ${text:0:5}"
+        output: |
+          $ echo "Length: ${#text}"
+          Length: 11
+          $ echo "First 5: ${text:0:5}"
+          First 5: Hello
+        description:
+          ru: "Базовые операции: длина и подстрока"
+          en: "Basic operations: length and substring"
+
+  - content:
+      ru: |
+        ## Длина строки: ${#variable}
+        
+        Оператор `${#variable}` возвращает длину строки в символах:
+        
+        ```bash
+        name="Alice"
+        echo ${#name}              # 5
+        
+        password="secret123"
+        echo ${#password}          # 9
+        
+        empty=""
+        echo ${#empty}             # 0
+        ```
+        
+        **Применение:**
+        - Валидация длины пароля
+        - Проверка пустых строк
+        - Подсчет символов
+        
+        **Для массивов:** `${#array[@]}` - количество элементов
+      en: |
+        ## String length: ${#variable}
+        
+        The `${#variable}` operator returns string length in characters:
+        
+        ```bash
+        name="Alice"
+        echo ${#name}              # 5
+        
+        password="secret123"
+        echo ${#password}          # 9
+        
+        empty=""
+        echo ${#empty}             # 0
+        ```
+        
+        **Usage:**
+        - Password length validation
+        - Empty string check
+        - Character counting
+        
+        **For arrays:** `${#array[@]}` - number of elements
+    examples:
+      - command: |
+          str="Bash scripting"
+          echo "String: $str"
+          echo "Length: ${#str}"
+        output: |
+          $ echo "String: $str"
+          String: Bash scripting
+          $ echo "Length: ${#str}"
+          Length: 14
+        description:
+          ru: "Вычислили длину строки 'Bash scripting'"
+          en: "Calculated length of string 'Bash scripting'"
+
+  - content:
+      ru: |
+        ## Подстрока (slice): ${variable:offset:length}
+        
+        Извлечение части строки:
+        
+        ```bash
+        text="Hello World"
+        
+        # ${variable:offset} - от offset до конца
+        echo ${text:6}             # World
+        
+        # ${variable:offset:length} - length символов с позиции offset
+        echo ${text:0:5}           # Hello
+        echo ${text:6:5}           # World
+        
+        # Отрицательный offset - с конца (нужен пробел перед -)
+        echo ${text: -5}           # World
+        echo ${text: -5:3}         # Wor
+        ```
+        
+        **Индексация с 0:** первый символ имеет индекс 0.
+      en: |
+        ## Substring (slice): ${variable:offset:length}
+        
+        Extracting part of string:
+        
+        ```bash
+        text="Hello World"
+        
+        # ${variable:offset} - from offset to end
+        echo ${text:6}             # World
+        
+        # ${variable:offset:length} - length chars from offset
+        echo ${text:0:5}           # Hello
+        echo ${text:6:5}           # World
+        
+        # Negative offset - from end (space before - required)
+        echo ${text: -5}           # World
+        echo ${text: -5:3}         # Wor
+        ```
+        
+        **0-based indexing:** first character has index 0.
+    examples:
+      - command: |
+          filename="document.txt"
+          echo "First 3: ${filename:0:3}"
+          echo "Extension: ${filename: -3}"
+        output: |
+          $ echo "First 3: ${filename:0:3}"
+          First 3: doc
+          $ echo "Extension: ${filename: -3}"
+          Extension: txt
+        description:
+          ru: "Извлекли начало имени и расширение файла"
+          en: "Extracted filename start and extension"
+
+  - content:
+      ru: |
+        ## Удаление с начала: ${variable#pattern} и ${variable##pattern}
+        
+        **# - удалить кратчайшее совпадение с начала:**
+        ```bash
+        path="/home/user/documents/file.txt"
+        echo ${path#*/}            # home/user/documents/file.txt
+        ```
+        
+        **## - удалить длиннейшее совпадение с начала:**
+        ```bash
+        path="/home/user/documents/file.txt"
+        echo ${path##*/}           # file.txt
+        ```
+        
+        **Практическое применение:**
+        ```bash
+        # Получить имя файла из пути
+        fullpath="/var/log/nginx/access.log"
+        filename=${fullpath##*/}   # access.log
+        
+        # Удалить префикс
+        url="https://example.com/page"
+        clean=${url#https://}      # example.com/page
+        ```
+      en: |
+        ## Remove from start: ${variable#pattern} and ${variable##pattern}
+        
+        **# - remove shortest match from start:**
+        ```bash
+        path="/home/user/documents/file.txt"
+        echo ${path#*/}            # home/user/documents/file.txt
+        ```
+        
+        **## - remove longest match from start:**
+        ```bash
+        path="/home/user/documents/file.txt"
+        echo ${path##*/}           # file.txt
+        ```
+        
+        **Practical usage:**
+        ```bash
+        # Get filename from path
+        fullpath="/var/log/nginx/access.log"
+        filename=${fullpath##*/}   # access.log
+        
+        # Remove prefix
+        url="https://example.com/page"
+        clean=${url#https://}      # example.com/page
+        ```
+    examples:
+      - command: |
+          path="/usr/local/bin/python3"
+          echo "Shortest: ${path#*/}"
+          echo "Longest: ${path##*/}"
+        output: |
+          $ echo "Shortest: ${path#*/}"
+          Shortest: usr/local/bin/python3
+          $ echo "Longest: ${path##*/}"
+          Longest: python3
+        description:
+          ru: "Удалили паттерн с начала (# и ##)"
+          en: "Removed pattern from start (# and ##)"
+
+  - content:
+      ru: |
+        ## Удаление с конца: ${variable%pattern} и ${variable%%pattern}
+        
+        **% - удалить кратчайшее совпадение с конца:**
+        ```bash
+        filename="archive.tar.gz"
+        echo ${filename%.*}        # archive.tar
+        ```
+        
+        **%% - удалить длиннейшее совпадение с конца:**
+        ```bash
+        filename="archive.tar.gz"
+        echo ${filename%%.*}       # archive
+        ```
+        
+        **Практическое применение:**
+        ```bash
+        # Получить имя файла без расширения
+        file="document.backup.txt"
+        name=${file%.*}            # document.backup
+        name=${file%%.*}           # document
+        
+        # Получить только расширение
+        file="photo.jpg"
+        ext=${file##*.}            # jpg
+        ```
+      en: |
+        ## Remove from end: ${variable%pattern} and ${variable%%pattern}
+        
+        **% - remove shortest match from end:**
+        ```bash
+        filename="archive.tar.gz"
+        echo ${filename%.*}        # archive.tar
+        ```
+        
+        **%% - remove longest match from end:**
+        ```bash
+        filename="archive.tar.gz"
+        echo ${filename%%.*}       # archive
+        ```
+        
+        **Practical usage:**
+        ```bash
+        # Get filename without extension
+        file="document.backup.txt"
+        name=${file%.*}            # document.backup
+        name=${file%%.*}           # document
+        
+        # Get extension only
+        file="photo.jpg"
+        ext=${file##*.}            # jpg
+        ```
+    examples:
+      - command: |
+          file="script.sh.backup"
+          echo "Remove .backup: ${file%.*}"
+          echo "Remove all ext: ${file%%.*}"
+        output: |
+          $ echo "Remove .backup: ${file%.*}"
+          Remove .backup: script.sh
+          $ echo "Remove all ext: ${file%%.*}"
+          Remove all ext: script
+        description:
+          ru: "Удалили паттерн с конца (% и %%)"
+          en: "Removed pattern from end (% and %%)"
+
+  - content:
+      ru: |
+        ## Замена подстроки: ${variable/pattern/replacement}
+        
+        **/ - заменить первое совпадение:**
+        ```bash
+        text="Hello World, Hello Bash"
+        echo ${text/Hello/Hi}      # Hi World, Hello Bash
+        ```
+        
+        **// - заменить все совпадения:**
+        ```bash
+        text="Hello World, Hello Bash"
+        echo ${text//Hello/Hi}     # Hi World, Hi Bash
+        ```
+        
+        **Удаление (пустая замена):**
+        ```bash
+        text="Hello World"
+        echo ${text//o/}           # Hell Wrld
+        ```
+        
+        **Практические примеры:**
+        ```bash
+        # Заменить пробелы на подчеркивания
+        name="John Doe"
+        filename=${name// /_}      # John_Doe
+        
+        # Удалить все цифры
+        code="abc123def456"
+        letters=${code//[0-9]/}    # abcdef
+        ```
+      en: |
+        ## Substring replacement: ${variable/pattern/replacement}
+        
+        **/ - replace first match:**
+        ```bash
+        text="Hello World, Hello Bash"
+        echo ${text/Hello/Hi}      # Hi World, Hello Bash
+        ```
+        
+        **// - replace all matches:**
+        ```bash
+        text="Hello World, Hello Bash"
+        echo ${text//Hello/Hi}     # Hi World, Hi Bash
+        ```
+        
+        **Deletion (empty replacement):**
+        ```bash
+        text="Hello World"
+        echo ${text//o/}           # Hell Wrld
+        ```
+        
+        **Practical examples:**
+        ```bash
+        # Replace spaces with underscores
+        name="John Doe"
+        filename=${name// /_}      # John_Doe
+        
+        # Remove all digits
+        code="abc123def456"
+        letters=${code//[0-9]/}    # abcdef
+        ```
+    examples:
+      - command: |
+          path="/home/user/docs"
+          echo "First: ${path/\//\\}"
+          echo "All: ${path//\//\\}"
+        output: |
+          $ echo "First: ${path/\//\\}"
+          First: \home/user/docs
+          $ echo "All: ${path//\//\\}"
+          All: \home\user\docs
+        description:
+          ru: "Заменили слеши на бэкслеши"
+          en: "Replaced slashes with backslashes"
+
+  - content:
+      ru: |
+        ## Изменение регистра (Bash 4+)
+        
+        **Первый символ в верхний регистр:**
+        ```bash
+        name="alice"
+        echo ${name^}              # Alice
+        ```
+        
+        **Все символы в верхний регистр:**
+        ```bash
+        name="alice"
+        echo ${name^^}             # ALICE
+        ```
+        
+        **Первый символ в нижний регистр:**
+        ```bash
+        name="ALICE"
+        echo ${name,}              # aLICE
+        ```
+        
+        **Все символы в нижний регистр:**
+        ```bash
+        name="ALICE"
+        echo ${name,,}             # alice
+        ```
+        
+        **Применение:**
+        ```bash
+        # Capitalize first letter
+        word="hello"
+        capitalized=${word^}       # Hello
+        
+        # Normalize to lowercase
+        input="MiXeD CaSe"
+        normalized=${input,,}      # mixed case
+        ```
+      en: |
+        ## Case conversion (Bash 4+)
+        
+        **First character to uppercase:**
+        ```bash
+        name="alice"
+        echo ${name^}              # Alice
+        ```
+        
+        **All characters to uppercase:**
+        ```bash
+        name="alice"
+        echo ${name^^}             # ALICE
+        ```
+        
+        **First character to lowercase:**
+        ```bash
+        name="ALICE"
+        echo ${name,}              # aLICE
+        ```
+        
+        **All characters to lowercase:**
+        ```bash
+        name="ALICE"
+        echo ${name,,}             # alice
+        ```
+        
+        **Usage:**
+        ```bash
+        # Capitalize first letter
+        word="hello"
+        capitalized=${word^}       # Hello
+        
+        # Normalize to lowercase
+        input="MiXeD CaSe"
+        normalized=${input,,}      # mixed case
+        ```
+    examples:
+      - command: |
+          text="bash scripting"
+          echo "Capitalize: ${text^}"
+          echo "Uppercase: ${text^^}"
+        output: |
+          $ echo "Capitalize: ${text^}"
+          Capitalize: Bash scripting
+          $ echo "Uppercase: ${text^^}"
+          Uppercase: BASH SCRIPTING
+        description:
+          ru: "Изменили регистр строки"
+          en: "Changed string case"
+
+  - content:
+      ru: |
+        ## Значения по умолчанию
+        
+        **${variable:-default}** - использовать default, если переменная пуста или не установлена:
+        ```bash
+        echo ${name:-"Unknown"}    # Unknown (если name пуста)
+        name="Alice"
+        echo ${name:-"Unknown"}    # Alice
+        ```
+        
+        **${variable:=default}** - присвоить default, если переменная пуста:
+        ```bash
+        echo ${port:=8080}         # 8080 и присваивает port=8080
+        echo $port                 # 8080
+        ```
+        
+        **${variable:+value}** - использовать value, если переменная установлена:
+        ```bash
+        name="Alice"
+        echo ${name:+"Hello, $name"}  # Hello, Alice
+        ```
+        
+        **${variable:?error}** - вывести error и выйти, если переменная не установлена:
+        ```bash
+        echo ${required:?"Variable required is not set!"}
+        ```
+      en: |
+        ## Default values
+        
+        **${variable:-default}** - use default if variable is empty or unset:
+        ```bash
+        echo ${name:-"Unknown"}    # Unknown (if name is empty)
+        name="Alice"
+        echo ${name:-"Unknown"}    # Alice
+        ```
+        
+        **${variable:=default}** - assign default if variable is empty:
+        ```bash
+        echo ${port:=8080}         # 8080 and assigns port=8080
+        echo $port                 # 8080
+        ```
+        
+        **${variable:+value}** - use value if variable is set:
+        ```bash
+        name="Alice"
+        echo ${name:+"Hello, $name"}  # Hello, Alice
+        ```
+        
+        **${variable:?error}** - print error and exit if variable is unset:
+        ```bash
+        echo ${required:?"Variable required is not set!"}
+        ```
+    examples:
+      - command: |
+          unset user
+          echo "User: ${user:-admin}"
+          echo "Port: ${PORT:=3000}"
+          echo "PORT is now: $PORT"
+        output: |
+          $ echo "User: ${user:-admin}"
+          User: admin
+          $ echo "Port: ${PORT:=3000}"
+          Port: 3000
+          $ echo "PORT is now: $PORT"
+          PORT is now: 3000
+        description:
+          ru: "Использовали значения по умолчанию"
+          en: "Used default values"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте переменную text='Hello Bash' и выведите её длину через ${#text}"
+      en: "Create variable text='Hello Bash' and print its length via ${#text}"
+    solution: "text='Hello Bash'; echo ${#text}"
+    hints:
+      - ru: "Присвойте: text='Hello Bash'"
+        en: "Assign: text='Hello Bash'"
+      - ru: "Длина строки: ${#variable}"
+        en: "String length: ${#variable}"
+      - ru: "echo ${#text}"
+        en: "echo ${#text}"
+
+  - id: 2
+    description:
+      ru: "Из строки str='Bash scripting is fun' извлеките подстроку с 5 по 14 символ (используйте ${str:5:10})"
+      en: "From string str='Bash scripting is fun' extract substring from char 5 to 14 (use ${str:5:10})"
+    solution: "str='Bash scripting is fun'; echo ${str:5:10}"
+    hints:
+      - ru: "Подстрока: ${variable:offset:length}"
+        en: "Substring: ${variable:offset:length}"
+      - ru: "offset=5, length=10"
+        en: "offset=5, length=10"
+      - ru: "echo ${str:5:10}"
+        en: "echo ${str:5:10}"
+
+  - id: 3
+    description:
+      ru: "Из пути path='/home/user/file.txt' извлеките только имя файла (используйте ${path##*/})"
+      en: "From path='/home/user/file.txt' extract only filename (use ${path##*/})"
+    solution: "path='/home/user/file.txt'; echo ${path##*/}"
+    hints:
+      - ru: "## удаляет длиннейшее совпадение с начала"
+        en: "## removes longest match from start"
+      - ru: "Паттерн */ удалит весь путь до последнего /"
+        en: "Pattern */ removes entire path up to last /"
+      - ru: "echo ${path##*/}"
+        en: "echo ${path##*/}"
+
+  - id: 4
+    description:
+      ru: "Из файла file='document.txt' удалите расширение (используйте ${file%.*})"
+      en: "From file='document.txt' remove extension (use ${file%.*})"
+    solution: "file='document.txt'; echo ${file%.*}"
+    hints:
+      - ru: "% удаляет кратчайшее совпадение с конца"
+        en: "% removes shortest match from end"
+      - ru: "Паттерн .* удалит точку и расширение"
+        en: "Pattern .* removes dot and extension"
+      - ru: "echo ${file%.*}"
+        en: "echo ${file%.*}"
+
+  - id: 5
+    description:
+      ru: "В строке text='apple banana apple' замените ВСЕ 'apple' на 'orange' (используйте ${text//apple/orange})"
+      en: "In string text='apple banana apple' replace ALL 'apple' with 'orange' (use ${text//apple/orange})"
+    solution: "text='apple banana apple'; echo ${text//apple/orange}"
+    hints:
+      - ru: "// заменяет все совпадения"
+        en: "// replaces all matches"
+      - ru: "Формат: ${variable//pattern/replacement}"
+        en: "Format: ${variable//pattern/replacement}"
+      - ru: "echo ${text//apple/orange}"
+        en: "echo ${text//apple/orange}"
+
+  - id: 6
+    description:
+      ru: "Преобразуйте строку name='bash' в верхний регистр (используйте ${name^^})"
+      en: "Convert string name='bash' to uppercase (use ${name^^})"
+    solution: "name='bash'; echo ${name^^}"
+    hints:
+      - ru: "^^ переводит все символы в верхний регистр"
+        en: "^^ converts all characters to uppercase"
+      - ru: "Работает в Bash 4+"
+        en: "Works in Bash 4+"
+      - ru: "echo ${name^^}"
+        en: "echo ${name^^}"
+
+  - id: 7
+    description:
+      ru: "Выведите значение переменной user, если она не установлена - используйте 'guest' по умолчанию (${user:-guest})"
+      en: "Print variable user, if not set - use 'guest' as default (${user:-guest})"
+    solution: "echo ${user:-guest}"
+    hints:
+      - ru: ":- использует значение по умолчанию"
+        en: ":- uses default value"
+      - ru: "Формат: ${variable:-default}"
+        en: "Format: ${variable:-default}"
+      - ru: "Не нужно создавать переменную user"
+        en: "No need to create user variable"

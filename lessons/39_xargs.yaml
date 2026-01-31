@@ -1,0 +1,424 @@
+id: 39
+order: 39
+title:
+  ru: "Команда xargs - построение команд из потока"
+  en: "The xargs command - building commands from input stream"
+
+description:
+  ru: "Изучаем мощный инструмент для построения и выполнения команд из стандартного ввода"
+  en: "Learning the powerful tool for building and executing commands from standard input"
+
+theory:
+  - content:
+      ru: |
+        # Команда xargs
+        
+        Команда `xargs` читает элементы из стандартного ввода и использует их как аргументы для другой команды.
+        Это очень мощный инструмент для обработки большого количества файлов или данных.
+        
+        **Базовое использование:**
+        ```bash
+        echo "file1 file2 file3" | xargs rm
+        # Эквивалентно: rm file1 file2 file3
+        ```
+        
+        **Зачем нужен xargs?**
+        - Многие команды не умеют читать из stdin (например, `rm`, `cp`, `mv`)
+        - Обход ограничения на длину командной строки
+        - Параллельное выполнение команд
+        - Гибкая обработка вывода других команд
+      en: |
+        # The xargs command
+        
+        The `xargs` command reads items from standard input and uses them as arguments for another command.
+        It's a very powerful tool for processing large amounts of files or data.
+        
+        **Basic usage:**
+        ```bash
+        echo "file1 file2 file3" | xargs rm
+        # Equivalent to: rm file1 file2 file3
+        ```
+        
+        **Why use xargs?**
+        - Many commands can't read from stdin (e.g., `rm`, `cp`, `mv`)
+        - Bypass command line length limitations
+        - Parallel command execution
+        - Flexible processing of other commands' output
+    examples:
+      - command: "echo 'file1.txt file2.txt file3.txt' | xargs ls -l"
+        output: |
+          $ echo 'file1.txt file2.txt file3.txt' | xargs ls -l
+          -rw-r--r-- 1 user group 1024 Jan 28 10:00 file1.txt
+          -rw-r--r-- 1 user group 2048 Jan 28 10:00 file2.txt
+          -rw-r--r-- 1 user group 512 Jan 28 10:00 file3.txt
+        description:
+          ru: "Передали список файлов команде ls через xargs"
+          en: "Passed file list to ls command via xargs"
+
+  - content:
+      ru: |
+        ## Комбинация find и xargs
+        
+        Классическое использование - обработка файлов, найденных командой `find`:
+        
+        ```bash
+        find . -name "*.txt" | xargs rm
+        # Удалить все .txt файлы
+        
+        find . -type f | xargs grep "pattern"
+        # Найти паттерн во всех файлах
+        ```
+        
+        **Почему не find -exec?**
+        - `xargs` быстрее - запускает команду один раз со всеми аргументами
+        - `find -exec` запускает команду для каждого файла отдельно
+      en: |
+        ## Combining find and xargs
+        
+        Classic usage - processing files found by `find` command:
+        
+        ```bash
+        find . -name "*.txt" | xargs rm
+        # Delete all .txt files
+        
+        find . -type f | xargs grep "pattern"
+        # Find pattern in all files
+        ```
+        
+        **Why not find -exec?**
+        - `xargs` is faster - runs command once with all arguments
+        - `find -exec` runs command separately for each file
+    examples:
+      - command: "find . -name '*.log' -type f | xargs wc -l"
+        output: |
+          $ find . -name '*.log' -type f | xargs wc -l
+            100 ./app.log
+            250 ./error.log
+            150 ./debug.log
+            500 total
+        description:
+          ru: "Подсчитали строки во всех .log файлах"
+          en: "Counted lines in all .log files"
+
+  - content:
+      ru: |
+        ## Флаг -n: ограничение аргументов
+        
+        Флаг `-n` указывает максимальное количество аргументов за один запуск команды:
+        
+        ```bash
+        echo "1 2 3 4 5" | xargs -n 2 echo
+        # Выведет:
+        # 1 2
+        # 3 4
+        # 5
+        ```
+        
+        **Применение:**
+        ```bash
+        ls | xargs -n 1 echo "Processing:"
+        # Обработает каждый файл отдельно
+        ```
+      en: |
+        ## Flag -n: limit arguments
+        
+        The `-n` flag specifies maximum number of arguments per command invocation:
+        
+        ```bash
+        echo "1 2 3 4 5" | xargs -n 2 echo
+        # Will output:
+        # 1 2
+        # 3 4
+        # 5
+        ```
+        
+        **Usage:**
+        ```bash
+        ls | xargs -n 1 echo "Processing:"
+        # Will process each file separately
+        ```
+    examples:
+      - command: "echo 'file1 file2 file3' | xargs -n 1 echo 'Found:'"
+        output: |
+          $ echo 'file1 file2 file3' | xargs -n 1 echo 'Found:'
+          Found: file1
+          Found: file2
+          Found: file3
+        description:
+          ru: "Обработали каждый элемент отдельно с помощью -n 1"
+          en: "Processed each item separately using -n 1"
+
+  - content:
+      ru: |
+        ## Флаг -I: замена строки
+        
+        Флаг `-I` позволяет использовать placeholder для подстановки аргументов:
+        
+        ```bash
+        find . -name "*.txt" | xargs -I {} cp {} {}.backup
+        # Создаст резервные копии: file.txt -> file.txt.backup
+        
+        ls *.jpg | xargs -I % convert % %.png
+        # Конвертирует каждый .jpg в .png
+        ```
+        
+        **Преимущества:**
+        - Можно использовать аргумент несколько раз
+        - Можно вставить аргумент в середину команды
+        - Более читаемый код
+      en: |
+        ## Flag -I: replace string
+        
+        The `-I` flag allows using a placeholder for argument substitution:
+        
+        ```bash
+        find . -name "*.txt" | xargs -I {} cp {} {}.backup
+        # Creates backups: file.txt -> file.txt.backup
+        
+        ls *.jpg | xargs -I % convert % %.png
+        # Converts each .jpg to .png
+        ```
+        
+        **Advantages:**
+        - Can use argument multiple times
+        - Can insert argument in middle of command
+        - More readable code
+    examples:
+      - command: "echo 'report.txt' | xargs -I {} sh -c 'cp {} {}.backup && echo Backed up {}'"
+        output: |
+          $ echo 'report.txt' | xargs -I {} sh -c 'cp {} {}.backup && echo Backed up {}'
+          Backed up report.txt
+        description:
+          ru: "Создали backup и использовали {} несколько раз"
+          en: "Created backup and used {} multiple times"
+
+  - content:
+      ru: |
+        ## Флаг -P: параллельное выполнение
+        
+        Флаг `-P` запускает несколько процессов одновременно:
+        
+        ```bash
+        find . -name "*.jpg" | xargs -P 4 -I {} convert {} {}.png
+        # Конвертирует 4 файла параллельно
+        
+        cat urls.txt | xargs -P 10 -n 1 curl -O
+        # Скачивает 10 файлов одновременно
+        ```
+        
+        **Применение:**
+        - Ускорение обработки больших объемов данных
+        - Эффективное использование многоядерных процессоров
+        - `-P 0` - использовать максимум доступных ядер
+      en: |
+        ## Flag -P: parallel execution
+        
+        The `-P` flag runs multiple processes simultaneously:
+        
+        ```bash
+        find . -name "*.jpg" | xargs -P 4 -I {} convert {} {}.png
+        # Converts 4 files in parallel
+        
+        cat urls.txt | xargs -P 10 -n 1 curl -O
+        # Downloads 10 files simultaneously
+        ```
+        
+        **Usage:**
+        - Speed up processing of large data volumes
+        - Efficient use of multi-core processors
+        - `-P 0` - use maximum available cores
+    examples:
+      - command: "seq 1 5 | xargs -P 3 -I {} sh -c 'echo Start {}; sleep 1; echo Done {}'"
+        output: |
+          $ seq 1 5 | xargs -P 3 -I {} sh -c 'echo Start {}; sleep 1; echo Done {}'
+          Start 1
+          Start 2
+          Start 3
+          Done 1
+          Start 4
+          Done 2
+          Start 5
+          Done 3
+          Done 4
+          Done 5
+        description:
+          ru: "Запустили 3 процесса параллельно (-P 3)"
+          en: "Ran 3 processes in parallel (-P 3)"
+
+  - content:
+      ru: |
+        ## Безопасная работа с именами файлов
+        
+        Проблема: пробелы и спецсимволы в именах файлов могут сломать команду.
+        
+        **Решение: -print0 и -0**
+        ```bash
+        find . -name "*.txt" -print0 | xargs -0 rm
+        # -print0: разделитель нулевой байт вместо \n
+        # -0: читать элементы, разделенные нулевым байтом
+        ```
+        
+        Это работает даже с именами вида:
+        - `file with spaces.txt`
+        - `file'with"quotes.txt`
+        - `file\nwith\nnewlines.txt`
+        
+        **Всегда используйте -print0/-0 для безопасности!**
+      en: |
+        ## Safe handling of filenames
+        
+        Problem: spaces and special characters in filenames can break commands.
+        
+        **Solution: -print0 and -0**
+        ```bash
+        find . -name "*.txt" -print0 | xargs -0 rm
+        # -print0: use null byte separator instead of \n
+        # -0: read items separated by null byte
+        ```
+        
+        This works even with names like:
+        - `file with spaces.txt`
+        - `file'with"quotes.txt`
+        - `file\nwith\nnewlines.txt`
+        
+        **Always use -print0/-0 for safety!**
+    examples:
+      - command: "find . -name '*.log' -print0 | xargs -0 -I {} echo 'Found: {}'"
+        output: |
+          $ find . -name '*.log' -print0 | xargs -0 -I {} echo 'Found: {}'
+          Found: ./app.log
+          Found: ./my app.log
+          Found: ./file with spaces.log
+        description:
+          ru: "Безопасно обработали файлы с пробелами в именах"
+          en: "Safely processed files with spaces in names"
+
+  - content:
+      ru: |
+        ## Дополнительные полезные флаги
+        
+        **-t (verbose)** - выводит команду перед выполнением:
+        ```bash
+        echo "file.txt" | xargs -t rm
+        # Выведет: rm file.txt
+        ```
+        
+        **-p (interactive)** - спрашивает подтверждение:
+        ```bash
+        find . -name "*.tmp" | xargs -p rm
+        # Спросит: rm ./temp.tmp?...
+        ```
+        
+        **-r (no-run-if-empty)** - не запускать команду, если нет аргументов:
+        ```bash
+        find . -name "*.xyz" | xargs -r rm
+        # Не выполнит rm, если файлов не найдено
+        ```
+      en: |
+        ## Additional useful flags
+        
+        **-t (verbose)** - prints command before execution:
+        ```bash
+        echo "file.txt" | xargs -t rm
+        # Will print: rm file.txt
+        ```
+        
+        **-p (interactive)** - asks for confirmation:
+        ```bash
+        find . -name "*.tmp" | xargs -p rm
+        # Will ask: rm ./temp.tmp?...
+        ```
+        
+        **-r (no-run-if-empty)** - don't run command if no arguments:
+        ```bash
+        find . -name "*.xyz" | xargs -r rm
+        # Won't execute rm if no files found
+        ```
+    examples:
+      - command: "echo 'test.log' | xargs -t wc -l"
+        output: |
+          $ echo 'test.log' | xargs -t wc -l
+          wc -l test.log
+          42 test.log
+        description:
+          ru: "Флаг -t показал команду перед выполнением"
+          en: "Flag -t showed the command before execution"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте `xargs`, чтобы вывести информацию о файлах file1.txt и file2.txt с помощью команды `ls -lh`"
+      en: "Use `xargs` to display information about files file1.txt and file2.txt using `ls -lh` command"
+    solution: "echo 'file1.txt file2.txt' | xargs ls -lh"
+    hints:
+      - ru: "Передайте список файлов через echo в xargs"
+        en: "Pass file list via echo to xargs"
+      - ru: "Формат: echo 'file1 file2' | xargs команда"
+        en: "Format: echo 'file1 file2' | xargs command"
+      - ru: "Используйте ls -lh как команду после xargs"
+        en: "Use ls -lh as command after xargs"
+
+  - id: 2
+    description:
+      ru: "Найдите все .txt файлы в текущей директории (find) и передайте их в xargs для подсчета строк (wc -l)"
+      en: "Find all .txt files in current directory (find) and pass them to xargs to count lines (wc -l)"
+    solution: "find . -name '*.txt' | xargs wc -l"
+    hints:
+      - ru: "Используйте find с -name '*.txt'"
+        en: "Use find with -name '*.txt'"
+      - ru: "Передайте вывод find в xargs через pipe |"
+        en: "Pass find output to xargs via pipe |"
+      - ru: "После xargs используйте wc -l"
+        en: "Use wc -l after xargs"
+
+  - id: 3
+    description:
+      ru: "Выведите числа от 1 до 6 (echo '1 2 3 4 5 6') и обработайте их по 2 за раз с помощью xargs -n, выводя каждую пару через echo"
+      en: "Print numbers from 1 to 6 (echo '1 2 3 4 5 6') and process them 2 at a time using xargs -n, outputting each pair via echo"
+    solution: "echo '1 2 3 4 5 6' | xargs -n 2 echo"
+    hints:
+      - ru: "Используйте флаг -n для ограничения аргументов"
+        en: "Use -n flag to limit arguments"
+      - ru: "Формат: xargs -n N команда"
+        en: "Format: xargs -n N command"
+      - ru: "-n 2 означает обрабатывать по 2 аргумента"
+        en: "-n 2 means process 2 arguments at a time"
+
+  - id: 4
+    description:
+      ru: "Создайте резервную копию файла data.txt, используя xargs с флагом -I и placeholder {}. Команда: echo 'data.txt' | xargs ... cp {} {}.backup"
+      en: "Create backup of file data.txt using xargs with -I flag and placeholder {}. Command: echo 'data.txt' | xargs ... cp {} {}.backup"
+    solution: "echo 'data.txt' | xargs -I {} cp {} {}.backup"
+    hints:
+      - ru: "Используйте флаг -I для определения placeholder"
+        en: "Use -I flag to define placeholder"
+      - ru: "Формат: xargs -I {} команда с {}"
+        en: "Format: xargs -I {} command with {}"
+      - ru: "Placeholder {} заменяется на входной аргумент"
+        en: "Placeholder {} is replaced with input argument"
+
+  - id: 5
+    description:
+      ru: "Найдите все .log файлы (find . -name '*.log' -print0) и безопасно удалите их через xargs с нулевым разделителем"
+      en: "Find all .log files (find . -name '*.log' -print0) and safely delete them via xargs with null separator"
+    solution: "find . -name '*.log' -print0 | xargs -0 rm"
+    hints:
+      - ru: "Используйте -print0 в find для безопасности"
+        en: "Use -print0 in find for safety"
+      - ru: "Используйте -0 в xargs для чтения нулевых разделителей"
+        en: "Use -0 in xargs to read null separators"
+      - ru: "Формат: find ... -print0 | xargs -0 команда"
+        en: "Format: find ... -print0 | xargs -0 command"
+
+  - id: 6
+    description:
+      ru: "Выведите команду перед выполнением: echo 'test.txt' | xargs ... cat (используйте флаг для verbose режима)"
+      en: "Print command before execution: echo 'test.txt' | xargs ... cat (use flag for verbose mode)"
+    solution: "echo 'test.txt' | xargs -t cat"
+    hints:
+      - ru: "Используйте флаг -t для вывода команды"
+        en: "Use -t flag to print command"
+      - ru: "Флаг -t включает verbose режим"
+        en: "Flag -t enables verbose mode"
+      - ru: "Формат: xargs -t команда"
+        en: "Format: xargs -t command"

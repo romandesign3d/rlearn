@@ -1,5 +1,5 @@
-id: 8
-order: 8
+id: 6
+order: 6
 title:
   ru: "Команды cat, echo, less, more - просмотр содержимого"
   en: "cat, echo, less, more commands - viewing content"
@@ -430,7 +430,11 @@ tasks:
     description:
       ru: "Объедините и выведите содержимое файлов part1.txt и part2.txt"
       en: "Concatenate and display contents of files part1.txt and part2.txt"
-    solution: "cat part1.txt part2.txt"
+    solution:
+      - "cat part1.txt part2.txt"
+      - "cat part{1,2}.txt"
+      - "cat part[1-2].txt"
+      - "cat part?.txt"
     mock_output: |
       $ cat part1.txt part2.txt
       Content of part 1
@@ -438,12 +442,16 @@ tasks:
     hints:
       - ru: "Перечислите оба файла через пробел"
         en: "List both files separated by space"
+      - ru: "Можно использовать wildcards: {1,2}, [1-2], ? или *"
+        en: "You can use wildcards: {1,2}, [1-2], ? or *"
 
   - id: 4
     description:
       ru: "Выведите текст 'Hello World' на экран"
       en: "Output text 'Hello World' to screen"
-    solution: "echo 'Hello World'"
+    solution:
+      - "echo 'Hello World'"
+      - "echo \"Hello World\""
     mock_output: |
       $ echo 'Hello World'
       Hello World
@@ -455,16 +463,18 @@ tasks:
     description:
       ru: "Выведите три строки текста используя escape-последовательности: First, Second, Third"
       en: "Output three lines of text using escape sequences: First, Second, Third"
-    solution: "echo -e 'First\\nSecond\\nThird'"
+    solution:
+      - 'echo -e ''First\nSecond\nThird'''
+      - 'echo -e "First\nSecond\nThird"'
     mock_output: |
       $ echo -e 'First\nSecond\nThird'
       First
       Second
       Third
     hints:
-      - ru: "Используйте флаг -e и \\n для переноса строки"
-        en: "Use -e flag and \\n for newline"
-      - ru: "Синтаксис: echo -e 'Line1\\nLine2\\nLine3'"
+      - ru: 'Используйте флаг -e и \n для переноса строки'
+        en: 'Use -e flag and \n for newline'
+      - ru: 'Синтаксис: echo -e ''Line1\nLine2\nLine3'''
         en: "Syntax: echo -e 'Line1\\nLine2\\nLine3'"
 
   - id: 6

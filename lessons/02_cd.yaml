@@ -12,80 +12,103 @@ theory:
   - content:
       ru: |
         # Команда cd
-        
-        Команда `cd` (change directory) используется для перемещения между директориями.
-        Это вторая по важности команда после `ls`.
-        
-        **Базовое использование:**
+
+        Команда `cd` нужна для **перемещения между папками** в терминале.
+
+        Если представить компьютер как обычный шкаф с папками,
+        то `cd` — это команда **«зайти в папку»**.
+
+        После запуска терминала вы **всегда находитесь в какой-то папке**.
+        Команда `cd` просто меняет ваше текущее местоположение.
+
+        **Простейший пример:**
         ```bash
-        cd /path/to/directory
+        cd Documents
         ```
+
+        После этого вы окажетесь внутри папки `Documents`.
       en: |
         # The cd command
-        
-        The `cd` (change directory) command is used to navigate between directories.
-        This is the second most important command after `ls`.
-        
-        **Basic usage:**
+
+        The `cd` command is used to **move between folders** in the terminal.
+
+        If you imagine your computer as a cabinet with folders,
+        `cd` means **“go into a folder”**.
+
+        When the terminal starts, you are **always inside some folder**.
+        The `cd` command changes your current location.
+
+        **Simple example:**
         ```bash
-        cd /path/to/directory
+        cd Documents
         ```
+
+        After this, you will be inside the `Documents` folder.
 
   - content:
       ru: |
-        ## Файловая система Linux
-        
-        В Linux файловая система имеет древовидную структуру:
-        
+        ## Как устроены папки в Linux
+
+        В Linux все папки выстроены в виде дерева.
+
+        Самая верхняя папка называется **корень** и обозначается `/`.
+
+        Пример структуры:
         ```
-        /                     (корневая директория - root)
-        ├── home/            (домашние директории пользователей)
-        │   ├── user1/
-        │   └── user2/
-        ├── etc/             (конфигурационные файлы)
-        ├── var/             (переменные данные)
-        └── usr/             (программы пользователей)
+        /
+        ├── home
+        │   └── user
+        │       └── Documents
+        ├── etc
+        └── var
         ```
-        
-        **Типы путей:**
-        
-        1. **Абсолютный путь** - начинается с `/` (корня):
-           ```bash
-           /home/user/Documents
-           ```
-        
-        2. **Относительный путь** - относительно текущей директории:
-           ```bash
-           Documents/work
-           ./Documents
-           ```
+
+        Внутри `/home/user` обычно находится **ваша домашняя папка**.
+
+        ### Пути к папкам
+
+        **Абсолютный путь** — полный путь от самого корня `/`:
+        ```bash
+        /home/user/Documents
+        ```
+
+        **Относительный путь** — путь от текущей папки:
+        ```bash
+        Documents
+        work/projects
+        ```
       en: |
-        ## Linux File System
-        
-        In Linux, the file system has a tree structure:
-        
+        ## How folders work in Linux
+
+        In Linux, folders are organized like a tree.
+
+        The top folder is called the **root** and is written as `/`.
+
+        Example structure:
         ```
-        /                     (root directory)
-        ├── home/            (user home directories)
-        │   ├── user1/
-        │   └── user2/
-        ├── etc/             (configuration files)
-        ├── var/             (variable data)
-        └── usr/             (user programs)
+        /
+        ├── home
+        │   └── user
+        │       └── Documents
+        ├── etc
+        └── var
         ```
-        
-        **Path types:**
-        
-        1. **Absolute path** - starts with `/` (root):
-           ```bash
-           /home/user/Documents
-           ```
-        
-        2. **Relative path** - relative to current directory:
-           ```bash
-           Documents/work
-           ./Documents
-           ```
+
+        Inside `/home/user` is usually **your home directory**.
+
+        ### Folder paths
+
+        **Absolute path** — full path starting from `/`:
+        ```bash
+        /home/user/Documents
+        ```
+
+        **Relative path** — path from your current folder:
+        ```bash
+        Documents
+        work/projects
+        ```
+
     examples:
       - command: "cd /home/user"
         output: |
@@ -93,8 +116,9 @@ theory:
           $ pwd
           /home/user
         description:
-          ru: "Переход по абсолютному пути"
-          en: "Navigating using absolute path"
+          ru: "Переход по полному (абсолютному) пути"
+          en: "Navigation using an absolute path"
+
       - command: "cd Documents"
         output: |
           $ cd Documents
@@ -102,43 +126,44 @@ theory:
           /home/user/Documents
         description:
           ru: "Переход по относительному пути"
-          en: "Navigating using relative path"
+          en: "Navigation using a relative path"
 
   - content:
       ru: |
-        ## Специальные обозначения
-        
-        В Bash есть специальные символы для навигации:
-        
-        - `.` - текущая директория
-        - `..` - родительская директория (на уровень выше)
-        - `~` - домашняя директория пользователя
-        - `-` - предыдущая директория
-        
+        ## Удобные сокращения для навигации
+
+        В терминале есть специальные обозначения, которые сильно упрощают жизнь:
+
+        - `.` — текущая папка  
+        - `..` — папка уровнем выше  
+        - `~` — домашняя папка пользователя  
+        - `-` — папка, в которой вы были только что  
+
         **Примеры:**
         ```bash
-        cd ..        # на один уровень выше
-        cd ../..     # на два уровня выше
-        cd ~         # в домашнюю директорию
-        cd -         # вернуться в предыдущую директорию
+        cd ..      # подняться на уровень выше
+        cd ../..   # подняться на два уровня
+        cd ~       # перейти в домашнюю папку
+        cd -       # вернуться назад
         ```
       en: |
-        ## Special Notations
-        
-        Bash has special symbols for navigation:
-        
-        - `.` - current directory
-        - `..` - parent directory (one level up)
-        - `~` - user's home directory
-        - `-` - previous directory
-        
+        ## Handy navigation shortcuts
+
+        The terminal has special shortcuts that make navigation easier:
+
+        - `.` — current folder  
+        - `..` — parent folder  
+        - `~` — user's home folder  
+        - `-` — previous folder  
+
         **Examples:**
         ```bash
-        cd ..        # one level up
-        cd ../..     # two levels up
-        cd ~         # to home directory
-        cd -         # return to previous directory
+        cd ..      # go one level up
+        cd ../..   # go two levels up
+        cd ~       # go to home directory
+        cd -       # go back to previous directory
         ```
+
     examples:
       - command: "cd .."
         output: |
@@ -148,8 +173,9 @@ theory:
           $ pwd
           /home/user/Documents
         description:
-          ru: "Переход на уровень выше"
-          en: "Going one level up"
+          ru: "Подняться на один уровень вверх"
+          en: "Go one level up"
+
       - command: "cd ~"
         output: |
           $ pwd
@@ -158,8 +184,8 @@ theory:
           $ pwd
           /home/user
         description:
-          ru: "Переход в домашнюю директорию"
-          en: "Going to home directory"
+          ru: "Быстрый переход в домашнюю папку"
+          en: "Quick jump to home directory"
 
 tasks:
   - id: 1

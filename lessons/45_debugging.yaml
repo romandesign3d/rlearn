@@ -1,0 +1,705 @@
+id: 45
+order: 45
+title:
+  ru: "Отладка скриптов - set и поиск ошибок"
+  en: "Script debugging - set and error finding"
+
+description:
+  ru: "Изучаем инструменты отладки Bash-скриптов для поиска и исправления ошибок"
+  en: "Learning Bash script debugging tools for finding and fixing errors"
+
+theory:
+  - content:
+      ru: |
+        # Отладка Bash-скриптов
+        
+        Команда `set` управляет поведением shell и включает режимы отладки.
+        
+        **Основные режимы:**
+        - `set -x` - показывать выполняемые команды (трассировка)
+        - `set -e` - выходить при любой ошибке
+        - `set -u` - ошибка при использовании неустановленных переменных
+        - `set -o pipefail` - ошибка в pipe, если любая команда упала
+        
+        **Отключение режимов:**
+        - `set +x` - отключить трассировку
+        - `set +e` - отключить автовыход при ошибке
+        
+        **Зачем нужна отладка:**
+        - Найти, где скрипт падает
+        - Понять, какие команды выполняются
+        - Отловить опечатки в именах переменных
+        - Обнаружить ошибки в pipe
+      en: |
+        # Debugging Bash scripts
+        
+        The `set` command controls shell behavior and enables debugging modes.
+        
+        **Main modes:**
+        - `set -x` - show executed commands (tracing)
+        - `set -e` - exit on any error
+        - `set -u` - error on unset variable usage
+        - `set -o pipefail` - error in pipe if any command fails
+        
+        **Disabling modes:**
+        - `set +x` - disable tracing
+        - `set +e` - disable auto-exit on error
+        
+        **Why debugging is needed:**
+        - Find where script fails
+        - Understand which commands execute
+        - Catch typos in variable names
+        - Detect errors in pipes
+    examples:
+      - command: |
+          set -x
+          name="Alice"
+          echo "Hello, $name"
+          set +x
+        output: |
+          $ set -x
+          $ name="Alice"
+          + name=Alice
+          $ echo "Hello, $name"
+          + echo 'Hello, Alice'
+          Hello, Alice
+          $ set +x
+          + set +x
+        description:
+          ru: "Трассировка показывает выполняемые команды со знаком +"
+          en: "Tracing shows executed commands with + sign"
+
+  - content:
+      ru: |
+        ## set -x: трассировка выполнения
+        
+        `set -x` включает режим трассировки - каждая команда выводится перед выполнением:
+        
+        ```bash
+        #!/bin/bash
+        set -x
+        
+        name="John"
+        age=30
+        echo "Name: $name, Age: $age"
+        
+        for i in 1 2 3; do
+            echo "Number: $i"
+        done
+        ```
+        
+        **Вывод:**
+        ```
+        + name=John
+        + age=30
+        + echo 'Name: John, Age: 30'
+        Name: John, Age: 30
+        + for i in 1 2 3
+        + echo 'Number: 1'
+        Number: 1
+        ...
+        ```
+        
+        **Когда использовать:**
+        - Скрипт работает не так, как ожидалось
+        - Нужно увидеть, какие команды выполняются
+        - Отладка условий и циклов
+      en: |
+        ## set -x: execution tracing
+        
+        `set -x` enables tracing mode - each command is printed before execution:
+        
+        ```bash
+        #!/bin/bash
+        set -x
+        
+        name="John"
+        age=30
+        echo "Name: $name, Age: $age"
+        
+        for i in 1 2 3; do
+            echo "Number: $i"
+        done
+        ```
+        
+        **Output:**
+        ```
+        + name=John
+        + age=30
+        + echo 'Name: John, Age: 30'
+        Name: John, Age: 30
+        + for i in 1 2 3
+        + echo 'Number: 1'
+        Number: 1
+        ...
+        ```
+        
+        **When to use:**
+        - Script doesn't work as expected
+        - Need to see which commands execute
+        - Debug conditions and loops
+    examples:
+      - command: |
+          set -x
+          x=5
+          y=10
+          sum=$((x + y))
+          echo "Sum: $sum"
+          set +x
+        output: |
+          + x=5
+          + y=10
+          + sum=15
+          + echo 'Sum: 15'
+          Sum: 15
+          + set +x
+        description:
+          ru: "Видим каждый шаг вычислений"
+          en: "See each calculation step"
+
+  - content:
+      ru: |
+        ## set -e: выход при ошибке
+        
+        `set -e` заставляет скрипт завершиться, если любая команда вернет ненулевой код:
+        
+        ```bash
+        #!/bin/bash
+        set -e
+        
+        echo "Starting..."
+        false  # эта команда вернет код 1
+        echo "This will never print"  # не выполнится
+        ```
+        
+        **Без -e:**
+        - Скрипт продолжит выполнение после ошибки
+        - Может привести к неожиданным результатам
+        
+        **С -e:**
+        - Скрипт остановится сразу после ошибки
+        - Безопаснее для продакшн-скриптов
+        
+        **Исключения:**
+        - Команды в условиях `if`, `while`, `until`
+        - Команды перед `||` или `&&`
+        - Команды в pipeline (кроме последней)
+      en: |
+        ## set -e: exit on error
+        
+        `set -e` makes script exit if any command returns non-zero code:
+        
+        ```bash
+        #!/bin/bash
+        set -e
+        
+        echo "Starting..."
+        false  # this command returns code 1
+        echo "This will never print"  # won't execute
+        ```
+        
+        **Without -e:**
+        - Script continues after error
+        - Can lead to unexpected results
+        
+        **With -e:**
+        - Script stops immediately after error
+        - Safer for production scripts
+        
+        **Exceptions:**
+        - Commands in `if`, `while`, `until` conditions
+        - Commands before `||` or `&&`
+        - Commands in pipeline (except last)
+    examples:
+      - command: |
+          set -e
+          echo "Step 1"
+          ls /nonexistent 2>/dev/null
+          echo "Step 2"
+        output: |
+          $ set -e
+          $ echo "Step 1"
+          Step 1
+          $ ls /nonexistent 2>/dev/null
+          (script exits here)
+        description:
+          ru: "Скрипт прервался на ошибке ls"
+          en: "Script stopped on ls error"
+
+  - content:
+      ru: |
+        ## set -u: ошибка на неустановленных переменных
+        
+        `set -u` вызывает ошибку при использовании неустановленной переменной:
+        
+        ```bash
+        #!/bin/bash
+        set -u
+        
+        name="Alice"
+        echo "Hello, $name"     # OK
+        echo "Hello, $nmae"     # Ошибка! Опечатка в имени
+        ```
+        
+        **Без -u:**
+        - `$nmae` заменится на пустую строку
+        - Ошибка не будет замечена
+        - Может привести к багам
+        
+        **С -u:**
+        - Скрипт упадет с ошибкой "unbound variable"
+        - Сразу видно опечатку
+        - Код становится надежнее
+        
+        **Проверка существования:**
+        ```bash
+        ${variable:-default}  # безопасно с -u
+        ${variable:+value}    # безопасно с -u
+        ```
+      en: |
+        ## set -u: error on unset variables
+        
+        `set -u` causes error when using unset variable:
+        
+        ```bash
+        #!/bin/bash
+        set -u
+        
+        name="Alice"
+        echo "Hello, $name"     # OK
+        echo "Hello, $nmae"     # Error! Typo in name
+        ```
+        
+        **Without -u:**
+        - `$nmae` becomes empty string
+        - Error goes unnoticed
+        - Can lead to bugs
+        
+        **With -u:**
+        - Script fails with "unbound variable" error
+        - Typo immediately visible
+        - Code becomes more reliable
+        
+        **Checking existence:**
+        ```bash
+        ${variable:-default}  # safe with -u
+        ${variable:+value}    # safe with -u
+        ```
+    examples:
+      - command: |
+          set -u
+          user="admin"
+          echo "User: $user"
+          echo "Role: $role"
+        output: |
+          $ set -u
+          $ user="admin"
+          $ echo "User: $user"
+          User: admin
+          $ echo "Role: $role"
+          bash: role: unbound variable
+        description:
+          ru: "Обнаружили неустановленную переменную role"
+          en: "Detected unset variable role"
+
+  - content:
+      ru: |
+        ## set -o pipefail: ошибки в pipe
+        
+        По умолчанию pipe возвращает код последней команды:
+        
+        ```bash
+        # Без pipefail
+        false | echo "OK"  # вернет 0 (успех), хотя false упал!
+        
+        # С pipefail
+        set -o pipefail
+        false | echo "OK"  # вернет 1 (ошибка)
+        ```
+        
+        **Зачем нужно:**
+        ```bash
+        # Опасно без pipefail:
+        cat nonexistent.txt | grep "pattern" | wc -l
+        # Вернет 0, даже если cat упал!
+        
+        # Безопасно с pipefail:
+        set -o pipefail
+        cat nonexistent.txt | grep "pattern" | wc -l
+        # Вернет код ошибки cat
+        ```
+        
+        **Комбинация с -e:**
+        ```bash
+        set -eo pipefail
+        # Скрипт завершится, если любая команда в pipe упадет
+        ```
+      en: |
+        ## set -o pipefail: errors in pipes
+        
+        By default, pipe returns last command's code:
+        
+        ```bash
+        # Without pipefail
+        false | echo "OK"  # returns 0 (success), even though false failed!
+        
+        # With pipefail
+        set -o pipefail
+        false | echo "OK"  # returns 1 (error)
+        ```
+        
+        **Why needed:**
+        ```bash
+        # Dangerous without pipefail:
+        cat nonexistent.txt | grep "pattern" | wc -l
+        # Returns 0, even if cat failed!
+        
+        # Safe with pipefail:
+        set -o pipefail
+        cat nonexistent.txt | grep "pattern" | wc -l
+        # Returns cat's error code
+        ```
+        
+        **Combination with -e:**
+        ```bash
+        set -eo pipefail
+        # Script exits if any command in pipe fails
+        ```
+    examples:
+      - command: |
+          set -o pipefail
+          false | echo "Pipeline"
+          echo "Exit code: $?"
+        output: |
+          $ set -o pipefail
+          $ false | echo "Pipeline"
+          Pipeline
+          $ echo "Exit code: $?"
+          Exit code: 1
+        description:
+          ru: "pipefail сохранил код ошибки из false"
+          en: "pipefail preserved error code from false"
+
+  - content:
+      ru: |
+        ## Комбинация режимов: set -euxo pipefail
+        
+        **Лучшая практика** - включить все режимы сразу:
+        
+        ```bash
+        #!/bin/bash
+        set -euxo pipefail
+        
+        # -e: выход при ошибке
+        # -u: ошибка на неустановленных переменных
+        # -x: трассировка команд
+        # -o pipefail: ошибки в pipe
+        ```
+        
+        **Для продакшн-скриптов (без трассировки):**
+        ```bash
+        #!/bin/bash
+        set -euo pipefail
+        ```
+        
+        **Отключение для части кода:**
+        ```bash
+        set -e
+        
+        # Критичный код с -e
+        
+        set +e
+        # Здесь ошибки разрешены
+        optional_command || true
+        set -e
+        
+        # Снова критичный код
+        ```
+      en: |
+        ## Combining modes: set -euxo pipefail
+        
+        **Best practice** - enable all modes at once:
+        
+        ```bash
+        #!/bin/bash
+        set -euxo pipefail
+        
+        # -e: exit on error
+        # -u: error on unset variables
+        # -x: trace commands
+        # -o pipefail: errors in pipes
+        ```
+        
+        **For production scripts (without tracing):**
+        ```bash
+        #!/bin/bash
+        set -euo pipefail
+        ```
+        
+        **Disabling for code section:**
+        ```bash
+        set -e
+        
+        # Critical code with -e
+        
+        set +e
+        # Errors allowed here
+        optional_command || true
+        set -e
+        
+        # Critical code again
+        ```
+    examples:
+      - command: |
+          set -euo pipefail
+          name="Bash"
+          echo "Language: $name"
+          echo "Version: $BASH_VERSION"
+        output: |
+          $ set -euo pipefail
+          $ name="Bash"
+          $ echo "Language: $name"
+          Language: Bash
+          $ echo "Version: $BASH_VERSION"
+          Version: 5.2.15
+        description:
+          ru: "Безопасный режим для продакшн-скрипта"
+          en: "Safe mode for production script"
+
+  - content:
+      ru: |
+        ## Переменные для отладки
+        
+        **$?** - код возврата последней команды:
+        ```bash
+        ls /tmp
+        echo $?  # 0 (успех)
+        
+        ls /nonexistent
+        echo $?  # 2 (ошибка)
+        ```
+        
+        **$LINENO** - номер текущей строки скрипта:
+        ```bash
+        echo "Line: $LINENO"
+        ```
+        
+        **$BASH_SOURCE** - имя файла скрипта:
+        ```bash
+        echo "Script: $BASH_SOURCE"
+        ```
+        
+        **Функция для вывода отладочной информации:**
+        ```bash
+        debug() {
+            echo "[DEBUG] ${BASH_SOURCE[1]}:${BASH_LINENO[0]}: $*" >&2
+        }
+        
+        debug "Starting process"
+        debug "Value: $variable"
+        ```
+      en: |
+        ## Debugging variables
+        
+        **$?** - exit code of last command:
+        ```bash
+        ls /tmp
+        echo $?  # 0 (success)
+        
+        ls /nonexistent
+        echo $?  # 2 (error)
+        ```
+        
+        **$LINENO** - current line number in script:
+        ```bash
+        echo "Line: $LINENO"
+        ```
+        
+        **$BASH_SOURCE** - script filename:
+        ```bash
+        echo "Script: $BASH_SOURCE"
+        ```
+        
+        **Debug output function:**
+        ```bash
+        debug() {
+            echo "[DEBUG] ${BASH_SOURCE[1]}:${BASH_LINENO[0]}: $*" >&2
+        }
+        
+        debug "Starting process"
+        debug "Value: $variable"
+        ```
+    examples:
+      - command: |
+          ls /tmp > /dev/null
+          echo "ls exit code: $?"
+          echo "Current line: $LINENO"
+        output: |
+          $ ls /tmp > /dev/null
+          $ echo "ls exit code: $?"
+          ls exit code: 0
+          $ echo "Current line: $LINENO"
+          Current line: 2
+        description:
+          ru: "Использовали отладочные переменные"
+          en: "Used debugging variables"
+
+  - content:
+      ru: |
+        ## Trap для отладки
+        
+        `trap` с сигналом DEBUG выполняется перед каждой командой:
+        
+        ```bash
+        trap 'echo "Line $LINENO: $BASH_COMMAND"' DEBUG
+        
+        x=5
+        y=10
+        echo $((x + y))
+        ```
+        
+        `trap` с сигналом ERR выполняется при ошибке:
+        
+        ```bash
+        trap 'echo "Error on line $LINENO"' ERR
+        set -e
+        
+        false  # вызовет trap ERR
+        ```
+        
+        **Комплексная отладка:**
+        ```bash
+        #!/bin/bash
+        set -euo pipefail
+        
+        trap 'echo "Error: line $LINENO, exit code $?" >&2' ERR
+        trap 'echo "Exit: line $LINENO" >&2' EXIT
+        
+        # Ваш код
+        ```
+      en: |
+        ## Trap for debugging
+        
+        `trap` with DEBUG signal executes before each command:
+        
+        ```bash
+        trap 'echo "Line $LINENO: $BASH_COMMAND"' DEBUG
+        
+        x=5
+        y=10
+        echo $((x + y))
+        ```
+        
+        `trap` with ERR signal executes on error:
+        
+        ```bash
+        trap 'echo "Error on line $LINENO"' ERR
+        set -e
+        
+        false  # will trigger trap ERR
+        ```
+        
+        **Comprehensive debugging:**
+        ```bash
+        #!/bin/bash
+        set -euo pipefail
+        
+        trap 'echo "Error: line $LINENO, exit code $?" >&2' ERR
+        trap 'echo "Exit: line $LINENO" >&2' EXIT
+        
+        # Your code
+        ```
+    examples:
+      - command: |
+          trap 'echo "[Line $LINENO]"' DEBUG
+          x=100
+          echo "x=$x"
+        output: |
+          $ trap 'echo "[Line $LINENO]"' DEBUG
+          $ x=100
+          [Line 2]
+          $ echo "x=$x"
+          [Line 3]
+          x=100
+        description:
+          ru: "trap DEBUG показывает каждую выполняемую строку"
+          en: "trap DEBUG shows each executed line"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Включите режим трассировки (set -x), создайте переменную n=42, выведите её, затем отключите трассировку (set +x)"
+      en: "Enable tracing mode (set -x), create variable n=42, print it, then disable tracing (set +x)"
+    solution: "set -x; n=42; echo $n; set +x"
+    hints:
+      - ru: "Включить: set -x"
+        en: "Enable: set -x"
+      - ru: "Создать и вывести переменную"
+        en: "Create and print variable"
+      - ru: "Отключить: set +x"
+        en: "Disable: set +x"
+
+  - id: 2
+    description:
+      ru: "Включите режим выхода при ошибке (set -e), выполните echo 'Start', затем false, затем echo 'End' (последнее не выполнится)"
+      en: "Enable exit on error (set -e), execute echo 'Start', then false, then echo 'End' (last won't execute)"
+    solution: "set -e; echo 'Start'; false; echo 'End'"
+    hints:
+      - ru: "set -e включает выход при ошибке"
+        en: "set -e enables exit on error"
+      - ru: "false возвращает код 1 (ошибка)"
+        en: "false returns code 1 (error)"
+      - ru: "После false скрипт прервется"
+        en: "Script stops after false"
+
+  - id: 3
+    description:
+      ru: "Включите режим ошибки на неустановленных переменных (set -u), создайте x=10, выведите x, попробуйте вывести y (получите ошибку)"
+      en: "Enable unset variable error (set -u), create x=10, print x, try to print y (get error)"
+    solution: "set -u; x=10; echo $x; echo $y"
+    hints:
+      - ru: "set -u обнаруживает неустановленные переменные"
+        en: "set -u detects unset variables"
+      - ru: "x установлена, y нет"
+        en: "x is set, y is not"
+      - ru: "При попытке вывести $y будет ошибка"
+        en: "Trying to print $y will error"
+
+  - id: 4
+    description:
+      ru: "Включите pipefail (set -o pipefail), выполните: false | echo 'OK', затем выведите код возврата через echo $?"
+      en: "Enable pipefail (set -o pipefail), execute: false | echo 'OK', then print exit code via echo $?"
+    solution: "set -o pipefail; false | echo 'OK'; echo $?"
+    hints:
+      - ru: "set -o pipefail сохраняет ошибки в pipe"
+        en: "set -o pipefail preserves errors in pipe"
+      - ru: "false вернёт код 1"
+        en: "false returns code 1"
+      - ru: "$? покажет код возврата pipeline"
+        en: "$? shows pipeline exit code"
+
+  - id: 5
+    description:
+      ru: "Включите все режимы отладки для продакшн-скрипта (без трассировки): set -euo pipefail. Затем выведите 'Script started'"
+      en: "Enable all debugging modes for production script (without tracing): set -euo pipefail. Then print 'Script started'"
+    solution: "set -euo pipefail; echo 'Script started'"
+    hints:
+      - ru: "Комбинация: -e -u -o pipefail"
+        en: "Combination: -e -u -o pipefail"
+      - ru: "Можно писать слитно: set -euo pipefail"
+        en: "Can write together: set -euo pipefail"
+      - ru: "Это лучшая практика для продакшн-скриптов"
+        en: "This is best practice for production scripts"
+
+  - id: 6
+    description:
+      ru: "Выполните команду ls /tmp, затем выведите её код возврата через $?"
+      en: "Execute command ls /tmp, then print its exit code via $?"
+    solution: "ls /tmp > /dev/null; echo $?"
+    hints:
+      - ru: "$? содержит код возврата последней команды"
+        en: "$? contains exit code of last command"
+      - ru: "Можно перенаправить вывод ls в /dev/null"
+        en: "Can redirect ls output to /dev/null"
+      - ru: "Успешная команда возвращает 0"
+        en: "Successful command returns 0"
