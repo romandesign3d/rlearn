@@ -785,3 +785,34 @@ body {
         height: 200px;
     }
 }
+
+/* Footer */
+.app-footer {
+    padding: 0.75rem 1rem;
+    background-color: var(--bg-tertiary);
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    width: 100%;
+}
+
+.app-footer a {
+    color: var(--accent-primary);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.app-footer a:hover {
+    color: var(--accent-secondary);
+    text-decoration: underline;
+}
+
+.app-footer .separator {
+    color: var(--border-color);
+}
