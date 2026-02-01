@@ -1,0 +1,436 @@
+id: 8
+order: 8
+topic: python
+
+title:
+  ru: "Цикл while"
+  en: "while Loop"
+
+description:
+  ru: "Циклы с условием"
+  en: "Conditional loops"
+
+theory:
+  - content:
+      ru: |
+        # Цикл while
+        
+        **Базовый синтаксис:**
+        ```python
+        i = 0
+        while i < 5:
+            print(i)
+            i += 1
+        
+        # Вывод:
+        # 0
+        # 1
+        # 2
+        # 3
+        # 4
+        ```
+        
+        **Структура:**
+        ```python
+        while условие:
+            # код выполняется, пока условие True
+            # не забудьте изменять переменные!
+        ```
+        
+        **⚠️ Бесконечный цикл:**
+        ```python
+        # ❌ Зависнет!
+        i = 0
+        while i < 5:
+            print(i)
+            # Забыли i += 1
+        ```
+      en: |
+        # while Loop
+        
+        **Basic syntax:**
+        ```python
+        i = 0
+        while i < 5:
+            print(i)
+            i += 1
+        
+        # Output:
+        # 0
+        # 1
+        # 2
+        # 3
+        # 4
+        ```
+        
+        **Structure:**
+        ```python
+        while condition:
+            # code executes while condition True
+            # don't forget to change variables!
+        ```
+        
+        **⚠️ Infinite loop:**
+        ```python
+        # ❌ Will hang!
+        i = 0
+        while i < 5:
+            print(i)
+            # Forgot i += 1
+        ```
+
+  - content:
+      ru: |
+        ## break и continue
+        
+        **break — выход из цикла:**
+        ```python
+        i = 0
+        while i < 10:
+            if i == 5:
+                break  # Выход из цикла
+            print(i)
+            i += 1
+        
+        # Вывод: 0 1 2 3 4
+        ```
+        
+        **continue — пропустить итерацию:**
+        ```python
+        i = 0
+        while i < 5:
+            i += 1
+            if i == 3:
+                continue  # Пропустить print
+            print(i)
+        
+        # Вывод: 1 2 4 5 (пропущена 3)
+        ```
+        
+        **Поиск элемента:**
+        ```python
+        numbers = [10, 20, 30, 40]
+        target = 30
+        i = 0
+        
+        while i < len(numbers):
+            if numbers[i] == target:
+                print(f"Найдено на позиции {i}")
+                break
+            i += 1
+        ```
+      en: |
+        ## break and continue
+        
+        **break — exit loop:**
+        ```python
+        i = 0
+        while i < 10:
+            if i == 5:
+                break  # Exit loop
+            print(i)
+            i += 1
+        
+        # Output: 0 1 2 3 4
+        ```
+        
+        **continue — skip iteration:**
+        ```python
+        i = 0
+        while i < 5:
+            i += 1
+            if i == 3:
+                continue  # Skip print
+            print(i)
+        
+        # Output: 1 2 4 5 (3 skipped)
+        ```
+        
+        **Find element:**
+        ```python
+        numbers = [10, 20, 30, 40]
+        target = 30
+        i = 0
+        
+        while i < len(numbers):
+            if numbers[i] == target:
+                print(f"Found at position {i}")
+                break
+            i += 1
+        ```
+
+  - content:
+      ru: |
+        ## while с else
+        
+        **else выполнится, если цикл завершился нормально:**
+        ```python
+        i = 0
+        while i < 3:
+            print(i)
+            i += 1
+        else:
+            print("Цикл завершён")
+        
+        # Вывод:
+        # 0
+        # 1
+        # 2
+        # Цикл завершён
+        ```
+        
+        **else НЕ выполнится после break:**
+        ```python
+        i = 0
+        while i < 10:
+            if i == 5:
+                break
+            i += 1
+        else:
+            print("Не выполнится")  # break прерывает
+        ```
+        
+        **Полезно для поиска:**
+        ```python
+        numbers = [1, 2, 3, 4]
+        target = 10
+        i = 0
+        
+        while i < len(numbers):
+            if numbers[i] == target:
+                print("Найдено!")
+                break
+            i += 1
+        else:
+            print("Не найдено")  # Выполнится
+        ```
+      en: |
+        ## while with else
+        
+        **else executes if loop completed normally:**
+        ```python
+        i = 0
+        while i < 3:
+            print(i)
+            i += 1
+        else:
+            print("Loop completed")
+        
+        # Output:
+        # 0
+        # 1
+        # 2
+        # Loop completed
+        ```
+        
+        **else DOESN'T execute after break:**
+        ```python
+        i = 0
+        while i < 10:
+            if i == 5:
+                break
+            i += 1
+        else:
+            print("Won't execute")  # break interrupts
+        ```
+        
+        **Useful for search:**
+        ```python
+        numbers = [1, 2, 3, 4]
+        target = 10
+        i = 0
+        
+        while i < len(numbers):
+            if numbers[i] == target:
+                print("Found!")
+                break
+            i += 1
+        else:
+            print("Not found")  # Executes
+        ```
+
+  - content:
+      ru: |
+        ## Типичные применения
+        
+        **Ввод данных до валидации:**
+        ```python
+        while True:
+            age = int(input("Возраст (18+): "))
+            if age >= 18:
+                break
+            print("Должно быть >= 18")
+        
+        print(f"Возраст: {age}")
+        ```
+        
+        **Обратный отсчёт:**
+        ```python
+        count = 5
+        while count > 0:
+            print(count)
+            count -= 1
+        print("Пуск!")
+        ```
+        
+        **Накопление суммы:**
+        ```python
+        total = 0
+        i = 1
+        while i <= 10:
+            total += i
+            i += 1
+        print(f"Сумма: {total}")  # 55
+        ```
+        
+        **Пока есть данные:**
+        ```python
+        text = "Hello"
+        while text:
+            print(text)
+            text = text[:-1]  # Удалить последний символ
+        
+        # Вывод:
+        # Hello
+        # Hell
+        # Hel
+        # He
+        # H
+        ```
+      en: |
+        ## Common uses
+        
+        **Input until validation:**
+        ```python
+        while True:
+            age = int(input("Age (18+): "))
+            if age >= 18:
+                break
+            print("Must be >= 18")
+        
+        print(f"Age: {age}")
+        ```
+        
+        **Countdown:**
+        ```python
+        count = 5
+        while count > 0:
+            print(count)
+            count -= 1
+        print("Launch!")
+        ```
+        
+        **Accumulate sum:**
+        ```python
+        total = 0
+        i = 1
+        while i <= 10:
+            total += i
+            i += 1
+        print(f"Sum: {total}")  # 55
+        ```
+        
+        **While data exists:**
+        ```python
+        text = "Hello"
+        while text:
+            print(text)
+            text = text[:-1]  # Remove last char
+        
+        # Output:
+        # Hello
+        # Hell
+        # Hel
+        # He
+        # H
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите числа от 0 до 4 с помощью while"
+      en: "Print numbers from 0 to 4 using while"
+    solution:
+      - "i = 0\nwhile i < 5:\n    print(i)\n    i += 1"
+      - "i = 0\nwhile i <= 4:\n    print(i)\n    i += 1"
+    mock_output: |
+      0
+      1
+      2
+      3
+      4
+    hints:
+      - ru: "Не забудьте увеличить i"
+        en: "Don't forget to increment i"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выведите числа от 1 до 10, но пропустите 5 (используйте continue)"
+      en: "Print numbers from 1 to 10, but skip 5 (use continue)"
+    solution:
+      - "i = 0\nwhile i < 10:\n    i += 1\n    if i == 5:\n        continue\n    print(i)"
+      - "i = 1\nwhile i <= 10:\n    if i != 5:\n        print(i)\n    i += 1"
+    mock_output: |
+      1
+      2
+      3
+      4
+      6
+      7
+      8
+      9
+      10
+    hints:
+      - ru: "continue пропускает текущую итерацию"
+        en: "continue skips current iteration"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выведите числа от 0 до 9, но остановитесь на 5 (используйте break)"
+      en: "Print numbers from 0 to 9, but stop at 5 (use break)"
+    solution:
+      - "i = 0\nwhile i < 10:\n    if i == 5:\n        break\n    print(i)\n    i += 1"
+      - "i = 0\nwhile i < 10:\n    print(i)\n    i += 1\n    if i == 5:\n        break"
+    mock_output: |
+      0
+      1
+      2
+      3
+      4
+    hints:
+      - ru: "break выходит из цикла"
+        en: "break exits loop"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Посчитайте сумму чисел от 1 до 10"
+      en: "Calculate sum of numbers from 1 to 10"
+    solution:
+      - "total = 0\ni = 1\nwhile i <= 10:\n    total += i\n    i += 1\nprint(total)"
+      - "sum = 0\ni = 1\nwhile i <= 10:\n    sum += i\n    i += 1\nprint(sum)"
+    mock_output: |
+      55
+    hints:
+      - ru: "Используйте переменную для накопления"
+        en: "Use variable for accumulation"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Обратный отсчёт от 3 до 1, затем 'Go!'"
+      en: "Countdown from 3 to 1, then 'Go!'"
+    solution:
+      - "count = 3\nwhile count > 0:\n    print(count)\n    count -= 1\nprint('Go!')"
+      - "i = 3\nwhile i >= 1:\n    print(i)\n    i -= 1\nprint('Go!')"
+    mock_output: |
+      3
+      2
+      1
+      Go!
+    hints:
+      - ru: "Уменьшайте счётчик с помощью -="
+        en: "Decrease counter with -="
+    multiline: true

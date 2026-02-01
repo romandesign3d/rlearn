@@ -1,0 +1,514 @@
+id: 63
+order: 63
+topic: python
+
+title:
+  ru: "Просмотр и инспекция данных"
+  en: "Data Viewing and Inspection"
+
+description:
+  ru: "head, info, describe"
+  en: "head, info, describe"
+
+theory:
+  - content:
+      ru: |
+        # Первичный осмотр данных
+        
+        **head() — первые строки:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Name': ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve'],
+            'Age': [25, 30, 35, 28, 32],
+            'City': ['NYC', 'LA', 'Chicago', 'NYC', 'LA']
+        })
+        
+        # Первые 5 строк (по умолчанию)
+        print(df.head())
+        
+        # Первые 3 строки
+        print(df.head(3))
+        ```
+        
+        **tail() — последние строки:**
+        ```python
+        # Последние 5 строк
+        print(df.tail())
+        
+        # Последние 2 строки
+        print(df.tail(2))
+        ```
+        
+        **shape — размер:**
+        ```python
+        # (строки, колонки)
+        print(df.shape)  # (5, 3)
+        
+        # Количество строк
+        print(len(df))  # 5
+        
+        # Количество колонок
+        print(len(df.columns))  # 3
+        ```
+      en: |
+        # Initial data inspection
+        
+        **head() — first rows:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Name': ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve'],
+            'Age': [25, 30, 35, 28, 32],
+            'City': ['NYC', 'LA', 'Chicago', 'NYC', 'LA']
+        })
+        
+        # First 5 rows (default)
+        print(df.head())
+        
+        # First 3 rows
+        print(df.head(3))
+        ```
+        
+        **tail() — last rows:**
+        ```python
+        # Last 5 rows
+        print(df.tail())
+        
+        # Last 2 rows
+        print(df.tail(2))
+        ```
+        
+        **shape — size:**
+        ```python
+        # (rows, columns)
+        print(df.shape)  # (5, 3)
+        
+        # Number of rows
+        print(len(df))  # 5
+        
+        # Number of columns
+        print(len(df.columns))  # 3
+        ```
+
+  - content:
+      ru: |
+        ## info() — информация о данных
+        
+        **Общая информация:**
+        ```python
+        df.info()
+        
+        # <class 'pandas.core.frame.DataFrame'>
+        # RangeIndex: 5 entries, 0 to 4
+        # Data columns (total 3 columns):
+        #  #   Column  Non-Null Count  Dtype 
+        # ---  ------  --------------  ----- 
+        #  0   Name    5 non-null      object
+        #  1   Age     5 non-null      int64 
+        #  2   City    5 non-null      object
+        # dtypes: int64(1), object(2)
+        # memory usage: 248.0+ bytes
+        ```
+        
+        **Что показывает info():**
+        - Тип DataFrame
+        - Диапазон индексов
+        - Количество колонок
+        - Названия колонок
+        - Количество не-NULL значений
+        - Типы данных
+        - Использование памяти
+        
+        **columns — названия колонок:**
+        ```python
+        print(df.columns)
+        # Index(['Name', 'Age', 'City'], dtype='object')
+        
+        # Как список
+        print(df.columns.tolist())
+        # ['Name', 'Age', 'City']
+        ```
+        
+        **dtypes — типы данных:**
+        ```python
+        print(df.dtypes)
+        # Name    object
+        # Age      int64
+        # City    object
+        # dtype: object
+        
+        # Тип конкретной колонки
+        print(df['Age'].dtype)  # int64
+        ```
+      en: |
+        ## info() — data information
+        
+        **General information:**
+        ```python
+        df.info()
+        
+        # <class 'pandas.core.frame.DataFrame'>
+        # RangeIndex: 5 entries, 0 to 4
+        # Data columns (total 3 columns):
+        #  #   Column  Non-Null Count  Dtype 
+        # ---  ------  --------------  ----- 
+        #  0   Name    5 non-null      object
+        #  1   Age     5 non-null      int64 
+        #  2   City    5 non-null      object
+        # dtypes: int64(1), object(2)
+        # memory usage: 248.0+ bytes
+        ```
+        
+        **What info() shows:**
+        - DataFrame type
+        - Index range
+        - Number of columns
+        - Column names
+        - Count of non-NULL values
+        - Data types
+        - Memory usage
+        
+        **columns — column names:**
+        ```python
+        print(df.columns)
+        # Index(['Name', 'Age', 'City'], dtype='object')
+        
+        # As list
+        print(df.columns.tolist())
+        # ['Name', 'Age', 'City']
+        ```
+        
+        **dtypes — data types:**
+        ```python
+        print(df.dtypes)
+        # Name    object
+        # Age      int64
+        # City    object
+        # dtype: object
+        
+        # Type of specific column
+        print(df['Age'].dtype)  # int64
+        ```
+
+  - content:
+      ru: |
+        ## describe() — статистика
+        
+        **Числовые колонки:**
+        ```python
+        print(df.describe())
+        
+        #              Age
+        # count   5.000000
+        # mean   30.000000
+        # std     3.807887
+        # min    25.000000
+        # 25%    28.000000
+        # 50%    30.000000
+        # 75%    32.000000
+        # max    35.000000
+        ```
+        
+        **Что показывает describe():**
+        - count — количество значений
+        - mean — среднее
+        - std — стандартное отклонение
+        - min — минимум
+        - 25%, 50%, 75% — квартили
+        - max — максимум
+        
+        **Все колонки (включая нечисловые):**
+        ```python
+        print(df.describe(include='all'))
+        
+        #         Name   Age     City
+        # count      5   5.0        5
+        # unique     5   NaN        3
+        # top    Alice   NaN      NYC
+        # freq       1   NaN        2
+        # mean     NaN  30.0      NaN
+        # std      NaN   3.8      NaN
+        # ...
+        ```
+        
+        **Только определённые колонки:**
+        ```python
+        # Только Age
+        print(df['Age'].describe())
+        
+        # Несколько колонок
+        print(df[['Age']].describe())
+        ```
+      en: |
+        ## describe() — statistics
+        
+        **Numeric columns:**
+        ```python
+        print(df.describe())
+        
+        #              Age
+        # count   5.000000
+        # mean   30.000000
+        # std     3.807887
+        # min    25.000000
+        # 25%    28.000000
+        # 50%    30.000000
+        # 75%    32.000000
+        # max    35.000000
+        ```
+        
+        **What describe() shows:**
+        - count — number of values
+        - mean — average
+        - std — standard deviation
+        - min — minimum
+        - 25%, 50%, 75% — quartiles
+        - max — maximum
+        
+        **All columns (including non-numeric):**
+        ```python
+        print(df.describe(include='all'))
+        
+        #         Name   Age     City
+        # count      5   5.0        5
+        # unique     5   NaN        3
+        # top    Alice   NaN      NYC
+        # freq       1   NaN        2
+        # mean     NaN  30.0      NaN
+        # std      NaN   3.8      NaN
+        # ...
+        ```
+        
+        **Only certain columns:**
+        ```python
+        # Only Age
+        print(df['Age'].describe())
+        
+        # Multiple columns
+        print(df[['Age']].describe())
+        ```
+
+  - content:
+      ru: |
+        ## Дополнительные методы
+        
+        **sample() — случайные строки:**
+        ```python
+        # 3 случайные строки
+        print(df.sample(3))
+        
+        # С seed для воспроизводимости
+        print(df.sample(3, random_state=42))
+        ```
+        
+        **value_counts() — подсчёт уникальных:**
+        ```python
+        # Сколько человек в каждом городе
+        print(df['City'].value_counts())
+        # NYC        2
+        # LA         2
+        # Chicago    1
+        # Name: City, dtype: int64
+        
+        # С процентами
+        print(df['City'].value_counts(normalize=True))
+        # NYC        0.4
+        # LA         0.4
+        # Chicago    0.2
+        ```
+        
+        **unique() — уникальные значения:**
+        ```python
+        # Все уникальные города
+        print(df['City'].unique())
+        # ['NYC' 'LA' 'Chicago']
+        
+        # Количество уникальных
+        print(df['City'].nunique())  # 3
+        ```
+        
+        **memory_usage() — использование памяти:**
+        ```python
+        print(df.memory_usage())
+        # Index    128
+        # Name     312
+        # Age       40
+        # City     312
+        # dtype: int64
+        
+        # Общий размер
+        print(df.memory_usage().sum())  # bytes
+        ```
+        
+        **Быстрый обзор:**
+        ```python
+        # 1. Размер
+        print(f"Rows: {len(df)}, Columns: {len(df.columns)}")
+        
+        # 2. Первые строки
+        print(df.head(3))
+        
+        # 3. Типы данных
+        print(df.dtypes)
+        
+        # 4. Статистика
+        print(df.describe())
+        
+        # 5. Пропущенные значения
+        print(df.isnull().sum())
+        ```
+      en: |
+        ## Additional methods
+        
+        **sample() — random rows:**
+        ```python
+        # 3 random rows
+        print(df.sample(3))
+        
+        # With seed for reproducibility
+        print(df.sample(3, random_state=42))
+        ```
+        
+        **value_counts() — count unique:**
+        ```python
+        # How many people in each city
+        print(df['City'].value_counts())
+        # NYC        2
+        # LA         2
+        # Chicago    1
+        # Name: City, dtype: int64
+        
+        # With percentages
+        print(df['City'].value_counts(normalize=True))
+        # NYC        0.4
+        # LA         0.4
+        # Chicago    0.2
+        ```
+        
+        **unique() — unique values:**
+        ```python
+        # All unique cities
+        print(df['City'].unique())
+        # ['NYC' 'LA' 'Chicago']
+        
+        # Number of unique
+        print(df['City'].nunique())  # 3
+        ```
+        
+        **memory_usage() — memory usage:**
+        ```python
+        print(df.memory_usage())
+        # Index    128
+        # Name     312
+        # Age       40
+        # City     312
+        # dtype: int64
+        
+        # Total size
+        print(df.memory_usage().sum())  # bytes
+        ```
+        
+        **Quick overview:**
+        ```python
+        # 1. Size
+        print(f"Rows: {len(df)}, Columns: {len(df.columns)}")
+        
+        # 2. First rows
+        print(df.head(3))
+        
+        # 3. Data types
+        print(df.dtypes)
+        
+        # 4. Statistics
+        print(df.describe())
+        
+        # 5. Missing values
+        print(df.isnull().sum())
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите первые 3 строки DataFrame"
+      en: "Print first 3 rows of DataFrame"
+    solution:
+      - "import pandas as pd\n\ndf = pd.DataFrame({'Name': ['Alice', 'Bob', 'Charlie', 'Diana'], 'Age': [25, 30, 35, 28]})\nprint(df.head(3))"
+      - "import pandas as pd\n\ndf = pd.DataFrame({'A': [1, 2, 3, 4], 'B': [5, 6, 7, 8]})\nprint(df.head(3))"
+    mock_output: |
+            Name  Age
+      0    Alice   25
+      1      Bob   30
+      2  Charlie   35
+    hints:
+      - ru: "df.head(n)"
+        en: "df.head(n)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выведите shape DataFrame"
+      en: "Print shape of DataFrame"
+    solution:
+      - "import pandas as pd\n\ndf = pd.DataFrame({'Name': ['Alice', 'Bob'], 'Age': [25, 30]})\nprint(df.shape)"
+      - "import pandas as pd\n\ndf = pd.DataFrame({'A': [1, 2, 3], 'B': [4, 5, 6]})\nprint(df.shape)"
+    mock_output: |
+      (2, 2)
+    hints:
+      - ru: "df.shape"
+        en: "df.shape"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте describe() для числовой колонки"
+      en: "Use describe() for numeric column"
+    solution:
+      - "import pandas as pd\n\ndf = pd.DataFrame({'Age': [25, 30, 35, 28, 32]})\nprint(df['Age'].describe())"
+      - "import pandas as pd\n\ndf = pd.DataFrame({'A': [1, 2, 3, 4, 5]})\nprint(df['A'].describe())"
+    mock_output: |
+      count     5.0
+      mean     30.0
+      std       3.8
+      min      25.0
+      25%      28.0
+      50%      30.0
+      75%      32.0
+      max      35.0
+    hints:
+      - ru: "df['колонка'].describe()"
+        en: "df['column'].describe()"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте value_counts() для подсчёта значений"
+      en: "Use value_counts() to count values"
+    solution:
+      - "import pandas as pd\n\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC', 'Chicago', 'LA', 'NYC']})\nprint(df['City'].value_counts())"
+      - "import pandas as pd\n\ndf = pd.DataFrame({'A': ['X', 'Y', 'X', 'X', 'Y']})\nprint(df['A'].value_counts())"
+    mock_output: |
+      NYC        3
+      LA         2
+      Chicago    1
+      Name: City, dtype: int64
+    hints:
+      - ru: "df['колонка'].value_counts()"
+        en: "df['column'].value_counts()"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите количество уникальных значений в колонке"
+      en: "Find number of unique values in column"
+    solution:
+      - "import pandas as pd\n\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC', 'Chicago', 'LA']})\nprint(df['City'].nunique())"
+      - "import pandas as pd\n\ndf = pd.DataFrame({'A': [1, 2, 1, 3, 2, 1]})\nprint(df['A'].nunique())"
+    mock_output: |
+      3
+    hints:
+      - ru: "df['колонка'].nunique()"
+        en: "df['column'].nunique()"
+    multiline: true

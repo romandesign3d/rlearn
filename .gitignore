@@ -1,7 +1,48 @@
-venv/
+# Docker
+certbot/conf/*
+certbot/www/*
+!certbot/conf/.gitkeep
+!certbot/www/.gitkeep
+
+# SSL certificates
+nginx/ssl/*
+!nginx/ssl/.gitkeep
+
+# Database
+app/data/*.db
+app/data/*.db-*
+app/data/*.db-journal
+app/data/backup_*.db
+app/user_progress.json
+
+# Python
 __pycache__/
-*.pyc
-.env
+*.py[cod]
+*$py.class
+*.so
+.Python
+app/venv/
+app/env/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
-*.db
-user_progress.json
+
+# Logs
+*.log
+nginx/logs/*
+
+# Environment
+.env
+.env.local
+
+# Temporary
+*.tmp
+*.bak
+*.backup
+*.old

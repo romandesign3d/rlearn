@@ -1,0 +1,431 @@
+id: 25
+order: 25
+topic: python
+
+title:
+  ru: "Модули и import"
+  en: "Modules and import"
+
+description:
+  ru: "Организация кода в модули"
+  en: "Code organization with modules"
+
+theory:
+  - content:
+      ru: |
+        # Модули
+        
+        **Модуль** — файл .py с кодом Python.
+        
+        **Зачем модули:**
+        - Организация кода
+        - Повторное использование
+        - Разделение ответственности
+        - Избежание конфликтов имён
+        
+        **Создание модуля:**
+        ```python
+        # math_utils.py
+        def add(a, b):
+            return a + b
+        
+        def multiply(a, b):
+            return a * b
+        
+        PI = 3.14159
+        ```
+        
+        **Использование:**
+        ```python
+        # main.py
+        import math_utils
+        
+        result = math_utils.add(5, 3)
+        print(result)  # 8
+        print(math_utils.PI)  # 3.14159
+        ```
+      en: |
+        # Modules
+        
+        **Module** — .py file with Python code.
+        
+        **Why modules:**
+        - Code organization
+        - Code reuse
+        - Separation of concerns
+        - Avoid name conflicts
+        
+        **Create module:**
+        ```python
+        # math_utils.py
+        def add(a, b):
+            return a + b
+        
+        def multiply(a, b):
+            return a * b
+        
+        PI = 3.14159
+        ```
+        
+        **Usage:**
+        ```python
+        # main.py
+        import math_utils
+        
+        result = math_utils.add(5, 3)
+        print(result)  # 8
+        print(math_utils.PI)  # 3.14159
+        ```
+
+  - content:
+      ru: |
+        ## Способы импорта
+        
+        **1. import module:**
+        ```python
+        import math
+        
+        result = math.sqrt(16)
+        print(math.pi)
+        ```
+        
+        **2. import module as alias:**
+        ```python
+        import datetime as dt
+        
+        now = dt.datetime.now()
+        ```
+        
+        **3. from module import name:**
+        ```python
+        from math import sqrt, pi
+        
+        result = sqrt(16)  # Без math.
+        print(pi)
+        ```
+        
+        **4. from module import *:**
+        ```python
+        from math import *
+        
+        result = sqrt(16)
+        # ⚠️ Не рекомендуется: загрязняет namespace
+        ```
+        
+        **5. from module import name as alias:**
+        ```python
+        from datetime import datetime as dt
+        
+        now = dt.now()
+        ```
+      en: |
+        ## Import methods
+        
+        **1. import module:**
+        ```python
+        import math
+        
+        result = math.sqrt(16)
+        print(math.pi)
+        ```
+        
+        **2. import module as alias:**
+        ```python
+        import datetime as dt
+        
+        now = dt.datetime.now()
+        ```
+        
+        **3. from module import name:**
+        ```python
+        from math import sqrt, pi
+        
+        result = sqrt(16)  # Without math.
+        print(pi)
+        ```
+        
+        **4. from module import *:**
+        ```python
+        from math import *
+        
+        result = sqrt(16)
+        # ⚠️ Not recommended: pollutes namespace
+        ```
+        
+        **5. from module import name as alias:**
+        ```python
+        from datetime import datetime as dt
+        
+        now = dt.now()
+        ```
+
+  - content:
+      ru: |
+        ## Структура проекта
+        
+        **Простой проект:**
+        ```
+        my_project/
+        ├── main.py
+        ├── utils.py
+        └── config.py
+        ```
+        
+        **Импорт между файлами:**
+        ```python
+        # utils.py
+        def greet(name):
+            return f"Hello, {name}!"
+        
+        # main.py
+        from utils import greet
+        
+        print(greet("Alice"))
+        ```
+        
+        **Пакеты (packages):**
+        ```
+        my_project/
+        ├── main.py
+        └── helpers/
+            ├── __init__.py
+            ├── math_utils.py
+            └── string_utils.py
+        ```
+        
+        **Импорт из пакета:**
+        ```python
+        # main.py
+        from helpers.math_utils import add
+        from helpers import string_utils
+        
+        result = add(5, 3)
+        text = string_utils.capitalize("hello")
+        ```
+        
+        **__init__.py:**
+        ```python
+        # helpers/__init__.py
+        from .math_utils import add
+        from .string_utils import capitalize
+        
+        # Теперь можно:
+        # from helpers import add, capitalize
+        ```
+      en: |
+        ## Project structure
+        
+        **Simple project:**
+        ```
+        my_project/
+        ├── main.py
+        ├── utils.py
+        └── config.py
+        ```
+        
+        **Import between files:**
+        ```python
+        # utils.py
+        def greet(name):
+            return f"Hello, {name}!"
+        
+        # main.py
+        from utils import greet
+        
+        print(greet("Alice"))
+        ```
+        
+        **Packages:**
+        ```
+        my_project/
+        ├── main.py
+        └── helpers/
+            ├── __init__.py
+            ├── math_utils.py
+            └── string_utils.py
+        ```
+        
+        **Import from package:**
+        ```python
+        # main.py
+        from helpers.math_utils import add
+        from helpers import string_utils
+        
+        result = add(5, 3)
+        text = string_utils.capitalize("hello")
+        ```
+        
+        **__init__.py:**
+        ```python
+        # helpers/__init__.py
+        from .math_utils import add
+        from .string_utils import capitalize
+        
+        # Now you can:
+        # from helpers import add, capitalize
+        ```
+
+  - content:
+      ru: |
+        ## Специальные переменные
+        
+        **__name__:**
+        ```python
+        # utils.py
+        def hello():
+            print("Hello!")
+        
+        if __name__ == "__main__":
+            # Выполнится только при прямом запуске
+            hello()
+            print("Running as script")
+        
+        # При импорте if-блок не выполнится
+        ```
+        
+        **__all__:**
+        ```python
+        # module.py
+        __all__ = ["public_func", "PUBLIC_CONST"]
+        
+        def public_func():
+            pass
+        
+        def _private_func():
+            pass
+        
+        PUBLIC_CONST = 42
+        _PRIVATE_CONST = 100
+        
+        # from module import * импортирует только __all__
+        ```
+        
+        **dir() — список атрибутов:**
+        ```python
+        import math
+        
+        print(dir(math))  # Все функции и константы
+        ```
+        
+        **help() — документация:**
+        ```python
+        import math
+        help(math.sqrt)
+        ```
+      en: |
+        ## Special variables
+        
+        **__name__:**
+        ```python
+        # utils.py
+        def hello():
+            print("Hello!")
+        
+        if __name__ == "__main__":
+            # Executes only on direct run
+            hello()
+            print("Running as script")
+        
+        # On import, if-block won't execute
+        ```
+        
+        **__all__:**
+        ```python
+        # module.py
+        __all__ = ["public_func", "PUBLIC_CONST"]
+        
+        def public_func():
+            pass
+        
+        def _private_func():
+            pass
+        
+        PUBLIC_CONST = 42
+        _PRIVATE_CONST = 100
+        
+        # from module import * imports only __all__
+        ```
+        
+        **dir() — list attributes:**
+        ```python
+        import math
+        
+        print(dir(math))  # All functions and constants
+        ```
+        
+        **help() — documentation:**
+        ```python
+        import math
+        help(math.sqrt)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Импортируйте модуль math и вычислите квадратный корень из 25"
+      en: "Import math module and calculate square root of 25"
+    solution:
+      - "import math\nresult = math.sqrt(25)\nprint(result)"
+      - "import math\nprint(math.sqrt(25))"
+    mock_output: |
+      5.0
+    hints:
+      - ru: "import math, затем math.sqrt()"
+        en: "import math, then math.sqrt()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Импортируйте только sqrt из math"
+      en: "Import only sqrt from math"
+    solution:
+      - "from math import sqrt\nresult = sqrt(16)\nprint(result)"
+      - "from math import sqrt\nprint(sqrt(16))"
+    mock_output: |
+      4.0
+    hints:
+      - ru: "from math import sqrt"
+        en: "from math import sqrt"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Импортируйте datetime с алиасом dt и получите текущую дату"
+      en: "Import datetime with alias dt and get current date"
+    solution:
+      - "import datetime as dt\nnow = dt.datetime.now()\nprint(now)"
+      - "import datetime as dt\nprint(dt.date.today())"
+    mock_output: |
+      2026-01-29 15:30:00
+    hints:
+      - ru: "import datetime as dt"
+        en: "import datetime as dt"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Импортируйте random и получите случайное число от 1 до 10"
+      en: "Import random and get random number from 1 to 10"
+    solution:
+      - "import random\nnum = random.randint(1, 10)\nprint(num)"
+      - "import random\nprint(random.randint(1, 10))"
+    mock_output: |
+      7
+    hints:
+      - ru: "random.randint(start, end)"
+        en: "random.randint(start, end)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Импортируйте os и выведите текущую директорию"
+      en: "Import os and print current directory"
+    solution:
+      - "import os\ncwd = os.getcwd()\nprint(cwd)"
+      - "import os\nprint(os.getcwd())"
+    mock_output: |
+      /home/user/project
+    hints:
+      - ru: "os.getcwd() возвращает текущую директорию"
+        en: "os.getcwd() returns current directory"
+    multiline: true

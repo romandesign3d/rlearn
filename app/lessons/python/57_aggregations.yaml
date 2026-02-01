@@ -1,0 +1,483 @@
+id: 57
+order: 57
+topic: python
+
+title:
+  ru: "Агрегации"
+  en: "Aggregations"
+
+description:
+  ru: "sum, mean, std и другие"
+  en: "sum, mean, std and others"
+
+theory:
+  - content:
+      ru: |
+        # Агрегирующие функции
+        
+        **Агрегация** — вычисление одного значения из массива данных.
+        
+        **Основные функции:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Сумма
+        print(np.sum(arr))      # 15
+        print(arr.sum())        # 15
+        
+        # Среднее
+        print(np.mean(arr))     # 3.0
+        print(arr.mean())       # 3.0
+        
+        # Минимум и максимум
+        print(np.min(arr))      # 1
+        print(np.max(arr))      # 5
+        
+        # Индексы min/max
+        print(np.argmin(arr))   # 0
+        print(np.argmax(arr))   # 4
+        
+        # Медиана
+        print(np.median(arr))   # 3.0
+        
+        # Стандартное отклонение
+        print(np.std(arr))      # 1.414...
+        
+        # Дисперсия
+        print(np.var(arr))      # 2.0
+        ```
+      en: |
+        # Aggregation functions
+        
+        **Aggregation** — computing single value from array data.
+        
+        **Main functions:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Sum
+        print(np.sum(arr))      # 15
+        print(arr.sum())        # 15
+        
+        # Mean
+        print(np.mean(arr))     # 3.0
+        print(arr.mean())       # 3.0
+        
+        # Minimum and maximum
+        print(np.min(arr))      # 1
+        print(np.max(arr))      # 5
+        
+        # Indices of min/max
+        print(np.argmin(arr))   # 0
+        print(np.argmax(arr))   # 4
+        
+        # Median
+        print(np.median(arr))   # 3.0
+        
+        # Standard deviation
+        print(np.std(arr))      # 1.414...
+        
+        # Variance
+        print(np.var(arr))      # 2.0
+        ```
+
+  - content:
+      ru: |
+        ## Агрегации по осям
+        
+        **axis — направление агрегации:**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        # Сумма всех элементов
+        print(matrix.sum())  # 21
+        
+        # Сумма по столбцам (axis=0)
+        # Объединяем строки ↓
+        print(matrix.sum(axis=0))  # [5 7 9]
+        
+        # Сумма по строкам (axis=1)
+        # Объединяем столбцы →
+        print(matrix.sum(axis=1))  # [ 6 15]
+        ```
+        
+        **Визуализация axis:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        # axis=0: операция вдоль строк (по вертикали)
+        # [[1, 2, 3],     [1+4, 2+5, 3+6]
+        #  [4, 5, 6]]  →  [5, 7, 9]
+        
+        # axis=1: операция вдоль столбцов (по горизонтали)
+        # [[1, 2, 3],     [1+2+3,
+        #  [4, 5, 6]]  →   4+5+6]  = [6, 15]
+        ```
+        
+        **Другие функции с axis:**
+        ```python
+        matrix = np.array([[1, 5, 3],
+                          [4, 2, 6]])
+        
+        # Среднее по столбцам
+        print(matrix.mean(axis=0))  # [2.5 3.5 4.5]
+        
+        # Максимум по строкам
+        print(matrix.max(axis=1))   # [5 6]
+        
+        # Минимум по столбцам
+        print(matrix.min(axis=0))   # [1 2 3]
+        ```
+      en: |
+        ## Aggregations by axes
+        
+        **axis — aggregation direction:**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        # Sum of all elements
+        print(matrix.sum())  # 21
+        
+        # Sum by columns (axis=0)
+        # Combine rows ↓
+        print(matrix.sum(axis=0))  # [5 7 9]
+        
+        # Sum by rows (axis=1)
+        # Combine columns →
+        print(matrix.sum(axis=1))  # [ 6 15]
+        ```
+        
+        **Visualizing axis:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        # axis=0: operation along rows (vertically)
+        # [[1, 2, 3],     [1+4, 2+5, 3+6]
+        #  [4, 5, 6]]  →  [5, 7, 9]
+        
+        # axis=1: operation along columns (horizontally)
+        # [[1, 2, 3],     [1+2+3,
+        #  [4, 5, 6]]  →   4+5+6]  = [6, 15]
+        ```
+        
+        **Other functions with axis:**
+        ```python
+        matrix = np.array([[1, 5, 3],
+                          [4, 2, 6]])
+        
+        # Mean by columns
+        print(matrix.mean(axis=0))  # [2.5 3.5 4.5]
+        
+        # Maximum by rows
+        print(matrix.max(axis=1))   # [5 6]
+        
+        # Minimum by columns
+        print(matrix.min(axis=0))   # [1 2 3]
+        ```
+
+  - content:
+      ru: |
+        ## Статистические функции
+        
+        **Квантили и процентили:**
+        ```python
+        import numpy as np
+        
+        data = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        
+        # Медиана (50-й процентиль)
+        print(np.median(data))      # 5.5
+        
+        # Процентили
+        print(np.percentile(data, 25))  # 3.25 (25%)
+        print(np.percentile(data, 50))  # 5.5  (50%)
+        print(np.percentile(data, 75))  # 7.75 (75%)
+        
+        # Квантили (0-1)
+        print(np.quantile(data, 0.25))  # 3.25
+        print(np.quantile(data, 0.75))  # 7.75
+        ```
+        
+        **Корреляция:**
+        ```python
+        # Два набора данных
+        x = np.array([1, 2, 3, 4, 5])
+        y = np.array([2, 4, 6, 8, 10])
+        
+        # Коэффициент корреляции
+        correlation = np.corrcoef(x, y)
+        print(correlation)
+        # [[1. 1.]
+        #  [1. 1.]]  # Идеальная корреляция
+        ```
+        
+        **Кумулятивные функции:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Кумулятивная сумма
+        print(np.cumsum(arr))
+        # [ 1  3  6 10 15]
+        
+        # Кумулятивное произведение
+        print(np.cumprod(arr))
+        # [  1   2   6  24 120]
+        ```
+      en: |
+        ## Statistical functions
+        
+        **Quantiles and percentiles:**
+        ```python
+        import numpy as np
+        
+        data = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        
+        # Median (50th percentile)
+        print(np.median(data))      # 5.5
+        
+        # Percentiles
+        print(np.percentile(data, 25))  # 3.25 (25%)
+        print(np.percentile(data, 50))  # 5.5  (50%)
+        print(np.percentile(data, 75))  # 7.75 (75%)
+        
+        # Quantiles (0-1)
+        print(np.quantile(data, 0.25))  # 3.25
+        print(np.quantile(data, 0.75))  # 7.75
+        ```
+        
+        **Correlation:**
+        ```python
+        # Two data sets
+        x = np.array([1, 2, 3, 4, 5])
+        y = np.array([2, 4, 6, 8, 10])
+        
+        # Correlation coefficient
+        correlation = np.corrcoef(x, y)
+        print(correlation)
+        # [[1. 1.]
+        #  [1. 1.]]  # Perfect correlation
+        ```
+        
+        **Cumulative functions:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Cumulative sum
+        print(np.cumsum(arr))
+        # [ 1  3  6 10 15]
+        
+        # Cumulative product
+        print(np.cumprod(arr))
+        # [  1   2   6  24 120]
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Анализ оценок студентов:**
+        ```python
+        import numpy as np
+        
+        # Оценки: 5 студентов, 3 экзамена
+        scores = np.array([
+            [85, 90, 88],
+            [78, 82, 85],
+            [92, 95, 91],
+            [70, 75, 72],
+            [88, 86, 90]
+        ])
+        
+        # Средний балл по каждому экзамену
+        exam_means = scores.mean(axis=0)
+        print(f"Средние баллы: {exam_means}")
+        
+        # Средний балл каждого студента
+        student_means = scores.mean(axis=1)
+        print(f"Студенты: {student_means}")
+        
+        # Лучший студент
+        best_student = student_means.argmax()
+        print(f"Лучший студент: {best_student}")
+        
+        # Стандартное отклонение
+        std = scores.std(axis=0)
+        print(f"Разброс оценок: {std}")
+        ```
+        
+        **Анализ продаж:**
+        ```python
+        # Продажи: 7 дней, 3 продукта
+        sales = np.array([
+            [100, 150, 80],
+            [120, 140, 90],
+            [110, 160, 85],
+            [130, 145, 95],
+            [125, 155, 88],
+            [115, 150, 92],
+            [105, 148, 87]
+        ])
+        
+        # Общие продажи за неделю
+        total = sales.sum()
+        print(f"Всего продано: {total}")
+        
+        # Продажи по продуктам
+        product_sales = sales.sum(axis=0)
+        print(f"По продуктам: {product_sales}")
+        
+        # Самый продаваемый продукт
+        best_product = product_sales.argmax()
+        print(f"Лучший продукт: {best_product}")
+        
+        # Средние дневные продажи
+        daily_avg = sales.mean(axis=1)
+        print(f"Средние дневные: {daily_avg}")
+        ```
+      en: |
+        ## Practical examples
+        
+        **Student grades analysis:**
+        ```python
+        import numpy as np
+        
+        # Grades: 5 students, 3 exams
+        scores = np.array([
+            [85, 90, 88],
+            [78, 82, 85],
+            [92, 95, 91],
+            [70, 75, 72],
+            [88, 86, 90]
+        ])
+        
+        # Average score per exam
+        exam_means = scores.mean(axis=0)
+        print(f"Average scores: {exam_means}")
+        
+        # Average score per student
+        student_means = scores.mean(axis=1)
+        print(f"Students: {student_means}")
+        
+        # Best student
+        best_student = student_means.argmax()
+        print(f"Best student: {best_student}")
+        
+        # Standard deviation
+        std = scores.std(axis=0)
+        print(f"Score variance: {std}")
+        ```
+        
+        **Sales analysis:**
+        ```python
+        # Sales: 7 days, 3 products
+        sales = np.array([
+            [100, 150, 80],
+            [120, 140, 90],
+            [110, 160, 85],
+            [130, 145, 95],
+            [125, 155, 88],
+            [115, 150, 92],
+            [105, 148, 87]
+        ])
+        
+        # Total weekly sales
+        total = sales.sum()
+        print(f"Total sold: {total}")
+        
+        # Sales by product
+        product_sales = sales.sum(axis=0)
+        print(f"By product: {product_sales}")
+        
+        # Best selling product
+        best_product = product_sales.argmax()
+        print(f"Best product: {best_product}")
+        
+        # Average daily sales
+        daily_avg = sales.mean(axis=1)
+        print(f"Daily average: {daily_avg}")
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Вычислите сумму и среднее массива"
+      en: "Calculate sum and mean of array"
+    solution:
+      - "import numpy as np\narr = np.array([1, 2, 3, 4, 5])\nprint(f'sum: {arr.sum()}')\nprint(f'mean: {arr.mean()}')"
+      - "import numpy as np\ndata = np.array([10, 20, 30])\nprint(data.sum(), data.mean())"
+    mock_output: |
+      sum: 15
+      mean: 3.0
+    hints:
+      - ru: "arr.sum() и arr.mean()"
+        en: "arr.sum() and arr.mean()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите минимум и максимум массива"
+      en: "Find minimum and maximum of array"
+    solution:
+      - "import numpy as np\narr = np.array([5, 2, 8, 1, 9])\nprint(f'min: {arr.min()}')\nprint(f'max: {arr.max()}')"
+      - "import numpy as np\ndata = np.array([3, 7, 2, 9])\nprint(data.min(), data.max())"
+    mock_output: |
+      min: 1
+      max: 9
+    hints:
+      - ru: "arr.min() и arr.max()"
+        en: "arr.min() and arr.max()"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Вычислите сумму по каждой строке матрицы"
+      en: "Calculate sum for each row of matrix"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6]])\nrow_sums = matrix.sum(axis=1)\nprint(row_sums)"
+      - "import numpy as np\nm = np.array([[1, 2], [3, 4], [5, 6]])\nprint(m.sum(axis=1))"
+    mock_output: |
+      [ 6 15]
+    hints:
+      - ru: "matrix.sum(axis=1)"
+        en: "matrix.sum(axis=1)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите среднее по столбцам матрицы"
+      en: "Find mean by columns of matrix"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6]])\ncol_means = matrix.mean(axis=0)\nprint(col_means)"
+      - "import numpy as np\nm = np.array([[10, 20], [30, 40]])\nprint(m.mean(axis=0))"
+    mock_output: |
+      [2.5 3.5 4.5]
+    hints:
+      - ru: "matrix.mean(axis=0)"
+        en: "matrix.mean(axis=0)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите индекс максимального элемента"
+      en: "Find index of maximum element"
+    solution:
+      - "import numpy as np\narr = np.array([3, 7, 2, 9, 5])\nmax_idx = arr.argmax()\nprint(max_idx)"
+      - "import numpy as np\ndata = np.array([5, 1, 8, 3])\nprint(data.argmax())"
+    mock_output: |
+      3
+    hints:
+      - ru: "arr.argmax()"
+        en: "arr.argmax()"
+    multiline: true

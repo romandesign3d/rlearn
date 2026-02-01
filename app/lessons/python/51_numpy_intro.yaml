@@ -1,0 +1,451 @@
+id: 51
+order: 51
+topic: python
+
+title:
+  ru: "Введение в NumPy"
+  en: "Introduction to NumPy"
+
+description:
+  ru: "Что такое NumPy и зачем он нужен"
+  en: "What is NumPy and why it's needed"
+
+theory:
+  - content:
+      ru: |
+        # NumPy (Numerical Python)
+        
+        **NumPy** — библиотека для работы с многомерными массивами и численными вычислениями.
+        
+        **Зачем NumPy:**
+        - Быстрые операции с массивами данных
+        - Работа с многомерными массивами
+        - Математические и статистические функции
+        - Основа для pandas, matplotlib, scikit-learn
+        - В 10-100 раз быстрее списков Python
+        
+        **Установка:**
+        ```bash
+        pip install numpy
+        ```
+        
+        **Импорт:**
+        ```python
+        import numpy as np  # Стандартное сокращение
+        
+        # Проверить версию
+        print(np.__version__)
+        ```
+        
+        **Основной объект — ndarray:**
+        ```python
+        # Список Python
+        python_list = [1, 2, 3, 4, 5]
+        
+        # NumPy массив
+        numpy_array = np.array([1, 2, 3, 4, 5])
+        
+        print(type(python_list))   # <class 'list'>
+        print(type(numpy_array))   # <class 'numpy.ndarray'>
+        ```
+      en: |
+        # NumPy (Numerical Python)
+        
+        **NumPy** — library for working with multi-dimensional arrays and numerical computations.
+        
+        **Why NumPy:**
+        - Fast operations with data arrays
+        - Work with multi-dimensional arrays
+        - Mathematical and statistical functions
+        - Foundation for pandas, matplotlib, scikit-learn
+        - 10-100x faster than Python lists
+        
+        **Installation:**
+        ```bash
+        pip install numpy
+        ```
+        
+        **Import:**
+        ```python
+        import numpy as np  # Standard abbreviation
+        
+        # Check version
+        print(np.__version__)
+        ```
+        
+        **Main object — ndarray:**
+        ```python
+        # Python list
+        python_list = [1, 2, 3, 4, 5]
+        
+        # NumPy array
+        numpy_array = np.array([1, 2, 3, 4, 5])
+        
+        print(type(python_list))   # <class 'list'>
+        print(type(numpy_array))   # <class 'numpy.ndarray'>
+        ```
+
+  - content:
+      ru: |
+        ## Преимущества NumPy
+        
+        **1. Скорость:**
+        ```python
+        import numpy as np
+        import time
+        
+        # Список Python
+        python_list = list(range(1000000))
+        start = time.time()
+        result = [x * 2 for x in python_list]
+        print(f"Python list: {time.time() - start:.4f}s")
+        
+        # NumPy массив
+        numpy_array = np.arange(1000000)
+        start = time.time()
+        result = numpy_array * 2
+        print(f"NumPy array: {time.time() - start:.4f}s")
+        
+        # NumPy в 10-100 раз быстрее!
+        ```
+        
+        **2. Меньше памяти:**
+        ```python
+        import sys
+        
+        # Список Python
+        python_list = list(range(1000))
+        print(f"Python list: {sys.getsizeof(python_list)} bytes")
+        
+        # NumPy массив
+        numpy_array = np.arange(1000)
+        print(f"NumPy array: {numpy_array.nbytes} bytes")
+        
+        # NumPy использует меньше памяти
+        ```
+        
+        **3. Удобные операции:**
+        ```python
+        # Python список
+        list1 = [1, 2, 3]
+        list2 = [4, 5, 6]
+        
+        # Сложить элементы? Нужен цикл!
+        result = [a + b for a, b in zip(list1, list2)]
+        
+        # NumPy массив
+        arr1 = np.array([1, 2, 3])
+        arr2 = np.array([4, 5, 6])
+        
+        # Просто сложить!
+        result = arr1 + arr2  # [5, 7, 9]
+        ```
+      en: |
+        ## NumPy advantages
+        
+        **1. Speed:**
+        ```python
+        import numpy as np
+        import time
+        
+        # Python list
+        python_list = list(range(1000000))
+        start = time.time()
+        result = [x * 2 for x in python_list]
+        print(f"Python list: {time.time() - start:.4f}s")
+        
+        # NumPy array
+        numpy_array = np.arange(1000000)
+        start = time.time()
+        result = numpy_array * 2
+        print(f"NumPy array: {time.time() - start:.4f}s")
+        
+        # NumPy is 10-100x faster!
+        ```
+        
+        **2. Less memory:**
+        ```python
+        import sys
+        
+        # Python list
+        python_list = list(range(1000))
+        print(f"Python list: {sys.getsizeof(python_list)} bytes")
+        
+        # NumPy array
+        numpy_array = np.arange(1000)
+        print(f"NumPy array: {numpy_array.nbytes} bytes")
+        
+        # NumPy uses less memory
+        ```
+        
+        **3. Convenient operations:**
+        ```python
+        # Python list
+        list1 = [1, 2, 3]
+        list2 = [4, 5, 6]
+        
+        # Add elements? Need loop!
+        result = [a + b for a, b in zip(list1, list2)]
+        
+        # NumPy array
+        arr1 = np.array([1, 2, 3])
+        arr2 = np.array([4, 5, 6])
+        
+        # Just add!
+        result = arr1 + arr2  # [5, 7, 9]
+        ```
+
+  - content:
+      ru: |
+        ## Создание массивов
+        
+        **Из списка:**
+        ```python
+        import numpy as np
+        
+        # Одномерный массив
+        arr = np.array([1, 2, 3, 4, 5])
+        print(arr)  # [1 2 3 4 5]
+        
+        # Двумерный массив (матрица)
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        print(matrix)
+        # [[1 2 3]
+        #  [4 5 6]]
+        ```
+        
+        **Специальные массивы:**
+        ```python
+        # Нули
+        zeros = np.zeros(5)
+        print(zeros)  # [0. 0. 0. 0. 0.]
+        
+        # Единицы
+        ones = np.ones(3)
+        print(ones)  # [1. 1. 1.]
+        
+        # Диапазон
+        range_arr = np.arange(0, 10, 2)
+        print(range_arr)  # [0 2 4 6 8]
+        
+        # Линейное пространство
+        linspace = np.linspace(0, 1, 5)
+        print(linspace)  # [0.   0.25 0.5  0.75 1.  ]
+        ```
+        
+        **Случайные числа:**
+        ```python
+        # Случайные числа от 0 до 1
+        random = np.random.random(5)
+        print(random)
+        
+        # Случайные целые числа
+        randint = np.random.randint(1, 10, size=5)
+        print(randint)
+        ```
+      en: |
+        ## Creating arrays
+        
+        **From list:**
+        ```python
+        import numpy as np
+        
+        # One-dimensional array
+        arr = np.array([1, 2, 3, 4, 5])
+        print(arr)  # [1 2 3 4 5]
+        
+        # Two-dimensional array (matrix)
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        print(matrix)
+        # [[1 2 3]
+        #  [4 5 6]]
+        ```
+        
+        **Special arrays:**
+        ```python
+        # Zeros
+        zeros = np.zeros(5)
+        print(zeros)  # [0. 0. 0. 0. 0.]
+        
+        # Ones
+        ones = np.ones(3)
+        print(ones)  # [1. 1. 1.]
+        
+        # Range
+        range_arr = np.arange(0, 10, 2)
+        print(range_arr)  # [0 2 4 6 8]
+        
+        # Linear space
+        linspace = np.linspace(0, 1, 5)
+        print(linspace)  # [0.   0.25 0.5  0.75 1.  ]
+        ```
+        
+        **Random numbers:**
+        ```python
+        # Random numbers from 0 to 1
+        random = np.random.random(5)
+        print(random)
+        
+        # Random integers
+        randint = np.random.randint(1, 10, size=5)
+        print(randint)
+        ```
+
+  - content:
+      ru: |
+        ## Атрибуты массива
+        
+        **Основные свойства:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([[1, 2, 3],
+                       [4, 5, 6]])
+        
+        # Форма (размерность)
+        print(arr.shape)  # (2, 3) - 2 строки, 3 колонки
+        
+        # Размер (количество элементов)
+        print(arr.size)  # 6
+        
+        # Количество измерений
+        print(arr.ndim)  # 2
+        
+        # Тип данных
+        print(arr.dtype)  # int64
+        
+        # Размер элемента в байтах
+        print(arr.itemsize)  # 8
+        
+        # Общий размер в байтах
+        print(arr.nbytes)  # 48
+        ```
+        
+        **Когда использовать NumPy:**
+        - Численные вычисления
+        - Работа с большими массивами данных
+        - Математические операции
+        - Обработка изображений
+        - Машинное обучение
+        - Научные расчёты
+        
+        **Когда НЕ использовать:**
+        - Малые объёмы данных (списки проще)
+        - Нужны разные типы данных в одном массиве
+        - Нужна динамическая структура данных
+      en: |
+        ## Array attributes
+        
+        **Basic properties:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([[1, 2, 3],
+                       [4, 5, 6]])
+        
+        # Shape (dimensions)
+        print(arr.shape)  # (2, 3) - 2 rows, 3 columns
+        
+        # Size (number of elements)
+        print(arr.size)  # 6
+        
+        # Number of dimensions
+        print(arr.ndim)  # 2
+        
+        # Data type
+        print(arr.dtype)  # int64
+        
+        # Element size in bytes
+        print(arr.itemsize)  # 8
+        
+        # Total size in bytes
+        print(arr.nbytes)  # 48
+        ```
+        
+        **When to use NumPy:**
+        - Numerical computations
+        - Working with large data arrays
+        - Mathematical operations
+        - Image processing
+        - Machine learning
+        - Scientific calculations
+        
+        **When NOT to use:**
+        - Small data volumes (lists are simpler)
+        - Need different data types in one array
+        - Need dynamic data structure
+
+tasks:
+  - id: 1
+    description:
+      ru: "Импортируйте numpy как np и выведите версию"
+      en: "Import numpy as np and print version"
+    solution:
+      - "import numpy as np\nprint(np.__version__)"
+      - "import numpy as np\nprint(f'NumPy version: {np.__version__}')"
+    mock_output: |
+      1.24.3
+    hints:
+      - ru: "import numpy as np"
+        en: "import numpy as np"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте NumPy массив из списка [1, 2, 3, 4, 5]"
+      en: "Create NumPy array from list [1, 2, 3, 4, 5]"
+    solution:
+      - "import numpy as np\narr = np.array([1, 2, 3, 4, 5])\nprint(arr)"
+      - "import numpy as np\ndata = [1, 2, 3, 4, 5]\narr = np.array(data)\nprint(arr)"
+    mock_output: |
+      [1 2 3 4 5]
+    hints:
+      - ru: "np.array(список)"
+        en: "np.array(list)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте массив из 10 нулей"
+      en: "Create array of 10 zeros"
+    solution:
+      - "import numpy as np\narr = np.zeros(10)\nprint(arr)"
+      - "import numpy as np\nzeros = np.zeros(10)\nprint(zeros)"
+    mock_output: |
+      [0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+    hints:
+      - ru: "np.zeros(размер)"
+        en: "np.zeros(size)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте массив от 0 до 9 используя arange"
+      en: "Create array from 0 to 9 using arange"
+    solution:
+      - "import numpy as np\narr = np.arange(10)\nprint(arr)"
+      - "import numpy as np\nrange_arr = np.arange(0, 10)\nprint(range_arr)"
+    mock_output: |
+      [0 1 2 3 4 5 6 7 8 9]
+    hints:
+      - ru: "np.arange(начало, конец)"
+        en: "np.arange(start, end)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выведите shape, size и dtype массива"
+      en: "Print shape, size and dtype of array"
+    solution:
+      - "import numpy as np\narr = np.array([1, 2, 3, 4, 5])\nprint(f'shape: {arr.shape}')\nprint(f'size: {arr.size}')\nprint(f'dtype: {arr.dtype}')"
+      - "import numpy as np\na = np.array([1, 2, 3])\nprint(arr.shape, arr.size, arr.dtype)"
+    mock_output: |
+      shape: (5,)
+      size: 5
+      dtype: int64
+    hints:
+      - ru: "arr.shape, arr.size, arr.dtype"
+        en: "arr.shape, arr.size, arr.dtype"
+    multiline: true

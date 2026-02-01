@@ -1,0 +1,211 @@
+id: 65
+order: 65
+topic: python
+
+title:
+  ru: "Фильтрация строк"
+  en: "Row Filtering"
+
+description:
+  ru: "Выбор данных по условиям"
+  en: "Selecting data by conditions"
+
+theory:
+  - content:
+      ru: |
+        # Фильтрация DataFrame
+        
+        **Простое условие:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Name': ['Alice', 'Bob', 'Charlie'],
+            'Age': [25, 30, 35],
+            'City': ['NYC', 'LA', 'NYC']
+        })
+        
+        # Возраст > 25
+        filtered = df[df['Age'] > 25]
+        # Bob, Charlie
+        
+        # Город = NYC
+        nyc = df[df['City'] == 'NYC']
+        # Alice, Charlie
+        ```
+        
+        **Несколько условий:**
+        ```python
+        # И (AND) - &
+        result = df[(df['Age'] > 25) & (df['City'] == 'NYC')]
+        
+        # ИЛИ (OR) - |
+        result = df[(df['Age'] < 30) | (df['City'] == 'LA')]
+        
+        # НЕ (NOT) - ~
+        result = df[~(df['City'] == 'LA')]
+        ```
+      en: |
+        # DataFrame Filtering
+        
+        **Simple condition:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Name': ['Alice', 'Bob', 'Charlie'],
+            'Age': [25, 30, 35],
+            'City': ['NYC', 'LA', 'NYC']
+        })
+        
+        # Age > 25
+        filtered = df[df['Age'] > 25]
+        # Bob, Charlie
+        
+        # City = NYC
+        nyc = df[df['City'] == 'NYC']
+        # Alice, Charlie
+        ```
+        
+        **Multiple conditions:**
+        ```python
+        # AND - &
+        result = df[(df['Age'] > 25) & (df['City'] == 'NYC')]
+        
+        # OR - |
+        result = df[(df['Age'] < 30) | (df['City'] == 'LA')]
+        
+        # NOT - ~
+        result = df[~(df['City'] == 'LA')]
+        ```
+
+  - content:
+      ru: |
+        ## isin() и between()
+        
+        **isin - в списке:**
+        ```python
+        # Города NYC или LA
+        result = df[df['City'].isin(['NYC', 'LA'])]
+        
+        # Имена Alice или Bob
+        result = df[df['Name'].isin(['Alice', 'Bob'])]
+        ```
+        
+        **between - в диапазоне:**
+        ```python
+        # Возраст от 25 до 32
+        result = df[df['Age'].between(25, 32)]
+        ```
+        
+        **str методы:**
+        ```python
+        # Имя начинается с A
+        result = df[df['Name'].str.startswith('A')]
+        
+        # Имя содержит 'ar'
+        result = df[df['Name'].str.contains('ar')]
+        ```
+      en: |
+        ## isin() and between()
+        
+        **isin - in list:**
+        ```python
+        # Cities NYC or LA
+        result = df[df['City'].isin(['NYC', 'LA'])]
+        
+        # Names Alice or Bob
+        result = df[df['Name'].isin(['Alice', 'Bob'])]
+        ```
+        
+        **between - in range:**
+        ```python
+        # Age from 25 to 32
+        result = df[df['Age'].between(25, 32)]
+        ```
+        
+        **str methods:**
+        ```python
+        # Name starts with A
+        result = df[df['Name'].str.startswith('A')]
+        
+        # Name contains 'ar'
+        result = df[df['Name'].str.contains('ar')]
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Отфильтруйте строки где Age > 25"
+      en: "Filter rows where Age > 25"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Name': ['Alice', 'Bob', 'Charlie'], 'Age': [25, 30, 35]})\nresult = df[df['Age'] > 25]\nprint(result)"
+    mock_output: |
+            Name  Age
+      1      Bob   30
+      2  Charlie   35
+    hints:
+      - ru: "df[df['Age'] > 25]"
+        en: "df[df['Age'] > 25]"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Отфильтруйте: Age > 25 И City == 'NYC'"
+      en: "Filter: Age > 25 AND City == 'NYC'"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Name': ['Alice', 'Bob', 'Charlie'], 'Age': [25, 30, 35], 'City': ['NYC', 'LA', 'NYC']})\nresult = df[(df['Age'] > 25) & (df['City'] == 'NYC')]\nprint(result)"
+    mock_output: |
+            Name  Age City
+      2  Charlie   35  NYC
+    hints:
+      - ru: "(условие1) & (условие2)"
+        en: "(condition1) & (condition2)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте isin() для фильтрации"
+      en: "Use isin() for filtering"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'Chicago', 'NYC']})\nresult = df[df['City'].isin(['NYC', 'LA'])]\nprint(result)"
+    mock_output: |
+         City
+      0   NYC
+      1    LA
+      3   NYC
+    hints:
+      - ru: "df['col'].isin([values])"
+        en: "df['col'].isin([values])"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте between() для диапазона"
+      en: "Use between() for range"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Age': [20, 25, 30, 35, 40]})\nresult = df[df['Age'].between(25, 35)]\nprint(result)"
+    mock_output: |
+         Age
+      1   25
+      2   30
+      3   35
+    hints:
+      - ru: "df['col'].between(min, max)"
+        en: "df['col'].between(min, max)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Фильтр: имена начинающиеся с 'A'"
+      en: "Filter: names starting with 'A'"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Name': ['Alice', 'Bob', 'Anna', 'Charlie']})\nresult = df[df['Name'].str.startswith('A')]\nprint(result)"
+    mock_output: |
+         Name
+      0  Alice
+      2   Anna
+    hints:
+      - ru: "df['col'].str.startswith('A')"
+        en: "df['col'].str.startswith('A')"
+    multiline: true

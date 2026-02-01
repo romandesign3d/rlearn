@@ -1,0 +1,467 @@
+id: 23
+order: 23
+topic: python
+
+title:
+  ru: "Исключения"
+  en: "Exceptions"
+
+description:
+  ru: "try / except / finally"
+  en: "try / except / finally"
+
+theory:
+  - content:
+      ru: |
+        # Исключения (Exceptions)
+        
+        **Исключение** — ошибка во время выполнения программы.
+        
+        **Без обработки:**
+        ```python
+        x = 10 / 0  # ZeroDivisionError!
+        # Программа прервётся
+        ```
+        
+        **С обработкой:**
+        ```python
+        try:
+            x = 10 / 0
+        except ZeroDivisionError:
+            print("Cannot divide by zero!")
+        
+        print("Program continues")
+        ```
+        
+        **Структура:**
+        ```python
+        try:
+            # Код, который может вызвать ошибку
+        except ТипОшибки:
+            # Обработка ошибки
+        ```
+      en: |
+        # Exceptions
+        
+        **Exception** — error during program execution.
+        
+        **Without handling:**
+        ```python
+        x = 10 / 0  # ZeroDivisionError!
+        # Program crashes
+        ```
+        
+        **With handling:**
+        ```python
+        try:
+            x = 10 / 0
+        except ZeroDivisionError:
+            print("Cannot divide by zero!")
+        
+        print("Program continues")
+        ```
+        
+        **Structure:**
+        ```python
+        try:
+            # Code that may raise error
+        except ErrorType:
+            # Error handling
+        ```
+
+  - content:
+      ru: |
+        ## Типы исключений
+        
+        **Основные исключения:**
+        ```python
+        # ZeroDivisionError
+        try:
+            x = 10 / 0
+        except ZeroDivisionError:
+            print("Division by zero")
+        
+        # ValueError
+        try:
+            x = int("abc")
+        except ValueError:
+            print("Invalid value")
+        
+        # TypeError
+        try:
+            x = "5" + 5
+        except TypeError:
+            print("Type mismatch")
+        
+        # IndexError
+        try:
+            lst = [1, 2, 3]
+            x = lst[10]
+        except IndexError:
+            print("Index out of range")
+        
+        # KeyError
+        try:
+            d = {"a": 1}
+            x = d["b"]
+        except KeyError:
+            print("Key not found")
+        ```
+      en: |
+        ## Exception types
+        
+        **Common exceptions:**
+        ```python
+        # ZeroDivisionError
+        try:
+            x = 10 / 0
+        except ZeroDivisionError:
+            print("Division by zero")
+        
+        # ValueError
+        try:
+            x = int("abc")
+        except ValueError:
+            print("Invalid value")
+        
+        # TypeError
+        try:
+            x = "5" + 5
+        except TypeError:
+            print("Type mismatch")
+        
+        # IndexError
+        try:
+            lst = [1, 2, 3]
+            x = lst[10]
+        except IndexError:
+            print("Index out of range")
+        
+        # KeyError
+        try:
+            d = {"a": 1}
+            x = d["b"]
+        except KeyError:
+            print("Key not found")
+        ```
+
+  - content:
+      ru: |
+        ## Несколько except
+        
+        **Обработка разных ошибок:**
+        ```python
+        try:
+            x = int(input("Enter number: "))
+            result = 10 / x
+        except ValueError:
+            print("Not a valid number")
+        except ZeroDivisionError:
+            print("Cannot divide by zero")
+        ```
+        
+        **Общий except:**
+        ```python
+        try:
+            # код
+        except ValueError:
+            print("Value error")
+        except TypeError:
+            print("Type error")
+        except Exception as e:
+            print(f"Other error: {e}")
+        ```
+        
+        **Несколько типов в одном except:**
+        ```python
+        try:
+            # код
+        except (ValueError, TypeError) as e:
+            print(f"Value or Type error: {e}")
+        ```
+        
+        **Получение информации об ошибке:**
+        ```python
+        try:
+            x = int("abc")
+        except ValueError as e:
+            print(f"Error: {e}")
+            print(f"Type: {type(e)}")
+        ```
+      en: |
+        ## Multiple except
+        
+        **Handle different errors:**
+        ```python
+        try:
+            x = int(input("Enter number: "))
+            result = 10 / x
+        except ValueError:
+            print("Not a valid number")
+        except ZeroDivisionError:
+            print("Cannot divide by zero")
+        ```
+        
+        **General except:**
+        ```python
+        try:
+            # code
+        except ValueError:
+            print("Value error")
+        except TypeError:
+            print("Type error")
+        except Exception as e:
+            print(f"Other error: {e}")
+        ```
+        
+        **Multiple types in one except:**
+        ```python
+        try:
+            # code
+        except (ValueError, TypeError) as e:
+            print(f"Value or Type error: {e}")
+        ```
+        
+        **Get error info:**
+        ```python
+        try:
+            x = int("abc")
+        except ValueError as e:
+            print(f"Error: {e}")
+            print(f"Type: {type(e)}")
+        ```
+
+  - content:
+      ru: |
+        ## else и finally
+        
+        **else — выполнится если нет ошибок:**
+        ```python
+        try:
+            x = int(input("Number: "))
+        except ValueError:
+            print("Invalid input")
+        else:
+            print(f"You entered: {x}")
+        ```
+        
+        **finally — выполнится всегда:**
+        ```python
+        try:
+            file = open("data.txt", "r")
+            content = file.read()
+        except FileNotFoundError:
+            print("File not found")
+        finally:
+            file.close()  # Всегда закроется
+            print("Cleanup done")
+        ```
+        
+        **Полная структура:**
+        ```python
+        try:
+            # Основной код
+            result = 10 / 2
+        except ZeroDivisionError:
+            # Если ошибка
+            print("Error!")
+        else:
+            # Если нет ошибки
+            print(f"Result: {result}")
+        finally:
+            # Всегда выполнится
+            print("Done")
+        ```
+      en: |
+        ## else and finally
+        
+        **else — executes if no errors:**
+        ```python
+        try:
+            x = int(input("Number: "))
+        except ValueError:
+            print("Invalid input")
+        else:
+            print(f"You entered: {x}")
+        ```
+        
+        **finally — always executes:**
+        ```python
+        try:
+            file = open("data.txt", "r")
+            content = file.read()
+        except FileNotFoundError:
+            print("File not found")
+        finally:
+            file.close()  # Always closes
+            print("Cleanup done")
+        ```
+        
+        **Full structure:**
+        ```python
+        try:
+            # Main code
+            result = 10 / 2
+        except ZeroDivisionError:
+            # If error
+            print("Error!")
+        else:
+            # If no error
+            print(f"Result: {result}")
+        finally:
+            # Always executes
+            print("Done")
+        ```
+
+  - content:
+      ru: |
+        ## Генерация исключений
+        
+        **raise — создать исключение:**
+        ```python
+        def check_age(age):
+            if age < 0:
+                raise ValueError("Age cannot be negative")
+            if age < 18:
+                raise ValueError("Must be 18 or older")
+            return True
+        
+        try:
+            check_age(-5)
+        except ValueError as e:
+            print(f"Error: {e}")
+        ```
+        
+        **Повторная генерация:**
+        ```python
+        try:
+            x = int("abc")
+        except ValueError:
+            print("Logging error...")
+            raise  # Повторно выбросить ошибку
+        ```
+        
+        **Практический пример:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                raise ZeroDivisionError("Cannot divide by zero")
+            return a / b
+        
+        try:
+            result = divide(10, 0)
+        except ZeroDivisionError as e:
+            print(f"Error: {e}")
+            result = None
+        ```
+      en: |
+        ## Raising exceptions
+        
+        **raise — create exception:**
+        ```python
+        def check_age(age):
+            if age < 0:
+                raise ValueError("Age cannot be negative")
+            if age < 18:
+                raise ValueError("Must be 18 or older")
+            return True
+        
+        try:
+            check_age(-5)
+        except ValueError as e:
+            print(f"Error: {e}")
+        ```
+        
+        **Re-raise:**
+        ```python
+        try:
+            x = int("abc")
+        except ValueError:
+            print("Logging error...")
+            raise  # Re-raise error
+        ```
+        
+        **Practical example:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                raise ZeroDivisionError("Cannot divide by zero")
+            return a / b
+        
+        try:
+            result = divide(10, 0)
+        except ZeroDivisionError as e:
+            print(f"Error: {e}")
+            result = None
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Обработайте ZeroDivisionError при делении 10 на 0"
+      en: "Handle ZeroDivisionError when dividing 10 by 0"
+    solution:
+      - "try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    print('Cannot divide by zero')"
+      - "try:\n    result = 10 / 0\nexcept ZeroDivisionError as e:\n    print(f'Error: {e}')"
+    mock_output: |
+      Cannot divide by zero
+    hints:
+      - ru: "except ZeroDivisionError:"
+        en: "except ZeroDivisionError:"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Обработайте ValueError при конвертации 'abc' в int"
+      en: "Handle ValueError when converting 'abc' to int"
+    solution:
+      - "try:\n    x = int('abc')\nexcept ValueError:\n    print('Invalid value')"
+      - "try:\n    num = int('abc')\nexcept ValueError as e:\n    print('Error:', e)"
+    mock_output: |
+      Invalid value
+    hints:
+      - ru: "except ValueError:"
+        en: "except ValueError:"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте try-except-else для ввода числа"
+      en: "Use try-except-else for number input"
+    solution:
+      - "try:\n    x = int(input('Number: '))\nexcept ValueError:\n    print('Invalid')\nelse:\n    print(f'Got: {x}')"
+      - "try:\n    num = int('5')\nexcept ValueError:\n    print('Error')\nelse:\n    print(num)"
+    mock_output: |
+      Got: 5
+    hints:
+      - ru: "else выполнится если нет ошибок"
+        en: "else executes if no errors"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте finally для вывода 'Done' после try-except"
+      en: "Use finally to print 'Done' after try-except"
+    solution:
+      - "try:\n    x = 10 / 2\nexcept ZeroDivisionError:\n    print('Error')\nfinally:\n    print('Done')"
+      - "try:\n    result = 5 + 5\nfinally:\n    print('Done')"
+    mock_output: |
+      Done
+    hints:
+      - ru: "finally выполнится всегда"
+        en: "finally always executes"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию, выбрасывающую ValueError при age < 0"
+      en: "Create function raising ValueError when age < 0"
+    solution:
+      - "def check_age(age):\n    if age < 0:\n        raise ValueError('Negative age')\n    return True\n\ntry:\n    check_age(-5)\nexcept ValueError as e:\n    print(e)"
+      - "def validate(n):\n    if n < 0:\n        raise ValueError('Invalid')\n\ntry:\n    validate(-1)\nexcept ValueError:\n    print('Error')"
+    mock_output: |
+      Negative age
+    hints:
+      - ru: "raise ValueError('message')"
+        en: "raise ValueError('message')"
+    multiline: true

@@ -1,0 +1,399 @@
+id: 24
+order: 24
+topic: python
+
+title:
+  ru: "Пользовательские исключения"
+  en: "Custom Exceptions"
+
+description:
+  ru: "Создание своих типов ошибок"
+  en: "Creating custom error types"
+
+theory:
+  - content:
+      ru: |
+        # Пользовательские исключения
+        
+        **Зачем создавать свои исключения:**
+        - Специфичные ошибки приложения
+        - Более точная обработка
+        - Лучшая читаемость
+        - Группировка ошибок
+        
+        **Создание исключения:**
+        ```python
+        class MyError(Exception):
+            pass
+        
+        raise MyError("Something went wrong")
+        ```
+        
+        **Использование:**
+        ```python
+        try:
+            raise MyError("Custom error message")
+        except MyError as e:
+            print(f"Caught: {e}")
+        ```
+      en: |
+        # Custom Exceptions
+        
+        **Why create custom exceptions:**
+        - Application-specific errors
+        - More precise handling
+        - Better readability
+        - Error grouping
+        
+        **Create exception:**
+        ```python
+        class MyError(Exception):
+            pass
+        
+        raise MyError("Something went wrong")
+        ```
+        
+        **Usage:**
+        ```python
+        try:
+            raise MyError("Custom error message")
+        except MyError as e:
+            print(f"Caught: {e}")
+        ```
+
+  - content:
+      ru: |
+        ## Иерархия исключений
+        
+        **Базовое исключение приложения:**
+        ```python
+        class AppError(Exception):
+            """Базовая ошибка приложения"""
+            pass
+        
+        class ValidationError(AppError):
+            """Ошибка валидации"""
+            pass
+        
+        class DatabaseError(AppError):
+            """Ошибка базы данных"""
+            pass
+        ```
+        
+        **Использование иерархии:**
+        ```python
+        try:
+            raise ValidationError("Invalid email")
+        except ValidationError:
+            print("Validation failed")
+        except AppError:
+            print("App error")
+        except Exception:
+            print("Unknown error")
+        ```
+        
+        **Группировка:**
+        ```python
+        try:
+            # код
+        except AppError:
+            # Поймает ValidationError, DatabaseError и т.д.
+            print("Application error occurred")
+        ```
+      en: |
+        ## Exception hierarchy
+        
+        **Base application exception:**
+        ```python
+        class AppError(Exception):
+            """Base application error"""
+            pass
+        
+        class ValidationError(AppError):
+            """Validation error"""
+            pass
+        
+        class DatabaseError(AppError):
+            """Database error"""
+            pass
+        ```
+        
+        **Using hierarchy:**
+        ```python
+        try:
+            raise ValidationError("Invalid email")
+        except ValidationError:
+            print("Validation failed")
+        except AppError:
+            print("App error")
+        except Exception:
+            print("Unknown error")
+        ```
+        
+        **Grouping:**
+        ```python
+        try:
+            # code
+        except AppError:
+            # Catches ValidationError, DatabaseError, etc.
+            print("Application error occurred")
+        ```
+
+  - content:
+      ru: |
+        ## Исключения с данными
+        
+        **Добавление атрибутов:**
+        ```python
+        class ValidationError(Exception):
+            def __init__(self, field, message):
+                self.field = field
+                self.message = message
+                super().__init__(f"{field}: {message}")
+        
+        try:
+            raise ValidationError("email", "Invalid format")
+        except ValidationError as e:
+            print(f"Field: {e.field}")
+            print(f"Message: {e.message}")
+        ```
+        
+        **Коды ошибок:**
+        ```python
+        class APIError(Exception):
+            def __init__(self, code, message):
+                self.code = code
+                self.message = message
+                super().__init__(f"[{code}] {message}")
+        
+        try:
+            raise APIError(404, "Not Found")
+        except APIError as e:
+            print(f"Error code: {e.code}")
+        ```
+        
+        **Множественные данные:**
+        ```python
+        class ProcessingError(Exception):
+            def __init__(self, item, reason, **kwargs):
+                self.item = item
+                self.reason = reason
+                self.details = kwargs
+                msg = f"Failed to process {item}: {reason}"
+                super().__init__(msg)
+        ```
+      en: |
+        ## Exceptions with data
+        
+        **Add attributes:**
+        ```python
+        class ValidationError(Exception):
+            def __init__(self, field, message):
+                self.field = field
+                self.message = message
+                super().__init__(f"{field}: {message}")
+        
+        try:
+            raise ValidationError("email", "Invalid format")
+        except ValidationError as e:
+            print(f"Field: {e.field}")
+            print(f"Message: {e.message}")
+        ```
+        
+        **Error codes:**
+        ```python
+        class APIError(Exception):
+            def __init__(self, code, message):
+                self.code = code
+                self.message = message
+                super().__init__(f"[{code}] {message}")
+        
+        try:
+            raise APIError(404, "Not Found")
+        except APIError as e:
+            print(f"Error code: {e.code}")
+        ```
+        
+        **Multiple data:**
+        ```python
+        class ProcessingError(Exception):
+            def __init__(self, item, reason, **kwargs):
+                self.item = item
+                self.reason = reason
+                self.details = kwargs
+                msg = f"Failed to process {item}: {reason}"
+                super().__init__(msg)
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Валидация пользователя:**
+        ```python
+        class UserError(Exception):
+            pass
+        
+        class InvalidEmailError(UserError):
+            pass
+        
+        class WeakPasswordError(UserError):
+            pass
+        
+        def create_user(email, password):
+            if "@" not in email:
+                raise InvalidEmailError("Email must contain @")
+            if len(password) < 8:
+                raise WeakPasswordError("Password too short")
+            return {"email": email}
+        
+        try:
+            user = create_user("alice", "123")
+        except InvalidEmailError as e:
+            print(f"Email error: {e}")
+        except WeakPasswordError as e:
+            print(f"Password error: {e}")
+        ```
+        
+        **API клиент:**
+        ```python
+        class APIException(Exception):
+            pass
+        
+        class NetworkError(APIException):
+            pass
+        
+        class TimeoutError(APIException):
+            pass
+        
+        class NotFoundError(APIException):
+            pass
+        
+        def fetch_data(url):
+            if "timeout" in url:
+                raise TimeoutError("Request timed out")
+            if "404" in url:
+                raise NotFoundError("Resource not found")
+            return {"data": "ok"}
+        ```
+      en: |
+        ## Practical examples
+        
+        **User validation:**
+        ```python
+        class UserError(Exception):
+            pass
+        
+        class InvalidEmailError(UserError):
+            pass
+        
+        class WeakPasswordError(UserError):
+            pass
+        
+        def create_user(email, password):
+            if "@" not in email:
+                raise InvalidEmailError("Email must contain @")
+            if len(password) < 8:
+                raise WeakPasswordError("Password too short")
+            return {"email": email}
+        
+        try:
+            user = create_user("alice", "123")
+        except InvalidEmailError as e:
+            print(f"Email error: {e}")
+        except WeakPasswordError as e:
+            print(f"Password error: {e}")
+        ```
+        
+        **API client:**
+        ```python
+        class APIException(Exception):
+            pass
+        
+        class NetworkError(APIException):
+            pass
+        
+        class TimeoutError(APIException):
+            pass
+        
+        class NotFoundError(APIException):
+            pass
+        
+        def fetch_data(url):
+            if "timeout" in url:
+                raise TimeoutError("Request timed out")
+            if "404" in url:
+                raise NotFoundError("Resource not found")
+            return {"data": "ok"}
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте простое исключение MyError"
+      en: "Create simple exception MyError"
+    solution:
+      - "class MyError(Exception):\n    pass\n\ntry:\n    raise MyError('Test')\nexcept MyError as e:\n    print(e)"
+      - "class MyError(Exception):\n    pass\n\nraise MyError('Error message')"
+    mock_output: |
+      Test
+    hints:
+      - ru: "class MyError(Exception): pass"
+        en: "class MyError(Exception): pass"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте ValidationError с полем field"
+      en: "Create ValidationError with field attribute"
+    solution:
+      - "class ValidationError(Exception):\n    def __init__(self, field):\n        self.field = field\n        super().__init__(f'Invalid: {field}')\n\ntry:\n    raise ValidationError('email')\nexcept ValidationError as e:\n    print(e.field)"
+      - "class ValidationError(Exception):\n    def __init__(self, field):\n        self.field = field\n\nraise ValidationError('email')"
+    mock_output: |
+      email
+    hints:
+      - ru: "__init__(self, field)"
+        en: "__init__(self, field)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте иерархию: AppError → DatabaseError"
+      en: "Create hierarchy: AppError → DatabaseError"
+    solution:
+      - "class AppError(Exception):\n    pass\n\nclass DatabaseError(AppError):\n    pass\n\ntry:\n    raise DatabaseError('Connection failed')\nexcept AppError as e:\n    print('App error:', e)"
+      - "class AppError(Exception):\n    pass\n\nclass DatabaseError(AppError):\n    pass"
+    mock_output: |
+      App error: Connection failed
+    hints:
+      - ru: "class Child(Parent):"
+        en: "class Child(Parent):"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте APIError с кодом и сообщением"
+      en: "Create APIError with code and message"
+    solution:
+      - "class APIError(Exception):\n    def __init__(self, code, msg):\n        self.code = code\n        self.message = msg\n        super().__init__(f'[{code}] {msg}')\n\ntry:\n    raise APIError(404, 'Not Found')\nexcept APIError as e:\n    print(e.code)"
+      - "class APIError(Exception):\n    def __init__(self, code, message):\n        self.code = code\n        self.message = message\n\nraise APIError(500, 'Server Error')"
+    mock_output: |
+      404
+    hints:
+      - ru: "__init__(self, code, message)"
+        en: "__init__(self, code, message)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию, выбрасывающую InvalidAgeError если age < 0"
+      en: "Create function raising InvalidAgeError if age < 0"
+    solution:
+      - "class InvalidAgeError(Exception):\n    pass\n\ndef check_age(age):\n    if age < 0:\n        raise InvalidAgeError('Age cannot be negative')\n    return True\n\ntry:\n    check_age(-5)\nexcept InvalidAgeError as e:\n    print(e)"
+      - "class InvalidAgeError(Exception):\n    pass\n\ndef validate(age):\n    if age < 0:\n        raise InvalidAgeError('Negative age')\n\nvalidate(-1)"
+    mock_output: |
+      Age cannot be negative
+    hints:
+      - ru: "Сначала создайте класс, затем функцию"
+        en: "First create class, then function"
+    multiline: true

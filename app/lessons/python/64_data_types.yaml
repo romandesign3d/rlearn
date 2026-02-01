@@ -1,0 +1,182 @@
+id: 64
+order: 64
+topic: python
+
+title:
+  ru: "Типы данных в pandas"
+  en: "Data Types in Pandas"
+
+description:
+  ru: "object, int64, float64, datetime"
+  en: "object, int64, float64, datetime"
+
+theory:
+  - content:
+      ru: |
+        # Типы данных pandas
+        
+        **Основные типы:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Name': ['Alice', 'Bob'],      # object (string)
+            'Age': [25, 30],                # int64
+            'Score': [85.5, 90.0],          # float64
+            'Active': [True, False]         # bool
+        })
+        
+        print(df.dtypes)
+        # Name      object
+        # Age        int64
+        # Score    float64
+        # Active      bool
+        ```
+        
+        **object = строки:**
+        - В pandas строки имеют тип object
+        - Самый затратный по памяти
+      en: |
+        # Pandas data types
+        
+        **Main types:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Name': ['Alice', 'Bob'],      # object (string)
+            'Age': [25, 30],                # int64
+            'Score': [85.5, 90.0],          # float64
+            'Active': [True, False]         # bool
+        })
+        
+        print(df.dtypes)
+        # Name      object
+        # Age        int64
+        # Score    float64
+        # Active      bool
+        ```
+        
+        **object = strings:**
+        - In pandas strings have object type
+        - Most memory intensive
+
+  - content:
+      ru: |
+        ## Преобразование типов
+        
+        **astype():**
+        ```python
+        # int → float
+        df['Age'] = df['Age'].astype(float)
+        
+        # float → int
+        df['Score'] = df['Score'].astype(int)
+        
+        # → string
+        df['Age'] = df['Age'].astype(str)
+        
+        # → category (экономия памяти)
+        df['City'] = df['City'].astype('category')
+        ```
+        
+        **pd.to_numeric():**
+        ```python
+        # Безопасное преобразование
+        df['Age'] = pd.to_numeric(df['Age'], errors='coerce')
+        # errors='coerce' → NaN при ошибке
+        ```
+      en: |
+        ## Type conversion
+        
+        **astype():**
+        ```python
+        # int → float
+        df['Age'] = df['Age'].astype(float)
+        
+        # float → int
+        df['Score'] = df['Score'].astype(int)
+        
+        # → string
+        df['Age'] = df['Age'].astype(str)
+        
+        # → category (memory saving)
+        df['City'] = df['City'].astype('category')
+        ```
+        
+        **pd.to_numeric():**
+        ```python
+        # Safe conversion
+        df['Age'] = pd.to_numeric(df['Age'], errors='coerce')
+        # errors='coerce' → NaN on error
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите типы данных DataFrame"
+      en: "Print DataFrame data types"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2], 'B': [1.5, 2.5]})\nprint(df.dtypes)"
+    mock_output: |
+      A      int64
+      B    float64
+    hints:
+      - ru: "df.dtypes"
+        en: "df.dtypes"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Преобразуйте int колонку в float"
+      en: "Convert int column to float"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2, 3]})\ndf['A'] = df['A'].astype(float)\nprint(df.dtypes)"
+    mock_output: |
+      A    float64
+    hints:
+      - ru: "df['col'].astype(float)"
+        en: "df['col'].astype(float)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Преобразуйте строковые числа в int"
+      en: "Convert string numbers to int"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': ['1', '2', '3']})\ndf['A'] = df['A'].astype(int)\nprint(df['A'].dtype)"
+    mock_output: |
+      int64
+    hints:
+      - ru: "astype(int)"
+        en: "astype(int)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте pd.to_numeric с errors='coerce'"
+      en: "Use pd.to_numeric with errors='coerce'"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': ['1', '2', 'abc']})\ndf['A'] = pd.to_numeric(df['A'], errors='coerce')\nprint(df)"
+    mock_output: |
+         A
+      0  1.0
+      1  2.0
+      2  NaN
+    hints:
+      - ru: "pd.to_numeric(col, errors='coerce')"
+        en: "pd.to_numeric(col, errors='coerce')"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Преобразуйте колонку в category"
+      en: "Convert column to category"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC']})\ndf['City'] = df['City'].astype('category')\nprint(df['City'].dtype)"
+    mock_output: |
+      category
+    hints:
+      - ru: "astype('category')"
+        en: "astype('category')"
+    multiline: true

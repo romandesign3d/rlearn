@@ -1,0 +1,461 @@
+id: 59
+order: 59
+topic: sql
+
+title:
+  ru: "GIN и GiST индексы"
+  en: "GIN and GiST Indexes"
+
+description:
+  ru: "Специализированные индексы для сложных типов"
+  en: "Specialized indexes for complex types"
+
+theory:
+  - content:
+      ru: |
+        # Специализированные индексы
+        
+        **B-tree** — 95% случаев, но есть и другие типы.
+        
+        **GIN (Generalized Inverted Index)** — для множественных значений:
+        - Массивы
+        - JSONB
+        - Полнотекстовый поиск
+        - tsvector
+        
+        **GiST (Generalized Search Tree)** — для геометрии и диапазонов:
+        - Географические данные (PostGIS)
+        - Диапазоны (int4range, tsrange)
+        - Полнотекстовый поиск (альтернатива GIN)
+        
+        **Когда использовать:**
+        - B-tree: обычные столбцы (int, text, date)
+        - GIN: массивы, JSONB, полнотекст
+        - GiST: геометрия, диапазоны
+        - Hash: только равенство (=)
+        - BRIN: большие последовательные данные
+      en: |
+        # Specialized indexes
+        
+        **B-tree** — 95% of cases, but there are other types.
+        
+        **GIN (Generalized Inverted Index)** — for multiple values:
+        - Arrays
+        - JSONB
+        - Full-text search
+        - tsvector
+        
+        **GiST (Generalized Search Tree)** — for geometry and ranges:
+        - Geographic data (PostGIS)
+        - Ranges (int4range, tsrange)
+        - Full-text search (alternative to GIN)
+        
+        **When to use:**
+        - B-tree: regular columns (int, text, date)
+        - GIN: arrays, JSONB, full-text
+        - GiST: geometry, ranges
+        - Hash: only equality (=)
+        - BRIN: large sequential data
+
+  - content:
+      ru: |
+        ## GIN — для массивов
+        
+        **Пример: теги товаров**
+        
+        **Таблица:**
+        ```sql
+        CREATE TABLE products (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          tags TEXT[]  -- массив тегов
+        );
+        
+        INSERT INTO products (name, tags) VALUES
+          ('Laptop', ARRAY['electronics', 'computers', 'apple']),
+          ('Mouse', ARRAY['electronics', 'accessories']),
+          ('Book', ARRAY['education', 'fiction']);
+        ```
+        
+        **Без индекса:**
+        ```sql
+        SELECT * FROM products WHERE 'electronics' = ANY(tags);
+        -- Seq Scan (медленно)
+        ```
+        
+        **С GIN индексом:**
+        ```sql
+        CREATE INDEX idx_products_tags ON products USING gin(tags);
+        
+        SELECT * FROM products WHERE 'electronics' = ANY(tags);
+        -- Index Scan using idx_products_tags (быстро!)
+        ```
+        
+        **GIN индекс создаёт инвертированный индекс:**
+        ```
+        ┌──────────────┬─────────────────┐
+        │Тег           │Товары           │
+        ├──────────────┼─────────────────┤
+        │electronics   │[1, 2]           │
+        │computers     │[1]              │
+        │apple         │[1]              │
+        │accessories   │[2]              │
+        │education     │[3]              │
+        │fiction       │[3]              │
+        └──────────────┴─────────────────┘
+        ```
+      en: |
+        ## GIN — for arrays
+        
+        **Example: product tags**
+        
+        **Table:**
+        ```sql
+        CREATE TABLE products (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          tags TEXT[]  -- array of tags
+        );
+        
+        INSERT INTO products (name, tags) VALUES
+          ('Laptop', ARRAY['electronics', 'computers', 'apple']),
+          ('Mouse', ARRAY['electronics', 'accessories']),
+          ('Book', ARRAY['education', 'fiction']);
+        ```
+        
+        **Without index:**
+        ```sql
+        SELECT * FROM products WHERE 'electronics' = ANY(tags);
+        -- Seq Scan (slow)
+        ```
+        
+        **With GIN index:**
+        ```sql
+        CREATE INDEX idx_products_tags ON products USING gin(tags);
+        
+        SELECT * FROM products WHERE 'electronics' = ANY(tags);
+        -- Index Scan using idx_products_tags (fast!)
+        ```
+        
+        **GIN index creates inverted index:**
+        ```
+        ┌──────────────┬─────────────────┐
+        │Tag           │Products         │
+        ├──────────────┼─────────────────┤
+        │electronics   │[1, 2]           │
+        │computers     │[1]              │
+        │apple         │[1]              │
+        │accessories   │[2]              │
+        │education     │[3]              │
+        │fiction       │[3]              │
+        └──────────────┴─────────────────┘
+        ```
+
+  - content:
+      ru: |
+        ## GIN — для JSONB
+        
+        **Пример: данные в JSONB**
+        
+        **Таблица:**
+        ```sql
+        CREATE TABLE users (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          metadata JSONB
+        );
+        
+        INSERT INTO users (name, metadata) VALUES
+          ('Alice', '{"country": "US", "age": 25, "premium": true}'),
+          ('Bob', '{"country": "UK", "age": 30, "premium": false}');
+        ```
+        
+        **Без индекса:**
+        ```sql
+        SELECT * FROM users WHERE metadata @> '{"country": "US"}';
+        -- Seq Scan (медленно)
+        ```
+        
+        **С GIN индексом:**
+        ```sql
+        CREATE INDEX idx_users_metadata ON users USING gin(metadata);
+        
+        SELECT * FROM users WHERE metadata @> '{"country": "US"}';
+        -- Index Scan using idx_users_metadata (быстро!)
+        ```
+        
+        **Операторы для JSONB:**
+        - `@>` — содержит (contains)
+        - `?` — ключ существует
+        - `?|` — любой из ключей существует
+        - `?&` — все ключи существуют
+      en: |
+        ## GIN — for JSONB
+        
+        **Example: JSONB data**
+        
+        **Table:**
+        ```sql
+        CREATE TABLE users (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          metadata JSONB
+        );
+        
+        INSERT INTO users (name, metadata) VALUES
+          ('Alice', '{"country": "US", "age": 25, "premium": true}'),
+          ('Bob', '{"country": "UK", "age": 30, "premium": false}');
+        ```
+        
+        **Without index:**
+        ```sql
+        SELECT * FROM users WHERE metadata @> '{"country": "US"}';
+        -- Seq Scan (slow)
+        ```
+        
+        **With GIN index:**
+        ```sql
+        CREATE INDEX idx_users_metadata ON users USING gin(metadata);
+        
+        SELECT * FROM users WHERE metadata @> '{"country": "US"}';
+        -- Index Scan using idx_users_metadata (fast!)
+        ```
+        
+        **JSONB operators:**
+        - `@>` — contains
+        - `?` — key exists
+        - `?|` — any of keys exist
+        - `?&` — all keys exist
+
+  - content:
+      ru: |
+        ## GIN — для полнотекстового поиска
+        
+        **Пример: поиск по тексту**
+        
+        **Таблица:**
+        ```sql
+        CREATE TABLE articles (
+          id SERIAL PRIMARY KEY,
+          title TEXT,
+          content TEXT
+        );
+        ```
+        
+        **Без индекса:**
+        ```sql
+        SELECT * FROM articles WHERE content LIKE '%PostgreSQL%';
+        -- Seq Scan (очень медленно)
+        ```
+        
+        **С GIN индексом (триграммы):**
+        ```sql
+        CREATE EXTENSION IF NOT EXISTS pg_trgm;
+        
+        CREATE INDEX idx_articles_content ON articles 
+        USING gin(content gin_trgm_ops);
+        
+        SELECT * FROM articles WHERE content LIKE '%PostgreSQL%';
+        -- Index Scan using idx_articles_content (быстро!)
+        ```
+        
+        **Или полнотекстовый поиск (tsvector):**
+        ```sql
+        CREATE INDEX idx_articles_fts ON articles 
+        USING gin(to_tsvector('english', content));
+        
+        SELECT * FROM articles 
+        WHERE to_tsvector('english', content) @@ to_tsquery('PostgreSQL');
+        ```
+      en: |
+        ## GIN — for full-text search
+        
+        **Example: text search**
+        
+        **Table:**
+        ```sql
+        CREATE TABLE articles (
+          id SERIAL PRIMARY KEY,
+          title TEXT,
+          content TEXT
+        );
+        ```
+        
+        **Without index:**
+        ```sql
+        SELECT * FROM articles WHERE content LIKE '%PostgreSQL%';
+        -- Seq Scan (very slow)
+        ```
+        
+        **With GIN index (trigrams):**
+        ```sql
+        CREATE EXTENSION IF NOT EXISTS pg_trgm;
+        
+        CREATE INDEX idx_articles_content ON articles 
+        USING gin(content gin_trgm_ops);
+        
+        SELECT * FROM articles WHERE content LIKE '%PostgreSQL%';
+        -- Index Scan using idx_articles_content (fast!)
+        ```
+        
+        **Or full-text search (tsvector):**
+        ```sql
+        CREATE INDEX idx_articles_fts ON articles 
+        USING gin(to_tsvector('english', content));
+        
+        SELECT * FROM articles 
+        WHERE to_tsvector('english', content) @@ to_tsquery('PostgreSQL');
+        ```
+
+  - content:
+      ru: |
+        ## GiST — для геометрии и диапазонов
+        
+        **Пример: географические данные (PostGIS)**
+        ```sql
+        CREATE EXTENSION IF NOT EXISTS postgis;
+        
+        CREATE TABLE locations (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          coordinates GEOMETRY(Point, 4326)
+        );
+        
+        CREATE INDEX idx_locations_geo ON locations USING gist(coordinates);
+        
+        -- Поиск в радиусе
+        SELECT * FROM locations 
+        WHERE ST_DWithin(coordinates, ST_MakePoint(37.7, 55.7), 1000);
+        ```
+        
+        **Пример: диапазоны**
+        ```sql
+        CREATE TABLE bookings (
+          id SERIAL PRIMARY KEY,
+          room_id INT,
+          period daterange
+        );
+        
+        CREATE INDEX idx_bookings_period ON bookings USING gist(period);
+        
+        -- Поиск пересечений
+        SELECT * FROM bookings 
+        WHERE period && '[2024-01-01, 2024-01-10)'::daterange;
+        ```
+        
+        **GiST vs GIN:**
+        - GIN: быстрее для чтения, медленнее для записи
+        - GiST: медленнее для чтения, быстрее для записи
+      en: |
+        ## GiST — for geometry and ranges
+        
+        **Example: geographic data (PostGIS)**
+        ```sql
+        CREATE EXTENSION IF NOT EXISTS postgis;
+        
+        CREATE TABLE locations (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          coordinates GEOMETRY(Point, 4326)
+        );
+        
+        CREATE INDEX idx_locations_geo ON locations USING gist(coordinates);
+        
+        -- Search within radius
+        SELECT * FROM locations 
+        WHERE ST_DWithin(coordinates, ST_MakePoint(37.7, 55.7), 1000);
+        ```
+        
+        **Example: ranges**
+        ```sql
+        CREATE TABLE bookings (
+          id SERIAL PRIMARY KEY,
+          room_id INT,
+          period daterange
+        );
+        
+        CREATE INDEX idx_bookings_period ON bookings USING gist(period);
+        
+        -- Find overlaps
+        SELECT * FROM bookings 
+        WHERE period && '[2024-01-01, 2024-01-10)'::daterange;
+        ```
+        
+        **GiST vs GIN:**
+        - GIN: faster for reads, slower for writes
+        - GiST: slower for reads, faster for writes
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте GIN индекс на массив tags в таблице products"
+      en: "Create GIN index on tags array in products table"
+    solution:
+      - "CREATE INDEX idx_products_tags ON products USING gin(tags);"
+      - "CREATE INDEX idx_products_tags ON products USING gin(tags)"
+      - "CREATE INDEX ON products USING gin(tags);"
+      - "CREATE INDEX ON products USING gin(tags)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "USING gin для массивов"
+        en: "USING gin for arrays"
+      - ru: "CREATE INDEX ... USING gin(column)"
+        en: "CREATE INDEX ... USING gin(column)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте GIN индекс на JSONB столбец metadata"
+      en: "Create GIN index on JSONB column metadata"
+    solution:
+      - "CREATE INDEX idx_users_metadata ON users USING gin(metadata);"
+      - "CREATE INDEX idx_users_metadata ON users USING gin(metadata)"
+      - "CREATE INDEX ON users USING gin(metadata);"
+      - "CREATE INDEX ON users USING gin(metadata)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "USING gin для JSONB"
+        en: "USING gin for JSONB"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Запросите товары с тегом 'electronics' (используйте ANY)"
+      en: "Query products with tag 'electronics' (use ANY)"
+    solution:
+      - "SELECT * FROM products WHERE 'electronics' = ANY(tags);"
+      - "SELECT * FROM products WHERE 'electronics' = ANY(tags)"
+      - "select * from products where 'electronics' = any(tags);"
+      - "select * from products where 'electronics' = any(tags)"
+    mock_output: |
+      id | name   | tags
+      ---|--------|---------------------------
+      1  | Laptop | {electronics,computers,apple}
+      2  | Mouse  | {electronics,accessories}
+    hints:
+      - ru: "WHERE 'value' = ANY(array_column)"
+        en: "WHERE 'value' = ANY(array_column)"
+      - ru: "GIN индекс ускорит этот запрос"
+        en: "GIN index will speed up this query"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Запросите пользователей с metadata содержащим country = 'US' (используйте оператор @>)"
+      en: "Query users with metadata containing country = 'US' (use operator @>)"
+    solution:
+      - "SELECT * FROM users WHERE metadata @> '{\"country\": \"US\"}';"
+      - "SELECT * FROM users WHERE metadata @> '{\"country\": \"US\"}'"
+      - "select * from users where metadata @> '{\"country\": \"US\"}';"
+    mock_output: |
+      id | name  | metadata
+      ---|-------|------------------------------------
+      1  | Alice | {"age": 25, "country": "US", ...}
+    hints:
+      - ru: "@> оператор для 'содержит'"
+        en: "@> operator for 'contains'"
+      - ru: "GIN индекс для JSONB"
+        en: "GIN index for JSONB"
+    multiline: true

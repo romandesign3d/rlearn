@@ -1,0 +1,286 @@
+id: 5
+order: 5
+topic: python
+
+title:
+  ru: "Ввод и вывод"
+  en: "Input and Output"
+
+description:
+  ru: "print() и input()"
+  en: "print() and input()"
+
+theory:
+  - content:
+      ru: |
+        # Функция print()
+        
+        **Вывод на экран:**
+        ```python
+        print("Hello, World!")
+        print(42)
+        print(3.14)
+        ```
+        
+        **Несколько значений:**
+        ```python
+        print("Name:", "Alice", "Age:", 30)
+        # Name: Alice Age: 30
+        ```
+        
+        **Разделитель (sep):**
+        ```python
+        print("a", "b", "c")           # a b c
+        print("a", "b", "c", sep=",")  # a,b,c
+        print("a", "b", "c", sep="")   # abc
+        ```
+        
+        **Окончание (end):**
+        ```python
+        print("Hello", end="")
+        print("World")
+        # HelloWorld (без переноса строки)
+        
+        print("A", end=" -> ")
+        print("B")
+        # A -> B
+        ```
+      en: |
+        # Function print()
+        
+        **Output to screen:**
+        ```python
+        print("Hello, World!")
+        print(42)
+        print(3.14)
+        ```
+        
+        **Multiple values:**
+        ```python
+        print("Name:", "Alice", "Age:", 30)
+        # Name: Alice Age: 30
+        ```
+        
+        **Separator (sep):**
+        ```python
+        print("a", "b", "c")           # a b c
+        print("a", "b", "c", sep=",")  # a,b,c
+        print("a", "b", "c", sep="")   # abc
+        ```
+        
+        **Ending (end):**
+        ```python
+        print("Hello", end="")
+        print("World")
+        # HelloWorld (no newline)
+        
+        print("A", end=" -> ")
+        print("B")
+        # A -> B
+        ```
+
+  - content:
+      ru: |
+        ## Функция input()
+        
+        **Ввод данных от пользователя:**
+        ```python
+        name = input("Enter your name: ")
+        print(f"Hello, {name}!")
+        ```
+        
+        **⚠️ input() всегда возвращает строку:**
+        ```python
+        age = input("Enter age: ")  # "25" (строка!)
+        type(age)  # <class 'str'>
+        
+        # Преобразование в число
+        age = int(input("Enter age: "))
+        type(age)  # <class 'int'>
+        ```
+        
+        **Пример:**
+        ```python
+        # Ввод
+        name = input("Name: ")
+        age = int(input("Age: "))
+        
+        # Обработка
+        next_year = age + 1
+        
+        # Вывод
+        print(f"{name} will be {next_year} next year")
+        ```
+      en: |
+        ## Function input()
+        
+        **Get input from user:**
+        ```python
+        name = input("Enter your name: ")
+        print(f"Hello, {name}!")
+        ```
+        
+        **⚠️ input() always returns string:**
+        ```python
+        age = input("Enter age: ")  # "25" (string!)
+        type(age)  # <class 'str'>
+        
+        # Convert to number
+        age = int(input("Enter age: "))
+        type(age)  # <class 'int'>
+        ```
+        
+        **Example:**
+        ```python
+        # Input
+        name = input("Name: ")
+        age = int(input("Age: "))
+        
+        # Processing
+        next_year = age + 1
+        
+        # Output
+        print(f"{name} will be {next_year} next year")
+        ```
+
+  - content:
+      ru: |
+        ## Форматирование вывода
+        
+        **f-строки:**
+        ```python
+        name = "Alice"
+        age = 30
+        print(f"Name: {name}, Age: {age}")
+        ```
+        
+        **Выравнивание:**
+        ```python
+        print(f"{'Left':<10}|")    # Left      |
+        print(f"{'Right':>10}|")   # Right|
+        print(f"{'Center':^10}|")  #  Center  |
+        ```
+        
+        **Форматирование чисел:**
+        ```python
+        pi = 3.14159
+        print(f"{pi:.2f}")    # 3.14 (2 знака)
+        
+        num = 1234567
+        print(f"{num:,}")     # 1,234,567
+        
+        percent = 0.85
+        print(f"{percent:.1%}")  # 85.0%
+        ```
+        
+        **Старый способ (format):**
+        ```python
+        "Name: {}, Age: {}".format("Alice", 30)
+        "Name: {0}, Age: {1}".format("Alice", 30)
+        ```
+      en: |
+        ## Output formatting
+        
+        **f-strings:**
+        ```python
+        name = "Alice"
+        age = 30
+        print(f"Name: {name}, Age: {age}")
+        ```
+        
+        **Alignment:**
+        ```python
+        print(f"{'Left':<10}|")    # Left      |
+        print(f"{'Right':>10}|")   #      Right|
+        print(f"{'Center':^10}|")  #  Center  |
+        ```
+        
+        **Number formatting:**
+        ```python
+        pi = 3.14159
+        print(f"{pi:.2f}")    # 3.14 (2 decimals)
+        
+        num = 1234567
+        print(f"{num:,}")     # 1,234,567
+        
+        percent = 0.85
+        print(f"{percent:.1%}")  # 85.0%
+        ```
+        
+        **Old way (format):**
+        ```python
+        "Name: {}, Age: {}".format("Alice", 30)
+        "Name: {0}, Age: {1}".format("Alice", 30)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите 'Hello' и 'World' через запятую с помощью sep"
+      en: "Print 'Hello' and 'World' separated by comma using sep"
+    solution:
+      - "print('Hello', 'World', sep=',')"
+      - "print('Hello', 'World', sep=', ')"
+    mock_output: |
+      Hello,World
+    hints:
+      - ru: "print(..., sep=',')"
+        en: "print(..., sep=',')"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Запросите имя пользователя и сохраните в переменную name"
+      en: "Ask for user name and save to variable name"
+    solution:
+      - "name = input('Enter name: ')"
+      - "name = input('Name: ')"
+      - "name = input()"
+    mock_output: |
+      
+    hints:
+      - ru: "name = input('prompt')"
+        en: "name = input('prompt')"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Запросите возраст, преобразуйте в int и выведите"
+      en: "Ask for age, convert to int and print"
+    solution:
+      - "age = int(input('Age: '))\nprint(age)"
+      - "age = int(input())\nprint(age)"
+    mock_output: |
+      25
+    hints:
+      - ru: "int(input()) для преобразования"
+        en: "int(input()) to convert"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выведите число 3.14159 с 2 знаками после запятой"
+      en: "Print number 3.14159 with 2 decimal places"
+    solution:
+      - "print(f'{3.14159:.2f}')"
+      - "print('{:.2f}'.format(3.14159))"
+    mock_output: |
+      3.14
+    hints:
+      - ru: "f'{value:.2f}' для форматирования"
+        en: "f'{value:.2f}' for formatting"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выведите три строки без переноса между ними (используйте end)"
+      en: "Print three lines without newlines between them (use end)"
+    solution:
+      - "print('A', end='')\nprint('B', end='')\nprint('C')"
+      - "print('A', end=''); print('B', end=''); print('C')"
+    mock_output: |
+      ABC
+    hints:
+      - ru: "end='' убирает перенос строки"
+        en: "end='' removes newline"
+    multiline: true

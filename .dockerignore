@@ -1,0 +1,56 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+app/venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Nginx и certbot
+nginx/
+certbot/
+
+# Документация
+*.md
+CHANGELOG_MULTIUSER.md
+QUICK_START.md
+
+# Скрипты
+start.sh
+app/scripts/
+
+# Backup файлы
+*.backup
+*.old
+*.bak
+
+# Temporary files
+*.tmp
+*.log
+
+# Database (будет монтироваться как volume)
+app/data/*.db
+app/data/*.db-*

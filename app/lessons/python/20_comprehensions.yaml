@@ -1,0 +1,435 @@
+id: 20
+order: 20
+topic: python
+
+title:
+  ru: "Comprehensions"
+  en: "Comprehensions"
+
+description:
+  ru: "List / Dict / Set comprehensions"
+  en: "List / Dict / Set comprehensions"
+
+theory:
+  - content:
+      ru: |
+        # Comprehensions — генераторы коллекций
+        
+        **Comprehension** — компактный способ создания коллекций.
+        
+        **Без comprehension:**
+        ```python
+        squares = []
+        for i in range(5):
+            squares.append(i ** 2)
+        # [0, 1, 4, 9, 16]
+        ```
+        
+        **С list comprehension:**
+        ```python
+        squares = [i ** 2 for i in range(5)]
+        # [0, 1, 4, 9, 16]
+        ```
+        
+        **Синтаксис:**
+        ```python
+        [выражение for элемент in последовательность]
+        ```
+        
+        **Примеры:**
+        ```python
+        # Удвоить числа
+        [x * 2 for x in [1, 2, 3]]  # [2, 4, 6]
+        
+        # Верхний регистр
+        [s.upper() for s in ['a', 'b', 'c']]  # ['A', 'B', 'C']
+        ```
+      en: |
+        # Comprehensions — collection generators
+        
+        **Comprehension** — compact way to create collections.
+        
+        **Without comprehension:**
+        ```python
+        squares = []
+        for i in range(5):
+            squares.append(i ** 2)
+        # [0, 1, 4, 9, 16]
+        ```
+        
+        **With list comprehension:**
+        ```python
+        squares = [i ** 2 for i in range(5)]
+        # [0, 1, 4, 9, 16]
+        ```
+        
+        **Syntax:**
+        ```python
+        [expression for item in sequence]
+        ```
+        
+        **Examples:**
+        ```python
+        # Double numbers
+        [x * 2 for x in [1, 2, 3]]  # [2, 4, 6]
+        
+        # Uppercase
+        [s.upper() for s in ['a', 'b', 'c']]  # ['A', 'B', 'C']
+        ```
+
+  - content:
+      ru: |
+        ## List comprehension с условием
+        
+        **Фильтрация с if:**
+        ```python
+        # Чётные числа
+        [x for x in range(10) if x % 2 == 0]
+        # [0, 2, 4, 6, 8]
+        
+        # Положительные числа
+        numbers = [-2, -1, 0, 1, 2]
+        [x for x in numbers if x > 0]
+        # [1, 2]
+        ```
+        
+        **if-else в выражении:**
+        ```python
+        # "чётное" или "нечётное"
+        ['even' if x % 2 == 0 else 'odd' for x in range(5)]
+        # ['even', 'odd', 'even', 'odd', 'even']
+        ```
+        
+        **Вложенные циклы:**
+        ```python
+        # Все пары
+        [(x, y) for x in [1, 2] for y in ['a', 'b']]
+        # [(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]
+        
+        # Матрица
+        [[i*j for j in range(1, 4)] for i in range(1, 4)]
+        # [[1, 2, 3], [2, 4, 6], [3, 6, 9]]
+        ```
+      en: |
+        ## List comprehension with condition
+        
+        **Filter with if:**
+        ```python
+        # Even numbers
+        [x for x in range(10) if x % 2 == 0]
+        # [0, 2, 4, 6, 8]
+        
+        # Positive numbers
+        numbers = [-2, -1, 0, 1, 2]
+        [x for x in numbers if x > 0]
+        # [1, 2]
+        ```
+        
+        **if-else in expression:**
+        ```python
+        # "even" or "odd"
+        ['even' if x % 2 == 0 else 'odd' for x in range(5)]
+        # ['even', 'odd', 'even', 'odd', 'even']
+        ```
+        
+        **Nested loops:**
+        ```python
+        # All pairs
+        [(x, y) for x in [1, 2] for y in ['a', 'b']]
+        # [(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]
+        
+        # Matrix
+        [[i*j for j in range(1, 4)] for i in range(1, 4)]
+        # [[1, 2, 3], [2, 4, 6], [3, 6, 9]]
+        ```
+
+  - content:
+      ru: |
+        ## Dict comprehension
+        
+        **Создание словаря:**
+        ```python
+        # Квадраты чисел
+        {x: x**2 for x in range(5)}
+        # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
+        ```
+        
+        **Из двух списков:**
+        ```python
+        keys = ['a', 'b', 'c']
+        values = [1, 2, 3]
+        {k: v for k, v in zip(keys, values)}
+        # {'a': 1, 'b': 2, 'c': 3}
+        ```
+        
+        **С условием:**
+        ```python
+        # Только чётные ключи
+        {x: x**2 for x in range(10) if x % 2 == 0}
+        # {0: 0, 2: 4, 4: 16, 6: 36, 8: 64}
+        ```
+        
+        **Инверсия словаря:**
+        ```python
+        original = {'a': 1, 'b': 2, 'c': 3}
+        inverted = {v: k for k, v in original.items()}
+        # {1: 'a', 2: 'b', 3: 'c'}
+        ```
+      en: |
+        ## Dict comprehension
+        
+        **Create dictionary:**
+        ```python
+        # Number squares
+        {x: x**2 for x in range(5)}
+        # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
+        ```
+        
+        **From two lists:**
+        ```python
+        keys = ['a', 'b', 'c']
+        values = [1, 2, 3]
+        {k: v for k, v in zip(keys, values)}
+        # {'a': 1, 'b': 2, 'c': 3}
+        ```
+        
+        **With condition:**
+        ```python
+        # Only even keys
+        {x: x**2 for x in range(10) if x % 2 == 0}
+        # {0: 0, 2: 4, 4: 16, 6: 36, 8: 64}
+        ```
+        
+        **Invert dictionary:**
+        ```python
+        original = {'a': 1, 'b': 2, 'c': 3}
+        inverted = {v: k for k, v in original.items()}
+        # {1: 'a', 2: 'b', 3: 'c'}
+        ```
+
+  - content:
+      ru: |
+        ## Set comprehension
+        
+        **Создание множества:**
+        ```python
+        # Квадраты чисел
+        {x**2 for x in range(5)}
+        # {0, 1, 4, 9, 16}
+        ```
+        
+        **Уникальные длины:**
+        ```python
+        words = ['apple', 'banana', 'kiwi', 'pear']
+        {len(w) for w in words}
+        # {4, 5, 6}
+        ```
+        
+        **С условием:**
+        ```python
+        # Чётные квадраты
+        {x**2 for x in range(10) if x % 2 == 0}
+        # {0, 4, 16, 36, 64}
+        ```
+        
+        **Сравнение с list:**
+        ```python
+        # List (с дубликатами)
+        [x % 3 for x in range(10)]
+        # [0, 1, 2, 0, 1, 2, 0, 1, 2, 0]
+        
+        # Set (без дубликатов)
+        {x % 3 for x in range(10)}
+        # {0, 1, 2}
+        ```
+      en: |
+        ## Set comprehension
+        
+        **Create set:**
+        ```python
+        # Number squares
+        {x**2 for x in range(5)}
+        # {0, 1, 4, 9, 16}
+        ```
+        
+        **Unique lengths:**
+        ```python
+        words = ['apple', 'banana', 'kiwi', 'pear']
+        {len(w) for w in words}
+        # {4, 5, 6}
+        ```
+        
+        **With condition:**
+        ```python
+        # Even squares
+        {x**2 for x in range(10) if x % 2 == 0}
+        # {0, 4, 16, 36, 64}
+        ```
+        
+        **Compare with list:**
+        ```python
+        # List (with duplicates)
+        [x % 3 for x in range(10)]
+        # [0, 1, 2, 0, 1, 2, 0, 1, 2, 0]
+        
+        # Set (no duplicates)
+        {x % 3 for x in range(10)}
+        # {0, 1, 2}
+        ```
+
+  - content:
+      ru: |
+        ## Когда использовать
+        
+        **✅ Используйте comprehensions:**
+        - Простые преобразования
+        - Фильтрация
+        - Короткие выражения
+        
+        **❌ Не используйте:**
+        - Сложная логика
+        - Множество условий
+        - Побочные эффекты
+        
+        **✅ Хорошо:**
+        ```python
+        # Чётные квадраты
+        [x**2 for x in range(10) if x % 2 == 0]
+        ```
+        
+        **❌ Плохо:**
+        ```python
+        # Слишком сложно
+        [process(x) if validate(x) and check(x) 
+         else default(x) if x > 0 
+         else fallback(x)
+         for x in data if filter1(x) and filter2(x)]
+        ```
+        
+        **Альтернатива для сложных случаев:**
+        ```python
+        result = []
+        for x in data:
+            if filter1(x) and filter2(x):
+                if validate(x) and check(x):
+                    result.append(process(x))
+                elif x > 0:
+                    result.append(default(x))
+                else:
+                    result.append(fallback(x))
+        ```
+      en: |
+        ## When to use
+        
+        **✅ Use comprehensions:**
+        - Simple transformations
+        - Filtering
+        - Short expressions
+        
+        **❌ Don't use:**
+        - Complex logic
+        - Many conditions
+        - Side effects
+        
+        **✅ Good:**
+        ```python
+        # Even squares
+        [x**2 for x in range(10) if x % 2 == 0]
+        ```
+        
+        **❌ Bad:**
+        ```python
+        # Too complex
+        [process(x) if validate(x) and check(x) 
+         else default(x) if x > 0 
+         else fallback(x)
+         for x in data if filter1(x) and filter2(x)]
+        ```
+        
+        **Alternative for complex cases:**
+        ```python
+        result = []
+        for x in data:
+            if filter1(x) and filter2(x):
+                if validate(x) and check(x):
+                    result.append(process(x))
+                elif x > 0:
+                    result.append(default(x))
+                else:
+                    result.append(fallback(x))
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте список квадратов чисел от 0 до 9"
+      en: "Create list of squares of numbers from 0 to 9"
+    solution:
+      - "[x**2 for x in range(10)]"
+      - "[i*i for i in range(10)]"
+      - "print([x**2 for x in range(10)])"
+    mock_output: |
+      [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+    hints:
+      - ru: "[выражение for x in range(10)]"
+        en: "[expression for x in range(10)]"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте список чётных чисел от 0 до 20"
+      en: "Create list of even numbers from 0 to 20"
+    solution:
+      - "[x for x in range(21) if x % 2 == 0]"
+      - "[i for i in range(0, 21, 2)]"
+      - "print([x for x in range(21) if x % 2 == 0])"
+    mock_output: |
+      [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+    hints:
+      - ru: "Используйте if x % 2 == 0"
+        en: "Use if x % 2 == 0"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте словарь {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}"
+      en: "Create dictionary {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}"
+    solution:
+      - "{x: x**2 for x in range(5)}"
+      - "{i: i*i for i in range(5)}"
+      - "print({x: x**2 for x in range(5)})"
+    mock_output: |
+      {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
+    hints:
+      - ru: "{ключ: значение for x in ...}"
+        en: "{key: value for x in ...}"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте множество уникальных длин слов ['apple', 'pie', 'a']"
+      en: "Create set of unique word lengths ['apple', 'pie', 'a']"
+    solution:
+      - "{len(w) for w in ['apple', 'pie', 'a']}"
+      - "words = ['apple', 'pie', 'a']\nprint({len(w) for w in words})"
+    mock_output: |
+      {1, 3, 5}
+    hints:
+      - ru: "{выражение for w in words}"
+        en: "{expression for w in words}"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте список ['EVEN', 'ODD', 'EVEN', 'ODD'] для range(4)"
+      en: "Create list ['EVEN', 'ODD', 'EVEN', 'ODD'] for range(4)"
+    solution:
+      - "['EVEN' if x % 2 == 0 else 'ODD' for x in range(4)]"
+      - "['even' if i % 2 == 0 else 'odd' for i in range(4)]"
+      - "print(['EVEN' if x % 2 == 0 else 'ODD' for x in range(4)])"
+    mock_output: |
+      ['EVEN', 'ODD', 'EVEN', 'ODD']
+    hints:
+      - ru: "[значение_если_да if условие else значение_если_нет for x in ...]"
+        en: "[value_if_true if condition else value_if_false for x in ...]"
+    multiline: true

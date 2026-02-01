@@ -1,0 +1,361 @@
+id: 48
+order: 48
+topic: sql
+
+title:
+  ru: "Когда VIEW ухудшает производительность"
+  en: "When VIEW Hurts Performance"
+
+description:
+  ru: "Проблемы производительности с представлениями"
+  en: "Performance issues with views"
+
+theory:
+  - content:
+      ru: |
+        # Проблема: VIEW — это просто текст запроса
+        
+        **VIEW не ускоряет запросы** — это просто сохранённый SELECT.
+        
+        **При обращении к VIEW:**
+        1. PostgreSQL подставляет определение VIEW в ваш запрос
+        2. Оптимизирует весь запрос целиком
+        3. Выполняет
+        
+        **Пример:**
+        ```sql
+        CREATE VIEW active_users AS
+        SELECT * FROM users WHERE status = 'active';
+        
+        SELECT * FROM active_users WHERE city = 'Moscow';
+        
+        -- PostgreSQL видит это как:
+        SELECT * FROM users
+        WHERE status = 'active' AND city = 'Moscow';
+        ```
+        
+        **Обычно оптимизатор справляется хорошо.**
+      en: |
+        # Problem: VIEW is just query text
+        
+        **VIEW doesn't speed up queries** — it's just saved SELECT.
+        
+        **When accessing VIEW:**
+        1. PostgreSQL substitutes VIEW definition into your query
+        2. Optimizes entire query
+        3. Executes
+        
+        **Example:**
+        ```sql
+        CREATE VIEW active_users AS
+        SELECT * FROM users WHERE status = 'active';
+        
+        SELECT * FROM active_users WHERE city = 'Moscow';
+        
+        -- PostgreSQL sees this as:
+        SELECT * FROM users
+        WHERE status = 'active' AND city = 'Moscow';
+        ```
+        
+        **Usually optimizer handles well.**
+
+  - content:
+      ru: |
+        ## Когда VIEW замедляет
+        
+        **1. VIEW поверх VIEW поверх VIEW:**
+        ```sql
+        CREATE VIEW v1 AS SELECT * FROM big_table WHERE ...;
+        CREATE VIEW v2 AS SELECT * FROM v1 WHERE ...;
+        CREATE VIEW v3 AS SELECT * FROM v2 WHERE ...;
+        
+        SELECT * FROM v3;
+        -- Сложность растёт экспоненциально!
+        ```
+        
+        **2. VIEW с агрегациями без индексов:**
+        ```sql
+        CREATE VIEW slow_view AS
+        SELECT user_id, COUNT(*), SUM(amount)
+        FROM orders
+        GROUP BY user_id;
+        
+        SELECT * FROM slow_view WHERE user_id = 1;
+        -- Выполнит GROUP BY по ВСЕЙ таблице!
+        ```
+        
+        **Решение:** MATERIALIZED VIEW или индексы на базовой таблице.
+      en: |
+        ## When VIEW slows down
+        
+        **1. VIEW on VIEW on VIEW:**
+        ```sql
+        CREATE VIEW v1 AS SELECT * FROM big_table WHERE ...;
+        CREATE VIEW v2 AS SELECT * FROM v1 WHERE ...;
+        CREATE VIEW v3 AS SELECT * FROM v2 WHERE ...;
+        
+        SELECT * FROM v3;
+        -- Complexity grows exponentially!
+        ```
+        
+        **2. VIEW with aggregations without indexes:**
+        ```sql
+        CREATE VIEW slow_view AS
+        SELECT user_id, COUNT(*), SUM(amount)
+        FROM orders
+        GROUP BY user_id;
+        
+        SELECT * FROM slow_view WHERE user_id = 1;
+        -- Will GROUP BY ENTIRE table!
+        ```
+        
+        **Solution:** MATERIALIZED VIEW or indexes on base table.
+
+  - content:
+      ru: |
+        ## Проблема: VIEW скрывает оптимизацию
+        
+        **3. Невозможность использовать индексы:**
+        ```sql
+        CREATE VIEW expensive_calc AS
+        SELECT
+          id,
+          name,
+          price * 1.2 AS price_with_tax,  -- вычисление
+          UPPER(name) AS upper_name       -- трансформация
+        FROM products;
+        
+        -- Индекс на price не сработает!
+        SELECT * FROM expensive_calc WHERE price_with_tax > 100;
+        ```
+        
+        **4. JOIN в VIEW:**
+        ```sql
+        CREATE VIEW user_orders AS
+        SELECT u.*, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        
+        SELECT * FROM user_orders WHERE user_id = 1;
+        -- JOIN выполнится для ВСЕХ пользователей!
+        ```
+        
+        **PostgreSQL может оптимизировать, но не всегда.**
+      en: |
+        ## Problem: VIEW hides optimization
+        
+        **3. Can't use indexes:**
+        ```sql
+        CREATE VIEW expensive_calc AS
+        SELECT
+          id,
+          name,
+          price * 1.2 AS price_with_tax,  -- calculation
+          UPPER(name) AS upper_name       -- transformation
+        FROM products;
+        
+        -- Index on price won't work!
+        SELECT * FROM expensive_calc WHERE price_with_tax > 100;
+        ```
+        
+        **4. JOIN in VIEW:**
+        ```sql
+        CREATE VIEW user_orders AS
+        SELECT u.*, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        
+        SELECT * FROM user_orders WHERE user_id = 1;
+        -- JOIN executes for ALL users!
+        ```
+        
+        **PostgreSQL can optimize, but not always.**
+
+  - content:
+      ru: |
+        ## Как диагностировать проблему
+        
+        **1. EXPLAIN для VIEW:**
+        ```sql
+        EXPLAIN ANALYZE SELECT * FROM my_view WHERE ...;
+        ```
+        
+        **2. Сравнить с прямым запросом:**
+        ```sql
+        -- VIEW
+        EXPLAIN ANALYZE SELECT * FROM my_view WHERE id = 1;
+        
+        -- Прямой запрос
+        EXPLAIN ANALYZE SELECT * FROM base_table WHERE id = 1;
+        ```
+        
+        **Ищите:**
+        - Seq Scan вместо Index Scan
+        - Большое время выполнения
+        - Лишние операции (сортировки, JOIN)
+      en: |
+        ## How to diagnose problem
+        
+        **1. EXPLAIN for VIEW:**
+        ```sql
+        EXPLAIN ANALYZE SELECT * FROM my_view WHERE ...;
+        ```
+        
+        **2. Compare with direct query:**
+        ```sql
+        -- VIEW
+        EXPLAIN ANALYZE SELECT * FROM my_view WHERE id = 1;
+        
+        -- Direct query
+        EXPLAIN ANALYZE SELECT * FROM base_table WHERE id = 1;
+        ```
+        
+        **Look for:**
+        - Seq Scan instead of Index Scan
+        - High execution time
+        - Extra operations (sorts, JOINs)
+
+  - content:
+      ru: |
+        ## Решения проблем
+        
+        **1. Используйте MATERIALIZED VIEW:**
+        ```sql
+        CREATE MATERIALIZED VIEW mv_name AS
+        SELECT ...;
+        
+        CREATE INDEX ON mv_name(column);
+        REFRESH MATERIALIZED VIEW mv_name;
+        ```
+        
+        **2. Упростите VIEW:**
+        ```sql
+        -- Вместо
+        CREATE VIEW v1 AS SELECT * FROM v2 JOIN v3;
+        
+        -- Лучше
+        CREATE VIEW v1 AS
+        SELECT * FROM base_table WHERE ...;
+        ```
+        
+        **3. Добавьте индексы на базовые таблицы:**
+        ```sql
+        CREATE INDEX idx_status ON users(status);
+        -- Теперь VIEW с WHERE status = 'active' будет быстрее
+        ```
+        
+        **4. Используйте прямые запросы для критичных мест:**
+        ```sql
+        -- Вместо VIEW — прямой запрос с нужными условиями
+        ```
+      en: |
+        ## Solutions
+        
+        **1. Use MATERIALIZED VIEW:**
+        ```sql
+        CREATE MATERIALIZED VIEW mv_name AS
+        SELECT ...;
+        
+        CREATE INDEX ON mv_name(column);
+        REFRESH MATERIALIZED VIEW mv_name;
+        ```
+        
+        **2. Simplify VIEW:**
+        ```sql
+        -- Instead of
+        CREATE VIEW v1 AS SELECT * FROM v2 JOIN v3;
+        
+        -- Better
+        CREATE VIEW v1 AS
+        SELECT * FROM base_table WHERE ...;
+        ```
+        
+        **3. Add indexes on base tables:**
+        ```sql
+        CREATE INDEX idx_status ON users(status);
+        -- Now VIEW with WHERE status = 'active' will be faster
+        ```
+        
+        **4. Use direct queries for critical places:**
+        ```sql
+        -- Instead of VIEW — direct query with needed conditions
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте EXPLAIN для анализа запроса к VIEW active_users"
+      en: "Use EXPLAIN to analyze query to VIEW active_users"
+    solution:
+      - "EXPLAIN SELECT * FROM active_users WHERE city = 'Moscow';"
+      - "EXPLAIN SELECT * FROM active_users WHERE city = 'Moscow'"
+      - "EXPLAIN ANALYZE SELECT * FROM active_users WHERE city = 'Moscow';"
+      - "EXPLAIN ANALYZE SELECT * FROM active_users WHERE city = 'Moscow'"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Seq Scan on users (cost=0.00..25.88 rows=5)
+        Filter: ((status = 'active') AND (city = 'Moscow'))
+    hints:
+      - ru: "EXPLAIN показывает план выполнения"
+        en: "EXPLAIN shows execution plan"
+      - ru: "EXPLAIN ANALYZE — с реальным выполнением"
+        en: "EXPLAIN ANALYZE — with actual execution"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте MATERIALIZED VIEW для медленного VIEW user_stats"
+      en: "Create MATERIALIZED VIEW for slow VIEW user_stats"
+    solution:
+      - "CREATE MATERIALIZED VIEW user_stats_mv AS SELECT user_id, COUNT(*) AS order_count, SUM(amount) AS total FROM orders GROUP BY user_id;"
+      - "CREATE MATERIALIZED VIEW user_stats_mv AS SELECT user_id, COUNT(*) AS order_count, SUM(amount) AS total FROM orders GROUP BY user_id"
+      - "CREATE MATERIALIZED VIEW user_stats_mv AS SELECT user_id, COUNT(*), SUM(amount) FROM orders GROUP BY user_id;"
+      - "CREATE MATERIALIZED VIEW user_stats_mv AS SELECT user_id, COUNT(*), SUM(amount) FROM orders GROUP BY user_id"
+    mock_output: |
+      MATERIALIZED VIEW created
+    hints:
+      - ru: "CREATE MATERIALIZED VIEW вместо VIEW"
+        en: "CREATE MATERIALIZED VIEW instead of VIEW"
+      - ru: "Хранит данные физически"
+        en: "Stores data physically"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте индекс на status в таблице users для ускорения VIEW active_users"
+      en: "Create index on status in users table to speed up VIEW active_users"
+    solution:
+      - "CREATE INDEX idx_users_status ON users(status);"
+      - "CREATE INDEX idx_users_status ON users(status)"
+      - "CREATE INDEX ON users(status);"
+      - "CREATE INDEX ON users(status)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(column)"
+        en: "CREATE INDEX ON table(column)"
+      - ru: "Индекс на базовой таблице ускорит VIEW"
+        en: "Index on base table will speed up VIEW"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Сравните производительность VIEW и прямого запроса с EXPLAIN ANALYZE"
+      en: "Compare performance of VIEW and direct query with EXPLAIN ANALYZE"
+    solution:
+      - "EXPLAIN ANALYZE SELECT * FROM active_users; EXPLAIN ANALYZE SELECT * FROM users WHERE status = 'active';"
+      - "EXPLAIN ANALYZE SELECT * FROM active_users"
+      - "explain analyze select * from active_users; explain analyze select * from users where status = 'active';"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Execution Time: 0.123 ms
+      ...
+      Execution Time: 0.120 ms
+    hints:
+      - ru: "Два EXPLAIN ANALYZE для сравнения"
+        en: "Two EXPLAIN ANALYZE to compare"
+      - ru: "Смотрите на Execution Time"
+        en: "Look at Execution Time"
+    multiline: true

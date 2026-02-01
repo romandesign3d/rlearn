@@ -1,0 +1,316 @@
+id: 41
+order: 41
+topic: sql
+
+title:
+  ru: "OVER(), PARTITION BY, ORDER BY"
+  en: "OVER(), PARTITION BY, ORDER BY"
+
+description:
+  ru: "Управление окнами в оконных функциях"
+  en: "Controlling windows in window functions"
+
+theory:
+  - content:
+      ru: |
+        # PARTITION BY — разбивка на группы
+        
+        **PARTITION BY** разбивает данные на независимые группы (окна).
+        
+        **Без PARTITION BY:**
+        ```sql
+        SELECT name, price, AVG(price) OVER () AS avg_all
+        FROM products;
+        -- Средняя цена ПО ВСЕЙ таблице
+        ```
+        
+        **С PARTITION BY:**
+        ```sql
+        SELECT name, category, price,
+               AVG(price) OVER (PARTITION BY category) AS avg_in_category
+        FROM products;
+        -- Средняя цена ПО КАЖДОЙ КАТЕГОРИИ
+        ```
+        
+        **Результат:**
+        ```
+        name   | category    | price | avg_in_category
+        -------|-------------|-------|----------------
+        Laptop | Electronics | 1500  | 1000
+        Phone  | Electronics | 900   | 1000
+        Book   | Books       | 20    | 15
+        Pen    | Books       | 10    | 15
+        ```
+      en: |
+        # PARTITION BY — splitting into groups
+        
+        **PARTITION BY** splits data into independent groups (windows).
+        
+        **Without PARTITION BY:**
+        ```sql
+        SELECT name, price, AVG(price) OVER () AS avg_all
+        FROM products;
+        -- Average price ACROSS ENTIRE table
+        ```
+        
+        **With PARTITION BY:**
+        ```sql
+        SELECT name, category, price,
+               AVG(price) OVER (PARTITION BY category) AS avg_in_category
+        FROM products;
+        -- Average price PER EACH CATEGORY
+        ```
+        
+        **Result:**
+        ```
+        name   | category    | price | avg_in_category
+        -------|-------------|-------|----------------
+        Laptop | Electronics | 1500  | 1000
+        Phone  | Electronics | 900   | 1000
+        Book   | Books       | 20    | 15
+        Pen    | Books       | 10    | 15
+        ```
+    examples:
+      - command: "SELECT name, category, price, AVG(price) OVER (PARTITION BY category) AS avg FROM products;"
+        output: |
+          name   | category    | price | avg
+          -------|-------------|-------|------
+          Laptop | Electronics | 1500  | 1000
+          Phone  | Electronics | 900   | 1000
+          Book   | Books       | 20    | 15
+        description:
+          ru: "Средняя цена по категориям"
+          en: "Average price per category"
+
+  - content:
+      ru: |
+        ## ORDER BY — сортировка внутри окна
+        
+        **ORDER BY** влияет на:**
+        1. Порядок строк для ранжирования
+        2. Фрейм окна (по умолчанию: от начала до текущей строки)
+        
+        **Накопительная сумма:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+        
+        **Результат:**
+        ```
+        date       | amount | running_total
+        -----------|--------|---------------
+        2024-01-01 | 100    | 100
+        2024-01-02 | 150    | 250   (100+150)
+        2024-01-03 | 200    | 450   (100+150+200)
+        ```
+        
+        **Без ORDER BY:**
+        ```sql
+        SELECT date, amount, SUM(amount) OVER () AS total
+        FROM sales;
+        -- total будет одинаковым для всех строк (450)
+        ```
+      en: |
+        ## ORDER BY — sorting within window
+        
+        **ORDER BY affects:**
+        1. Row order for ranking
+        2. Window frame (default: from start to current row)
+        
+        **Running total:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+        
+        **Result:**
+        ```
+        date       | amount | running_total
+        -----------|--------|---------------
+        2024-01-01 | 100    | 100
+        2024-01-02 | 150    | 250   (100+150)
+        2024-01-03 | 200    | 450   (100+150+200)
+        ```
+        
+        **Without ORDER BY:**
+        ```sql
+        SELECT date, amount, SUM(amount) OVER () AS total
+        FROM sales;
+        -- total will be same for all rows (450)
+        ```
+
+  - content:
+      ru: |
+        ## PARTITION BY + ORDER BY
+        
+        **Комбинация: группировка + порядок:**
+        
+        ```sql
+        SELECT
+          category,
+          name,
+          price,
+          SUM(price) OVER (
+            PARTITION BY category
+            ORDER BY price
+          ) AS running_total_in_category
+        FROM products;
+        ```
+        
+        **Результат:**
+        - Разбивка по категориям (PARTITION BY)
+        - Внутри каждой категории — накопительная сумма по цене
+        
+        **Пример:**
+        ```
+        category    | name   | price | running_total
+        ------------|--------|-------|---------------
+        Electronics | Mouse  | 20    | 20
+        Electronics | Phone  | 900   | 920
+        Electronics | Laptop | 1500  | 2420
+        Books       | Pen    | 10    | 10
+        Books       | Book   | 20    | 30
+        ```
+      en: |
+        ## PARTITION BY + ORDER BY
+        
+        **Combination: grouping + order:**
+        
+        ```sql
+        SELECT
+          category,
+          name,
+          price,
+          SUM(price) OVER (
+            PARTITION BY category
+            ORDER BY price
+          ) AS running_total_in_category
+        FROM products;
+        ```
+        
+        **Result:**
+        - Split by categories (PARTITION BY)
+        - Within each category — running total by price
+        
+        **Example:**
+        ```
+        category    | name   | price | running_total
+        ------------|--------|-------|---------------
+        Electronics | Mouse  | 20    | 20
+        Electronics | Phone  | 900   | 920
+        Electronics | Laptop | 1500  | 2420
+        Books       | Pen    | 10    | 10
+        Books       | Book   | 20    | 30
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите среднюю цену по каждой категории (используйте PARTITION BY)"
+      en: "Get average price per category (use PARTITION BY)"
+    solution:
+      - "SELECT name, category, price, AVG(price) OVER (PARTITION BY category) AS avg_in_category FROM products;"
+      - "SELECT name, category, price, AVG(price) OVER (PARTITION BY category) AS avg_in_category FROM products"
+      - "SELECT *, AVG(price) OVER (PARTITION BY category) AS avg_in_category FROM products;"
+      - "SELECT *, AVG(price) OVER (PARTITION BY category) AS avg_in_category FROM products"
+    mock_output: |
+      name   | category    | price | avg_in_category
+      -------|-------------|-------|----------------
+      Laptop | Electronics | 1500  | 1000
+      Phone  | Electronics | 900   | 1000
+    hints:
+      - ru: "AVG(price) OVER (PARTITION BY category)"
+        en: "AVG(price) OVER (PARTITION BY category)"
+      - ru: "PARTITION BY разбивает на группы"
+        en: "PARTITION BY splits into groups"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите накопительную сумму заказов по дате (используйте ORDER BY)"
+      en: "Get running total of orders by date (use ORDER BY)"
+    solution:
+      - "SELECT date, amount, SUM(amount) OVER (ORDER BY date) AS running_total FROM orders;"
+      - "SELECT date, amount, SUM(amount) OVER (ORDER BY date) AS running_total FROM orders"
+      - "SELECT *, SUM(amount) OVER (ORDER BY date) AS running_total FROM orders;"
+      - "SELECT *, SUM(amount) OVER (ORDER BY date) AS running_total FROM orders"
+    mock_output: |
+      date       | amount | running_total
+      -----------|--------|---------------
+      2024-01-01 | 100    | 100
+      2024-01-02 | 150    | 250
+      2024-01-03 | 200    | 450
+    hints:
+      - ru: "SUM(amount) OVER (ORDER BY date)"
+        en: "SUM(amount) OVER (ORDER BY date)"
+      - ru: "ORDER BY создаёт накопительную сумму"
+        en: "ORDER BY creates running total"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите количество заказов для каждого пользователя (PARTITION BY user_id)"
+      en: "Get order count per user (PARTITION BY user_id)"
+    solution:
+      - "SELECT user_id, amount, COUNT(*) OVER (PARTITION BY user_id) AS user_order_count FROM orders;"
+      - "SELECT user_id, amount, COUNT(*) OVER (PARTITION BY user_id) AS user_order_count FROM orders"
+      - "SELECT *, COUNT(*) OVER (PARTITION BY user_id) AS user_order_count FROM orders;"
+      - "SELECT *, COUNT(*) OVER (PARTITION BY user_id) AS user_order_count FROM orders"
+    mock_output: |
+      user_id | amount | user_order_count
+      --------|--------|------------------
+      1       | 100    | 2
+      1       | 200    | 2
+      2       | 150    | 1
+    hints:
+      - ru: "COUNT(*) OVER (PARTITION BY user_id)"
+        en: "COUNT(*) OVER (PARTITION BY user_id)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите накопительную сумму заказов по каждому пользователю (PARTITION BY + ORDER BY)"
+      en: "Get running total of orders per user (PARTITION BY + ORDER BY)"
+    solution:
+      - "SELECT user_id, date, amount, SUM(amount) OVER (PARTITION BY user_id ORDER BY date) AS running_total FROM orders;"
+      - "SELECT user_id, date, amount, SUM(amount) OVER (PARTITION BY user_id ORDER BY date) AS running_total FROM orders"
+      - "SELECT *, SUM(amount) OVER (PARTITION BY user_id ORDER BY date) AS running_total FROM orders;"
+      - "SELECT *, SUM(amount) OVER (PARTITION BY user_id ORDER BY date) AS running_total FROM orders"
+    mock_output: |
+      user_id | date       | amount | running_total
+      --------|------------|--------|---------------
+      1       | 2024-01-01 | 100    | 100
+      1       | 2024-01-02 | 200    | 300
+      2       | 2024-01-01 | 150    | 150
+    hints:
+      - ru: "SUM(amount) OVER (PARTITION BY user_id ORDER BY date)"
+        en: "SUM(amount) OVER (PARTITION BY user_id ORDER BY date)"
+      - ru: "Накопительная сумма отдельно по каждому пользователю"
+        en: "Running total separately per user"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Получите максимальную цену в каждой категории"
+      en: "Get maximum price in each category"
+    solution:
+      - "SELECT name, category, price, MAX(price) OVER (PARTITION BY category) AS max_in_category FROM products;"
+      - "SELECT name, category, price, MAX(price) OVER (PARTITION BY category) AS max_in_category FROM products"
+      - "SELECT *, MAX(price) OVER (PARTITION BY category) AS max_in_category FROM products;"
+      - "SELECT *, MAX(price) OVER (PARTITION BY category) AS max_in_category FROM products"
+    mock_output: |
+      name   | category    | price | max_in_category
+      -------|-------------|-------|----------------
+      Laptop | Electronics | 1500  | 1500
+      Phone  | Electronics | 900   | 1500
+    hints:
+      - ru: "MAX(price) OVER (PARTITION BY category)"
+        en: "MAX(price) OVER (PARTITION BY category)"
+    multiline: true

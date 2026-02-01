@@ -1,0 +1,367 @@
+id: 17
+order: 17
+topic: python
+
+title:
+  ru: "Аргументы функций"
+  en: "Function Arguments"
+
+description:
+  ru: "*args и **kwargs"
+  en: "*args and **kwargs"
+
+theory:
+  - content:
+      ru: |
+        # Аргументы функций
+        
+        **Типы аргументов:**
+        1. Позиционные (обязательные)
+        2. С значениями по умолчанию
+        3. *args (произвольное количество)
+        4. **kwargs (именованные)
+        
+        **Базовые аргументы:**
+        ```python
+        def greet(name, age):
+            print(f"{name} is {age} years old")
+        
+        greet("Alice", 30)  # ✅ OK
+        # greet("Alice")    # ❌ Ошибка: не хватает age
+        ```
+        
+        **Значения по умолчанию:**
+        ```python
+        def greet(name, greeting="Hello"):
+            print(f"{greeting}, {name}!")
+        
+        greet("Alice")              # Hello, Alice!
+        greet("Bob", "Hi")          # Hi, Bob!
+        ```
+      en: |
+        # Function Arguments
+        
+        **Argument types:**
+        1. Positional (required)
+        2. With default values
+        3. *args (variable number)
+        4. **kwargs (named)
+        
+        **Basic arguments:**
+        ```python
+        def greet(name, age):
+            print(f"{name} is {age} years old")
+        
+        greet("Alice", 30)  # ✅ OK
+        # greet("Alice")    # ❌ Error: missing age
+        ```
+        
+        **Default values:**
+        ```python
+        def greet(name, greeting="Hello"):
+            print(f"{greeting}, {name}!")
+        
+        greet("Alice")              # Hello, Alice!
+        greet("Bob", "Hi")          # Hi, Bob!
+        ```
+
+  - content:
+      ru: |
+        ## *args — произвольное количество аргументов
+        
+        **Принимает любое количество позиционных аргументов:**
+        ```python
+        def sum_all(*args):
+            total = 0
+            for num in args:
+                total += num
+            return total
+        
+        sum_all(1, 2, 3)           # 6
+        sum_all(1, 2, 3, 4, 5)     # 15
+        sum_all()                  # 0
+        ```
+        
+        **args — это tuple:**
+        ```python
+        def print_args(*args):
+            print(type(args))  # <class 'tuple'>
+            print(args)
+        
+        print_args(1, 2, 3)  # (1, 2, 3)
+        ```
+        
+        **Комбинация с обычными аргументами:**
+        ```python
+        def greet(greeting, *names):
+            for name in names:
+                print(f"{greeting}, {name}!")
+        
+        greet("Hello", "Alice", "Bob", "Charlie")
+        # Hello, Alice!
+        # Hello, Bob!
+        # Hello, Charlie!
+        ```
+      en: |
+        ## *args — variable number of arguments
+        
+        **Accepts any number of positional arguments:**
+        ```python
+        def sum_all(*args):
+            total = 0
+            for num in args:
+                total += num
+            return total
+        
+        sum_all(1, 2, 3)           # 6
+        sum_all(1, 2, 3, 4, 5)     # 15
+        sum_all()                  # 0
+        ```
+        
+        **args is tuple:**
+        ```python
+        def print_args(*args):
+            print(type(args))  # <class 'tuple'>
+            print(args)
+        
+        print_args(1, 2, 3)  # (1, 2, 3)
+        ```
+        
+        **Combination with regular arguments:**
+        ```python
+        def greet(greeting, *names):
+            for name in names:
+                print(f"{greeting}, {name}!")
+        
+        greet("Hello", "Alice", "Bob", "Charlie")
+        # Hello, Alice!
+        # Hello, Bob!
+        # Hello, Charlie!
+        ```
+
+  - content:
+      ru: |
+        ## **kwargs — именованные аргументы
+        
+        **Принимает произвольные именованные аргументы:**
+        ```python
+        def print_info(**kwargs):
+            for key, value in kwargs.items():
+                print(f"{key}: {value}")
+        
+        print_info(name="Alice", age=30, city="NYC")
+        # name: Alice
+        # age: 30
+        # city: NYC
+        ```
+        
+        **kwargs — это dict:**
+        ```python
+        def show_kwargs(**kwargs):
+            print(type(kwargs))  # <class 'dict'>
+            print(kwargs)
+        
+        show_kwargs(a=1, b=2, c=3)  # {'a': 1, 'b': 2, 'c': 3}
+        ```
+        
+        **Комбинация всех типов:**
+        ```python
+        def full_example(a, b, *args, c=10, **kwargs):
+            print(f"a={a}, b={b}")
+            print(f"args={args}")
+            print(f"c={c}")
+            print(f"kwargs={kwargs}")
+        
+        full_example(1, 2, 3, 4, c=20, x=100, y=200)
+        # a=1, b=2
+        # args=(3, 4)
+        # c=20
+        # kwargs={'x': 100, 'y': 200}
+        ```
+      en: |
+        ## **kwargs — named arguments
+        
+        **Accepts arbitrary named arguments:**
+        ```python
+        def print_info(**kwargs):
+            for key, value in kwargs.items():
+                print(f"{key}: {value}")
+        
+        print_info(name="Alice", age=30, city="NYC")
+        # name: Alice
+        # age: 30
+        # city: NYC
+        ```
+        
+        **kwargs is dict:**
+        ```python
+        def show_kwargs(**kwargs):
+            print(type(kwargs))  # <class 'dict'>
+            print(kwargs)
+        
+        show_kwargs(a=1, b=2, c=3)  # {'a': 1, 'b': 2, 'c': 3}
+        ```
+        
+        **Combination of all types:**
+        ```python
+        def full_example(a, b, *args, c=10, **kwargs):
+            print(f"a={a}, b={b}")
+            print(f"args={args}")
+            print(f"c={c}")
+            print(f"kwargs={kwargs}")
+        
+        full_example(1, 2, 3, 4, c=20, x=100, y=200)
+        # a=1, b=2
+        # args=(3, 4)
+        # c=20
+        # kwargs={'x': 100, 'y': 200}
+        ```
+
+  - content:
+      ru: |
+        ## Распаковка аргументов
+        
+        **Распаковка списка с *:**
+        ```python
+        def add(a, b, c):
+            return a + b + c
+        
+        numbers = [1, 2, 3]
+        result = add(*numbers)  # add(1, 2, 3)
+        print(result)  # 6
+        ```
+        
+        **Распаковка словаря с **:**
+        ```python
+        def create_user(name, age, city):
+            print(f"{name}, {age}, {city}")
+        
+        data = {"name": "Alice", "age": 30, "city": "NYC"}
+        create_user(**data)  # create_user(name="Alice", age=30, city="NYC")
+        ```
+        
+        **Практическое применение:**
+        ```python
+        # Передача параметров из конфига
+        config = {
+            "host": "localhost",
+            "port": 8000,
+            "debug": True
+        }
+        
+        def start_server(host, port, debug=False):
+            print(f"Server: {host}:{port} (debug={debug})")
+        
+        start_server(**config)
+        # Server: localhost:8000 (debug=True)
+        ```
+      en: |
+        ## Unpacking arguments
+        
+        **Unpack list with *:**
+        ```python
+        def add(a, b, c):
+            return a + b + c
+        
+        numbers = [1, 2, 3]
+        result = add(*numbers)  # add(1, 2, 3)
+        print(result)  # 6
+        ```
+        
+        **Unpack dict with **:**
+        ```python
+        def create_user(name, age, city):
+            print(f"{name}, {age}, {city}")
+        
+        data = {"name": "Alice", "age": 30, "city": "NYC"}
+        create_user(**data)  # create_user(name="Alice", age=30, city="NYC")
+        ```
+        
+        **Practical application:**
+        ```python
+        # Pass parameters from config
+        config = {
+            "host": "localhost",
+            "port": 8000,
+            "debug": True
+        }
+        
+        def start_server(host, port, debug=False):
+            print(f"Server: {host}:{port} (debug={debug})")
+        
+        start_server(**config)
+        # Server: localhost:8000 (debug=True)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте функцию sum_all(*args), возвращающую сумму всех аргументов"
+      en: "Create function sum_all(*args) returning sum of all arguments"
+    solution:
+      - "def sum_all(*args):\n    return sum(args)\n\nprint(sum_all(1, 2, 3, 4))"
+      - "def sum_all(*args):\n    total = 0\n    for n in args:\n        total += n\n    return total\n\nprint(sum_all(1, 2, 3))"
+    mock_output: |
+      10
+    hints:
+      - ru: "*args собирает все аргументы в tuple"
+        en: "*args collects all arguments into tuple"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию print_info(**kwargs), выводящую пары ключ-значение"
+      en: "Create function print_info(**kwargs) printing key-value pairs"
+    solution:
+      - "def print_info(**kwargs):\n    for key, value in kwargs.items():\n        print(f'{key}: {value}')\n\nprint_info(name='Alice', age=30)"
+      - "def print_info(**kwargs):\n    for k, v in kwargs.items():\n        print(k, v)\n\nprint_info(x=1, y=2)"
+    mock_output: |
+      name: Alice
+      age: 30
+    hints:
+      - ru: "**kwargs — это словарь"
+        en: "**kwargs is dictionary"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Распакуйте список [1, 2, 3] при вызове функции add(a, b, c)"
+      en: "Unpack list [1, 2, 3] when calling function add(a, b, c)"
+    solution:
+      - "def add(a, b, c):\n    return a + b + c\n\nnumbers = [1, 2, 3]\nprint(add(*numbers))"
+      - "def add(a, b, c):\n    return a + b + c\n\nprint(add(*[1, 2, 3]))"
+    mock_output: |
+      6
+    hints:
+      - ru: "Используйте * для распаковки списка"
+        en: "Use * to unpack list"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию с обычным аргументом и *args"
+      en: "Create function with regular argument and *args"
+    solution:
+      - "def greet(greeting, *names):\n    for name in names:\n        print(f'{greeting}, {name}!')\n\ngreet('Hi', 'Alice', 'Bob')"
+      - "def func(first, *rest):\n    print(first, rest)\n\nfunc(1, 2, 3, 4)"
+    mock_output: |
+      Hi, Alice!
+      Hi, Bob!
+    hints:
+      - ru: "Обычные аргументы перед *args"
+        en: "Regular arguments before *args"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Распакуйте словарь при вызове функции"
+      en: "Unpack dictionary when calling function"
+    solution:
+      - "def create_user(name, age):\n    print(f'{name}: {age}')\n\ndata = {'name': 'Alice', 'age': 30}\ncreate_user(**data)"
+      - "def f(x, y):\n    return x + y\n\nd = {'x': 10, 'y': 20}\nprint(f(**d))"
+    mock_output: |
+      Alice: 30
+    hints:
+      - ru: "Используйте ** для распаковки словаря"
+        en: "Use ** to unpack dictionary"
+    multiline: true

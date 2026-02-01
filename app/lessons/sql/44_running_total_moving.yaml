@@ -1,0 +1,378 @@
+id: 44
+order: 44
+topic: sql
+
+title:
+  ru: "Running Total и скользящие агрегаты"
+  en: "Running Total and Moving Aggregates"
+
+description:
+  ru: "Накопительные суммы и скользящие окна"
+  en: "Cumulative sums and sliding windows"
+
+theory:
+  - content:
+      ru: |
+        # Running Total (накопительная сумма)
+        
+        **Running total** — нарастающий итог от начала до текущей строки.
+        
+        **Синтаксис:**
+        ```sql
+        SUM(amount) OVER (ORDER BY date)
+        ```
+        
+        **Пример:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+        
+        **Результат:**
+        ```
+        date       | amount | running_total
+        -----------|--------|---------------
+        2024-01-01 | 100    | 100
+        2024-01-02 | 150    | 250   (100+150)
+        2024-01-03 | 130    | 380   (100+150+130)
+        2024-01-04 | 200    | 580   (100+150+130+200)
+        ```
+        
+        **По умолчанию:** от начала окна до текущей строки.
+      en: |
+        # Running Total (cumulative sum)
+        
+        **Running total** — growing sum from start to current row.
+        
+        **Syntax:**
+        ```sql
+        SUM(amount) OVER (ORDER BY date)
+        ```
+        
+        **Example:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+        
+        **Result:**
+        ```
+        date       | amount | running_total
+        -----------|--------|---------------
+        2024-01-01 | 100    | 100
+        2024-01-02 | 150    | 250   (100+150)
+        2024-01-03 | 130    | 380   (100+150+130)
+        2024-01-04 | 200    | 580   (100+150+130+200)
+        ```
+        
+        **By default:** from window start to current row.
+    examples:
+      - command: "SELECT date, amount, SUM(amount) OVER (ORDER BY date) AS running_total FROM sales;"
+        output: |
+          date       | amount | running_total
+          -----------|--------|---------------
+          2024-01-01 | 100    | 100
+          2024-01-02 | 150    | 250
+          2024-01-03 | 130    | 380
+        description:
+          ru: "Накопительная сумма"
+          en: "Cumulative sum"
+
+  - content:
+      ru: |
+        ## Frame Clause — явное указание окна
+        
+        **ROWS BETWEEN:** явно указывает границы окна.
+        
+        **Синтаксис:**
+        ```sql
+        FUNCTION() OVER (
+          ORDER BY column
+          ROWS BETWEEN start AND end
+        )
+        ```
+        
+        **Опции для start/end:**
+        - `UNBOUNDED PRECEDING` — начало окна
+        - `n PRECEDING` — n строк назад
+        - `CURRENT ROW` — текущая строка
+        - `n FOLLOWING` — n строк вперёд
+        - `UNBOUNDED FOLLOWING` — конец окна
+        
+        **Примеры:**
+        ```sql
+        -- От начала до текущей (running total)
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        
+        -- Последние 3 строки (включая текущую)
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+        
+        -- Окно 3 строки: предыдущая, текущая, следующая
+        ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+        ```
+      en: |
+        ## Frame Clause — explicit window specification
+        
+        **ROWS BETWEEN:** explicitly specifies window boundaries.
+        
+        **Syntax:**
+        ```sql
+        FUNCTION() OVER (
+          ORDER BY column
+          ROWS BETWEEN start AND end
+        )
+        ```
+        
+        **Options for start/end:**
+        - `UNBOUNDED PRECEDING` — window start
+        - `n PRECEDING` — n rows back
+        - `CURRENT ROW` — current row
+        - `n FOLLOWING` — n rows ahead
+        - `UNBOUNDED FOLLOWING` — window end
+        
+        **Examples:**
+        ```sql
+        -- From start to current (running total)
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        
+        -- Last 3 rows (including current)
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+        
+        -- 3-row window: previous, current, next
+        ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+        ```
+
+  - content:
+      ru: |
+        ## Скользящее среднее (Moving Average)
+        
+        **Среднее за последние N строк:**
+        
+        ```sql
+        SELECT
+          date,
+          amount,
+          AVG(amount) OVER (
+            ORDER BY date
+            ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+          ) AS moving_avg_3
+        FROM sales;
+        ```
+        
+        **Результат (средее за 3 дня):**
+        ```
+        date       | amount | moving_avg_3
+        -----------|--------|-------------
+        2024-01-01 | 100    | 100.00       (100)
+        2024-01-02 | 150    | 125.00       (100+150)/2
+        2024-01-03 | 130    | 126.67       (100+150+130)/3
+        2024-01-04 | 200    | 160.00       (150+130+200)/3
+        2024-01-05 | 180    | 170.00       (130+200+180)/3
+        ```
+        
+        **Окно скользит вместе со строками!**
+      en: |
+        ## Moving Average
+        
+        **Average over last N rows:**
+        
+        ```sql
+        SELECT
+          date,
+          amount,
+          AVG(amount) OVER (
+            ORDER BY date
+            ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+          ) AS moving_avg_3
+        FROM sales;
+        ```
+        
+        **Result (3-day average):**
+        ```
+        date       | amount | moving_avg_3
+        -----------|--------|-------------
+        2024-01-01 | 100    | 100.00       (100)
+        2024-01-02 | 150    | 125.00       (100+150)/2
+        2024-01-03 | 130    | 126.67       (100+150+130)/3
+        2024-01-04 | 200    | 160.00       (150+130+200)/3
+        2024-01-05 | 180    | 170.00       (130+200+180)/3
+        ```
+        
+        **Window slides with rows!**
+
+  - content:
+      ru: |
+        ## С PARTITION BY
+        
+        **Running total по каждому пользователю:**
+        
+        ```sql
+        SELECT
+          user_id,
+          order_date,
+          amount,
+          SUM(amount) OVER (
+            PARTITION BY user_id
+            ORDER BY order_date
+          ) AS user_running_total
+        FROM orders;
+        ```
+        
+        **Скользящая сумма за последние 7 дней по товарам:**
+        ```sql
+        SELECT
+          product_id,
+          date,
+          quantity,
+          SUM(quantity) OVER (
+            PARTITION BY product_id
+            ORDER BY date
+            ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+          ) AS last_7_days_total
+        FROM sales;
+        ```
+      en: |
+        ## With PARTITION BY
+        
+        **Running total per user:**
+        
+        ```sql
+        SELECT
+          user_id,
+          order_date,
+          amount,
+          SUM(amount) OVER (
+            PARTITION BY user_id
+            ORDER BY order_date
+          ) AS user_running_total
+        FROM orders;
+        ```
+        
+        **7-day moving sum per product:**
+        ```sql
+        SELECT
+          product_id,
+          date,
+          quantity,
+          SUM(quantity) OVER (
+            PARTITION BY product_id
+            ORDER BY date
+            ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+          ) AS last_7_days_total
+        FROM sales;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите накопительную сумму продаж по датам (running total)"
+      en: "Get cumulative sum of sales by date (running total)"
+    solution:
+      - "SELECT date, amount, SUM(amount) OVER (ORDER BY date) AS running_total FROM sales;"
+      - "SELECT date, amount, SUM(amount) OVER (ORDER BY date) AS running_total FROM sales"
+      - "SELECT *, SUM(amount) OVER (ORDER BY date) AS running_total FROM sales;"
+      - "SELECT *, SUM(amount) OVER (ORDER BY date) AS running_total FROM sales"
+    mock_output: |
+      date       | amount | running_total
+      -----------|--------|---------------
+      2024-01-01 | 100    | 100
+      2024-01-02 | 150    | 250
+      2024-01-03 | 130    | 380
+    hints:
+      - ru: "SUM(amount) OVER (ORDER BY date)"
+        en: "SUM(amount) OVER (ORDER BY date)"
+      - ru: "ORDER BY для правильного порядка"
+        en: "ORDER BY for correct order"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите скользящее среднее за последние 3 дня"
+      en: "Get 3-day moving average"
+    solution:
+      - "SELECT date, amount, AVG(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM sales;"
+      - "SELECT date, amount, AVG(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM sales"
+      - "SELECT *, AVG(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM sales;"
+      - "SELECT *, AVG(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM sales"
+    mock_output: |
+      date       | amount | moving_avg
+      -----------|--------|------------
+      2024-01-01 | 100    | 100.00
+      2024-01-02 | 150    | 125.00
+      2024-01-03 | 130    | 126.67
+    hints:
+      - ru: "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW"
+        en: "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW"
+      - ru: "2 PRECEDING = последние 3 строки (включая текущую)"
+        en: "2 PRECEDING = last 3 rows (including current)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите накопительную сумму заказов для каждого пользователя отдельно"
+      en: "Get cumulative order sum per user separately"
+    solution:
+      - "SELECT user_id, order_date, amount, SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date) AS user_total FROM orders;"
+      - "SELECT user_id, order_date, amount, SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date) AS user_total FROM orders"
+      - "SELECT *, SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date) AS user_total FROM orders;"
+      - "SELECT *, SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date) AS user_total FROM orders"
+    mock_output: |
+      user_id | order_date | amount | user_total
+      --------|------------|--------|------------
+      1       | 2024-01-01 | 100    | 100
+      1       | 2024-01-05 | 200    | 300
+      2       | 2024-01-02 | 150    | 150
+    hints:
+      - ru: "SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date)"
+        en: "SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите MAX за последние 5 строк (включая текущую)"
+      en: "Get MAX over last 5 rows (including current)"
+    solution:
+      - "SELECT date, amount, MAX(amount) OVER (ORDER BY date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS max_last_5 FROM sales;"
+      - "SELECT date, amount, MAX(amount) OVER (ORDER BY date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS max_last_5 FROM sales"
+      - "SELECT *, MAX(amount) OVER (ORDER BY date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS max_last_5 FROM sales;"
+      - "SELECT *, MAX(amount) OVER (ORDER BY date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS max_last_5 FROM sales"
+    mock_output: |
+      date       | amount | max_last_5
+      -----------|--------|------------
+      2024-01-01 | 100    | 100
+      2024-01-02 | 150    | 150
+      2024-01-03 | 130    | 150
+    hints:
+      - ru: "ROWS BETWEEN 4 PRECEDING AND CURRENT ROW"
+        en: "ROWS BETWEEN 4 PRECEDING AND CURRENT ROW"
+      - ru: "4 PRECEDING = последние 5 строк"
+        en: "4 PRECEDING = last 5 rows"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Получите скользящую сумму за последние 2 строки и следующие 2 строки (окно 5 строк)"
+      en: "Get moving sum over 2 preceding and 2 following rows (5-row window)"
+    solution:
+      - "SELECT date, amount, SUM(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING) AS centered_sum FROM sales;"
+      - "SELECT date, amount, SUM(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING) AS centered_sum FROM sales"
+      - "SELECT *, SUM(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING) AS centered_sum FROM sales;"
+      - "SELECT *, SUM(amount) OVER (ORDER BY date ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING) AS centered_sum FROM sales"
+    mock_output: |
+      date       | amount | centered_sum
+      -----------|--------|-------------
+      2024-01-01 | 100    | 510
+      2024-01-02 | 150    | 710
+      2024-01-03 | 130    | 760
+    hints:
+      - ru: "ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING"
+        en: "ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING"
+      - ru: "Симметричное окно вокруг текущей строки"
+        en: "Symmetric window around current row"
+    multiline: true

@@ -1,0 +1,377 @@
+id: 51
+order: 51
+topic: sql
+
+title:
+  ru: "Когда индекс не используется"
+  en: "When Index is Not Used"
+
+description:
+  ru: "Типичные причины игнорирования индексов"
+  en: "Common reasons for index ignore"
+
+theory:
+  - content:
+      ru: |
+        # Почему индекс не работает?
+        
+        **Индекс создан, но PostgreSQL его не использует.**
+        
+        **Проверка:**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE email = 'alice@example.com';
+        ```
+        
+        **Ищите в плане:**
+        - ✅ `Index Scan using idx_email` — индекс используется
+        - ❌ `Seq Scan on users` — индекс НЕ используется
+        
+        **Почему?** Рассмотрим причины...
+      en: |
+        # Why index doesn't work?
+        
+        **Index created, but PostgreSQL doesn't use it.**
+        
+        **Check:**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE email = 'alice@example.com';
+        ```
+        
+        **Look in plan for:**
+        - ✅ `Index Scan using idx_email` — index used
+        - ❌ `Seq Scan on users` — index NOT used
+        
+        **Why?** Let's look at reasons...
+
+  - content:
+      ru: |
+        ## 1. Функции на столбце
+        
+        **❌ Индекс НЕ работает:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Seq Scan! Индекс на email, а не на LOWER(email)
+        ```
+        
+        **✅ Решение 1: Индекс на выражении:**
+        ```sql
+        CREATE INDEX idx_email_lower ON users(LOWER(email));
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Index Scan!
+        ```
+        
+        **✅ Решение 2: Без функции:**
+        ```sql
+        SELECT * FROM users WHERE email = 'alice@example.com';
+        -- Index Scan!
+        ```
+        
+        **Правило:** Индекс на `column` ≠ индекс на `FUNCTION(column)`.
+      en: |
+        ## 1. Functions on column
+        
+        **❌ Index NOT working:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Seq Scan! Index on email, not on LOWER(email)
+        ```
+        
+        **✅ Solution 1: Index on expression:**
+        ```sql
+        CREATE INDEX idx_email_lower ON users(LOWER(email));
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Index Scan!
+        ```
+        
+        **✅ Solution 2: Without function:**
+        ```sql
+        SELECT * FROM users WHERE email = 'alice@example.com';
+        -- Index Scan!
+        ```
+        
+        **Rule:** Index on `column` ≠ index on `FUNCTION(column)`.
+
+  - content:
+      ru: |
+        ## 2. LIKE с начальным %
+        
+        **❌ Индекс НЕ работает:**
+        ```sql
+        CREATE INDEX idx_name ON users(name);
+        
+        SELECT * FROM users WHERE name LIKE '%alice%';
+        -- Seq Scan! Не может использовать B-tree
+        ```
+        
+        **✅ Работает для префикса:**
+        ```sql
+        SELECT * FROM users WHERE name LIKE 'alice%';
+        -- Index Scan!
+        ```
+        
+        **✅ Решение для полнотекстового поиска:**
+        ```sql
+        CREATE INDEX idx_name_trgm ON users USING gin(name gin_trgm_ops);
+        -- Нужно расширение pg_trgm
+        
+        SELECT * FROM users WHERE name LIKE '%alice%';
+        -- Index Scan!
+        ```
+      en: |
+        ## 2. LIKE with leading %
+        
+        **❌ Index NOT working:**
+        ```sql
+        CREATE INDEX idx_name ON users(name);
+        
+        SELECT * FROM users WHERE name LIKE '%alice%';
+        -- Seq Scan! Can't use B-tree
+        ```
+        
+        **✅ Works for prefix:**
+        ```sql
+        SELECT * FROM users WHERE name LIKE 'alice%';
+        -- Index Scan!
+        ```
+        
+        **✅ Solution for full-text search:**
+        ```sql
+        CREATE INDEX idx_name_trgm ON users USING gin(name gin_trgm_ops);
+        -- Requires pg_trgm extension
+        
+        SELECT * FROM users WHERE name LIKE '%alice%';
+        -- Index Scan!
+        ```
+
+  - content:
+      ru: |
+        ## 3. Неравенство (!=, <>)
+        
+        **❌ Часто не использует индекс:**
+        ```sql
+        CREATE INDEX idx_status ON users(status);
+        
+        SELECT * FROM users WHERE status != 'active';
+        -- Может быть Seq Scan!
+        ```
+        
+        **Почему?** Если `status != 'active'` — это 90% таблицы, Seq Scan быстрее.
+        
+        **✅ Решение: Переформулируйте:**
+        ```sql
+        SELECT * FROM users WHERE status IN ('inactive', 'banned', 'deleted');
+        -- Index Scan (если статусов мало)
+        ```
+        
+        **Или:**
+        ```sql
+        SELECT * FROM users WHERE status = 'inactive';
+        -- Index Scan!
+        ```
+      en: |
+        ## 3. Inequality (!=, <>)
+        
+        **❌ Often doesn't use index:**
+        ```sql
+        CREATE INDEX idx_status ON users(status);
+        
+        SELECT * FROM users WHERE status != 'active';
+        -- May be Seq Scan!
+        ```
+        
+        **Why?** If `status != 'active'` — 90% of table, Seq Scan faster.
+        
+        **✅ Solution: Reformulate:**
+        ```sql
+        SELECT * FROM users WHERE status IN ('inactive', 'banned', 'deleted');
+        -- Index Scan (if few statuses)
+        ```
+        
+        **Or:**
+        ```sql
+        SELECT * FROM users WHERE status = 'inactive';
+        -- Index Scan!
+        ```
+
+  - content:
+      ru: |
+        ## 4. OR без индекса на всех столбцах
+        
+        **❌ Индекс не используется:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        -- Нет индекса на name!
+        
+        SELECT * FROM users WHERE email = 'alice@example.com' OR name = 'Alice';
+        -- Seq Scan!
+        ```
+        
+        **✅ Решение: Индексы на оба столбца:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        CREATE INDEX idx_name ON users(name);
+        
+        SELECT * FROM users WHERE email = 'alice@example.com' OR name = 'Alice';
+        -- Index Scan (Bitmap)
+        ```
+        
+        **Или используйте UNION:**
+        ```sql
+        SELECT * FROM users WHERE email = 'alice@example.com'
+        UNION
+        SELECT * FROM users WHERE name = 'Alice';
+        ```
+      en: |
+        ## 4. OR without index on all columns
+        
+        **❌ Index not used:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        -- No index on name!
+        
+        SELECT * FROM users WHERE email = 'alice@example.com' OR name = 'Alice';
+        -- Seq Scan!
+        ```
+        
+        **✅ Solution: Indexes on both columns:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        CREATE INDEX idx_name ON users(name);
+        
+        SELECT * FROM users WHERE email = 'alice@example.com' OR name = 'Alice';
+        -- Index Scan (Bitmap)
+        ```
+        
+        **Or use UNION:**
+        ```sql
+        SELECT * FROM users WHERE email = 'alice@example.com'
+        UNION
+        SELECT * FROM users WHERE name = 'Alice';
+        ```
+
+  - content:
+      ru: |
+        ## 5. Таблица слишком маленькая
+        
+        **PostgreSQL может выбрать Seq Scan для маленьких таблиц:**
+        
+        ```sql
+        CREATE INDEX idx_id ON small_table(id);
+        
+        SELECT * FROM small_table WHERE id = 1;
+        -- Seq Scan! (Таблица < 100 строк)
+        ```
+        
+        **Почему?** Чтение индекса + чтение таблицы медленнее, чем просто чтение таблицы.
+        
+        **Это нормально!** Не нужен индекс на маленькой таблице.
+        
+        **Другие причины Seq Scan:**
+        - Запрос возвращает > 10% таблицы
+        - Статистика устарела (нужен ANALYZE)
+        - Индекс повреждён (нужен REINDEX)
+      en: |
+        ## 5. Table too small
+        
+        **PostgreSQL may choose Seq Scan for small tables:**
+        
+        ```sql
+        CREATE INDEX idx_id ON small_table(id);
+        
+        SELECT * FROM small_table WHERE id = 1;
+        -- Seq Scan! (Table < 100 rows)
+        ```
+        
+        **Why?** Reading index + reading table slower than just reading table.
+        
+        **This is normal!** Don't need index on small table.
+        
+        **Other Seq Scan reasons:**
+        - Query returns > 10% of table
+        - Statistics outdated (need ANALYZE)
+        - Index corrupted (need REINDEX)
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте EXPLAIN для проверки, почему индекс не используется в WHERE LOWER(email) = '...'"
+      en: "Use EXPLAIN to check why index not used in WHERE LOWER(email) = '...'"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';"
+      - "EXPLAIN SELECT * FROM users WHERE LOWER(email) = 'alice@example.com'"
+      - "explain select * from users where lower(email) = 'alice@example.com';"
+      - "explain select * from users where lower(email) = 'alice@example.com'"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Seq Scan on users
+        Filter: (lower(email) = 'alice@example.com')
+    hints:
+      - ru: "Seq Scan означает, что индекс не используется"
+        en: "Seq Scan means index not used"
+      - ru: "Функция LOWER делает индекс бесполезным"
+        en: "LOWER function makes index useless"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте индекс на выражении LOWER(email) для поддержки регистронезависимого поиска"
+      en: "Create index on expression LOWER(email) for case-insensitive search"
+    solution:
+      - "CREATE INDEX idx_email_lower ON users(LOWER(email));"
+      - "CREATE INDEX idx_email_lower ON users(LOWER(email))"
+      - "CREATE INDEX ON users(LOWER(email));"
+      - "CREATE INDEX ON users(LOWER(email))"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(FUNCTION(column))"
+        en: "CREATE INDEX ON table(FUNCTION(column))"
+      - ru: "Индекс на выражении"
+        en: "Index on expression"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Проверьте, используется ли индекс в WHERE name LIKE 'Alice%' (используйте EXPLAIN)"
+      en: "Check if index used in WHERE name LIKE 'Alice%' (use EXPLAIN)"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE name LIKE 'Alice%';"
+      - "EXPLAIN SELECT * FROM users WHERE name LIKE 'Alice%'"
+      - "explain select * from users where name like 'Alice%';"
+      - "explain select * from users where name like 'Alice%'"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Index Scan using idx_name on users
+        Index Cond: ((name >= 'Alice') AND (name < 'Alicf'))
+    hints:
+      - ru: "LIKE 'prefix%' может использовать B-tree"
+        en: "LIKE 'prefix%' can use B-tree"
+      - ru: "Ищите Index Scan"
+        en: "Look for Index Scan"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Обновите статистику таблицы users для улучшения планов запросов"
+      en: "Update statistics for users table to improve query plans"
+    solution:
+      - "ANALYZE users;"
+      - "ANALYZE users"
+      - "analyze users;"
+      - "analyze users"
+    mock_output: |
+      ANALYZE
+    hints:
+      - ru: "ANALYZE обновляет статистику таблицы"
+        en: "ANALYZE updates table statistics"
+      - ru: "Помогает планировщику выбрать лучший план"
+        en: "Helps planner choose better plan"
+    multiline: true

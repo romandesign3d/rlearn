@@ -1,0 +1,511 @@
+id: 19
+order: 19
+topic: bash
+title:
+  ru: "Команды df, du, file - информация о дисках и файлах"
+  en: "df, du, file commands - disk and file information"
+
+description:
+  ru: "Учимся проверять использование диска и определять типы файлов"
+  en: "Learning to check disk usage and determine file types"
+
+theory:
+  - content:
+      ru: |
+        # Команда df
+        
+        Команда `df` (disk free) показывает информацию о свободном месте на файловых системах.
+        
+        **Базовое использование:**
+        ```bash
+        df
+        ```
+        
+        Выводит информацию обо всех смонтированных файловых системах.
+      en: |
+        # The df command
+        
+        The `df` (disk free) command displays information about free space on file systems.
+        
+        **Basic usage:**
+        ```bash
+        df
+        ```
+        
+        Displays information about all mounted file systems.
+    examples:
+      - command: "df"
+        output: |
+          $ df
+          Filesystem     1K-blocks      Used Available Use% Mounted on
+          /dev/sda1       51474044  15234564  33598652  32% /
+          /dev/sdb1      204796588 123456789  70899235  64% /home
+        description:
+          ru: "Показали использование всех дисков"
+          en: "Showed usage of all disks"
+
+  - content:
+      ru: |
+        ## Флаг -h (--human-readable)
+        
+        Флаг `-h` показывает размеры в человекочитаемом формате (KB, MB, GB).
+        
+        **Использование:**
+        ```bash
+        df -h
+        ```
+        
+        Вместо байтов показывает удобные единицы измерения.
+      en: |
+        ## The -h (--human-readable) flag
+        
+        The `-h` flag displays sizes in human-readable format (KB, MB, GB).
+        
+        **Usage:**
+        ```bash
+        df -h
+        ```
+        
+        Shows convenient units instead of bytes.
+    examples:
+      - command: "df -h"
+        output: |
+          $ df -h
+          Filesystem      Size  Used Avail Use% Mounted on
+          /dev/sda1        50G   15G   32G  32% /
+          /dev/sdb1       195G  118G   68G  64% /home
+        description:
+          ru: "Размеры в гигабайтах удобнее читать"
+          en: "Sizes in gigabytes are easier to read"
+
+  - content:
+      ru: |
+        ## Флаг -T (--print-type)
+        
+        Флаг `-T` показывает тип файловой системы.
+        
+        **Использование:**
+        ```bash
+        df -Th
+        ```
+        
+        Полезно для понимания, какие файловые системы используются (ext4, ntfs, tmpfs и т.д.).
+      en: |
+        ## The -T (--print-type) flag
+        
+        The `-T` flag shows the file system type.
+        
+        **Usage:**
+        ```bash
+        df -Th
+        ```
+        
+        Useful to understand which file systems are used (ext4, ntfs, tmpfs etc.).
+
+  - content:
+      ru: |
+        ## Показать конкретную директорию
+        
+        Можно указать путь для показа информации о конкретной файловой системе:
+        
+        ```bash
+        df -h /home
+        ```
+      en: |
+        ## Show specific directory
+        
+        You can specify a path to show information about a specific file system:
+        
+        ```bash
+        df -h /home
+        ```
+
+  - content:
+      ru: |
+        # Команда du
+        
+        Команда `du` (disk usage) показывает размер файлов и директорий.
+        
+        **Базовое использование:**
+        ```bash
+        du
+        ```
+        
+        Показывает размер файлов в текущей директории и всех поддиректориях.
+      en: |
+        # The du command
+        
+        The `du` (disk usage) command shows the size of files and directories.
+        
+        **Basic usage:**
+        ```bash
+        du
+        ```
+        
+        Shows the size of files in current directory and all subdirectories.
+    examples:
+      - command: "du"
+        output: |
+          $ du
+          4       ./dir1
+          8       ./dir2
+          20      ./dir3
+          32      .
+        description:
+          ru: "Показали размеры в килобайтах"
+          en: "Showed sizes in kilobytes"
+
+  - content:
+      ru: |
+        ## Флаг -h (--human-readable)
+        
+        Флаг `-h` показывает размеры в удобном формате.
+        
+        **Использование:**
+        ```bash
+        du -h
+        ```
+      en: |
+        ## The -h (--human-readable) flag
+        
+        The `-h` flag displays sizes in readable format.
+        
+        **Usage:**
+        ```bash
+        du -h
+        ```
+    examples:
+      - command: "du -h"
+        output: |
+          $ du -h
+          4.0K    ./docs
+          12M     ./videos
+          2.5G    ./backups
+          2.5G    .
+        description:
+          ru: "Размеры в KB, MB, GB"
+          en: "Sizes in KB, MB, GB"
+
+  - content:
+      ru: |
+        ## Флаг -s (--summarize)
+        
+        Флаг `-s` показывает только итоговый размер (суммарный).
+        
+        **Использование:**
+        ```bash
+        du -sh directory
+        ```
+        
+        Очень полезно для быстрой проверки размера директории.
+      en: |
+        ## The -s (--summarize) flag
+        
+        The `-s` flag shows only the total size (summary).
+        
+        **Usage:**
+        ```bash
+        du -sh directory
+        ```
+        
+        Very useful for quick directory size check.
+    examples:
+      - command: "du -sh /home/user/Documents"
+        output: |
+          $ du -sh /home/user/Documents
+          1.5G    /home/user/Documents
+        description:
+          ru: "Показали только общий размер директории"
+          en: "Showed only total directory size"
+
+  - content:
+      ru: |
+        ## Флаг -a (--all)
+        
+        Флаг `-a` показывает размер всех файлов, а не только директорий.
+        
+        **Использование:**
+        ```bash
+        du -ah
+        ```
+      en: |
+        ## The -a (--all) flag
+        
+        The `-a` flag shows the size of all files, not just directories.
+        
+        **Usage:**
+        ```bash
+        du -ah
+        ```
+
+  - content:
+      ru: |
+        ## Флаг --max-depth
+        
+        Ограничивает глубину рекурсии.
+        
+        **Использование:**
+        ```bash
+        du -h --max-depth=1
+        ```
+        
+        Показывает размеры только на один уровень вглубь.
+      en: |
+        ## The --max-depth flag
+        
+        Limits recursion depth.
+        
+        **Usage:**
+        ```bash
+        du -h --max-depth=1
+        ```
+        
+        Shows sizes only one level deep.
+
+  - content:
+      ru: |
+        # Команда file
+        
+        Команда `file` определяет тип файла, анализируя его содержимое.
+        
+        **Базовое использование:**
+        ```bash
+        file filename
+        ```
+        
+        В Linux расширение файла не определяет его тип. `file` смотрит на содержимое.
+      en: |
+        # The file command
+        
+        The `file` command determines file type by analyzing its contents.
+        
+        **Basic usage:**
+        ```bash
+        file filename
+        ```
+        
+        In Linux, file extension doesn't determine its type. `file` looks at contents.
+    examples:
+      - command: "file document.pdf"
+        output: |
+          $ file document.pdf
+          document.pdf: PDF document, version 1.5
+        description:
+          ru: "Определили тип PDF файла"
+          en: "Identified PDF file type"
+      - command: "file script.sh"
+        output: |
+          $ file script.sh
+          script.sh: Bourne-Again shell script, ASCII text executable
+        description:
+          ru: "Определили bash скрипт"
+          en: "Identified bash script"
+
+  - content:
+      ru: |
+        ## Проверка нескольких файлов
+        
+        Можно проверить несколько файлов сразу:
+        
+        ```bash
+        file file1 file2 file3
+        ```
+        
+        Или все файлы в директории:
+        ```bash
+        file *
+        ```
+      en: |
+        ## Checking multiple files
+        
+        You can check multiple files at once:
+        
+        ```bash
+        file file1 file2 file3
+        ```
+        
+        Or all files in directory:
+        ```bash
+        file *
+        ```
+    examples:
+      - command: "file *"
+        output: |
+          $ file *
+          image.jpg: JPEG image data, JFIF standard 1.01
+          script.py: Python script, ASCII text executable
+          data.json: JSON data
+          archive.zip: Zip archive data, at least v2.0
+        description:
+          ru: "Проверили все файлы в директории"
+          en: "Checked all files in directory"
+
+  - content:
+      ru: |
+        ## Флаг -b (--brief)
+        
+        Флаг `-b` выводит только тип файла, без имени.
+        
+        **Использование:**
+        ```bash
+        file -b filename
+        ```
+      en: |
+        ## The -b (--brief) flag
+        
+        The `-b` flag outputs only the file type, without the name.
+        
+        **Usage:**
+        ```bash
+        file -b filename
+        ```
+    examples:
+      - command: "file -b image.png"
+        output: |
+          $ file -b image.png
+          PNG image data, 1920 x 1080, 8-bit/color RGB, non-interlaced
+        description:
+          ru: "Только описание типа, без имени файла"
+          en: "Only type description, without filename"
+
+  - content:
+      ru: |
+        ## Флаг -i (--mime-type)
+        
+        Флаг `-i` показывает MIME тип файла.
+        
+        **Использование:**
+        ```bash
+        file -i filename
+        ```
+        
+        Полезно для веб-разработки и определения типа контента.
+      en: |
+        ## The -i (--mime-type) flag
+        
+        The `-i` flag shows the MIME type of the file.
+        
+        **Usage:**
+        ```bash
+        file -i filename
+        ```
+        
+        Useful for web development and content type detection.
+    examples:
+      - command: "file -i document.pdf"
+        output: |
+          $ file -i document.pdf
+          document.pdf: application/pdf; charset=binary
+        description:
+          ru: "Показали MIME тип"
+          en: "Showed MIME type"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Покажите информацию о свободном месте на дисках"
+      en: "Show information about free disk space"
+    solution: "df"
+    mock_output: |
+      $ df
+      Filesystem     1K-blocks      Used Available Use% Mounted on
+      /dev/sda1       51474044  15234564  33598652  32% /
+    hints:
+      - ru: "Используйте команду df без параметров"
+        en: "Use df command without parameters"
+
+  - id: 2
+    description:
+      ru: "Покажите информацию о дисках в человекочитаемом формате"
+      en: "Show disk information in human-readable format"
+    solution: "df -h"
+    mock_output: |
+      $ df -h
+      Filesystem      Size  Used Avail Use% Mounted on
+      /dev/sda1        50G   15G   32G  32% /
+      /dev/sdb1       195G  118G   68G  64% /home
+    hints:
+      - ru: "Используйте флаг -h для человекочитаемого формата"
+        en: "Use -h flag for human-readable format"
+
+  - id: 3
+    description:
+      ru: "Покажите размер текущей директории и всех поддиректорий в человекочитаемом формате"
+      en: "Show size of current directory and all subdirectories in human-readable format"
+    solution: "du -h"
+    mock_output: |
+      $ du -h
+      4.0K    ./docs
+      12M     ./videos
+      2.5G    ./backups
+      2.5G    .
+    hints:
+      - ru: "Используйте команду du с флагом -h"
+        en: "Use du command with -h flag"
+
+  - id: 4
+    description:
+      ru: "Покажите только общий размер текущей директории"
+      en: "Show only total size of current directory"
+    solution: "du -sh ."
+    mock_output: |
+      $ du -sh .
+      2.5G    .
+    hints:
+      - ru: "Используйте флаг -s для суммарного размера"
+        en: "Use -s flag for summary size"
+      - ru: "Комбинируйте -s и -h: du -sh ."
+        en: "Combine -s and -h: du -sh ."
+
+  - id: 5
+    description:
+      ru: "Определите тип файла document.pdf"
+      en: "Determine type of file document.pdf"
+    solution: "file document.pdf"
+    mock_output: |
+      $ file document.pdf
+      document.pdf: PDF document, version 1.5
+    hints:
+      - ru: "Используйте команду file с именем файла"
+        en: "Use file command with filename"
+
+  - id: 6
+    description:
+      ru: "Покажите тип файла image.jpg только описание без имени файла"
+      en: "Show type of file image.jpg only description without filename"
+    solution: "file -b image.jpg"
+    mock_output: |
+      $ file -b image.jpg
+      JPEG image data, JFIF standard 1.01
+    hints:
+      - ru: "Используйте флаг -b для краткого вывода"
+        en: "Use -b flag for brief output"
+
+  - id: 7
+    description:
+      ru: "Покажите MIME тип файла script.py"
+      en: "Show MIME type of file script.py"
+    solution: "file -i script.py"
+    mock_output: |
+      $ file -i script.py
+      script.py: text/x-python; charset=us-ascii
+    hints:
+      - ru: "Используйте флаг -i для показа MIME типа"
+        en: "Use -i flag to show MIME type"
+
+  - id: 8
+    description:
+      ru: "Покажите размеры всех файлов и директорий на глубине 1 уровня"
+      en: "Show sizes of all files and directories at depth 1"
+    solution: "du -h --max-depth=1"
+    mock_output: |
+      $ du -h --max-depth=1
+      100M    ./documents
+      2.3G    ./videos
+      50M     ./pictures
+      2.5G    .
+    hints:
+      - ru: "Используйте флаг --max-depth=1 для ограничения глубины"
+        en: "Use --max-depth=1 flag to limit depth"
+      - ru: "Синтаксис: du -h --max-depth=1"
+        en: "Syntax: du -h --max-depth=1"

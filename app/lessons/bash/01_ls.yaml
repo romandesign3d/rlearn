@@ -1,0 +1,325 @@
+id: 1
+order: 1
+topic: bash
+title:
+  ru: "Команда ls - просмотр содержимого директории"
+  en: "The ls command - listing directory contents"
+
+description:
+  ru: "Изучаем команду ls для просмотра файлов и директорий"
+  en: "Learning the ls command for viewing files and directories"
+
+theory:
+  - content:
+      ru: |
+        # Команды ls и pwd
+
+        В этом уроке сразу две важные команды:
+
+        - `pwd` — **где я сейчас нахожусь**
+        - `ls` — **что лежит в этой папке**
+
+        Они почти всегда используются вместе.
+      en: |
+        # ls and pwd commands
+
+        In this lesson you will learn two important commands:
+
+        - `pwd` — **where am I now**
+        - `ls` — **what is inside this folder**
+
+        They are very often used together.
+
+    examples:
+      - command: "pwd"
+        output: |
+          $ pwd
+          /home/user
+        description:
+          ru: "Показывает текущую директорию"
+          en: "Shows the current directory"
+
+      - command: "ls"
+        output: |
+          Documents  Downloads  Pictures  Music  Videos
+        description:
+          ru: "Показывает содержимое текущей директории"
+          en: "Shows contents of the current directory"
+
+  - content:
+      ru: |
+        ## Команда pwd
+
+        Команда `pwd` расшифровывается как **print working directory**.
+
+        Проще говоря, она отвечает на вопрос:
+
+        **«В какой папке я сейчас нахожусь?»**
+
+        Это особенно важно, потому что терминал **всегда работает из какой-то папки**,
+        даже если вы этого не видите.
+
+        ```bash
+        pwd
+        ```
+
+        Команда просто выводит полный путь текущей директории.
+      en: |
+        ## The pwd command
+
+        The `pwd` command means **print working directory**.
+
+        In simple words, it answers the question:
+
+        **“Which folder am I in right now?”**
+
+        The terminal is always inside some directory,
+        even if you don’t see it.
+
+        ```bash
+        pwd
+        ```
+
+        The command prints the full path of the current directory.
+
+  - content:
+      ru: |
+        ## Команда ls
+
+        Команда `ls` показывает **файлы и папки внутри текущей директории**.
+
+        Если `pwd` говорит *где вы находитесь*,
+        то `ls` показывает *что там лежит*.
+
+        ```bash
+        ls
+        ```
+
+        Это самая базовая и самая часто используемая команда.
+      en: |
+        ## The ls command
+
+        The `ls` command shows **files and folders inside the current directory**.
+
+        If `pwd` tells *where you are*,
+        `ls` shows *what is there*.
+
+        ```bash
+        ls
+        ```
+
+        This is one of the most frequently used commands.
+
+  - content:
+      ru: |
+        ## Скрытые файлы и флаг -a
+
+        В Linux файлы, которые начинаются с точки (`.`),
+        считаются **скрытыми**.
+
+        Обычно это настройки и служебные файлы.
+
+        Флаг `-a` показывает **всё**, включая скрытые файлы:
+
+        ```bash
+        ls -a
+        ```
+      en: |
+        ## Hidden files and the -a flag
+
+        In Linux, files starting with a dot (`.`)
+        are considered **hidden**.
+
+        These are usually configuration files.
+
+        The `-a` flag shows **everything**, including hidden files:
+
+        ```bash
+        ls -a
+        ```
+
+  - content:
+      ru: |
+        ## Размеры файлов и флаг -h
+
+        Флаг `-h` делает размеры файлов **понятными для человека**.
+
+        Вместо байтов вы увидите `K`, `M`, `G`.
+
+        Обычно используется вместе с `-l`:
+
+        ```bash
+        ls -lh
+        ```
+      en: |
+        ## File sizes and the -h flag
+
+        The `-h` flag makes file sizes **human-readable**.
+
+        Instead of bytes you see `K`, `M`, `G`.
+
+        It is usually used together with `-l`:
+
+        ```bash
+        ls -lh
+        ```
+
+  - content:
+      ru: |
+        ## Что такое inode и флаг -i
+
+        **inode** — это **внутренний номер файла** в файловой системе.
+
+        Важно понять одну вещь:
+
+        > **Имя файла — это не сам файл.**
+
+        Внутри системы файл определяется именно inode-номером,
+        а имя — это просто «ярлык», который на него указывает.
+
+        Флаг `-i` показывает этот номер:
+
+        ```bash
+        ls -i
+        ```
+
+        Это полезно, когда:
+        - файлы имеют одинаковые имена
+        - проверяют, это один и тот же файл или нет
+      en: |
+        ## What is an inode and the -i flag
+
+        An **inode** is an **internal file number** in the file system.
+
+        One important thing to understand:
+
+        > **A file name is not the file itself.**
+
+        Inside the system, a file is identified by its inode number.
+        The name is just a label pointing to it.
+
+        The `-i` flag shows this number:
+
+        ```bash
+        ls -i
+        ```
+
+        This is useful when:
+        - files have the same names
+        - you want to check if files are actually the same
+
+tasks:
+  - id: 1
+    description:
+      ru: "Узнайте, в какой директории вы сейчас находитесь"
+      en: "Find out which directory you are currently in"
+    solution: "pwd"
+    mock_output: |
+      $ pwd
+      /home/user
+    hints:
+      - ru: "Используйте команду pwd"
+        en: "Use the pwd command"
+
+  - id: 2
+    description:
+      ru: "Выведите список всех файлов и директорий в текущей папке (простой вывод)"
+      en: "List all files and directories in the current folder (simple output)"
+    solution:
+      - "ls"
+      - "ls ."
+    mock_output: |
+      $ ls
+      Documents  Downloads  Pictures  Music  Videos
+    hints:
+      - ru: "Используйте команду ls без дополнительных флагов"
+        en: "Use the ls command without additional flags"
+      - ru: "Можно явно указать текущую директорию: ls ."
+        en: "You can explicitly specify current directory: ls ."
+
+  - id: 3
+    description:
+      ru: "Выведите список ВСЕХ файлов, включая скрытые"
+      en: "List ALL files, including hidden ones"
+    solution:
+      - "ls -a"
+      - "ls -a ."
+      - "ls --all"
+      - "ls --all ."
+    mock_output: |
+      $ ls -a
+      .  ..  .bashrc  .profile  Documents  Downloads  Pictures
+    hints:
+      - ru: "Для показа скрытых файлов используйте флаг -a или --all"
+        en: "To show hidden files, use the -a or --all flag"
+
+  - id: 4
+    description:
+      ru: "Выведите список файлов с их inode номерами"
+      en: "List files with their inode numbers"
+    solution:
+      - "ls -i"
+      - "ls -i ."
+      - "ls --inode"
+      - "ls --inode ."
+    mock_output: |
+      $ ls -i
+      1234567 Documents
+      1234568 Downloads
+      1234569 Pictures
+      1234570 Music
+    hints:
+      - ru: "Используйте флаг -i или --inode для показа inode номеров"
+        en: "Use the -i or --inode flag to show inode numbers"
+
+  - id: 5
+    description:
+      ru: "Выведите подробный список файлов с размерами в человекочитаемом формате"
+      en: "List files in detail with human-readable sizes"
+    solution:
+      - "ls -lh"
+      - "ls -hl"
+      - "ls -l -h"
+      - "ls -h -l"
+      - "ls -lh ."
+      - "ls --format=long --human-readable"
+      - "ls --human-readable --format=long"
+    mock_output: |
+      $ ls -lh
+      total 32K
+      drwxr-xr-x 2 user user 4.0K Jan 15 10:30 Documents
+      drwxr-xr-x 2 user user 4.0K Jan 14 09:15 Downloads
+      drwxr-xr-x 2 user user 4.0K Jan 13 11:20 Pictures
+    hints:
+      - ru: "Используйте флаги -l для подробного вывода и -h для человекочитаемых размеров"
+        en: "Use -l flag for detailed output and -h for human-readable sizes"
+      - ru: "Порядок флагов не важен: ls -lh и ls -hl эквивалентны"
+        en: "Flag order doesn't matter: ls -lh and ls -hl are equivalent"
+
+  - id: 6
+    description:
+      ru: "Выведите список всех файлов (включая скрытые) с inode номерами"
+      en: "List all files (including hidden) with inode numbers"
+    solution:
+      - "ls -ai"
+      - "ls -ia"
+      - "ls -a -i"
+      - "ls -i -a"
+      - "ls -ai ."
+      - "ls -a --inode"
+      - "ls --all -i"
+      - "ls --inode --all"
+      - "ls --all --inode"
+    mock_output: |
+      $ ls -ai
+      1234560 .
+      1234550 ..
+      1234561 .bashrc
+      1234562 .profile
+      1234567 Documents
+      1234568 Downloads
+    hints:
+      - ru: "Комбинируйте флаги -a и -i (или --all и --inode)"
+        en: "Combine the -a and -i flags (or --all and --inode)"
+      - ru: "Флаги можно писать вместе: ls -ai или ls -a -i"
+        en: "Flags can be written together: ls -ai or ls -a -i"

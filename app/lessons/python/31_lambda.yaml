@@ -1,0 +1,397 @@
+id: 31
+order: 31
+topic: python
+
+title:
+  ru: "Lambda-функции"
+  en: "Lambda Functions"
+
+description:
+  ru: "Анонимные функции"
+  en: "Anonymous functions"
+
+theory:
+  - content:
+      ru: |
+        # Lambda-функции
+        
+        **Lambda** — анонимная функция, определяемая в одну строку.
+        
+        **Синтаксис:**
+        ```python
+        lambda arguments: expression
+        ```
+        
+        **Обычная функция:**
+        ```python
+        def add(x, y):
+            return x + y
+        
+        result = add(5, 3)  # 8
+        ```
+        
+        **Lambda-функция:**
+        ```python
+        add = lambda x, y: x + y
+        result = add(5, 3)  # 8
+        ```
+        
+        **Характеристики:**
+        - Может иметь любое количество аргументов
+        - Возвращает только одно выражение
+        - Не требует `return`
+        - Обычно используется как временная функция
+      en: |
+        # Lambda Functions
+        
+        **Lambda** — anonymous function defined in one line.
+        
+        **Syntax:**
+        ```python
+        lambda arguments: expression
+        ```
+        
+        **Regular function:**
+        ```python
+        def add(x, y):
+            return x + y
+        
+        result = add(5, 3)  # 8
+        ```
+        
+        **Lambda function:**
+        ```python
+        add = lambda x, y: x + y
+        result = add(5, 3)  # 8
+        ```
+        
+        **Characteristics:**
+        - Can have any number of arguments
+        - Returns only one expression
+        - No `return` needed
+        - Usually used as temporary function
+
+  - content:
+      ru: |
+        ## Примеры lambda
+        
+        **Без аргументов:**
+        ```python
+        hello = lambda: "Hello, World!"
+        print(hello())  # Hello, World!
+        ```
+        
+        **Один аргумент:**
+        ```python
+        square = lambda x: x * x
+        print(square(5))  # 25
+        
+        double = lambda n: n * 2
+        print(double(10))  # 20
+        ```
+        
+        **Два аргумента:**
+        ```python
+        multiply = lambda x, y: x * y
+        print(multiply(3, 4))  # 12
+        
+        max_value = lambda a, b: a if a > b else b
+        print(max_value(10, 20))  # 20
+        ```
+        
+        **Три и более:**
+        ```python
+        sum_three = lambda a, b, c: a + b + c
+        print(sum_three(1, 2, 3))  # 6
+        ```
+        
+        **С условием:**
+        ```python
+        is_even = lambda x: x % 2 == 0
+        print(is_even(4))  # True
+        print(is_even(5))  # False
+        
+        abs_value = lambda x: x if x >= 0 else -x
+        print(abs_value(-10))  # 10
+        ```
+      en: |
+        ## Lambda examples
+        
+        **No arguments:**
+        ```python
+        hello = lambda: "Hello, World!"
+        print(hello())  # Hello, World!
+        ```
+        
+        **One argument:**
+        ```python
+        square = lambda x: x * x
+        print(square(5))  # 25
+        
+        double = lambda n: n * 2
+        print(double(10))  # 20
+        ```
+        
+        **Two arguments:**
+        ```python
+        multiply = lambda x, y: x * y
+        print(multiply(3, 4))  # 12
+        
+        max_value = lambda a, b: a if a > b else b
+        print(max_value(10, 20))  # 20
+        ```
+        
+        **Three or more:**
+        ```python
+        sum_three = lambda a, b, c: a + b + c
+        print(sum_three(1, 2, 3))  # 6
+        ```
+        
+        **With condition:**
+        ```python
+        is_even = lambda x: x % 2 == 0
+        print(is_even(4))  # True
+        print(is_even(5))  # False
+        
+        abs_value = lambda x: x if x >= 0 else -x
+        print(abs_value(-10))  # 10
+        ```
+
+  - content:
+      ru: |
+        ## Lambda как аргумент
+        
+        **Сортировка:**
+        ```python
+        # Список словарей
+        users = [
+            {"name": "Alice", "age": 30},
+            {"name": "Bob", "age": 25},
+            {"name": "Charlie", "age": 35}
+        ]
+        
+        # Сортировка по возрасту
+        sorted_users = sorted(users, key=lambda u: u["age"])
+        # [{"name": "Bob", "age": 25}, ...]
+        
+        # Сортировка строк по длине
+        words = ["python", "is", "awesome"]
+        sorted_words = sorted(words, key=lambda w: len(w))
+        # ["is", "python", "awesome"]
+        ```
+        
+        **Фильтрация:**
+        ```python
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Только чётные
+        evens = list(filter(lambda x: x % 2 == 0, numbers))
+        # [2, 4, 6, 8, 10]
+        ```
+        
+        **Преобразование:**
+        ```python
+        numbers = [1, 2, 3, 4, 5]
+        
+        # Квадраты
+        squares = list(map(lambda x: x ** 2, numbers))
+        # [1, 4, 9, 16, 25]
+        ```
+      en: |
+        ## Lambda as argument
+        
+        **Sorting:**
+        ```python
+        # List of dicts
+        users = [
+            {"name": "Alice", "age": 30},
+            {"name": "Bob", "age": 25},
+            {"name": "Charlie", "age": 35}
+        ]
+        
+        # Sort by age
+        sorted_users = sorted(users, key=lambda u: u["age"])
+        # [{"name": "Bob", "age": 25}, ...]
+        
+        # Sort strings by length
+        words = ["python", "is", "awesome"]
+        sorted_words = sorted(words, key=lambda w: len(w))
+        # ["is", "python", "awesome"]
+        ```
+        
+        **Filtering:**
+        ```python
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Only even
+        evens = list(filter(lambda x: x % 2 == 0, numbers))
+        # [2, 4, 6, 8, 10]
+        ```
+        
+        **Transformation:**
+        ```python
+        numbers = [1, 2, 3, 4, 5]
+        
+        # Squares
+        squares = list(map(lambda x: x ** 2, numbers))
+        # [1, 4, 9, 16, 25]
+        ```
+
+  - content:
+      ru: |
+        ## Lambda vs def
+        
+        **Когда использовать lambda:**
+        - Простые операции в одну строку
+        - Временные функции
+        - Аргументы для map, filter, sorted
+        - Колбэки
+        
+        **Когда использовать def:**
+        - Сложная логика
+        - Несколько строк кода
+        - Нужна документация
+        - Повторное использование
+        
+        **Хорошее использование lambda:**
+        ```python
+        # Короткая функция для сортировки
+        users.sort(key=lambda u: u["age"])
+        
+        # Простое преобразование
+        doubled = map(lambda x: x * 2, numbers)
+        ```
+        
+        **Плохое использование lambda:**
+        ```python
+        # Слишком сложно
+        process = lambda x: x * 2 if x > 0 else -x if x < 0 else 0
+        
+        # Лучше def:
+        def process(x):
+            if x > 0:
+                return x * 2
+            elif x < 0:
+                return -x
+            else:
+                return 0
+        ```
+        
+        **Рекомендации:**
+        - Lambda должна быть простой и читаемой
+        - Если сложно понять — используйте def
+        - Lambda не может содержать statements (if, for, while как statements)
+      en: |
+        ## Lambda vs def
+        
+        **When to use lambda:**
+        - Simple one-line operations
+        - Temporary functions
+        - Arguments for map, filter, sorted
+        - Callbacks
+        
+        **When to use def:**
+        - Complex logic
+        - Multiple lines
+        - Need documentation
+        - Reuse
+        
+        **Good lambda usage:**
+        ```python
+        # Short function for sorting
+        users.sort(key=lambda u: u["age"])
+        
+        # Simple transformation
+        doubled = map(lambda x: x * 2, numbers)
+        ```
+        
+        **Bad lambda usage:**
+        ```python
+        # Too complex
+        process = lambda x: x * 2 if x > 0 else -x if x < 0 else 0
+        
+        # Better with def:
+        def process(x):
+            if x > 0:
+                return x * 2
+            elif x < 0:
+                return -x
+            else:
+                return 0
+        ```
+        
+        **Recommendations:**
+        - Lambda should be simple and readable
+        - If hard to understand — use def
+        - Lambda cannot contain statements (if, for, while as statements)
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте lambda для умножения двух чисел"
+      en: "Create lambda to multiply two numbers"
+    solution:
+      - "multiply = lambda x, y: x * y\nprint(multiply(3, 4))"
+      - "mult = lambda a, b: a * b\nresult = mult(5, 6)\nprint(result)"
+    mock_output: |
+      12
+    hints:
+      - ru: "lambda x, y: выражение"
+        en: "lambda x, y: expression"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте lambda для проверки чётности числа"
+      en: "Create lambda to check if number is even"
+    solution:
+      - "is_even = lambda x: x % 2 == 0\nprint(is_even(4))"
+      - "even = lambda n: n % 2 == 0\nprint(even(7))"
+    mock_output: |
+      True
+    hints:
+      - ru: "x % 2 == 0"
+        en: "x % 2 == 0"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Отсортируйте список по длине строк используя lambda"
+      en: "Sort list by string length using lambda"
+    solution:
+      - "words = ['python', 'is', 'awesome']\nsorted_words = sorted(words, key=lambda w: len(w))\nprint(sorted_words)"
+      - "lst = ['a', 'bb', 'ccc']\nresult = sorted(lst, key=lambda x: len(x))\nprint(result)"
+    mock_output: |
+      ['is', 'python', 'awesome']
+    hints:
+      - ru: "sorted(lst, key=lambda x: len(x))"
+        en: "sorted(lst, key=lambda x: len(x))"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте lambda с map для удвоения чисел [1,2,3]"
+      en: "Use lambda with map to double numbers [1,2,3]"
+    solution:
+      - "numbers = [1, 2, 3]\ndoubled = list(map(lambda x: x * 2, numbers))\nprint(doubled)"
+      - "nums = [1, 2, 3]\nresult = list(map(lambda n: n * 2, nums))\nprint(result)"
+    mock_output: |
+      [2, 4, 6]
+    hints:
+      - ru: "map(lambda x: x * 2, numbers)"
+        en: "map(lambda x: x * 2, numbers)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте lambda с условием: вернуть 'positive' если x > 0, иначе 'non-positive'"
+      en: "Create lambda with condition: return 'positive' if x > 0, else 'non-positive'"
+    solution:
+      - "check = lambda x: 'positive' if x > 0 else 'non-positive'\nprint(check(5))"
+      - "test = lambda n: 'positive' if n > 0 else 'non-positive'\nprint(test(-3))"
+    mock_output: |
+      positive
+    hints:
+      - ru: "lambda x: A if условие else B"
+        en: "lambda x: A if condition else B"
+    multiline: true

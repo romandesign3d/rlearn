@@ -1,227 +1,285 @@
-# Bash Learning App
+# 🎓 Interactive Learning Platform
 
-Интерактивное приложение для обучения Bash с нуля.
+Интерактивное приложение для изучения Bash, SQL (PostgreSQL) и Python с нуля с поддержкой многопользовательской системы и детальной аналитикой.
 
-## Особенности
+## ✨ Основные возможности
 
-- 🎯 Пошаговое обучение с последовательным прохождением тем
-- 💻 Эмуляция терминала для практики команд
-- 🌍 Поддержка локализации (Русский/English)
-- 🎨 Современный тёмный интерфейс
-- 📊 Отслеживание прогресса
-- 💡 Система подсказок (показываются после неудачных попыток)
-- ✅ Автоматическое раскрытие решения после 3 неудачных попыток
+- 🎯 **Пошаговое обучение** с последовательным прохождением уроков
+- 📚 **3 направления обучения**: Bash (46 уроков), SQL/PostgreSQL (75 уроков), Python (75 уроков)
+- 💻 **Эмуляция терминала** для практики команд
+- 🌍 **Локализация** (Русский/English)
 - 👥 **Многопользовательская система** без регистрации (идентификация по cookie)
-- 📈 **Детальная аналитика** - сохранение всех ответов, времени выполнения и метаданных
-- 🗄️ **База данных SQLite** для хранения прогресса и статистики пользователей
-- ⏱️ **Отслеживание времени** выполнения каждого задания
+- 📈 **Детальная аналитика** - время выполнения, количество попыток, статистика ответов
+- 🗄️ **SQLite база данных** для хранения прогресса и метрик
+- 💡 **Система подсказок** после неудачных попыток
+- 🎨 **Современный UI** (Tokyo Night цветовая схема)
 
-## Структура проекта
+## 🚀 Быстрый старт
 
-```
-app/
-├── backend/              # Backend на FastAPI
-│   ├── api/             # API endpoints
-│   ├── database/        # Модели и управление БД (SQLAlchemy)
-│   ├── models/          # Pydantic модели
-│   └── services/        # Бизнес-логика
-├── data/                # База данных SQLite (создаётся автоматически)
-├── lessons/             # YAML файлы с уроками
-├── static/              # Статические файлы
-│   ├── css/
-│   └── js/
-├── templates/           # HTML шаблоны
-├── main.py              # Точка входа приложения
-└── requirements.txt     # Зависимости Python
+### Docker (рекомендуется)
+
+```bash
+# Режим разработки с hot reload
+./start.sh -d
+
+# Приложение доступно на http://localhost:8000
 ```
 
-## Установка
-
-1. Создайте и активируйте виртуальное окружение:
+### Локальный запуск
 
 ```bash
 cd app
 python3 -m venv venv
-source venv/bin/activate  # На Windows: venv\Scripts\activate
-```
-
-2. Установите зависимости:
-
-```bash
-pip install -r requirements.txt
-```
-
-3. (Опционально) Создайте файл .env:
-
-```bash
-cp .env.example .env
-```
-
-## Запуск
-
-### 🐳 Рекомендуемый способ: Docker (с hot reload)
-
-```bash
-# Режим разработки (localhost:8000)
-cd /Users/roman/Code/Study/Bash
-./start.sh -d
-
-# Просмотр логов
-./start.sh -l
-
-# Остановка
-./start.sh -s
-```
-
-Подробная документация: [DOCKER_DEPLOYMENT.md](../DOCKER_DEPLOYMENT.md)
-
-### Локальный запуск (без Docker)
-
-#### Вариант 1: Через Python
-
-```bash
-cd app
 source venv/bin/activate
+pip install -r requirements.txt
 python main.py
 ```
 
-#### Вариант 2: Через uvicorn
+## 📚 Документация
 
+- **[DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md)** - Полное руководство по Docker развёртыванию
+- **[app/README.md](app/README.md)** - Документация приложения
+- **[CHANGELOG_MULTIUSER.md](CHANGELOG_MULTIUSER.md)** - История изменений
+- **[QUICK_START.md](QUICK_START.md)** - Быстрый старт для многопользовательской системы
+
+## 🐳 Docker развёртывание
+
+### Режимы работы
+
+#### 1. Development (локально)
 ```bash
-cd app
-source venv/bin/activate
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+./start.sh -d
+# → http://localhost:8000
 ```
 
-Приложение будет доступно по адресу: http://localhost:8000
+#### 2. Получение SSL сертификата
+```bash
+./start.sh -c your-domain.com admin@your-domain.com
+```
 
-## Добавление новых уроков
+#### 3. Production (на сервере)
+```bash
+# После настройки сертификата
+./start.sh
+# → https://your-domain.com
+```
 
-Создайте новый YAML файл в директории `lessons/` со следующей структурой:
+### Управление
+
+```bash
+./start.sh -s       # Остановить
+./start.sh -r       # Перезапустить
+./start.sh -l       # Логи
+./start.sh -h       # Справка
+```
+
+## 📁 Структура проекта
+
+```
+bash-learning/
+├── app/                        # Код приложения
+│   ├── backend/               # Backend (FastAPI)
+│   │   ├── api/              # API endpoints
+│   │   ├── database/         # SQLAlchemy модели
+│   │   ├── models/           # Pydantic модели
+│   │   └── services/         # Бизнес-логика
+│   ├── lessons/              # YAML файлы с уроками
+│   ├── static/               # Статические файлы (CSS, JS)
+│   ├── templates/            # HTML шаблоны
+│   ├── data/                 # База данных
+│   └── main.py               # Точка входа
+│
+├── nginx/                     # Конфигурации Nginx
+│   ├── nginx.conf            # Production (HTTPS)
+│   └── certbot.conf          # Certbot (HTTP)
+│
+├── certbot/                   # SSL сертификаты
+│   ├── conf/                 # Let's Encrypt конфигурация
+│   └── www/                  # Webroot для challenge
+│
+├── Dockerfile                 # Docker образ приложения
+├── docker-compose.yml         # Оркестрация
+├── start.sh                   # Скрипт управления
+└── .dockerignore             # Исключения для Docker
+```
+
+## 🛠️ Технологии
+
+### Backend
+- **FastAPI** - современный Python веб-фреймворк
+- **SQLAlchemy** - ORM для работы с БД
+- **SQLite** - легковесная БД
+- **Pydantic** - валидация данных
+- **aiosqlite** - асинхронная работа с SQLite
+
+### Frontend
+- **Vanilla JavaScript** - без фреймворков
+- **HTML5 + CSS3** - современный UI
+- **Fetch API** - асинхронные запросы
+
+### DevOps
+- **Docker** - контейнеризация
+- **Docker Compose** - оркестрация
+- **Nginx** - reverse proxy и статика
+- **Certbot** - SSL сертификаты от Let's Encrypt
+
+## 📊 Многопользовательская система
+
+### Идентификация
+- Автоматическая идентификация через cookie (UUID)
+- Без регистрации и паролей
+- Прогресс сохраняется между сессиями
+- Разные браузеры = разные пользователи
+
+### Сохраняемая статистика
+Для каждого ответа:
+- ✅ Введённая команда
+- ✅ Правильность ответа
+- ✅ Номер попытки (1, 2, 3...)
+- ⏱️ Время выполнения задания (секунды)
+- 📅 Дата и время
+- 🌐 User-Agent (браузер, ОС)
+- 🔗 IP адрес
+
+### Применение данных
+- Анализ сложности заданий
+- Оптимизация теории
+- Улучшение подсказок
+- A/B тестирование
+
+## 🎓 Курсы
+
+### Bash (46 уроков)
+- Базовые команды (ls, cd, mkdir, touch, cat, cp, mv, rm)
+- Поиск и фильтрация (grep, find, wildcards)
+- Перенаправление и pipes
+- Права доступа (chmod, chown)
+- Процессы и переменные окружения
+- Текстовые утилиты (sed, awk, cut, tr)
+- Архивы (tar, gzip, zip)
+- Написание скриптов
+- Циклы, условия, функции
+- Регулярные выражения и массивы
+
+### SQL / PostgreSQL (75 уроков)
+- SELECT, WHERE, ORDER BY, LIMIT
+- Операторы и функции
+- Агрегатные функции и GROUP BY
+- Подзапросы (correlated, EXISTS, NOT EXISTS)
+- JOIN (INNER, LEFT, RIGHT, FULL, self-join)
+- UNION, EXCEPT, INTERSECT
+- CTE (Common Table Expressions)
+- Window Functions (ROW_NUMBER, RANK, LAG, LEAD)
+- Views и Materialized Views
+- Индексы (B-tree, GIN, GIST, BRIN)
+- Full-Text Search
+- PL/pgSQL (переменные, условия, циклы, функции)
+- Транзакции и isolation levels
+- JSON/JSONB и партиционирование
+
+### Python (75 уроков)
+- Основы Python (типы данных, операторы, строки)
+- Управляющие конструкции (if, while, for)
+- Структуры данных (list, tuple, set, dict)
+- Функции (args, kwargs, scope, closures)
+- Comprehensions
+- Файлы и исключения
+- Модули и стандартная библиотека
+- ООП (классы, наследование, dataclass)
+- Type hints
+- CSV и Excel обработка
+- NumPy (массивы, векторизация, broadcasting)
+- Pandas (DataFrame, фильтрация, группировка, merge/join)
+- Работа с базами данных (DB-API, ODBC)
+- End-to-end data pipelines
+
+## 🔧 Разработка
+
+### Добавление нового урока
+
+Создайте YAML файл в `app/lessons/`:
 
 ```yaml
-id: 3
-order: 3
+id: 11
+order: 11
 title:
   ru: "Название урока"
   en: "Lesson title"
 
 description:
-  ru: "Описание урока"
-  en: "Lesson description"
+  ru: "Описание"
+  en: "Description"
 
 theory:
   - content:
-      ru: |
-        # Markdown текст теории
-        Объяснение команды...
-      en: |
-        # Markdown theory text
-        Command explanation...
+      ru: "Теория..."
+      en: "Theory..."
     examples:
-      - command: "command --flag"
-        output: |
-          Output example
-        description:
-          ru: "Описание примера"
-          en: "Example description"
+      - command: "example command"
+        output: "output"
 
 tasks:
   - id: 1
     description:
-      ru: "Описание задания"
-      en: "Task description"
-    solution: 
+      ru: "Задание"
+      en: "Task"
+    solution:
       - "correct command"
-      - "alternative command" # Можно указать несколько правильных ответов
-    mock_output: |
-      $ correct command
-      [Expected output]
+      - "alternative command"
     hints:
-      - ru: "Подсказка 1"
-        en: "Hint 1"
-      - ru: "Подсказка 2"
-        en: "Hint 2"
+      - ru: "Подсказка"
+        en: "Hint"
 ```
 
-После добавления файла перезапустите приложение или используйте endpoint `/api/reload-lessons` для перезагрузки уроков.
+### Hot reload
 
-## API Endpoints
+В dev режиме (`./start.sh -d`) изменения применяются автоматически:
+- Python код перезагружается uvicorn
+- Frontend обновляется при refresh
+- YAML уроки загружаются динамически
 
-- `GET /` - Главная страница
-- `GET /api/lessons` - Список всех уроков
-- `GET /api/lessons/{lesson_id}` - Получить урок по ID
-- `GET /api/progress` - Получить прогресс пользователя
-- `POST /api/check-command` - Проверить команду
-- `POST /api/progress/reset` - Сбросить весь прогресс
-- `POST /api/progress/reset/{lesson_id}` - Сбросить прогресс конкретного урока
+## 📈 Мониторинг
 
-- `POST /api/reload-lessons` - Перезагрузить уроки из файлов
+### Просмотр БД
 
-## Текущие уроки
+```bash
+sqlite3 app/data/bash_learning.db
 
-1. **Команда ls** - Просмотр содержимого директории
-   - Базовое использование
-   - Флаг -a (показ скрытых файлов)
-   - Флаг -h (человекочитаемые размеры)
-   - Флаг -i (inode номера)
+# Статистика пользователей
+SELECT COUNT(*) FROM users;
 
-2. **Команда cd** - Навигация по файловой системе
-   - Основы файловой системы Linux
-   - Абсолютные и относительные пути
-   - Специальные обозначения (., .., ~, -)
+# Топ сложных заданий
+SELECT lesson_id, task_id, AVG(attempt_number) as avg_attempts
+FROM task_answers
+GROUP BY lesson_id, task_id
+ORDER BY avg_attempts DESC
+LIMIT 10;
 
-## Многопользовательская система
+# Среднее время выполнения
+SELECT lesson_id, task_id, AVG(time_spent_seconds) as avg_time
+FROM task_answers
+WHERE time_spent_seconds IS NOT NULL
+GROUP BY lesson_id, task_id;
+```
 
-### Идентификация пользователей
+## 🤝 Contributing
 
-Приложение автоматически создаёт уникальный идентификатор для каждого пользователя при первом посещении сайта. Идентификация происходит через HTTP cookie (без необходимости регистрации или логина).
+1. Fork репозиторий
+2. Создайте feature branch (`git checkout -b feature/amazing-lesson`)
+3. Commit изменения (`git commit -m 'Add amazing lesson'`)
+4. Push в branch (`git push origin feature/amazing-lesson`)
+5. Создайте Pull Request
 
-**Особенности:**
-- При первом заходе создаётся уникальный `session_id` (UUID), который сохраняется в cookie на 1 год
-- Каждый браузер/устройство = отдельный пользователь
-- Прогресс привязан к пользователю и сохраняется между сессиями
-- Очистка cookie = новый пользователь с нуля
-
-### Сохраняемая статистика
-
-Для каждого ответа пользователя сохраняется:
-- ✅ **Команда** - введённая команда
-- ✅ **Правильность** - верный ответ или нет
-- ✅ **Номер попытки** - какая по счёту попытка (1, 2, 3...)
-- ⏱️ **Время выполнения** - сколько секунд пользователь думал над заданием
-- 📅 **Дата и время** - когда был дан ответ
-- 🌐 **User-Agent** - браузер и ОС пользователя
-- 🔗 **IP адрес** - для анализа географии пользователей
-
-### База данных
-
-Используется **SQLite** с следующими таблицами:
-
-- **`users`** - информация о пользователях (session_id, user_agent, IP, даты)
-- **`lesson_progress`** - прогресс по урокам (текущее задание, завершённость)
-- **`task_answers`** - все ответы пользователей с метриками
-- **`task_timings`** - отслеживание времени начала работы над заданием
-
-База данных создаётся автоматически при первом запуске в директории `data/bash_learning.db`.
-
-### Применение статистики
-
-Собранные данные позволяют:
-- 📊 Анализировать сложность заданий (сколько попыток в среднем, время выполнения)
-- 🎯 Выявлять проблемные места в теории
-- 💡 Улучшать подсказки на основе частых ошибок
-- 📈 Оптимизировать последовательность уроков
-- 🌍 Понимать географию и предпочтения пользователей
-
-## Технологии
-
-- **Backend**: FastAPI, Python 3.8+, SQLAlchemy, aiosqlite
-- **Database**: SQLite
-- **Frontend**: Vanilla JavaScript, HTML5, CSS3
-- **Data**: YAML для уроков, SQLite для прогресса и статистики
-- **Styling**: Custom CSS (Tokyo Night цветовая схема)
-
-## Лицензия
+## 📄 Лицензия
 
 Свободное использование для образовательных целей.
+
+## 🙏 Благодарности
+
+- [FastAPI](https://fastapi.tiangolo.com/) - за отличный фреймворк
+- [Let's Encrypt](https://letsencrypt.org/) - за бесплатные SSL сертификаты
+- [Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme) - за цветовую схему
+
+---
+
+**Made with ❤️ for learning Bash**

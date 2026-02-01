@@ -1,0 +1,495 @@
+id: 65
+order: 65
+topic: sql
+
+title:
+  ru: "Переменные в PL/pgSQL"
+  en: "Variables in PL/pgSQL"
+
+description:
+  ru: "Объявление и использование переменных"
+  en: "Variable declaration and usage"
+
+theory:
+  - content:
+      ru: |
+        # Переменные в PL/pgSQL
+        
+        **Объявление переменных в блоке DECLARE:**
+        
+        ```sql
+        DO $$
+        DECLARE
+          variable_name data_type;
+          another_var data_type := initial_value;
+        BEGIN
+          -- Использование переменных
+        END $$;
+        ```
+        
+        **Типы данных:**
+        - `INTEGER`, `INT` — целые числа
+        - `NUMERIC`, `DECIMAL` — десятичные числа
+        - `TEXT`, `VARCHAR` — строки
+        - `BOOLEAN` — булевы значения
+        - `DATE`, `TIMESTAMP` — даты и время
+        - `RECORD` — строка таблицы
+        - `table_name%ROWTYPE` — тип строки таблицы
+        - `column_name%TYPE` — тип столбца
+      en: |
+        # Variables in PL/pgSQL
+        
+        **Variable declaration in DECLARE block:**
+        
+        ```sql
+        DO $$
+        DECLARE
+          variable_name data_type;
+          another_var data_type := initial_value;
+        BEGIN
+          -- Using variables
+        END $$;
+        ```
+        
+        **Data types:**
+        - `INTEGER`, `INT` — integers
+        - `NUMERIC`, `DECIMAL` — decimal numbers
+        - `TEXT`, `VARCHAR` — strings
+        - `BOOLEAN` — boolean values
+        - `DATE`, `TIMESTAMP` — dates and times
+        - `RECORD` — table row
+        - `table_name%ROWTYPE` — table row type
+        - `column_name%TYPE` — column type
+
+  - content:
+      ru: |
+        ## Присвоение значений
+        
+        **Оператор :=**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 0;
+          name TEXT;
+          price NUMERIC;
+        BEGIN
+          counter := counter + 1;
+          name := 'Product A';
+          price := 99.99;
+          
+          RAISE NOTICE 'Counter: %, Name: %, Price: %', counter, name, price;
+        END $$;
+        ```
+        
+        **SELECT INTO:**
+        ```sql
+        DO $$
+        DECLARE
+          user_count INT;
+          max_price NUMERIC;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users;
+          SELECT MAX(price) INTO max_price FROM products;
+          
+          RAISE NOTICE 'Users: %, Max price: %', user_count, max_price;
+        END $$;
+        ```
+        
+        **⚠️ Важно:**
+        - `:=` для присвоения (не `=`)
+        - `=` только в условиях (IF, WHERE)
+      en: |
+        ## Value assignment
+        
+        **Operator :=**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 0;
+          name TEXT;
+          price NUMERIC;
+        BEGIN
+          counter := counter + 1;
+          name := 'Product A';
+          price := 99.99;
+          
+          RAISE NOTICE 'Counter: %, Name: %, Price: %', counter, name, price;
+        END $$;
+        ```
+        
+        **SELECT INTO:**
+        ```sql
+        DO $$
+        DECLARE
+          user_count INT;
+          max_price NUMERIC;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users;
+          SELECT MAX(price) INTO max_price FROM products;
+          
+          RAISE NOTICE 'Users: %, Max price: %', user_count, max_price;
+        END $$;
+        ```
+        
+        **⚠️ Important:**
+        - `:=` for assignment (not `=`)
+        - `=` only in conditions (IF, WHERE)
+
+  - content:
+      ru: |
+        ## %TYPE и %ROWTYPE
+        
+        **%TYPE — тип столбца:**
+        ```sql
+        DO $$
+        DECLARE
+          user_name users.name%TYPE;  -- тип такой же, как users.name
+          user_age users.age%TYPE;
+        BEGIN
+          SELECT name, age INTO user_name, user_age FROM users WHERE id = 1;
+          RAISE NOTICE 'Name: %, Age: %', user_name, user_age;
+        END $$;
+        ```
+        
+        **Преимущества %TYPE:**
+        - Автоматически подстраивается под изменения схемы
+        - Не нужно знать точный тип
+        - Код более поддерживаемый
+        
+        **%ROWTYPE — вся строка таблицы:**
+        ```sql
+        DO $$
+        DECLARE
+          user_row users%ROWTYPE;  -- все столбцы users
+        BEGIN
+          SELECT * INTO user_row FROM users WHERE id = 1;
+          
+          RAISE NOTICE 'User: id=%, name=%, email=%', 
+            user_row.id, user_row.name, user_row.email;
+        END $$;
+        ```
+        
+        **RECORD — универсальный тип:**
+        ```sql
+        DO $$
+        DECLARE
+          my_record RECORD;
+        BEGIN
+          SELECT id, name, email INTO my_record FROM users WHERE id = 1;
+          RAISE NOTICE 'Record: %', my_record;
+        END $$;
+        ```
+      en: |
+        ## %TYPE and %ROWTYPE
+        
+        **%TYPE — column type:**
+        ```sql
+        DO $$
+        DECLARE
+          user_name users.name%TYPE;  -- same type as users.name
+          user_age users.age%TYPE;
+        BEGIN
+          SELECT name, age INTO user_name, user_age FROM users WHERE id = 1;
+          RAISE NOTICE 'Name: %, Age: %', user_name, user_age;
+        END $$;
+        ```
+        
+        **%TYPE advantages:**
+        - Automatically adapts to schema changes
+        - No need to know exact type
+        - More maintainable code
+        
+        **%ROWTYPE — entire table row:**
+        ```sql
+        DO $$
+        DECLARE
+          user_row users%ROWTYPE;  -- all users columns
+        BEGIN
+          SELECT * INTO user_row FROM users WHERE id = 1;
+          
+          RAISE NOTICE 'User: id=%, name=%, email=%', 
+            user_row.id, user_row.name, user_row.email;
+        END $$;
+        ```
+        
+        **RECORD — universal type:**
+        ```sql
+        DO $$
+        DECLARE
+          my_record RECORD;
+        BEGIN
+          SELECT id, name, email INTO my_record FROM users WHERE id = 1;
+          RAISE NOTICE 'Record: %', my_record;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## Константы и инициализация
+        
+        **CONSTANT — неизменяемое значение:**
+        ```sql
+        DO $$
+        DECLARE
+          TAX_RATE CONSTANT NUMERIC := 0.2;
+          MAX_USERS CONSTANT INT := 1000;
+        BEGIN
+          RAISE NOTICE 'Tax rate: %', TAX_RATE;
+          -- TAX_RATE := 0.3;  -- ❌ Ошибка! Нельзя изменить
+        END $$;
+        ```
+        
+        **Инициализация при объявлении:**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 0;
+          name TEXT := 'Unknown';
+          active BOOLEAN := TRUE;
+          created_at TIMESTAMP := NOW();
+        BEGIN
+          RAISE NOTICE 'Counter: %, Name: %, Active: %, Created: %', 
+            counter, name, active, created_at;
+        END $$;
+        ```
+        
+        **DEFAULT:**
+        ```sql
+        DO $$
+        DECLARE
+          price NUMERIC DEFAULT 0.0;
+          status TEXT DEFAULT 'pending';
+        BEGIN
+          RAISE NOTICE 'Price: %, Status: %', price, status;
+        END $$;
+        ```
+        
+        **NULL по умолчанию:**
+        ```sql
+        DO $$
+        DECLARE
+          my_var INT;  -- NULL
+        BEGIN
+          IF my_var IS NULL THEN
+            RAISE NOTICE 'Variable is NULL';
+          END IF;
+        END $$;
+        ```
+      en: |
+        ## Constants and initialization
+        
+        **CONSTANT — immutable value:**
+        ```sql
+        DO $$
+        DECLARE
+          TAX_RATE CONSTANT NUMERIC := 0.2;
+          MAX_USERS CONSTANT INT := 1000;
+        BEGIN
+          RAISE NOTICE 'Tax rate: %', TAX_RATE;
+          -- TAX_RATE := 0.3;  -- ❌ Error! Can't change
+        END $$;
+        ```
+        
+        **Initialization at declaration:**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 0;
+          name TEXT := 'Unknown';
+          active BOOLEAN := TRUE;
+          created_at TIMESTAMP := NOW();
+        BEGIN
+          RAISE NOTICE 'Counter: %, Name: %, Active: %, Created: %', 
+            counter, name, active, created_at;
+        END $$;
+        ```
+        
+        **DEFAULT:**
+        ```sql
+        DO $$
+        DECLARE
+          price NUMERIC DEFAULT 0.0;
+          status TEXT DEFAULT 'pending';
+        BEGIN
+          RAISE NOTICE 'Price: %, Status: %', price, status;
+        END $$;
+        ```
+        
+        **NULL by default:**
+        ```sql
+        DO $$
+        DECLARE
+          my_var INT;  -- NULL
+        BEGIN
+          IF my_var IS NULL THEN
+            RAISE NOTICE 'Variable is NULL';
+          END IF;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## Области видимости
+        
+        **Вложенные блоки:**
+        ```sql
+        DO $$
+        DECLARE
+          outer_var INT := 10;
+        BEGIN
+          RAISE NOTICE 'Outer: %', outer_var;
+          
+          DECLARE
+            inner_var INT := 20;
+          BEGIN
+            RAISE NOTICE 'Inner: outer=%, inner=%', outer_var, inner_var;
+            outer_var := 30;  -- Изменяем внешнюю переменную
+          END;
+          
+          RAISE NOTICE 'After inner: %', outer_var;  -- 30
+          -- inner_var недоступна здесь!
+        END $$;
+        ```
+        
+        **Перекрытие имён:**
+        ```sql
+        DO $$
+        DECLARE
+          my_var INT := 10;
+        BEGIN
+          RAISE NOTICE 'Outer my_var: %', my_var;  -- 10
+          
+          DECLARE
+            my_var INT := 20;  -- Новая переменная!
+          BEGIN
+            RAISE NOTICE 'Inner my_var: %', my_var;  -- 20
+          END;
+          
+          RAISE NOTICE 'Outer my_var again: %', my_var;  -- 10
+        END $$;
+        ```
+      en: |
+        ## Scope
+        
+        **Nested blocks:**
+        ```sql
+        DO $$
+        DECLARE
+          outer_var INT := 10;
+        BEGIN
+          RAISE NOTICE 'Outer: %', outer_var;
+          
+          DECLARE
+            inner_var INT := 20;
+          BEGIN
+            RAISE NOTICE 'Inner: outer=%, inner=%', outer_var, inner_var;
+            outer_var := 30;  -- Modify outer variable
+          END;
+          
+          RAISE NOTICE 'After inner: %', outer_var;  -- 30
+          -- inner_var not accessible here!
+        END $$;
+        ```
+        
+        **Name shadowing:**
+        ```sql
+        DO $$
+        DECLARE
+          my_var INT := 10;
+        BEGIN
+          RAISE NOTICE 'Outer my_var: %', my_var;  -- 10
+          
+          DECLARE
+            my_var INT := 20;  -- New variable!
+          BEGIN
+            RAISE NOTICE 'Inner my_var: %', my_var;  -- 20
+          END;
+          
+          RAISE NOTICE 'Outer my_var again: %', my_var;  -- 10
+        END $$;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Объявите переменные name (TEXT), age (INT), salary (NUMERIC) и присвойте им значения"
+      en: "Declare variables name (TEXT), age (INT), salary (NUMERIC) and assign values"
+    solution:
+      - "DO $$ DECLARE name TEXT := 'Alice'; age INT := 30; salary NUMERIC := 50000.00; BEGIN RAISE NOTICE 'Name: %, Age: %, Salary: %', name, age, salary; END $$;"
+      - "DO $$ DECLARE name TEXT := 'Alice'; age INT := 30; salary NUMERIC := 50000.00; BEGIN RAISE NOTICE 'Name: %, Age: %, Salary: %', name, age, salary; END $$"
+    mock_output: |
+      NOTICE: Name: Alice, Age: 30, Salary: 50000.00
+      DO
+    hints:
+      - ru: "variable_name type := value"
+        en: "variable_name type := value"
+      - ru: ":= для присвоения"
+        en: ":= for assignment"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте %TYPE для получения имени пользователя (users.name)"
+      en: "Use %TYPE to get username (users.name)"
+    solution:
+      - "DO $$ DECLARE user_name users.name%TYPE; BEGIN SELECT name INTO user_name FROM users WHERE id = 1; RAISE NOTICE 'Name: %', user_name; END $$;"
+      - "DO $$ DECLARE user_name users.name%TYPE; BEGIN SELECT name INTO user_name FROM users WHERE id = 1; RAISE NOTICE 'Name: %', user_name; END $$"
+    mock_output: |
+      NOTICE: Name: Alice
+      DO
+    hints:
+      - ru: "table.column%TYPE для типа столбца"
+        en: "table.column%TYPE for column type"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте %ROWTYPE для получения всей строки пользователя"
+      en: "Use %ROWTYPE to get entire user row"
+    solution:
+      - "DO $$ DECLARE user_row users%ROWTYPE; BEGIN SELECT * INTO user_row FROM users WHERE id = 1; RAISE NOTICE 'User: id=%, name=%', user_row.id, user_row.name; END $$;"
+      - "DO $$ DECLARE user_row users%ROWTYPE; BEGIN SELECT * INTO user_row FROM users WHERE id = 1; RAISE NOTICE 'User: id=%, name=%', user_row.id, user_row.name; END $$"
+    mock_output: |
+      NOTICE: User: id=1, name=Alice
+      DO
+    hints:
+      - ru: "table%ROWTYPE для всей строки"
+        en: "table%ROWTYPE for entire row"
+      - ru: "Доступ: variable.column"
+        en: "Access: variable.column"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте константу TAX_RATE = 0.2 и вычислите цену с налогом для товара"
+      en: "Create constant TAX_RATE = 0.2 and calculate price with tax for product"
+    solution:
+      - "DO $$ DECLARE TAX_RATE CONSTANT NUMERIC := 0.2; price NUMERIC := 100; price_with_tax NUMERIC; BEGIN price_with_tax := price * (1 + TAX_RATE); RAISE NOTICE 'Price: %, With tax: %', price, price_with_tax; END $$;"
+      - "DO $$ DECLARE TAX_RATE CONSTANT NUMERIC := 0.2; price NUMERIC := 100; price_with_tax NUMERIC; BEGIN price_with_tax := price * (1 + TAX_RATE); RAISE NOTICE 'Price: %, With tax: %', price, price_with_tax; END $$"
+    mock_output: |
+      NOTICE: Price: 100, With tax: 120.00
+      DO
+    hints:
+      - ru: "var CONSTANT type := value"
+        en: "var CONSTANT type := value"
+      - ru: "Константу нельзя изменить"
+        en: "Constant can't be changed"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте счётчик, инициализируйте его 0, увеличьте на 5 и выведите"
+      en: "Create counter, initialize to 0, increment by 5 and output"
+    solution:
+      - "DO $$ DECLARE counter INT := 0; BEGIN counter := counter + 5; RAISE NOTICE 'Counter: %', counter; END $$;"
+      - "DO $$ DECLARE counter INT := 0; BEGIN counter := counter + 5; RAISE NOTICE 'Counter: %', counter; END $$"
+      - "do $$ declare counter int := 0; begin counter := counter + 5; raise notice 'Counter: %', counter; end $$;"
+    mock_output: |
+      NOTICE: Counter: 5
+      DO
+    hints:
+      - ru: "counter := counter + 5"
+        en: "counter := counter + 5"
+      - ru: ":= для присвоения"
+        en: ":= for assignment"
+    multiline: true

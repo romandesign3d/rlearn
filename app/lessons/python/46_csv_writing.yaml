@@ -1,0 +1,479 @@
+id: 46
+order: 46
+topic: python
+
+title:
+  ru: "Запись CSV"
+  en: "Writing CSV"
+
+description:
+  ru: "Создание и запись CSV файлов"
+  en: "Creating and writing CSV files"
+
+theory:
+  - content:
+      ru: |
+        # Запись CSV
+        
+        **csv.writer — запись списков:**
+        ```python
+        import csv
+        
+        # Данные как списки
+        data = [
+            ['Name', 'Age', 'City'],
+            ['Alice', '30', 'NYC'],
+            ['Bob', '25', 'LA']
+        ]
+        
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerows(data)  # Записать все строки
+        ```
+        
+        **newline='' важен!**
+        - Без него на Windows будут лишние пустые строки
+        - Всегда используйте `newline=''` при записи CSV
+        
+        **Построчная запись:**
+        ```python
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file)
+            
+            # Заголовки
+            writer.writerow(['Name', 'Age', 'City'])
+            
+            # Данные
+            writer.writerow(['Alice', '30', 'NYC'])
+            writer.writerow(['Bob', '25', 'LA'])
+        ```
+      en: |
+        # Writing CSV
+        
+        **csv.writer — write lists:**
+        ```python
+        import csv
+        
+        # Data as lists
+        data = [
+            ['Name', 'Age', 'City'],
+            ['Alice', '30', 'NYC'],
+            ['Bob', '25', 'LA']
+        ]
+        
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerows(data)  # Write all rows
+        ```
+        
+        **newline='' is important!**
+        - Without it, Windows will have extra blank lines
+        - Always use `newline=''` when writing CSV
+        
+        **Row by row writing:**
+        ```python
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file)
+            
+            # Headers
+            writer.writerow(['Name', 'Age', 'City'])
+            
+            # Data
+            writer.writerow(['Alice', '30', 'NYC'])
+            writer.writerow(['Bob', '25', 'LA'])
+        ```
+
+  - content:
+      ru: |
+        ## DictWriter — запись словарей
+        
+        **Запись словарей:**
+        ```python
+        import csv
+        
+        # Данные как словари
+        data = [
+            {'Name': 'Alice', 'Age': 30, 'City': 'NYC'},
+            {'Name': 'Bob', 'Age': 25, 'City': 'LA'}
+        ]
+        
+        with open('output.csv', 'w', newline='') as file:
+            fieldnames = ['Name', 'Age', 'City']
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            
+            # Записать заголовки
+            writer.writeheader()
+            
+            # Записать данные
+            writer.writerows(data)
+        ```
+        
+        **Преимущества DictWriter:**
+        - Порядок полей задаётся явно через fieldnames
+        - Не нужно следить за порядком значений
+        - Код читаемее
+        
+        **Построчная запись словарей:**
+        ```python
+        with open('output.csv', 'w', newline='') as file:
+            fieldnames = ['Name', 'Age', 'City']
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            
+            writer.writeheader()
+            
+            for person in get_people():  # Генератор данных
+                writer.writerow({
+                    'Name': person.name,
+                    'Age': person.age,
+                    'City': person.city
+                })
+        ```
+      en: |
+        ## DictWriter — write dictionaries
+        
+        **Writing dictionaries:**
+        ```python
+        import csv
+        
+        # Data as dictionaries
+        data = [
+            {'Name': 'Alice', 'Age': 30, 'City': 'NYC'},
+            {'Name': 'Bob', 'Age': 25, 'City': 'LA'}
+        ]
+        
+        with open('output.csv', 'w', newline='') as file:
+            fieldnames = ['Name', 'Age', 'City']
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            
+            # Write headers
+            writer.writeheader()
+            
+            # Write data
+            writer.writerows(data)
+        ```
+        
+        **DictWriter advantages:**
+        - Field order explicitly set via fieldnames
+        - No need to track value order
+        - More readable code
+        
+        **Row by row dictionary writing:**
+        ```python
+        with open('output.csv', 'w', newline='') as file:
+            fieldnames = ['Name', 'Age', 'City']
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            
+            writer.writeheader()
+            
+            for person in get_people():  # Data generator
+                writer.writerow({
+                    'Name': person.name,
+                    'Age': person.age,
+                    'City': person.city
+                })
+        ```
+
+  - content:
+      ru: |
+        ## Параметры записи
+        
+        **Разделитель:**
+        ```python
+        # Точка с запятой
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, delimiter=';')
+            writer.writerow(['Name', 'Age', 'City'])
+            writer.writerow(['Alice', '30', 'NYC'])
+        # Name;Age;City
+        # Alice;30;NYC
+        ```
+        
+        **Кодировка:**
+        ```python
+        # UTF-8 (по умолчанию в Python 3)
+        with open('output.csv', 'w', newline='', encoding='utf-8') as file:
+            writer = csv.writer(file)
+            writer.writerow(['Имя', 'Возраст'])
+            writer.writerow(['Алиса', '30'])
+        
+        # Windows-1251 (для старого софта)
+        with open('output.csv', 'w', newline='', encoding='windows-1251') as file:
+            writer = csv.writer(file)
+            writer.writerow(['Имя', 'Возраст'])
+        ```
+        
+        **Управление кавычками:**
+        ```python
+        import csv
+        
+        # QUOTE_MINIMAL (по умолчанию) - только при необходимости
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, quoting=csv.QUOTE_MINIMAL)
+            writer.writerow(['Name', 'City'])
+            writer.writerow(['Alice', 'New York'])  # New York будет в кавычках
+        
+        # QUOTE_ALL - все значения в кавычках
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, quoting=csv.QUOTE_ALL)
+            writer.writerow(['Name', 'Age'])
+            writer.writerow(['Alice', '30'])
+        # "Name","Age"
+        # "Alice","30"
+        
+        # QUOTE_NONNUMERIC - только нечисловые
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, quoting=csv.QUOTE_NONNUMERIC)
+            writer.writerow(['Alice', 30, 99.5])
+        # "Alice",30,99.5
+        ```
+      en: |
+        ## Writing parameters
+        
+        **Delimiter:**
+        ```python
+        # Semicolon
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, delimiter=';')
+            writer.writerow(['Name', 'Age', 'City'])
+            writer.writerow(['Alice', '30', 'NYC'])
+        # Name;Age;City
+        # Alice;30;NYC
+        ```
+        
+        **Encoding:**
+        ```python
+        # UTF-8 (default in Python 3)
+        with open('output.csv', 'w', newline='', encoding='utf-8') as file:
+            writer = csv.writer(file)
+            writer.writerow(['Name', 'Age'])
+            writer.writerow(['Alice', '30'])
+        
+        # Windows-1251 (for old software)
+        with open('output.csv', 'w', newline='', encoding='windows-1251') as file:
+            writer = csv.writer(file)
+            writer.writerow(['Name', 'Age'])
+        ```
+        
+        **Quote control:**
+        ```python
+        import csv
+        
+        # QUOTE_MINIMAL (default) - only when necessary
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, quoting=csv.QUOTE_MINIMAL)
+            writer.writerow(['Name', 'City'])
+            writer.writerow(['Alice', 'New York'])  # New York will be quoted
+        
+        # QUOTE_ALL - all values quoted
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, quoting=csv.QUOTE_ALL)
+            writer.writerow(['Name', 'Age'])
+            writer.writerow(['Alice', '30'])
+        # "Name","Age"
+        # "Alice","30"
+        
+        # QUOTE_NONNUMERIC - only non-numeric
+        with open('output.csv', 'w', newline='') as file:
+            writer = csv.writer(file, quoting=csv.QUOTE_NONNUMERIC)
+            writer.writerow(['Alice', 30, 99.5])
+        # "Alice",30,99.5
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Экспорт из списка объектов:**
+        ```python
+        from dataclasses import dataclass
+        import csv
+        
+        @dataclass
+        class User:
+            name: str
+            age: int
+            email: str
+        
+        users = [
+            User('Alice', 30, 'alice@example.com'),
+            User('Bob', 25, 'bob@example.com')
+        ]
+        
+        # Экспорт в CSV
+        with open('users.csv', 'w', newline='') as file:
+            fieldnames = ['name', 'age', 'email']
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            
+            writer.writeheader()
+            for user in users:
+                writer.writerow({
+                    'name': user.name,
+                    'age': user.age,
+                    'email': user.email
+                })
+        ```
+        
+        **Добавление данных (append):**
+        ```python
+        # Добавить новую строку в существующий файл
+        with open('users.csv', 'a', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(['Charlie', '35', 'charlie@example.com'])
+        ```
+        
+        **Фильтрация и экспорт:**
+        ```python
+        # Читаем, фильтруем, записываем
+        with open('input.csv', 'r') as infile:
+            reader = csv.DictReader(infile)
+            
+            # Отфильтровать данные
+            filtered = [
+                row for row in reader
+                if int(row['Age']) >= 18
+            ]
+        
+        # Записать отфильтрованные данные
+        with open('adults.csv', 'w', newline='') as outfile:
+            if filtered:
+                writer = csv.DictWriter(outfile, fieldnames=filtered[0].keys())
+                writer.writeheader()
+                writer.writerows(filtered)
+        ```
+      en: |
+        ## Practical examples
+        
+        **Export from object list:**
+        ```python
+        from dataclasses import dataclass
+        import csv
+        
+        @dataclass
+        class User:
+            name: str
+            age: int
+            email: str
+        
+        users = [
+            User('Alice', 30, 'alice@example.com'),
+            User('Bob', 25, 'bob@example.com')
+        ]
+        
+        # Export to CSV
+        with open('users.csv', 'w', newline='') as file:
+            fieldnames = ['name', 'age', 'email']
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            
+            writer.writeheader()
+            for user in users:
+                writer.writerow({
+                    'name': user.name,
+                    'age': user.age,
+                    'email': user.email
+                })
+        ```
+        
+        **Append data:**
+        ```python
+        # Add new row to existing file
+        with open('users.csv', 'a', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(['Charlie', '35', 'charlie@example.com'])
+        ```
+        
+        **Filter and export:**
+        ```python
+        # Read, filter, write
+        with open('input.csv', 'r') as infile:
+            reader = csv.DictReader(infile)
+            
+            # Filter data
+            filtered = [
+                row for row in reader
+                if int(row['Age']) >= 18
+            ]
+        
+        # Write filtered data
+        with open('adults.csv', 'w', newline='') as outfile:
+            if filtered:
+                writer = csv.DictWriter(outfile, fieldnames=filtered[0].keys())
+                writer.writeheader()
+                writer.writerows(filtered)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Запишите список в CSV используя csv.writer"
+      en: "Write list to CSV using csv.writer"
+    solution:
+      - "import csv\nfrom io import StringIO\n\noutput = StringIO()\nwriter = csv.writer(output)\nwriter.writerow(['Name', 'Age'])\nwriter.writerow(['Alice', '30'])\nprint(output.getvalue())"
+      - "import csv\nimport io\n\nout = io.StringIO()\nw = csv.writer(out)\nw.writerows([['Name', 'Age'], ['Alice', '30']])\nprint(out.getvalue())"
+    mock_output: |
+      Name,Age
+      Alice,30
+    hints:
+      - ru: "csv.writer(file).writerow()"
+        en: "csv.writer(file).writerow()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Запишите словари в CSV используя DictWriter"
+      en: "Write dictionaries to CSV using DictWriter"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = [{'Name': 'Alice', 'Age': 30}]\noutput = StringIO()\nwriter = csv.DictWriter(output, fieldnames=['Name', 'Age'])\nwriter.writeheader()\nwriter.writerows(data)\nprint(output.getvalue())"
+      - "import csv\nimport io\n\nout = io.StringIO()\nw = csv.DictWriter(out, fieldnames=['Name', 'Age'])\nw.writeheader()\nw.writerow({'Name': 'Bob', 'Age': 25})\nprint(out.getvalue())"
+    mock_output: |
+      Name,Age
+      Alice,30
+    hints:
+      - ru: "DictWriter с writeheader() и writerows()"
+        en: "DictWriter with writeheader() and writerows()"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Запишите CSV с разделителем точка с запятой"
+      en: "Write CSV with semicolon delimiter"
+    solution:
+      - "import csv\nfrom io import StringIO\n\noutput = StringIO()\nwriter = csv.writer(output, delimiter=';')\nwriter.writerow(['Name', 'Age'])\nwriter.writerow(['Alice', '30'])\nprint(output.getvalue())"
+      - "import csv\nimport io\n\nout = io.StringIO()\nw = csv.writer(out, delimiter=';')\nw.writerows([['A', 'B'], ['1', '2']])\nprint(out.getvalue())"
+    mock_output: |
+      Name;Age
+      Alice;30
+    hints:
+      - ru: "delimiter=';' параметр"
+        en: "delimiter=';' parameter"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте CSV с QUOTE_ALL (все значения в кавычках)"
+      en: "Create CSV with QUOTE_ALL (all values quoted)"
+    solution:
+      - "import csv\nfrom io import StringIO\n\noutput = StringIO()\nwriter = csv.writer(output, quoting=csv.QUOTE_ALL)\nwriter.writerow(['Name', 'Age'])\nwriter.writerow(['Alice', '30'])\nprint(output.getvalue())"
+      - "import csv\nimport io\n\nout = io.StringIO()\nw = csv.writer(out, quoting=csv.QUOTE_ALL)\nw.writerow(['A', '1'])\nprint(out.getvalue())"
+    mock_output: |
+      "Name","Age"
+      "Alice","30"
+    hints:
+      - ru: "quoting=csv.QUOTE_ALL"
+        en: "quoting=csv.QUOTE_ALL"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Конвертируйте список словарей в CSV строку"
+      en: "Convert list of dictionaries to CSV string"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = [{'Name': 'Alice', 'Age': 30}, {'Name': 'Bob', 'Age': 25}]\noutput = StringIO()\nwriter = csv.DictWriter(output, fieldnames=['Name', 'Age'])\nwriter.writeheader()\nwriter.writerows(data)\nprint(output.getvalue())"
+      - "import csv\nimport io\n\nd = [{'A': '1', 'B': '2'}]\nout = io.StringIO()\nw = csv.DictWriter(out, fieldnames=['A', 'B'])\nw.writeheader()\nw.writerows(d)\nprint(out.getvalue())"
+    mock_output: |
+      Name,Age
+      Alice,30
+      Bob,25
+    hints:
+      - ru: "DictWriter с StringIO"
+        en: "DictWriter with StringIO"
+    multiline: true

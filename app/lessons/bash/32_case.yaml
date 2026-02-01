@@ -1,0 +1,150 @@
+id: 32
+order: 32
+topic: bash
+title:
+  ru: "Оператор case - множественный выбор"
+  en: "Case statement - multiple choice"
+
+description:
+  ru: "Удобная альтернатива множеству if-elif для выбора вариантов"
+  en: "Convenient alternative to multiple if-elif for choosing options"
+
+theory:
+  - content:
+      ru: |
+        # Синтаксис case
+        
+        `case` полезен, когда нужно сравнить одну переменную с множеством шаблонов.
+        
+        **Синтаксис:**
+        ```bash
+        case "$variable" in
+           pattern1)
+               commands
+               ;;
+           pattern2|pattern3)
+               commands
+               ;;
+           *)
+               default_commands
+               ;;
+        esac
+        ```
+        
+        **Важно:** Каждый блок должен заканчиваться двойной точкой с запятой `;;`.
+        `*)` - это аналог `else` (ловит всё, что не подошло выше).
+      en: |
+        # Case syntax
+        
+        `case` is useful when you need to compare one variable against multiple patterns.
+        
+        **Syntax:**
+        ```bash
+        case "$variable" in
+           pattern1)
+               commands
+               ;;
+           pattern2|pattern3)
+               commands
+               ;;
+           *)
+               default_commands
+               ;;
+        esac
+        ```
+        
+        **Important:** Each block must end with double semicolon `;;`.
+        `*)` is analog to `else` (catches everything that didn't match above).
+    examples:
+      - command: |
+          case "start" in
+            start) echo "Starting..." ;;
+            stop)  echo "Stopping..." ;;
+            *)     echo "Usage: start|stop" ;;
+          esac
+        output: |
+          Starting...
+        description:
+          ru: "Пример обработки команд скрипта"
+          en: "Script command processing example"
+
+  - content:
+      ru: |
+        # Использование шаблонов (wildcards)
+        
+        В `case` можно использовать wildcards: `*`, `?`, `[]`.
+        
+        ```bash
+        filename="image.jpg"
+        
+        case "$filename" in
+           *.jpg|*.png)
+               echo "Is image"
+               ;;
+           *.txt)
+               echo "Is text"
+               ;;
+        esac
+        ```
+      en: |
+        # Using wildcards
+        
+        You can use wildcards in `case`: `*`, `?`, `[]`.
+        
+        ```bash
+        filename="image.jpg"
+        
+        case "$filename" in
+           *.jpg|*.png)
+               echo "Is image"
+               ;;
+           *.txt)
+               echo "Is text"
+               ;;
+        esac
+        ```
+    examples:
+      - command: |
+          case "file.tar.gz" in
+            *.tar.gz|*.tgz) echo "Tarball" ;;
+            *) echo "Unknown" ;;
+          esac
+        output: |
+          Tarball
+        description:
+          ru: "Проверка расширения файла"
+          en: "Checking file extension"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Напишите case для проверки переменной $1: 'start' -> 'OK', 'stop' -> 'Stopped'"
+      en: "Write case to check variable $1: 'start' -> 'OK', 'stop' -> 'Stopped'"
+    solution: "case \"$1\" in start) echo 'OK' ;; stop) echo 'Stopped' ;; esac"
+    mock_output: |
+      OK
+    hints:
+      - ru: "Используйте структуру case ... in ... esac"
+        en: "Use structure case ... in ... esac"
+
+  - id: 2
+    description:
+      ru: "Добавьте дефолтный вариант (*), выводящий 'Unknown'"
+      en: "Add default case (*), printing 'Unknown'"
+    solution: "case \"$1\" in *) echo 'Unknown' ;; esac"
+    mock_output: |
+      Unknown
+    hints:
+      - ru: "Используйте *) для дефолтного варианта"
+        en: "Use *) for default case"
+
+  - id: 3
+    description:
+      ru: "Проверьте расширение файла: *.jpg или *.png -> 'Image'"
+      en: "Check file extension: *.jpg or *.png -> 'Image'"
+    solution: "case \"$f\" in *.jpg|*.png) echo 'Image' ;; esac"
+    mock_output: |
+      Image
+    hints:
+      - ru: "Используйте | для перечисления вариантов: *.jpg|*.png"
+        en: "Use | to list variants: *.jpg|*.png"

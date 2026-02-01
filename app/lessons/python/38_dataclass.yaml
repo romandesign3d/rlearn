@@ -1,0 +1,567 @@
+id: 38
+order: 38
+topic: python
+
+title:
+  ru: "dataclass"
+  en: "dataclass"
+
+description:
+  ru: "Упрощение классов данных"
+  en: "Simplifying data classes"
+
+theory:
+  - content:
+      ru: |
+        # dataclass
+        
+        **dataclass** — декоратор для автоматической генерации методов класса.
+        
+        **Без dataclass:**
+        ```python
+        class Person:
+            def __init__(self, name, age, city):
+                self.name = name
+                self.age = age
+                self.city = city
+            
+            def __repr__(self):
+                return f"Person(name={self.name}, age={self.age}, city={self.city})"
+            
+            def __eq__(self, other):
+                return (self.name == other.name and 
+                       self.age == other.age and 
+                       self.city == other.city)
+        ```
+        
+        **С dataclass:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class Person:
+            name: str
+            age: int
+            city: str
+        
+        # Всё то же самое, но автоматически!
+        person = Person("Alice", 30, "NYC")
+        print(person)  # Person(name='Alice', age=30, city='NYC')
+        ```
+      en: |
+        # dataclass
+        
+        **dataclass** — decorator for automatic method generation.
+        
+        **Without dataclass:**
+        ```python
+        class Person:
+            def __init__(self, name, age, city):
+                self.name = name
+                self.age = age
+                self.city = city
+            
+            def __repr__(self):
+                return f"Person(name={self.name}, age={self.age}, city={self.city})"
+            
+            def __eq__(self, other):
+                return (self.name == other.name and 
+                       self.age == other.age and 
+                       self.city == other.city)
+        ```
+        
+        **With dataclass:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class Person:
+            name: str
+            age: int
+            city: str
+        
+        # Same thing, but automatically!
+        person = Person("Alice", 30, "NYC")
+        print(person)  # Person(name='Alice', age=30, city='NYC')
+        ```
+
+  - content:
+      ru: |
+        ## Что генерирует dataclass
+        
+        **Автоматически создаётся:**
+        - `__init__()` — конструктор
+        - `__repr__()` — строковое представление
+        - `__eq__()` — сравнение
+        
+        **Пример:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class Product:
+            name: str
+            price: float
+            quantity: int
+        
+        p1 = Product("Laptop", 1000.0, 5)
+        p2 = Product("Laptop", 1000.0, 5)
+        p3 = Product("Phone", 500.0, 10)
+        
+        # __repr__
+        print(p1)  # Product(name='Laptop', price=1000.0, quantity=5)
+        
+        # __eq__
+        print(p1 == p2)  # True
+        print(p1 == p3)  # False
+        ```
+        
+        **Доступ к атрибутам:**
+        ```python
+        product = Product("Laptop", 1000.0, 5)
+        print(product.name)      # Laptop
+        print(product.price)     # 1000.0
+        product.quantity = 10    # Изменение
+        ```
+      en: |
+        ## What dataclass generates
+        
+        **Automatically created:**
+        - `__init__()` — constructor
+        - `__repr__()` — string representation
+        - `__eq__()` — comparison
+        
+        **Example:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class Product:
+            name: str
+            price: float
+            quantity: int
+        
+        p1 = Product("Laptop", 1000.0, 5)
+        p2 = Product("Laptop", 1000.0, 5)
+        p3 = Product("Phone", 500.0, 10)
+        
+        # __repr__
+        print(p1)  # Product(name='Laptop', price=1000.0, quantity=5)
+        
+        # __eq__
+        print(p1 == p2)  # True
+        print(p1 == p3)  # False
+        ```
+        
+        **Access attributes:**
+        ```python
+        product = Product("Laptop", 1000.0, 5)
+        print(product.name)      # Laptop
+        print(product.price)     # 1000.0
+        product.quantity = 10    # Modification
+        ```
+
+  - content:
+      ru: |
+        ## Значения по умолчанию
+        
+        **Обязательные и опциональные поля:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class User:
+            name: str
+            age: int
+            city: str = "Unknown"  # Значение по умолчанию
+            active: bool = True
+        
+        u1 = User("Alice", 30)
+        u2 = User("Bob", 25, "NYC")
+        u3 = User("Charlie", 35, "LA", False)
+        
+        print(u1.city)    # Unknown
+        print(u2.city)    # NYC
+        print(u3.active)  # False
+        ```
+        
+        **⚠️ Порядок полей:**
+        ```python
+        @dataclass
+        class Wrong:
+            name: str = "Default"
+            age: int  # Ошибка! Обязательные поля после опциональных
+        
+        @dataclass
+        class Correct:
+            age: int      # Сначала обязательные
+            name: str = "Default"  # Потом опциональные
+        ```
+        
+        **Изменяемые значения по умолчанию:**
+        ```python
+        from dataclasses import dataclass, field
+        
+        @dataclass
+        class Team:
+            name: str
+            members: list = field(default_factory=list)
+        
+        team1 = Team("A")
+        team2 = Team("B")
+        team1.members.append("Alice")
+        
+        print(team1.members)  # ['Alice']
+        print(team2.members)  # [] (независимы!)
+        ```
+      en: |
+        ## Default values
+        
+        **Required and optional fields:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class User:
+            name: str
+            age: int
+            city: str = "Unknown"  # Default value
+            active: bool = True
+        
+        u1 = User("Alice", 30)
+        u2 = User("Bob", 25, "NYC")
+        u3 = User("Charlie", 35, "LA", False)
+        
+        print(u1.city)    # Unknown
+        print(u2.city)    # NYC
+        print(u3.active)  # False
+        ```
+        
+        **⚠️ Field order:**
+        ```python
+        @dataclass
+        class Wrong:
+            name: str = "Default"
+            age: int  # Error! Required fields after optional
+        
+        @dataclass
+        class Correct:
+            age: int      # Required first
+            name: str = "Default"  # Optional after
+        ```
+        
+        **Mutable default values:**
+        ```python
+        from dataclasses import dataclass, field
+        
+        @dataclass
+        class Team:
+            name: str
+            members: list = field(default_factory=list)
+        
+        team1 = Team("A")
+        team2 = Team("B")
+        team1.members.append("Alice")
+        
+        print(team1.members)  # ['Alice']
+        print(team2.members)  # [] (independent!)
+        ```
+
+  - content:
+      ru: |
+        ## Параметры dataclass
+        
+        **frozen — неизменяемый объект:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass(frozen=True)
+        class Point:
+            x: int
+            y: int
+        
+        point = Point(10, 20)
+        # point.x = 5  # FrozenInstanceError!
+        ```
+        
+        **order — сравнение (<, >, <=, >=):**
+        ```python
+        @dataclass(order=True)
+        class Student:
+            name: str
+            grade: float
+        
+        s1 = Student("Alice", 85.5)
+        s2 = Student("Bob", 90.0)
+        
+        print(s1 < s2)  # True (сравнение по первому полю)
+        ```
+        
+        **eq — отключить ==:**
+        ```python
+        @dataclass(eq=False)
+        class User:
+            name: str
+            age: int
+        
+        u1 = User("Alice", 30)
+        u2 = User("Alice", 30)
+        print(u1 == u2)  # False (сравнение по id)
+        ```
+        
+        **repr — отключить __repr__:**
+        ```python
+        @dataclass(repr=False)
+        class Secret:
+            password: str
+        
+        s = Secret("123456")
+        print(s)  # <__main__.Secret object at 0x...>
+        ```
+      en: |
+        ## dataclass parameters
+        
+        **frozen — immutable object:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass(frozen=True)
+        class Point:
+            x: int
+            y: int
+        
+        point = Point(10, 20)
+        # point.x = 5  # FrozenInstanceError!
+        ```
+        
+        **order — comparison (<, >, <=, >=):**
+        ```python
+        @dataclass(order=True)
+        class Student:
+            name: str
+            grade: float
+        
+        s1 = Student("Alice", 85.5)
+        s2 = Student("Bob", 90.0)
+        
+        print(s1 < s2)  # True (compare by first field)
+        ```
+        
+        **eq — disable ==:**
+        ```python
+        @dataclass(eq=False)
+        class User:
+            name: str
+            age: int
+        
+        u1 = User("Alice", 30)
+        u2 = User("Alice", 30)
+        print(u1 == u2)  # False (compare by id)
+        ```
+        
+        **repr — disable __repr__:**
+        ```python
+        @dataclass(repr=False)
+        class Secret:
+            password: str
+        
+        s = Secret("123456")
+        print(s)  # <__main__.Secret object at 0x...>
+        ```
+
+  - content:
+      ru: |
+        ## Методы в dataclass
+        
+        **Можно добавлять свои методы:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class Rectangle:
+            width: float
+            height: float
+            
+            def area(self):
+                return self.width * self.height
+            
+            def perimeter(self):
+                return 2 * (self.width + self.height)
+        
+        rect = Rectangle(10, 5)
+        print(rect.area())       # 50
+        print(rect.perimeter())  # 30
+        ```
+        
+        **Вычисляемые поля:**
+        ```python
+        from dataclasses import dataclass, field
+        
+        @dataclass
+        class Product:
+            name: str
+            price: float
+            quantity: int
+            total: float = field(init=False)
+            
+            def __post_init__(self):
+                self.total = self.price * self.quantity
+        
+        product = Product("Laptop", 1000, 5)
+        print(product.total)  # 5000
+        ```
+        
+        **Практический пример:**
+        ```python
+        from dataclasses import dataclass
+        from datetime import datetime
+        
+        @dataclass
+        class Order:
+            id: int
+            customer: str
+            items: list
+            created_at: datetime = field(default_factory=datetime.now)
+            
+            def total_price(self):
+                return sum(item['price'] for item in self.items)
+        
+        order = Order(1, "Alice", [
+            {"name": "Book", "price": 10},
+            {"name": "Pen", "price": 2}
+        ])
+        print(order.total_price())  # 12
+        ```
+      en: |
+        ## Methods in dataclass
+        
+        **Can add custom methods:**
+        ```python
+        from dataclasses import dataclass
+        
+        @dataclass
+        class Rectangle:
+            width: float
+            height: float
+            
+            def area(self):
+                return self.width * self.height
+            
+            def perimeter(self):
+                return 2 * (self.width + self.height)
+        
+        rect = Rectangle(10, 5)
+        print(rect.area())       # 50
+        print(rect.perimeter())  # 30
+        ```
+        
+        **Computed fields:**
+        ```python
+        from dataclasses import dataclass, field
+        
+        @dataclass
+        class Product:
+            name: str
+            price: float
+            quantity: int
+            total: float = field(init=False)
+            
+            def __post_init__(self):
+                self.total = self.price * self.quantity
+        
+        product = Product("Laptop", 1000, 5)
+        print(product.total)  # 5000
+        ```
+        
+        **Practical example:**
+        ```python
+        from dataclasses import dataclass
+        from datetime import datetime
+        
+        @dataclass
+        class Order:
+            id: int
+            customer: str
+            items: list
+            created_at: datetime = field(default_factory=datetime.now)
+            
+            def total_price(self):
+                return sum(item['price'] for item in self.items)
+        
+        order = Order(1, "Alice", [
+            {"name": "Book", "price": 10},
+            {"name": "Pen", "price": 2}
+        ])
+        print(order.total_price())  # 12
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте dataclass Point с полями x и y"
+      en: "Create dataclass Point with fields x and y"
+    solution:
+      - "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n\np = Point(10, 20)\nprint(p.x)"
+      - "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n\npoint = Point(5, 15)\nprint(point)"
+    mock_output: |
+      10
+    hints:
+      - ru: "@dataclass перед class"
+        en: "@dataclass before class"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте dataclass User с полями name, age и city='Unknown'"
+      en: "Create dataclass User with fields name, age and city='Unknown'"
+    solution:
+      - "from dataclasses import dataclass\n\n@dataclass\nclass User:\n    name: str\n    age: int\n    city: str = 'Unknown'\n\nu = User('Alice', 30)\nprint(u.city)"
+      - "from dataclasses import dataclass\n\n@dataclass\nclass User:\n    name: str\n    age: int\n    city: str = 'Unknown'\n\nuser = User('Bob', 25, 'NYC')\nprint(user.city)"
+    mock_output: |
+      Unknown
+    hints:
+      - ru: "city: str = 'Unknown'"
+        en: "city: str = 'Unknown'"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте frozen dataclass Config"
+      en: "Create frozen dataclass Config"
+    solution:
+      - "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Config:\n    host: str\n    port: int\n\nc = Config('localhost', 8000)\nprint(c.host)"
+      - "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Config:\n    host: str\n    port: int\n\nconfig = Config('127.0.0.1', 3000)\nprint(config.port)"
+    mock_output: |
+      localhost
+    hints:
+      - ru: "@dataclass(frozen=True)"
+        en: "@dataclass(frozen=True)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте dataclass Rectangle с методом area()"
+      en: "Create dataclass Rectangle with method area()"
+    solution:
+      - "from dataclasses import dataclass\n\n@dataclass\nclass Rectangle:\n    width: float\n    height: float\n    \n    def area(self):\n        return self.width * self.height\n\nrect = Rectangle(10, 5)\nprint(rect.area())"
+      - "from dataclasses import dataclass\n\n@dataclass\nclass Rectangle:\n    width: int\n    height: int\n    \n    def area(self):\n        return self.width * self.height\n\nr = Rectangle(4, 3)\nprint(r.area())"
+    mock_output: |
+      50
+    hints:
+      - ru: "Добавьте метод def area(self):"
+        en: "Add method def area(self):"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте dataclass с default_factory для списка"
+      en: "Create dataclass with default_factory for list"
+    solution:
+      - "from dataclasses import dataclass, field\n\n@dataclass\nclass Team:\n    name: str\n    members: list = field(default_factory=list)\n\nt = Team('A')\nt.members.append('Alice')\nprint(t.members)"
+      - "from dataclasses import dataclass, field\n\n@dataclass\nclass Group:\n    name: str\n    items: list = field(default_factory=list)\n\ng = Group('Test')\nprint(g.items)"
+    mock_output: |
+      ['Alice']
+    hints:
+      - ru: "field(default_factory=list)"
+        en: "field(default_factory=list)"
+    multiline: true

@@ -1,0 +1,336 @@
+id: 26
+order: 26
+topic: sql
+
+title:
+  ru: "LEFT и RIGHT JOIN"
+  en: "LEFT and RIGHT JOIN"
+
+description:
+  ru: "Включение всех строк из одной таблицы"
+  en: "Including all rows from one table"
+
+theory:
+  - content:
+      ru: |
+        # LEFT JOIN
+        
+        **LEFT JOIN** возвращает **все строки из левой таблицы** + совпадающие из правой.
+        
+        Если совпадений нет → NULL для столбцов правой таблицы.
+        
+        **Таблицы:**
+        ```
+        users:               orders:
+        id | name            id | user_id | amount
+        ---|-------          ---|---------|--------
+         1 | Alice            1 | 1       | 100
+         2 | Bob              2 | 1       | 200
+         3 | Charlie          3 | 2       | 150
+        ```
+        
+        **Запрос:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **Результат:**
+        ```
+        name    | amount
+        --------|--------
+        Alice   | 100
+        Alice   | 200
+        Bob     | 150
+        Charlie | NULL    ← нет заказов
+        ```
+      en: |
+        # LEFT JOIN
+        
+        **LEFT JOIN** returns **all rows from left table** + matching from right.
+        
+        If no match → NULL for right table columns.
+        
+        **Tables:**
+        ```
+        users:               orders:
+        id | name            id | user_id | amount
+        ---|-------          ---|---------|--------
+         1 | Alice            1 | 1       | 100
+         2 | Bob              2 | 1       | 200
+         3 | Charlie          3 | 2       | 150
+        ```
+        
+        **Query:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **Result:**
+        ```
+        name    | amount
+        --------|--------
+        Alice   | 100
+        Alice   | 200
+        Bob     | 150
+        Charlie | NULL    ← no orders
+        ```
+    examples:
+      - command: "SELECT u.name, o.amount FROM users u LEFT JOIN orders o ON u.id = o.user_id;"
+        output: |
+          name    | amount
+          --------|--------
+          Alice   | 100
+          Alice   | 200
+          Bob     | 150
+          Charlie | NULL
+        description:
+          ru: "Все пользователи + их заказы"
+          en: "All users + their orders"
+
+  - content:
+      ru: |
+        ## LEFT JOIN vs INNER JOIN
+        
+        **INNER JOIN — только совпадения:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id;
+        -- Результат: Alice, Alice, Bob (3 строки)
+        ```
+        
+        **LEFT JOIN — все из левой таблицы:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        -- Результат: Alice, Alice, Bob, Charlie (4 строки)
+        ```
+        
+        **Разница:** LEFT JOIN сохраняет Charlie (без заказов).
+      en: |
+        ## LEFT JOIN vs INNER JOIN
+        
+        **INNER JOIN — only matches:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id;
+        -- Result: Alice, Alice, Bob (3 rows)
+        ```
+        
+        **LEFT JOIN — all from left table:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        -- Result: Alice, Alice, Bob, Charlie (4 rows)
+        ```
+        
+        **Difference:** LEFT JOIN keeps Charlie (without orders).
+
+  - content:
+      ru: |
+        ## Поиск отсутствующих связей
+        
+        **LEFT JOIN + WHERE NULL — находит строки БЕЗ совпадений:**
+        
+        ```sql
+        SELECT u.name
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        WHERE o.id IS NULL;
+        ```
+        
+        **Результат:** пользователи без заказов (Charlie).
+        
+        **Это альтернатива NOT EXISTS:**
+        ```sql
+        SELECT u.name FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders WHERE user_id = u.id
+        );
+        ```
+        
+        Оба запроса дают одинаковый результат.
+      en: |
+        ## Finding missing relations
+        
+        **LEFT JOIN + WHERE NULL — finds rows WITHOUT matches:**
+        
+        ```sql
+        SELECT u.name
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        WHERE o.id IS NULL;
+        ```
+        
+        **Result:** users without orders (Charlie).
+        
+        **Alternative to NOT EXISTS:**
+        ```sql
+        SELECT u.name FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders WHERE user_id = u.id
+        );
+        ```
+        
+        Both queries give same result.
+
+  - content:
+      ru: |
+        ## RIGHT JOIN
+        
+        **RIGHT JOIN** — зеркальная версия LEFT JOIN.
+        
+        Возвращает **все строки из правой таблицы** + совпадающие из левой.
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        RIGHT JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **В PostgreSQL RIGHT JOIN используется редко.**  
+        Обычно меняют порядок таблиц и используют LEFT JOIN:
+        
+        ```sql
+        -- Вместо RIGHT JOIN
+        SELECT u.name, o.amount
+        FROM orders o
+        LEFT JOIN users u ON o.user_id = u.id;
+        ```
+      en: |
+        ## RIGHT JOIN
+        
+        **RIGHT JOIN** — mirror version of LEFT JOIN.
+        
+        Returns **all rows from right table** + matching from left.
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        RIGHT JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **In PostgreSQL RIGHT JOIN is rarely used.**  
+        Usually swap table order and use LEFT JOIN:
+        
+        ```sql
+        -- Instead of RIGHT JOIN
+        SELECT u.name, o.amount
+        FROM orders o
+        LEFT JOIN users u ON o.user_id = u.id;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите всех пользователей и их заказы (включая пользователей без заказов)"
+      en: "Get all users and their orders (including users without orders)"
+    solution:
+      - "SELECT users.name, orders.amount FROM users LEFT JOIN orders ON users.id = orders.user_id;"
+      - "SELECT users.name, orders.amount FROM users LEFT JOIN orders ON users.id = orders.user_id"
+      - "SELECT u.name, o.amount FROM users u LEFT JOIN orders o ON u.id = o.user_id;"
+      - "SELECT u.name, o.amount FROM users u LEFT JOIN orders o ON u.id = o.user_id"
+    mock_output: |
+      name    | amount
+      --------|--------
+      Alice   | 100
+      Alice   | 200
+      Bob     | 150
+      Charlie | NULL
+    hints:
+      - ru: "LEFT JOIN orders ON users.id = orders.user_id"
+        en: "LEFT JOIN orders ON users.id = orders.user_id"
+      - ru: "LEFT JOIN сохраняет все строки из users"
+        en: "LEFT JOIN keeps all rows from users"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите пользователей БЕЗ заказов (LEFT JOIN + WHERE IS NULL)"
+      en: "Find users WITHOUT orders (LEFT JOIN + WHERE IS NULL)"
+    solution:
+      - "SELECT users.name FROM users LEFT JOIN orders ON users.id = orders.user_id WHERE orders.id IS NULL;"
+      - "SELECT users.name FROM users LEFT JOIN orders ON users.id = orders.user_id WHERE orders.id IS NULL"
+      - "SELECT u.name FROM users u LEFT JOIN orders o ON u.id = o.user_id WHERE o.id IS NULL;"
+      - "SELECT u.name FROM users u LEFT JOIN orders o ON u.id = o.user_id WHERE o.id IS NULL"
+    mock_output: |
+      name
+      ---------
+      Charlie
+      Diana
+    hints:
+      - ru: "LEFT JOIN + WHERE orders.id IS NULL"
+        en: "LEFT JOIN + WHERE orders.id IS NULL"
+      - ru: "IS NULL находит строки без совпадений"
+        en: "IS NULL finds rows without matches"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Подсчитайте количество заказов для каждого пользователя (включая 0)"
+      en: "Count orders per user (including 0)"
+    solution:
+      - "SELECT users.name, COUNT(orders.id) AS order_count FROM users LEFT JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name;"
+      - "SELECT users.name, COUNT(orders.id) AS order_count FROM users LEFT JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name"
+      - "SELECT u.name, COUNT(o.id) AS order_count FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name;"
+      - "SELECT u.name, COUNT(o.id) AS order_count FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name"
+    mock_output: |
+      name    | order_count
+      --------|-------------
+      Alice   | 2
+      Bob     | 1
+      Charlie | 0
+    hints:
+      - ru: "COUNT(orders.id) считает только НЕ NULL"
+        en: "COUNT(orders.id) counts only NOT NULL"
+      - ru: "LEFT JOIN + GROUP BY users.id, users.name"
+        en: "LEFT JOIN + GROUP BY users.id, users.name"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите всех пользователей и сумму их заказов (включая пользователей с NULL)"
+      en: "Find all users and their order total (including users with NULL)"
+    solution:
+      - "SELECT users.name, SUM(orders.amount) AS total FROM users LEFT JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name;"
+      - "SELECT users.name, SUM(orders.amount) AS total FROM users LEFT JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name"
+      - "SELECT u.name, SUM(o.amount) AS total FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name;"
+      - "SELECT u.name, SUM(o.amount) AS total FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name"
+    mock_output: |
+      name    | total
+      --------|-------
+      Alice   | 300
+      Bob     | 150
+      Charlie | NULL
+    hints:
+      - ru: "SUM(orders.amount) с LEFT JOIN"
+        en: "SUM(orders.amount) with LEFT JOIN"
+      - ru: "SUM возвращает NULL если нет данных"
+        en: "SUM returns NULL if no data"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите пользователей с 0 заказов или суммой заказов меньше 200"
+      en: "Find users with 0 orders or order total under 200"
+    solution:
+      - "SELECT u.name, COALESCE(SUM(o.amount), 0) AS total FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name HAVING COALESCE(SUM(o.amount), 0) < 200;"
+      - "SELECT u.name, COALESCE(SUM(o.amount), 0) AS total FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name HAVING COALESCE(SUM(o.amount), 0) < 200"
+    mock_output: |
+      name    | total
+      --------|-------
+      Bob     | 150
+      Charlie | 0
+    hints:
+      - ru: "COALESCE(SUM(o.amount), 0) заменяет NULL на 0"
+        en: "COALESCE(SUM(o.amount), 0) replaces NULL with 0"
+      - ru: "HAVING для фильтрации после группировки"
+        en: "HAVING for filtering after grouping"
+    multiline: true

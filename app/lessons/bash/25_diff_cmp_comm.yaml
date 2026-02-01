@@ -1,0 +1,464 @@
+id: 25
+order: 25
+topic: bash
+title:
+  ru: "Команды diff, cmp, comm - сравнение файлов"
+  en: "diff, cmp, comm commands - file comparison"
+
+description:
+  ru: "Изучаем инструменты для сравнения содержимого файлов"
+  en: "Learning tools for comparing file contents"
+
+theory:
+  - content:
+      ru: |
+        # Команда diff
+        
+        `diff` находит различия между двумя текстовыми файлами.
+        
+        **Базовое использование:**
+        ```bash
+        diff file1.txt file2.txt
+        ```
+        
+        Показывает, какие строки отличаются и как их изменить для совпадения.
+      en: |
+        # The diff command
+        
+        `diff` finds differences between two text files.
+        
+        **Basic usage:**
+        ```bash
+        diff file1.txt file2.txt
+        ```
+        
+        Shows which lines differ and how to change them to match.
+    examples:
+      - command: "diff old.txt new.txt"
+        output: |
+          $ diff old.txt new.txt
+          2c2
+          < This is line 2
+          ---
+          > This is modified line 2
+        description:
+          ru: "Показали различия между файлами"
+          en: "Showed differences between files"
+
+  - content:
+      ru: |
+        ## Флаг -u (unified format)
+        
+        Флаг `-u` выводит различия в унифицированном формате (более читаемо).
+        
+        **Использование:**
+        ```bash
+        diff -u file1.txt file2.txt
+        ```
+        
+        Формат, используемый в git diff.
+      en: |
+        ## The -u flag (unified format)
+        
+        The `-u` flag outputs differences in unified format (more readable).
+        
+        **Usage:**
+        ```bash
+        diff -u file1.txt file2.txt
+        ```
+        
+        Format used by git diff.
+    examples:
+      - command: "diff -u old.txt new.txt"
+        output: |
+          $ diff -u old.txt new.txt
+          --- old.txt	2026-01-28 10:00:00
+          +++ new.txt	2026-01-28 11:00:00
+          @@ -1,3 +1,3 @@
+           Line 1
+          -Old line 2
+          +New line 2
+           Line 3
+        description:
+          ru: "Унифицированный формат с контекстом"
+          en: "Unified format with context"
+
+  - content:
+      ru: |
+        ## Флаг -y (side-by-side)
+        
+        Флаг `-y` показывает файлы рядом.
+        
+        **Использование:**
+        ```bash
+        diff -y file1.txt file2.txt
+        diff -y -W 150 file1.txt file2.txt    # ширина 150 символов
+        ```
+      en: |
+        ## The -y flag (side-by-side)
+        
+        The `-y` flag shows files side by side.
+        
+        **Usage:**
+        ```bash
+        diff -y file1.txt file2.txt
+        diff -y -W 150 file1.txt file2.txt    # width 150 chars
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -r (recursive)
+        
+        Флаг `-r` сравнивает директории рекурсивно.
+        
+        **Использование:**
+        ```bash
+        diff -r dir1/ dir2/
+        diff -qr dir1/ dir2/              # краткий вывод
+        ```
+        
+        `-q` показывает только какие файлы отличаются, без деталей.
+      en: |
+        ## The -r flag (recursive)
+        
+        The `-r` flag compares directories recursively.
+        
+        **Usage:**
+        ```bash
+        diff -r dir1/ dir2/
+        diff -qr dir1/ dir2/              # brief output
+        ```
+        
+        `-q` shows only which files differ, without details.
+
+  - content:
+      ru: |
+        ## Флаг -i (ignore case)
+        
+        Флаг `-i` игнорирует различия в регистре.
+        
+        **Использование:**
+        ```bash
+        diff -i file1.txt file2.txt
+        ```
+        
+        **Другие флаги игнорирования:**
+        - `-w` - игнорировать пробелы
+        - `-B` - игнорировать пустые строки
+        - `-b` - игнорировать изменения в пробелах
+      en: |
+        ## The -i flag (ignore case)
+        
+        The `-i` flag ignores case differences.
+        
+        **Usage:**
+        ```bash
+        diff -i file1.txt file2.txt
+        ```
+        
+        **Other ignore flags:**
+        - `-w` - ignore whitespace
+        - `-B` - ignore blank lines
+        - `-b` - ignore changes in whitespace
+
+  - content:
+      ru: |
+        # Команда cmp
+        
+        `cmp` сравнивает файлы побайтово.
+        Полезна для бинарных файлов.
+        
+        **Базовое использование:**
+        ```bash
+        cmp file1 file2
+        ```
+        
+        Выводит позицию первого различия или ничего, если файлы идентичны.
+      en: |
+        # The cmp command
+        
+        `cmp` compares files byte by byte.
+        Useful for binary files.
+        
+        **Basic usage:**
+        ```bash
+        cmp file1 file2
+        ```
+        
+        Outputs position of first difference or nothing if files are identical.
+    examples:
+      - command: "cmp file1.txt file2.txt"
+        output: |
+          $ cmp file1.txt file2.txt
+          file1.txt file2.txt differ: byte 25, line 3
+        description:
+          ru: "Нашли первое различие"
+          en: "Found first difference"
+
+  - content:
+      ru: |
+        ## Флаги cmp
+        
+        **-s (silent):** тихий режим, только exit code
+        ```bash
+        cmp -s file1 file2 && echo "equal" || echo "different"
+        ```
+        
+        **-l (verbose):** показать все различия
+        ```bash
+        cmp -l file1 file2
+        ```
+        
+        Exit codes:
+        - `0` - файлы идентичны
+        - `1` - файлы различаются
+        - `2` - ошибка
+      en: |
+        ## cmp flags
+        
+        **-s (silent):** silent mode, only exit code
+        ```bash
+        cmp -s file1 file2 && echo "equal" || echo "different"
+        ```
+        
+        **-l (verbose):** show all differences
+        ```bash
+        cmp -l file1 file2
+        ```
+        
+        Exit codes:
+        - `0` - files identical
+        - `1` - files differ
+        - `2` - error
+
+  - content:
+      ru: |
+        # Команда comm
+        
+        `comm` сравнивает два **отсортированных** файла построчно.
+        
+        **Базовое использование:**
+        ```bash
+        comm file1.txt file2.txt
+        ```
+        
+        Вывод в 3 колонки:
+        1. Строки только в file1
+        2. Строки только в file2
+        3. Строки в обоих файлах
+      en: |
+        # The comm command
+        
+        `comm` compares two **sorted** files line by line.
+        
+        **Basic usage:**
+        ```bash
+        comm file1.txt file2.txt
+        ```
+        
+        Output in 3 columns:
+        1. Lines only in file1
+        2. Lines only in file2
+        3. Lines in both files
+    examples:
+      - command: "comm file1.txt file2.txt"
+        output: |
+          $ comm file1.txt file2.txt
+          apple
+                  banana
+                          cherry
+          date
+        description:
+          ru: "Три колонки: уникальные для каждого и общие"
+          en: "Three columns: unique to each and common"
+
+  - content:
+      ru: |
+        ## Подавление колонок
+        
+        **Флаги:**
+        - `-1` - подавить колонку 1 (только в file1)
+        - `-2` - подавить колонку 2 (только в file2)
+        - `-3` - подавить колонку 3 (в обоих)
+        
+        **Примеры:**
+        ```bash
+        comm -12 file1.txt file2.txt      # только общие строки
+        comm -23 file1.txt file2.txt      # только в file1
+        comm -13 file1.txt file2.txt      # только в file2
+        ```
+      en: |
+        ## Suppressing columns
+        
+        **Flags:**
+        - `-1` - suppress column 1 (only in file1)
+        - `-2` - suppress column 2 (only in file2)
+        - `-3` - suppress column 3 (in both)
+        
+        **Examples:**
+        ```bash
+        comm -12 file1.txt file2.txt      # only common lines
+        comm -23 file1.txt file2.txt      # only in file1
+        comm -13 file1.txt file2.txt      # only in file2
+        ```
+    examples:
+      - command: "comm -12 file1.txt file2.txt"
+        output: |
+          $ comm -12 file1.txt file2.txt
+          banana
+          cherry
+        description:
+          ru: "Только строки, присутствующие в обоих файлах"
+          en: "Only lines present in both files"
+
+  - content:
+      ru: |
+        # Практические примеры
+        
+        **Создать патч:**
+        ```bash
+        diff -u old.txt new.txt > changes.patch
+        patch old.txt < changes.patch     # применить патч
+        ```
+        
+        **Сравнить директории:**
+        ```bash
+        diff -qr dir1/ dir2/ | grep differ
+        ```
+        
+        **Найти уникальные строки:**
+        ```bash
+        comm -23 <(sort file1.txt) <(sort file2.txt)
+        ```
+        
+        **Найти общие элементы:**
+        ```bash
+        comm -12 <(sort list1.txt) <(sort list2.txt)
+        ```
+        
+        **Проверить идентичность файлов:**
+        ```bash
+        cmp -s file1 file2 && echo "Files are identical"
+        ```
+        
+        **Игнорировать пробелы при сравнении:**
+        ```bash
+        diff -w file1.txt file2.txt
+        ```
+      en: |
+        # Practical examples
+        
+        **Create patch:**
+        ```bash
+        diff -u old.txt new.txt > changes.patch
+        patch old.txt < changes.patch     # apply patch
+        ```
+        
+        **Compare directories:**
+        ```bash
+        diff -qr dir1/ dir2/ | grep differ
+        ```
+        
+        **Find unique lines:**
+        ```bash
+        comm -23 <(sort file1.txt) <(sort file2.txt)
+        ```
+        
+        **Find common elements:**
+        ```bash
+        comm -12 <(sort list1.txt) <(sort list2.txt)
+        ```
+        
+        **Check file identity:**
+        ```bash
+        cmp -s file1 file2 && echo "Files are identical"
+        ```
+        
+        **Ignore whitespace when comparing:**
+        ```bash
+        diff -w file1.txt file2.txt
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Сравните файлы file1.txt и file2.txt"
+      en: "Compare files file1.txt and file2.txt"
+    solution: "diff file1.txt file2.txt"
+    mock_output: |
+      $ diff file1.txt file2.txt
+      2c2
+      < Old line
+      ---
+      > New line
+    hints:
+      - ru: "Используйте команду diff с двумя файлами"
+        en: "Use diff command with two files"
+
+  - id: 2
+    description:
+      ru: "Сравните файлы в унифицированном формате"
+      en: "Compare files in unified format"
+    solution: "diff -u file1.txt file2.txt"
+    mock_output: |
+      $ diff -u file1.txt file2.txt
+      --- file1.txt
+      +++ file2.txt
+      @@ -1,3 +1,3 @@
+       Line 1
+      -Old line
+      +New line
+    hints:
+      - ru: "Используйте флаг -u для унифицированного формата"
+        en: "Use -u flag for unified format"
+
+  - id: 3
+    description:
+      ru: "Сравните два файла побайтово"
+      en: "Compare two files byte by byte"
+    solution: "cmp file1.txt file2.txt"
+    mock_output: |
+      $ cmp file1.txt file2.txt
+      file1.txt file2.txt differ: byte 10, line 2
+    hints:
+      - ru: "Используйте команду cmp для побайтового сравнения"
+        en: "Use cmp command for byte-by-byte comparison"
+
+  - id: 4
+    description:
+      ru: "Найдите строки, присутствующие в обоих файлах (файлы должны быть отсортированы)"
+      en: "Find lines present in both files (files must be sorted)"
+    solution: "comm -12 file1.txt file2.txt"
+    mock_output: |
+      $ comm -12 file1.txt file2.txt
+      banana
+      cherry
+    hints:
+      - ru: "Используйте comm -12 для общих строк"
+        en: "Use comm -12 for common lines"
+
+  - id: 5
+    description:
+      ru: "Найдите строки, присутствующие только в file1.txt (файлы отсортированы)"
+      en: "Find lines present only in file1.txt (files sorted)"
+    solution: "comm -23 file1.txt file2.txt"
+    mock_output: |
+      $ comm -23 file1.txt file2.txt
+      apple
+      date
+    hints:
+      - ru: "Используйте comm -23 для строк только в первом файле"
+        en: "Use comm -23 for lines only in first file"
+
+  - id: 6
+    description:
+      ru: "Сравните директории dir1 и dir2 рекурсивно (краткий вывод)"
+      en: "Compare directories dir1 and dir2 recursively (brief output)"
+    solution: "diff -qr dir1 dir2"
+    mock_output: |
+      $ diff -qr dir1 dir2
+      Files dir1/file1.txt and dir2/file1.txt differ
+      Only in dir1: file2.txt
+    hints:
+      - ru: "Используйте diff -qr для краткого сравнения директорий"
+        en: "Use diff -qr for brief directory comparison"

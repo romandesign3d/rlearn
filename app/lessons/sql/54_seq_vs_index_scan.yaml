@@ -1,0 +1,375 @@
+id: 54
+order: 54
+topic: sql
+
+title:
+  ru: "Seq Scan vs Index Scan"
+  en: "Seq Scan vs Index Scan"
+
+description:
+  ru: "Последовательное vs индексное сканирование"
+  en: "Sequential vs index scanning"
+
+theory:
+  - content:
+      ru: |
+        # Seq Scan — последовательное сканирование
+        
+        **Seq Scan (Sequential Scan)** — чтение таблицы построчно от начала до конца.
+        
+        **Как работает:**
+        ```
+        Таблица users (10 000 строк):
+        ┌────┬───────┬──────┐
+        │id  │name   │email │
+        ├────┼───────┼──────┤
+        │1   │Alice  │...   │ ← читаем
+        │2   │Bob    │...   │ ← читаем
+        │3   │Carol  │...   │ ← читаем
+        │... │...    │...   │ ← читаем
+        │10000│Zoe   │...   │ ← читаем
+        └────┴───────┴──────┘
+        
+        SELECT * FROM users WHERE id = 9999;
+        -- Прочитали ВСЕ 10 000 строк!
+        ```
+        
+        **Когда используется:**
+        - Нет индекса на столбце
+        - Запрос возвращает > 10-20% таблицы
+        - Таблица маленькая (< 1000 строк)
+        
+        **Преимущества:**
+        - Простой алгоритм
+        - Хорош для маленьких таблиц
+        - Эффективен, если нужно много строк
+        
+        **Недостатки:**
+        - Медленный для больших таблиц
+        - Линейная сложность O(N)
+      en: |
+        # Seq Scan — sequential scan
+        
+        **Seq Scan (Sequential Scan)** — reading table row by row from start to end.
+        
+        **How it works:**
+        ```
+        Table users (10,000 rows):
+        ┌────┬───────┬──────┐
+        │id  │name   │email │
+        ├────┼───────┼──────┤
+        │1   │Alice  │...   │ ← read
+        │2   │Bob    │...   │ ← read
+        │3   │Carol  │...   │ ← read
+        │... │...    │...   │ ← read
+        │10000│Zoe   │...   │ ← read
+        └────┴───────┴──────┘
+        
+        SELECT * FROM users WHERE id = 9999;
+        -- Read ALL 10,000 rows!
+        ```
+        
+        **When used:**
+        - No index on column
+        - Query returns > 10-20% of table
+        - Table is small (< 1000 rows)
+        
+        **Advantages:**
+        - Simple algorithm
+        - Good for small tables
+        - Efficient when need many rows
+        
+        **Disadvantages:**
+        - Slow for large tables
+        - Linear complexity O(N)
+
+  - content:
+      ru: |
+        ## Index Scan — индексное сканирование
+        
+        **Index Scan** — чтение через индекс.
+        
+        **Как работает:**
+        ```
+        Индекс idx_id (B-tree):      Таблица users:
+        ┌────┬─────────┐              ┌────┬───────┬──────┐
+        │id  │pointer  │              │id  │name   │email │
+        ├────┼─────────┤              ├────┼───────┼──────┤
+        │1   │→ row 1  │              │1   │Alice  │...   │
+        │... │...      │              │... │...    │...   │
+        │9999│→ row X  │───────────→  │9999│Zoe    │...   │ ← нашли!
+        │10000│→ row Y │              └────┴───────┴──────┘
+        └────┴─────────┘
+        
+        SELECT * FROM users WHERE id = 9999;
+        1. Ищем 9999 в индексе (O(log N) = ~13 операций)
+        2. Переходим по указателю к строке
+        3. Возвращаем строку
+        ```
+        
+        **Когда используется:**
+        - Есть индекс на столбце
+        - Запрос возвращает < 10% таблицы
+        - Условие в WHERE использует индекс
+        
+        **Преимущества:**
+        - Быстрый для точечных запросов
+        - Логарифмическая сложность O(log N)
+        
+        **Недостатки:**
+        - Два чтения: индекс + таблица
+        - Неэффективен для больших выборок
+      en: |
+        ## Index Scan — index scan
+        
+        **Index Scan** — reading via index.
+        
+        **How it works:**
+        ```
+        Index idx_id (B-tree):       Table users:
+        ┌────┬─────────┐              ┌────┬───────┬──────┐
+        │id  │pointer  │              │id  │name   │email │
+        ├────┼─────────┤              ├────┼───────┼──────┤
+        │1   │→ row 1  │              │1   │Alice  │...   │
+        │... │...      │              │... │...    │...   │
+        │9999│→ row X  │───────────→  │9999│Zoe    │...   │ ← found!
+        │10000│→ row Y │              └────┴───────┴──────┘
+        └────┴─────────┘
+        
+        SELECT * FROM users WHERE id = 9999;
+        1. Search 9999 in index (O(log N) = ~13 ops)
+        2. Follow pointer to row
+        3. Return row
+        ```
+        
+        **When used:**
+        - Index exists on column
+        - Query returns < 10% of table
+        - WHERE condition uses index
+        
+        **Advantages:**
+        - Fast for point queries
+        - Logarithmic complexity O(log N)
+        
+        **Disadvantages:**
+        - Two reads: index + table
+        - Inefficient for large selections
+
+  - content:
+      ru: |
+        ## Index Only Scan — только индекс
+        
+        **Index Only Scan** — чтение ТОЛЬКО индекса (без обращения к таблице).
+        
+        **Когда возможен:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        SELECT email FROM users WHERE email = 'alice@example.com';
+        -- Index Only Scan!
+        -- Все нужные данные в индексе
+        ```
+        
+        **Не работает:**
+        ```sql
+        SELECT email, name FROM users WHERE email = 'alice@example.com';
+        -- Index Scan (нужен name, которого нет в индексе)
+        ```
+        
+        **Решение — покрывающий индекс:**
+        ```sql
+        CREATE INDEX idx_email_name ON users(email, name);
+        
+        SELECT email, name FROM users WHERE email = 'alice@example.com';
+        -- Index Only Scan!
+        ```
+        
+        **Преимущества:**
+        - Самый быстрый вариант
+        - Одно чтение (только индекс)
+        
+        **Требования:**
+        - Все столбцы SELECT должны быть в индексе
+        - Таблица должна быть "visibility map" (VACUUM)
+      en: |
+        ## Index Only Scan — index only
+        
+        **Index Only Scan** — reading ONLY index (without accessing table).
+        
+        **When possible:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        SELECT email FROM users WHERE email = 'alice@example.com';
+        -- Index Only Scan!
+        -- All needed data in index
+        ```
+        
+        **Doesn't work:**
+        ```sql
+        SELECT email, name FROM users WHERE email = 'alice@example.com';
+        -- Index Scan (need name, not in index)
+        ```
+        
+        **Solution — covering index:**
+        ```sql
+        CREATE INDEX idx_email_name ON users(email, name);
+        
+        SELECT email, name FROM users WHERE email = 'alice@example.com';
+        -- Index Only Scan!
+        ```
+        
+        **Advantages:**
+        - Fastest option
+        - Single read (only index)
+        
+        **Requirements:**
+        - All SELECT columns must be in index
+        - Table must have "visibility map" (VACUUM)
+
+  - content:
+      ru: |
+        ## Bitmap Scan — для больших диапазонов
+        
+        **Bitmap Index Scan + Bitmap Heap Scan** — гибрид для диапазонов и OR.
+        
+        **Когда используется:**
+        ```sql
+        SELECT * FROM users WHERE status IN ('active', 'pending');
+        -- Или
+        SELECT * FROM orders WHERE order_date > '2024-01-01';
+        ```
+        
+        **Как работает:**
+        1. **Bitmap Index Scan:** создаёт битовую карту строк
+        2. **Bitmap Heap Scan:** читает строки из таблицы
+        
+        **Пример плана:**
+        ```
+        Bitmap Heap Scan on users
+          Recheck Cond: (status = ANY ('{active,pending}'))
+          -> Bitmap Index Scan on idx_status
+               Index Cond: (status = ANY ('{active,pending}'))
+        ```
+        
+        **Когда лучше чем Index Scan:**
+        - Много строк (5-20% таблицы)
+        - Несколько индексов (OR)
+        - Диапазоны
+        
+        **Сравнение методов:**
+        - **Seq Scan:** 1-100% таблицы
+        - **Bitmap Scan:** 5-20% таблицы
+        - **Index Scan:** 0.01-5% таблицы
+        - **Index Only Scan:** 0.01-5%, все столбцы в индексе
+      en: |
+        ## Bitmap Scan — for large ranges
+        
+        **Bitmap Index Scan + Bitmap Heap Scan** — hybrid for ranges and OR.
+        
+        **When used:**
+        ```sql
+        SELECT * FROM users WHERE status IN ('active', 'pending');
+        -- Or
+        SELECT * FROM orders WHERE order_date > '2024-01-01';
+        ```
+        
+        **How it works:**
+        1. **Bitmap Index Scan:** creates bitmap of rows
+        2. **Bitmap Heap Scan:** reads rows from table
+        
+        **Example plan:**
+        ```
+        Bitmap Heap Scan on users
+          Recheck Cond: (status = ANY ('{active,pending}'))
+          -> Bitmap Index Scan on idx_status
+               Index Cond: (status = ANY ('{active,pending}'))
+        ```
+        
+        **When better than Index Scan:**
+        - Many rows (5-20% of table)
+        - Multiple indexes (OR)
+        - Ranges
+        
+        **Method comparison:**
+        - **Seq Scan:** 1-100% of table
+        - **Bitmap Scan:** 5-20% of table
+        - **Index Scan:** 0.01-5% of table
+        - **Index Only Scan:** 0.01-5%, all columns in index
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте EXPLAIN ANALYZE для запроса SELECT * FROM users и проверьте, используется ли Seq Scan"
+      en: "Use EXPLAIN ANALYZE for query SELECT * FROM users and check if Seq Scan used"
+    solution:
+      - "EXPLAIN ANALYZE SELECT * FROM users;"
+      - "EXPLAIN ANALYZE SELECT * FROM users"
+      - "explain analyze select * from users;"
+      - "explain analyze select * from users"
+    mock_output: |
+      Seq Scan on users (cost=0.00..155.00 rows=10000 width=40)
+                       (actual time=0.010..5.234 rows=10000 loops=1)
+      Planning Time: 0.100 ms
+      Execution Time: 6.500 ms
+    hints:
+      - ru: "Без WHERE → Seq Scan (весь таблица)"
+        en: "Without WHERE → Seq Scan (entire table)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Сравните планы для WHERE id = 1 (Index Scan) и WHERE name LIKE '%test%' (Seq Scan)"
+      en: "Compare plans for WHERE id = 1 (Index Scan) and WHERE name LIKE '%test%' (Seq Scan)"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE id = 1; EXPLAIN SELECT * FROM users WHERE name LIKE '%test%';"
+      - "EXPLAIN SELECT * FROM users WHERE id = 1"
+      - "explain select * from users where id = 1; explain select * from users where name like '%test%';"
+    mock_output: |
+      Index Scan using users_pkey on users (cost=0.29..8.30 rows=1)
+      ...
+      Seq Scan on users (cost=0.00..155.00 rows=50)
+        Filter: (name ~~ '%test%')
+    hints:
+      - ru: "id = 1 → Index Scan (быстро)"
+        en: "id = 1 → Index Scan (fast)"
+      - ru: "name LIKE '%test%' → Seq Scan (медленно)"
+        en: "name LIKE '%test%' → Seq Scan (slow)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте покрывающий индекс на (email, name) и проверьте Index Only Scan для SELECT email, name WHERE email = '...'"
+      en: "Create covering index on (email, name) and check Index Only Scan for SELECT email, name WHERE email = '...'"
+    solution:
+      - "CREATE INDEX idx_email_name ON users(email, name); EXPLAIN SELECT email, name FROM users WHERE email = 'alice@example.com';"
+      - "CREATE INDEX idx_email_name ON users(email, name)"
+      - "create index idx_email_name on users(email, name); explain select email, name from users where email = 'alice@example.com';"
+    mock_output: |
+      Index Only Scan using idx_email_name on users (cost=0.29..8.30 rows=1)
+        Index Cond: (email = 'alice@example.com')
+    hints:
+      - ru: "Покрывающий индекс → Index Only Scan"
+        en: "Covering index → Index Only Scan"
+      - ru: "Все столбцы SELECT в индексе"
+        en: "All SELECT columns in index"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте EXPLAIN для запроса с IN и проверьте Bitmap Scan"
+      en: "Use EXPLAIN for query with IN and check Bitmap Scan"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE status IN ('active', 'pending', 'blocked');"
+      - "EXPLAIN SELECT * FROM users WHERE status IN ('active', 'pending', 'blocked')"
+      - "explain select * from users where status in ('active', 'pending', 'blocked');"
+      - "explain select * from users where status in ('active', 'pending', 'blocked')"
+    mock_output: |
+      Bitmap Heap Scan on users (cost=12.50..89.75 rows=300)
+        Recheck Cond: (status = ANY ('{active,pending,blocked}'))
+        -> Bitmap Index Scan on idx_status (cost=0.00..12.42 rows=300)
+              Index Cond: (status = ANY ('{active,pending,blocked}'))
+    hints:
+      - ru: "Bitmap Scan для нескольких значений"
+        en: "Bitmap Scan for multiple values"
+    multiline: true

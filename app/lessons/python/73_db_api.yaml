@@ -1,0 +1,220 @@
+id: 73
+order: 73
+topic: python
+
+title:
+  ru: "DB-API и архитектура"
+  en: "DB-API and Architecture"
+
+description:
+  ru: "Работа с базами данных"
+  en: "Working with databases"
+
+theory:
+  - content:
+      ru: |
+        # DB-API 2.0
+        
+        **Стандарт для работы с БД в Python:**
+        ```python
+        import sqlite3
+        
+        # 1. Подключение
+        conn = sqlite3.connect('database.db')
+        
+        # 2. Курсор
+        cursor = conn.cursor()
+        
+        # 3. Выполнение SQL
+        cursor.execute('SELECT * FROM users')
+        
+        # 4. Получение результатов
+        results = cursor.fetchall()
+        
+        # 5. Закрытие
+        cursor.close()
+        conn.close()
+        ```
+        
+        **Основные методы:**
+        - `connect()` — подключение
+        - `cursor()` — создать курсор
+        - `execute()` — выполнить SQL
+        - `fetchone()` — одна строка
+        - `fetchall()` — все строки
+        - `commit()` — сохранить изменения
+        - `close()` — закрыть
+      en: |
+        # DB-API 2.0
+        
+        **Standard for working with DB in Python:**
+        ```python
+        import sqlite3
+        
+        # 1. Connection
+        conn = sqlite3.connect('database.db')
+        
+        # 2. Cursor
+        cursor = conn.cursor()
+        
+        # 3. Execute SQL
+        cursor.execute('SELECT * FROM users')
+        
+        # 4. Get results
+        results = cursor.fetchall()
+        
+        # 5. Close
+        cursor.close()
+        conn.close()
+        ```
+        
+        **Main methods:**
+        - `connect()` — connect
+        - `cursor()` — create cursor
+        - `execute()` — execute SQL
+        - `fetchone()` — one row
+        - `fetchall()` — all rows
+        - `commit()` — save changes
+        - `close()` — close
+
+  - content:
+      ru: |
+        ## Работа с SQLite
+        
+        **Создание таблицы:**
+        ```python
+        import sqlite3
+        
+        conn = sqlite3.connect(':memory:')  # В памяти
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            CREATE TABLE users (
+                id INTEGER PRIMARY KEY,
+                name TEXT,
+                age INTEGER
+            )
+        ''')
+        
+        conn.commit()
+        ```
+        
+        **Вставка данных:**
+        ```python
+        cursor.execute(
+            'INSERT INTO users (name, age) VALUES (?, ?)',
+            ('Alice', 25)
+        )
+        conn.commit()
+        ```
+        
+        **Чтение данных:**
+        ```python
+        cursor.execute('SELECT * FROM users')
+        rows = cursor.fetchall()
+        for row in rows:
+            print(row)
+        ```
+      en: |
+        ## Working with SQLite
+        
+        **Creating table:**
+        ```python
+        import sqlite3
+        
+        conn = sqlite3.connect(':memory:')  # In memory
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            CREATE TABLE users (
+                id INTEGER PRIMARY KEY,
+                name TEXT,
+                age INTEGER
+            )
+        ''')
+        
+        conn.commit()
+        ```
+        
+        **Inserting data:**
+        ```python
+        cursor.execute(
+            'INSERT INTO users (name, age) VALUES (?, ?)',
+            ('Alice', 25)
+        )
+        conn.commit()
+        ```
+        
+        **Reading data:**
+        ```python
+        cursor.execute('SELECT * FROM users')
+        rows = cursor.fetchall()
+        for row in rows:
+            print(row)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте in-memory SQLite подключение"
+      en: "Create in-memory SQLite connection"
+    solution:
+      - "import sqlite3\nconn = sqlite3.connect(':memory:')\nprint('Connected')\nconn.close()"
+    mock_output: |
+      Connected
+    hints:
+      - ru: "sqlite3.connect(':memory:')"
+        en: "sqlite3.connect(':memory:')"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте таблицу users"
+      en: "Create users table"
+    solution:
+      - "import sqlite3\nconn = sqlite3.connect(':memory:')\ncursor = conn.cursor()\ncursor.execute('CREATE TABLE users (id INTEGER, name TEXT)')\nprint('Table created')\nconn.close()"
+    mock_output: |
+      Table created
+    hints:
+      - ru: "CREATE TABLE users (...)"
+        en: "CREATE TABLE users (...)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Вставьте запись в таблицу"
+      en: "Insert record into table"
+    solution:
+      - "import sqlite3\nconn = sqlite3.connect(':memory:')\ncursor = conn.cursor()\ncursor.execute('CREATE TABLE users (name TEXT, age INTEGER)')\ncursor.execute(\"INSERT INTO users VALUES ('Alice', 25)\")\nconn.commit()\nprint('Inserted')\nconn.close()"
+    mock_output: |
+      Inserted
+    hints:
+      - ru: "INSERT INTO users VALUES (...)"
+        en: "INSERT INTO users VALUES (...)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите все записи из таблицы"
+      en: "Select all records from table"
+    solution:
+      - "import sqlite3\nconn = sqlite3.connect(':memory:')\ncursor = conn.cursor()\ncursor.execute('CREATE TABLE users (name TEXT)')\ncursor.execute(\"INSERT INTO users VALUES ('Alice')\")\ncursor.execute('SELECT * FROM users')\nrows = cursor.fetchall()\nprint(rows)\nconn.close()"
+    mock_output: |
+      [('Alice',)]
+    hints:
+      - ru: "SELECT * FROM users"
+        en: "SELECT * FROM users"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Используйте параметризованный запрос"
+      en: "Use parameterized query"
+    solution:
+      - "import sqlite3\nconn = sqlite3.connect(':memory:')\ncursor = conn.cursor()\ncursor.execute('CREATE TABLE users (name TEXT, age INTEGER)')\ncursor.execute('INSERT INTO users VALUES (?, ?)', ('Alice', 25))\nconn.commit()\nprint('Inserted with params')\nconn.close()"
+    mock_output: |
+      Inserted with params
+    hints:
+      - ru: "execute('... VALUES (?, ?)', (val1, val2))"
+        en: "execute('... VALUES (?, ?)', (val1, val2))"
+    multiline: true

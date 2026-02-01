@@ -1,0 +1,495 @@
+id: 71
+order: 71
+topic: sql
+
+title:
+  ru: "Транзакции"
+  en: "Transactions"
+
+description:
+  ru: "BEGIN, COMMIT, ROLLBACK"
+  en: "BEGIN, COMMIT, ROLLBACK"
+
+theory:
+  - content:
+      ru: |
+        # Транзакции в PostgreSQL
+        
+        **Транзакция** — группа операций, выполняемых как единое целое.
+        
+        **Свойства ACID:**
+        - **A**tomicity (Атомарность) — всё или ничего
+        - **C**onsistency (Согласованность) — целостность данных
+        - **I**solation (Изолированность) — независимость транзакций
+        - **D**urability (Долговечность) — изменения сохраняются
+        
+        **Основные команды:**
+        ```sql
+        BEGIN;           -- начать транзакцию
+        -- SQL команды
+        COMMIT;          -- сохранить изменения
+        -- или
+        ROLLBACK;        -- отменить изменения
+        ```
+        
+        **Пример:**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        COMMIT;
+        ```
+      en: |
+        # Transactions in PostgreSQL
+        
+        **Transaction** — group of operations executed as single unit.
+        
+        **ACID properties:**
+        - **A**tomicity — all or nothing
+        - **C**onsistency — data integrity
+        - **I**solation — transaction independence
+        - **D**urability — changes persist
+        
+        **Main commands:**
+        ```sql
+        BEGIN;           -- start transaction
+        -- SQL commands
+        COMMIT;          -- save changes
+        -- or
+        ROLLBACK;        -- cancel changes
+        ```
+        
+        **Example:**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        COMMIT;
+        ```
+
+  - content:
+      ru: |
+        ## Атомарность — всё или ничего
+        
+        **Без транзакции (опасно!):**
+        ```sql
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        -- ❌ Если здесь произошла ошибка/отключение...
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        -- ...деньги потеряны!
+        ```
+        
+        **С транзакцией (безопасно):**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        COMMIT;
+        -- Обе операции выполнятся или обе откатятся
+        ```
+        
+        **ROLLBACK при ошибке:**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 999;  -- ❌ Ошибка!
+        ROLLBACK;  -- Откат обеих операций
+        ```
+        
+        **Автоматический ROLLBACK:**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 999;  -- Ошибка
+        -- PostgreSQL автоматически делает ROLLBACK
+        -- COMMIT здесь не сработает
+        ```
+      en: |
+        ## Atomicity — all or nothing
+        
+        **Without transaction (dangerous!):**
+        ```sql
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        -- ❌ If error/disconnect here...
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        -- ...money lost!
+        ```
+        
+        **With transaction (safe):**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        COMMIT;
+        -- Both operations execute or both rollback
+        ```
+        
+        **ROLLBACK on error:**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 999;  -- ❌ Error!
+        ROLLBACK;  -- Rollback both operations
+        ```
+        
+        **Automatic ROLLBACK:**
+        ```sql
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 999;  -- Error
+        -- PostgreSQL automatically does ROLLBACK
+        -- COMMIT won't work here
+        ```
+
+  - content:
+      ru: |
+        ## SAVEPOINT — точки сохранения
+        
+        **SAVEPOINT для частичного отката:**
+        ```sql
+        BEGIN;
+        
+        INSERT INTO users (name) VALUES ('Alice');
+        
+        SAVEPOINT before_orders;
+        
+        INSERT INTO orders (user_id, amount) VALUES (1, 100);
+        INSERT INTO orders (user_id, amount) VALUES (1, 200);
+        
+        -- Откат до savepoint
+        ROLLBACK TO SAVEPOINT before_orders;
+        
+        -- Alice вставлена, orders — нет
+        COMMIT;
+        ```
+        
+        **Несколько SAVEPOINT:**
+        ```sql
+        BEGIN;
+        
+        INSERT INTO logs (message) VALUES ('Start');
+        SAVEPOINT sp1;
+        
+        UPDATE users SET status = 'processing';
+        SAVEPOINT sp2;
+        
+        DELETE FROM temp_data;
+        
+        -- Откат только DELETE
+        ROLLBACK TO SAVEPOINT sp2;
+        
+        -- UPDATE сохранён, DELETE отменён
+        COMMIT;
+        ```
+        
+        **RELEASE SAVEPOINT:**
+        ```sql
+        BEGIN;
+        SAVEPOINT sp1;
+        -- операции
+        RELEASE SAVEPOINT sp1;  -- удалить savepoint
+        COMMIT;
+        ```
+      en: |
+        ## SAVEPOINT — save points
+        
+        **SAVEPOINT for partial rollback:**
+        ```sql
+        BEGIN;
+        
+        INSERT INTO users (name) VALUES ('Alice');
+        
+        SAVEPOINT before_orders;
+        
+        INSERT INTO orders (user_id, amount) VALUES (1, 100);
+        INSERT INTO orders (user_id, amount) VALUES (1, 200);
+        
+        -- Rollback to savepoint
+        ROLLBACK TO SAVEPOINT before_orders;
+        
+        -- Alice inserted, orders — no
+        COMMIT;
+        ```
+        
+        **Multiple SAVEPOINT:**
+        ```sql
+        BEGIN;
+        
+        INSERT INTO logs (message) VALUES ('Start');
+        SAVEPOINT sp1;
+        
+        UPDATE users SET status = 'processing';
+        SAVEPOINT sp2;
+        
+        DELETE FROM temp_data;
+        
+        -- Rollback only DELETE
+        ROLLBACK TO SAVEPOINT sp2;
+        
+        -- UPDATE saved, DELETE cancelled
+        COMMIT;
+        ```
+        
+        **RELEASE SAVEPOINT:**
+        ```sql
+        BEGIN;
+        SAVEPOINT sp1;
+        -- operations
+        RELEASE SAVEPOINT sp1;  -- remove savepoint
+        COMMIT;
+        ```
+
+  - content:
+      ru: |
+        ## Транзакции в PL/pgSQL
+        
+        **Функции выполняются в транзакции:**
+        ```sql
+        CREATE FUNCTION transfer_money(
+          from_account INT,
+          to_account INT,
+          amount NUMERIC
+        ) RETURNS VOID AS $$
+        BEGIN
+          UPDATE accounts SET balance = balance - amount WHERE id = from_account;
+          UPDATE accounts SET balance = balance + amount WHERE id = to_account;
+          
+          -- Если ошибка → автоматический ROLLBACK
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Вызов
+        BEGIN;
+        SELECT transfer_money(1, 2, 100);
+        COMMIT;
+        ```
+        
+        **EXCEPTION откатывает блок:**
+        ```sql
+        CREATE FUNCTION safe_insert_user(user_email TEXT)
+        RETURNS BOOLEAN AS $$
+        BEGIN
+          BEGIN
+            INSERT INTO users (email) VALUES (user_email);
+            RETURN TRUE;
+          EXCEPTION
+            WHEN unique_violation THEN
+              RETURN FALSE;
+          END;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **⚠️ В PL/pgSQL нельзя:**
+        - `BEGIN/COMMIT/ROLLBACK` напрямую
+        - Используйте вложенные блоки и EXCEPTION
+      en: |
+        ## Transactions in PL/pgSQL
+        
+        **Functions execute in transaction:**
+        ```sql
+        CREATE FUNCTION transfer_money(
+          from_account INT,
+          to_account INT,
+          amount NUMERIC
+        ) RETURNS VOID AS $$
+        BEGIN
+          UPDATE accounts SET balance = balance - amount WHERE id = from_account;
+          UPDATE accounts SET balance = balance + amount WHERE id = to_account;
+          
+          -- If error → automatic ROLLBACK
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Call
+        BEGIN;
+        SELECT transfer_money(1, 2, 100);
+        COMMIT;
+        ```
+        
+        **EXCEPTION rolls back block:**
+        ```sql
+        CREATE FUNCTION safe_insert_user(user_email TEXT)
+        RETURNS BOOLEAN AS $$
+        BEGIN
+          BEGIN
+            INSERT INTO users (email) VALUES (user_email);
+            RETURN TRUE;
+          EXCEPTION
+            WHEN unique_violation THEN
+              RETURN FALSE;
+          END;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **⚠️ In PL/pgSQL can't:**
+        - `BEGIN/COMMIT/ROLLBACK` directly
+        - Use nested blocks and EXCEPTION
+
+  - content:
+      ru: |
+        ## Автокоммит и явные транзакции
+        
+        **Автокоммит (по умолчанию):**
+        ```sql
+        -- Каждая команда — отдельная транзакция
+        INSERT INTO users (name) VALUES ('Alice');  -- автоматический COMMIT
+        UPDATE users SET status = 'active';         -- автоматический COMMIT
+        ```
+        
+        **Явная транзакция:**
+        ```sql
+        BEGIN;
+        INSERT INTO users (name) VALUES ('Alice');
+        UPDATE users SET status = 'active';
+        COMMIT;  -- Обе операции вместе
+        ```
+        
+        **Отключение автокоммита (psql):**
+        ```sql
+        \set AUTOCOMMIT off
+        -- Теперь нужен явный COMMIT
+        ```
+        
+        **START TRANSACTION = BEGIN:**
+        ```sql
+        START TRANSACTION;
+        -- операции
+        COMMIT;
+        
+        -- То же самое что BEGIN ... COMMIT
+        ```
+        
+        **READ ONLY транзакция:**
+        ```sql
+        BEGIN READ ONLY;
+        SELECT * FROM users;
+        -- UPDATE не работает
+        COMMIT;
+        ```
+      en: |
+        ## Autocommit and explicit transactions
+        
+        **Autocommit (default):**
+        ```sql
+        -- Each command — separate transaction
+        INSERT INTO users (name) VALUES ('Alice');  -- automatic COMMIT
+        UPDATE users SET status = 'active';         -- automatic COMMIT
+        ```
+        
+        **Explicit transaction:**
+        ```sql
+        BEGIN;
+        INSERT INTO users (name) VALUES ('Alice');
+        UPDATE users SET status = 'active';
+        COMMIT;  -- Both operations together
+        ```
+        
+        **Disable autocommit (psql):**
+        ```sql
+        \set AUTOCOMMIT off
+        -- Now need explicit COMMIT
+        ```
+        
+        **START TRANSACTION = BEGIN:**
+        ```sql
+        START TRANSACTION;
+        -- operations
+        COMMIT;
+        
+        -- Same as BEGIN ... COMMIT
+        ```
+        
+        **READ ONLY transaction:**
+        ```sql
+        BEGIN READ ONLY;
+        SELECT * FROM users;
+        -- UPDATE doesn't work
+        COMMIT;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте транзакцию для перевода 100 между двумя счетами"
+      en: "Create transaction to transfer 100 between two accounts"
+    solution:
+      - "BEGIN; UPDATE accounts SET balance = balance - 100 WHERE id = 1; UPDATE accounts SET balance = balance + 100 WHERE id = 2; COMMIT;"
+      - "BEGIN; UPDATE accounts SET balance = balance - 100 WHERE id = 1; UPDATE accounts SET balance = balance + 100 WHERE id = 2; COMMIT"
+    mock_output: |
+      BEGIN
+      UPDATE 1
+      UPDATE 1
+      COMMIT
+    hints:
+      - ru: "BEGIN; операция1; операция2; COMMIT;"
+        en: "BEGIN; operation1; operation2; COMMIT;"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Начните транзакцию, вставьте пользователя и откатите изменения"
+      en: "Start transaction, insert user and rollback changes"
+    solution:
+      - "BEGIN; INSERT INTO users (name, email) VALUES ('Test', 'test@example.com'); ROLLBACK;"
+      - "BEGIN; INSERT INTO users (name, email) VALUES ('Test', 'test@example.com'); ROLLBACK"
+    mock_output: |
+      BEGIN
+      INSERT 0 1
+      ROLLBACK
+    hints:
+      - ru: "ROLLBACK для отмены изменений"
+        en: "ROLLBACK to cancel changes"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте SAVEPOINT, вставьте запись, откатитесь к SAVEPOINT"
+      en: "Create SAVEPOINT, insert record, rollback to SAVEPOINT"
+    solution:
+      - "BEGIN; SAVEPOINT sp1; INSERT INTO logs (message) VALUES ('test'); ROLLBACK TO SAVEPOINT sp1; COMMIT;"
+      - "BEGIN; SAVEPOINT sp1; INSERT INTO logs (message) VALUES ('test'); ROLLBACK TO SAVEPOINT sp1; COMMIT"
+    mock_output: |
+      BEGIN
+      SAVEPOINT
+      INSERT 0 1
+      ROLLBACK
+      COMMIT
+    hints:
+      - ru: "SAVEPOINT name; ... ROLLBACK TO SAVEPOINT name;"
+        en: "SAVEPOINT name; ... ROLLBACK TO SAVEPOINT name;"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию transfer(from_id, to_id, amount), выполняющую перевод в транзакции"
+      en: "Create function transfer(from_id, to_id, amount) executing transfer in transaction"
+    solution:
+      - "CREATE FUNCTION transfer(from_id INT, to_id INT, amount NUMERIC) RETURNS VOID AS $$ BEGIN UPDATE accounts SET balance = balance - amount WHERE id = from_id; UPDATE accounts SET balance = balance + amount WHERE id = to_id; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION transfer(from_id INT, to_id INT, amount NUMERIC) RETURNS VOID AS $$ BEGIN UPDATE accounts SET balance = balance - amount WHERE id = from_id; UPDATE accounts SET balance = balance + amount WHERE id = to_id; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "Функция автоматически выполняется в транзакции"
+        en: "Function automatically executes in transaction"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Начните READ ONLY транзакцию и выполните SELECT"
+      en: "Start READ ONLY transaction and execute SELECT"
+    solution:
+      - "BEGIN READ ONLY; SELECT * FROM users LIMIT 5; COMMIT;"
+      - "BEGIN READ ONLY; SELECT * FROM users LIMIT 5; COMMIT"
+      - "START TRANSACTION READ ONLY; SELECT * FROM users LIMIT 5; COMMIT;"
+    mock_output: |
+      BEGIN
+      id | name  | email
+      ---|-------|-------
+      ... rows ...
+      COMMIT
+    hints:
+      - ru: "BEGIN READ ONLY для транзакции только на чтение"
+        en: "BEGIN READ ONLY for read-only transaction"
+    multiline: true

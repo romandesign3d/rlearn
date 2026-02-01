@@ -1,0 +1,431 @@
+id: 47
+order: 47
+topic: python
+
+title:
+  ru: "Excel как источник данных"
+  en: "Excel as Data Source"
+
+description:
+  ru: "Форматы XLS и XLSX"
+  en: "XLS and XLSX formats"
+
+theory:
+  - content:
+      ru: |
+        # Excel файлы
+        
+        **Форматы Excel:**
+        - **XLS** — старый бинарный формат (Excel 97-2003)
+        - **XLSX** — современный формат на базе XML (Excel 2007+)
+        
+        **Преимущества Excel:**
+        - Несколько листов в одном файле
+        - Форматирование (цвета, шрифты)
+        - Формулы
+        - Графики
+        - Широко используется в бизнесе
+        
+        **Недостатки Excel:**
+        - Больший размер файлов
+        - Сложнее программная обработка
+        - Проприетарный формат
+        - Проблемы с типами данных
+        
+        **Когда использовать Excel:**
+        - Обмен данными с бизнес-пользователями
+        - Нужны несколько листов
+        - Данные с форматированием
+        - Импорт из 1C, SAP и других систем
+      en: |
+        # Excel files
+        
+        **Excel formats:**
+        - **XLS** — old binary format (Excel 97-2003)
+        - **XLSX** — modern XML-based format (Excel 2007+)
+        
+        **Excel advantages:**
+        - Multiple sheets in one file
+        - Formatting (colors, fonts)
+        - Formulas
+        - Charts
+        - Widely used in business
+        
+        **Excel disadvantages:**
+        - Larger file size
+        - More complex programmatic processing
+        - Proprietary format
+        - Data type issues
+        
+        **When to use Excel:**
+        - Data exchange with business users
+        - Need multiple sheets
+        - Data with formatting
+        - Import from 1C, SAP and other systems
+
+  - content:
+      ru: |
+        ## Библиотеки для работы с Excel
+        
+        **openpyxl (рекомендуется для XLSX):**
+        ```bash
+        pip install openpyxl
+        ```
+        - Чтение/запись XLSX
+        - Работа со стилями
+        - Поддержка формул
+        - Активно развивается
+        
+        **xlrd (для чтения XLS):**
+        ```bash
+        pip install xlrd
+        ```
+        - Только чтение
+        - Старые XLS файлы
+        - Не поддерживает XLSX
+        
+        **xlwt (для записи XLS):**
+        ```bash
+        pip install xlwt
+        ```
+        - Только запись
+        - Создание старых XLS файлов
+        
+        **pandas (универсальное решение):**
+        ```bash
+        pip install pandas openpyxl
+        ```
+        - Высокоуровневый API
+        - Автоматический выбор библиотеки
+        - Удобно для анализа данных
+        
+        **Выбор библиотеки:**
+        ```
+        XLSX чтение/запись → openpyxl
+        XLS чтение → xlrd
+        XLS запись → xlwt
+        Анализ данных → pandas
+        ```
+      en: |
+        ## Libraries for Excel
+        
+        **openpyxl (recommended for XLSX):**
+        ```bash
+        pip install openpyxl
+        ```
+        - Read/write XLSX
+        - Work with styles
+        - Formula support
+        - Actively developed
+        
+        **xlrd (for reading XLS):**
+        ```bash
+        pip install xlrd
+        ```
+        - Read only
+        - Old XLS files
+        - No XLSX support
+        
+        **xlwt (for writing XLS):**
+        ```bash
+        pip install xlwt
+        ```
+        - Write only
+        - Create old XLS files
+        
+        **pandas (universal solution):**
+        ```bash
+        pip install pandas openpyxl
+        ```
+        - High-level API
+        - Automatic library selection
+        - Convenient for data analysis
+        
+        **Library choice:**
+        ```
+        XLSX read/write → openpyxl
+        XLS read → xlrd
+        XLS write → xlwt
+        Data analysis → pandas
+        ```
+
+  - content:
+      ru: |
+        ## Структура Excel файла
+        
+        **Иерархия:**
+        ```
+        Workbook (файл)
+         ├─ Worksheet 1 (лист)
+         │   ├─ Cell A1
+         │   ├─ Cell A2
+         │   └─ ...
+         ├─ Worksheet 2
+         └─ ...
+        ```
+        
+        **Основные понятия:**
+        ```python
+        # Workbook (книга) - весь файл
+        workbook = openpyxl.load_workbook('data.xlsx')
+        
+        # Worksheet (лист) - одна таблица
+        sheet = workbook['Sheet1']
+        
+        # Cell (ячейка) - одно значение
+        cell = sheet['A1']
+        value = cell.value
+        
+        # Range (диапазон) - несколько ячеек
+        for row in sheet['A1:C10']:
+            for cell in row:
+                print(cell.value)
+        ```
+        
+        **Адресация ячеек:**
+        ```
+        A1 - первая колонка, первая строка
+        B5 - вторая колонка, пятая строка
+        AA1 - 27-я колонка, первая строка
+        
+        Или по индексам:
+        cell(row=1, column=1) - то же что A1
+        cell(row=5, column=2) - то же что B5
+        ```
+      en: |
+        ## Excel file structure
+        
+        **Hierarchy:**
+        ```
+        Workbook (file)
+         ├─ Worksheet 1 (sheet)
+         │   ├─ Cell A1
+         │   ├─ Cell A2
+         │   └─ ...
+         ├─ Worksheet 2
+         └─ ...
+        ```
+        
+        **Basic concepts:**
+        ```python
+        # Workbook - entire file
+        workbook = openpyxl.load_workbook('data.xlsx')
+        
+        # Worksheet - one table
+        sheet = workbook['Sheet1']
+        
+        # Cell - one value
+        cell = sheet['A1']
+        value = cell.value
+        
+        # Range - multiple cells
+        for row in sheet['A1:C10']:
+            for cell in row:
+                print(cell.value)
+        ```
+        
+        **Cell addressing:**
+        ```
+        A1 - first column, first row
+        B5 - second column, fifth row
+        AA1 - 27th column, first row
+        
+        Or by indices:
+        cell(row=1, column=1) - same as A1
+        cell(row=5, column=2) - same as B5
+        ```
+
+  - content:
+      ru: |
+        ## Первое знакомство с openpyxl
+        
+        **Установка:**
+        ```bash
+        pip install openpyxl
+        ```
+        
+        **Чтение файла:**
+        ```python
+        import openpyxl
+        
+        # Открыть файл
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # Получить активный лист
+        sheet = wb.active
+        
+        # Прочитать значение ячейки
+        value = sheet['A1'].value
+        print(value)
+        
+        # Закрыть файл
+        wb.close()
+        ```
+        
+        **Список листов:**
+        ```python
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # Названия всех листов
+        print(wb.sheetnames)
+        # ['Sheet1', 'Sheet2', 'Data']
+        
+        # Доступ к конкретному листу
+        sheet1 = wb['Sheet1']
+        sheet2 = wb['Sheet2']
+        ```
+        
+        **Создание нового файла:**
+        ```python
+        from openpyxl import Workbook
+        
+        # Создать новую книгу
+        wb = Workbook()
+        
+        # Получить активный лист
+        sheet = wb.active
+        sheet.title = 'My Data'
+        
+        # Записать значение
+        sheet['A1'] = 'Hello'
+        sheet['B1'] = 'World'
+        
+        # Сохранить файл
+        wb.save('output.xlsx')
+        ```
+      en: |
+        ## First steps with openpyxl
+        
+        **Installation:**
+        ```bash
+        pip install openpyxl
+        ```
+        
+        **Reading file:**
+        ```python
+        import openpyxl
+        
+        # Open file
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # Get active sheet
+        sheet = wb.active
+        
+        # Read cell value
+        value = sheet['A1'].value
+        print(value)
+        
+        # Close file
+        wb.close()
+        ```
+        
+        **List sheets:**
+        ```python
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # All sheet names
+        print(wb.sheetnames)
+        # ['Sheet1', 'Sheet2', 'Data']
+        
+        # Access specific sheet
+        sheet1 = wb['Sheet1']
+        sheet2 = wb['Sheet2']
+        ```
+        
+        **Create new file:**
+        ```python
+        from openpyxl import Workbook
+        
+        # Create new workbook
+        wb = Workbook()
+        
+        # Get active sheet
+        sheet = wb.active
+        sheet.title = 'My Data'
+        
+        # Write value
+        sheet['A1'] = 'Hello'
+        sheet['B1'] = 'World'
+        
+        # Save file
+        wb.save('output.xlsx')
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите список основных библиотек для работы с Excel"
+      en: "Print list of main libraries for working with Excel"
+    solution:
+      - "libraries = ['openpyxl', 'xlrd', 'xlwt', 'pandas']\nfor lib in libraries:\n    print(lib)"
+      - "print('openpyxl')\nprint('pandas')\nprint('xlrd')"
+    mock_output: |
+      openpyxl
+      xlrd
+      xlwt
+      pandas
+    hints:
+      - ru: "openpyxl, xlrd, xlwt, pandas"
+        en: "openpyxl, xlrd, xlwt, pandas"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте словарь с форматами Excel и их описанием"
+      en: "Create dictionary with Excel formats and their description"
+    solution:
+      - "formats = {\n    'XLS': 'Old binary format',\n    'XLSX': 'Modern XML format'\n}\nfor fmt, desc in formats.items():\n    print(f'{fmt}: {desc}')"
+      - "excel_formats = {'XLS': 'Excel 97-2003', 'XLSX': 'Excel 2007+'}\nprint(excel_formats)"
+    mock_output: |
+      XLS: Old binary format
+      XLSX: Modern XML format
+    hints:
+      - ru: "Словарь с XLS и XLSX"
+        en: "Dictionary with XLS and XLSX"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте список преимуществ Excel над CSV"
+      en: "Create list of Excel advantages over CSV"
+    solution:
+      - "advantages = [\n    'Multiple sheets',\n    'Formatting',\n    'Formulas'\n]\nfor adv in advantages:\n    print(adv)"
+      - "print('Multiple sheets')\nprint('Formatting')\nprint('Formulas')"
+    mock_output: |
+      Multiple sheets
+      Formatting
+      Formulas
+    hints:
+      - ru: "Несколько листов, форматирование, формулы"
+        en: "Multiple sheets, formatting, formulas"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выведите команду установки openpyxl"
+      en: "Print openpyxl installation command"
+    solution:
+      - "print('pip install openpyxl')"
+      - "cmd = 'pip install openpyxl'\nprint(cmd)"
+    mock_output: |
+      pip install openpyxl
+    hints:
+      - ru: "pip install openpyxl"
+        en: "pip install openpyxl"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте иерархию структуры Excel (Workbook -> Worksheet -> Cell)"
+      en: "Create Excel structure hierarchy (Workbook -> Worksheet -> Cell)"
+    solution:
+      - "structure = {\n    'Workbook': {\n        'Worksheet': ['Cell A1', 'Cell A2']\n    }\n}\nprint(structure)"
+      - "print('Workbook')\nprint('  Worksheet')\nprint('    Cell')"
+    mock_output: |
+      Workbook
+        Worksheet
+          Cell
+    hints:
+      - ru: "Вложенная структура или словарь"
+        en: "Nested structure or dictionary"
+    multiline: true

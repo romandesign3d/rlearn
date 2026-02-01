@@ -1,0 +1,373 @@
+id: 6
+order: 6
+topic: python
+
+title:
+  ru: "Условия if / elif / else"
+  en: "Conditions if / elif / else"
+
+description:
+  ru: "Условные операторы в Python"
+  en: "Conditional statements in Python"
+
+theory:
+  - content:
+      ru: |
+        # Условный оператор if
+        
+        **Базовый синтаксис:**
+        ```python
+        age = 18
+        if age >= 18:
+            print("Взрослый")
+        ```
+        
+        **⚠️ Отступы обязательны!**
+        ```python
+        # ✅ Правильно (4 пробела или Tab)
+        if x > 0:
+            print("Положительное")
+        
+        # ❌ Ошибка
+        if x > 0:
+        print("Положительное")  # IndentationError
+        ```
+        
+        **if-else:**
+        ```python
+        age = 16
+        if age >= 18:
+            print("Взрослый")
+        else:
+            print("Несовершеннолетний")
+        ```
+      en: |
+        # Conditional statement if
+        
+        **Basic syntax:**
+        ```python
+        age = 18
+        if age >= 18:
+            print("Adult")
+        ```
+        
+        **⚠️ Indentation required!**
+        ```python
+        # ✅ Correct (4 spaces or Tab)
+        if x > 0:
+            print("Positive")
+        
+        # ❌ Error
+        if x > 0:
+        print("Positive")  # IndentationError
+        ```
+        
+        **if-else:**
+        ```python
+        age = 16
+        if age >= 18:
+            print("Adult")
+        else:
+            print("Minor")
+        ```
+
+  - content:
+      ru: |
+        ## elif — множественные условия
+        
+        **if-elif-else:**
+        ```python
+        score = 85
+        
+        if score >= 90:
+            grade = "A"
+        elif score >= 80:
+            grade = "B"
+        elif score >= 70:
+            grade = "C"
+        elif score >= 60:
+            grade = "D"
+        else:
+            grade = "F"
+        
+        print(f"Grade: {grade}")  # Grade: B
+        ```
+        
+        **Порядок важен:**
+        ```python
+        x = 85
+        
+        # ✅ Правильно
+        if x >= 90:
+            print("A")
+        elif x >= 80:  # Проверится только если x < 90
+            print("B")
+        
+        # ❌ Неправильно
+        if x >= 80:    # True для 85
+            print("B")
+        elif x >= 90:  # Никогда не выполнится!
+            print("A")
+        ```
+      en: |
+        ## elif — multiple conditions
+        
+        **if-elif-else:**
+        ```python
+        score = 85
+        
+        if score >= 90:
+            grade = "A"
+        elif score >= 80:
+            grade = "B"
+        elif score >= 70:
+            grade = "C"
+        elif score >= 60:
+            grade = "D"
+        else:
+            grade = "F"
+        
+        print(f"Grade: {grade}")  # Grade: B
+        ```
+        
+        **Order matters:**
+        ```python
+        x = 85
+        
+        # ✅ Correct
+        if x >= 90:
+            print("A")
+        elif x >= 80:  # Checked only if x < 90
+            print("B")
+        
+        # ❌ Incorrect
+        if x >= 80:    # True for 85
+            print("B")
+        elif x >= 90:  # Never executes!
+            print("A")
+        ```
+
+  - content:
+      ru: |
+        ## Вложенные условия
+        
+        **if внутри if:**
+        ```python
+        age = 20
+        has_license = True
+        
+        if age >= 18:
+            if has_license:
+                print("Может водить")
+            else:
+                print("Нужны права")
+        else:
+            print("Слишком молод")
+        ```
+        
+        **Тернарный оператор:**
+        ```python
+        age = 20
+        status = "Взрослый" if age >= 18 else "Несовершеннолетний"
+        
+        # То же самое что:
+        if age >= 18:
+            status = "Взрослый"
+        else:
+            status = "Несовершеннолетний"
+        ```
+        
+        **Множественные присваивания:**
+        ```python
+        x = 10
+        
+        # Компактный вариант
+        result = "big" if x > 100 else "medium" if x > 10 else "small"
+        ```
+      en: |
+        ## Nested conditions
+        
+        **if inside if:**
+        ```python
+        age = 20
+        has_license = True
+        
+        if age >= 18:
+            if has_license:
+                print("Can drive")
+            else:
+                print("Need license")
+        else:
+            print("Too young")
+        ```
+        
+        **Ternary operator:**
+        ```python
+        age = 20
+        status = "Adult" if age >= 18 else "Minor"
+        
+        # Same as:
+        if age >= 18:
+            status = "Adult"
+        else:
+            status = "Minor"
+        ```
+        
+        **Multiple assignments:**
+        ```python
+        x = 10
+        
+        # Compact version
+        result = "big" if x > 100 else "medium" if x > 10 else "small"
+        ```
+
+  - content:
+      ru: |
+        ## Истинность значений
+        
+        **Ложные значения (Falsy):**
+        ```python
+        # Эти значения считаются False в условиях:
+        False
+        None
+        0
+        0.0
+        ""        # пустая строка
+        []        # пустой список
+        {}        # пустой словарь
+        ()        # пустой кортеж
+        ```
+        
+        **Истинные значения (Truthy):**
+        ```python
+        # Всё остальное считается True:
+        True
+        1, -1, 42
+        "text"
+        [1, 2, 3]
+        {"key": "value"}
+        ```
+        
+        **Примеры:**
+        ```python
+        name = ""
+        if name:
+            print(f"Hello, {name}")
+        else:
+            print("Name is empty")  # Выполнится
+        
+        items = [1, 2, 3]
+        if items:
+            print(f"Found {len(items)} items")  # Выполнится
+        ```
+      en: |
+        ## Truthiness of values
+        
+        **Falsy values:**
+        ```python
+        # These values are considered False in conditions:
+        False
+        None
+        0
+        0.0
+        ""        # empty string
+        []        # empty list
+        {}        # empty dict
+        ()        # empty tuple
+        ```
+        
+        **Truthy values:**
+        ```python
+        # Everything else is considered True:
+        True
+        1, -1, 42
+        "text"
+        [1, 2, 3]
+        {"key": "value"}
+        ```
+        
+        **Examples:**
+        ```python
+        name = ""
+        if name:
+            print(f"Hello, {name}")
+        else:
+            print("Name is empty")  # Executes
+        
+        items = [1, 2, 3]
+        if items:
+            print(f"Found {len(items)} items")  # Executes
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Напишите if, который выводит 'Positive' если x > 0"
+      en: "Write if that prints 'Positive' if x > 0"
+    solution:
+      - "x = 5\nif x > 0:\n    print('Positive')"
+      - "x = 10\nif x > 0:\n    print('Positive')"
+    mock_output: |
+      Positive
+    hints:
+      - ru: "if condition:\n    action"
+        en: "if condition:\n    action"
+      - ru: "Не забудьте отступ!"
+        en: "Don't forget indentation!"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте if-else: выведите 'Even' если x четное, иначе 'Odd'"
+      en: "Use if-else: print 'Even' if x is even, else 'Odd'"
+    solution:
+      - "x = 10\nif x % 2 == 0:\n    print('Even')\nelse:\n    print('Odd')"
+      - "x = 4\nif x % 2 == 0:\n    print('Even')\nelse:\n    print('Odd')"
+    mock_output: |
+      Even
+    hints:
+      - ru: "x % 2 == 0 для проверки четности"
+        en: "x % 2 == 0 to check even"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте if-elif-else для оценки score (90+ = A, 80+ = B, else = C)"
+      en: "Use if-elif-else for grade score (90+ = A, 80+ = B, else = C)"
+    solution:
+      - "score = 85\nif score >= 90:\n    print('A')\nelif score >= 80:\n    print('B')\nelse:\n    print('C')"
+      - "score = 85\nif score >= 90:\n    grade = 'A'\nelif score >= 80:\n    grade = 'B'\nelse:\n    grade = 'C'\nprint(grade)"
+    mock_output: |
+      B
+    hints:
+      - ru: "elif для дополнительных условий"
+        en: "elif for additional conditions"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте тернарный оператор: status = 'Adult' если age >= 18, иначе 'Minor'"
+      en: "Use ternary operator: status = 'Adult' if age >= 18, else 'Minor'"
+    solution:
+      - "age = 20\nstatus = 'Adult' if age >= 18 else 'Minor'\nprint(status)"
+      - "age = 25\nstatus = 'Adult' if age >= 18 else 'Minor'\nprint(status)"
+    mock_output: |
+      Adult
+    hints:
+      - ru: "value_if_true if condition else value_if_false"
+        en: "value_if_true if condition else value_if_false"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте, что список не пустой и выведите его длину"
+      en: "Check that list is not empty and print its length"
+    solution:
+      - "items = [1, 2, 3]\nif items:\n    print(len(items))"
+      - "items = [1, 2, 3]\nif items:\n    print(f'Length: {len(items)}')"
+    mock_output: |
+      3
+    hints:
+      - ru: "Пустой список = False, непустой = True"
+        en: "Empty list = False, non-empty = True"
+    multiline: true

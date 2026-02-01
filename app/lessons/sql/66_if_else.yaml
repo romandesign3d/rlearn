@@ -1,0 +1,554 @@
+id: 66
+order: 66
+topic: sql
+
+title:
+  ru: "IF / ELSE в PL/pgSQL"
+  en: "IF / ELSE in PL/pgSQL"
+
+description:
+  ru: "Условные конструкции"
+  en: "Conditional constructs"
+
+theory:
+  - content:
+      ru: |
+        # IF — условный оператор
+        
+        **Базовый синтаксис:**
+        ```sql
+        IF condition THEN
+          -- код
+        END IF;
+        ```
+        
+        **Пример:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 25;
+        BEGIN
+          IF age >= 18 THEN
+            RAISE NOTICE 'Adult';
+          END IF;
+        END $$;
+        ```
+        
+        **Операторы сравнения:**
+        - `=` — равно
+        - `!=` или `<>` — не равно
+        - `>`, `<`, `>=`, `<=`
+        - `IS NULL`, `IS NOT NULL`
+        - `AND`, `OR`, `NOT`
+        
+        **Примеры условий:**
+        ```sql
+        IF age > 18 THEN ...
+        IF name = 'Alice' THEN ...
+        IF price >= 100 AND price < 1000 THEN ...
+        IF email IS NOT NULL THEN ...
+        ```
+      en: |
+        # IF — conditional operator
+        
+        **Basic syntax:**
+        ```sql
+        IF condition THEN
+          -- code
+        END IF;
+        ```
+        
+        **Example:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 25;
+        BEGIN
+          IF age >= 18 THEN
+            RAISE NOTICE 'Adult';
+          END IF;
+        END $$;
+        ```
+        
+        **Comparison operators:**
+        - `=` — equals
+        - `!=` or `<>` — not equals
+        - `>`, `<`, `>=`, `<=`
+        - `IS NULL`, `IS NOT NULL`
+        - `AND`, `OR`, `NOT`
+        
+        **Condition examples:**
+        ```sql
+        IF age > 18 THEN ...
+        IF name = 'Alice' THEN ...
+        IF price >= 100 AND price < 1000 THEN ...
+        IF email IS NOT NULL THEN ...
+        ```
+
+  - content:
+      ru: |
+        ## IF ... ELSE
+        
+        **Синтаксис:**
+        ```sql
+        IF condition THEN
+          -- если TRUE
+        ELSE
+          -- если FALSE
+        END IF;
+        ```
+        
+        **Пример:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 15;
+        BEGIN
+          IF age >= 18 THEN
+            RAISE NOTICE 'Adult';
+          ELSE
+            RAISE NOTICE 'Minor';
+          END IF;
+        END $$;
+        ```
+        
+        **С переменными:**
+        ```sql
+        DO $$
+        DECLARE
+          balance NUMERIC;
+          status TEXT;
+        BEGIN
+          SELECT account_balance INTO balance FROM users WHERE id = 1;
+          
+          IF balance >= 1000 THEN
+            status := 'Premium';
+          ELSE
+            status := 'Standard';
+          END IF;
+          
+          RAISE NOTICE 'Status: %', status;
+        END $$;
+        ```
+      en: |
+        ## IF ... ELSE
+        
+        **Syntax:**
+        ```sql
+        IF condition THEN
+          -- if TRUE
+        ELSE
+          -- if FALSE
+        END IF;
+        ```
+        
+        **Example:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 15;
+        BEGIN
+          IF age >= 18 THEN
+            RAISE NOTICE 'Adult';
+          ELSE
+            RAISE NOTICE 'Minor';
+          END IF;
+        END $$;
+        ```
+        
+        **With variables:**
+        ```sql
+        DO $$
+        DECLARE
+          balance NUMERIC;
+          status TEXT;
+        BEGIN
+          SELECT account_balance INTO balance FROM users WHERE id = 1;
+          
+          IF balance >= 1000 THEN
+            status := 'Premium';
+          ELSE
+            status := 'Standard';
+          END IF;
+          
+          RAISE NOTICE 'Status: %', status;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## IF ... ELSIF ... ELSE
+        
+        **Синтаксис:**
+        ```sql
+        IF condition1 THEN
+          -- если condition1 TRUE
+        ELSIF condition2 THEN
+          -- если condition2 TRUE
+        ELSIF condition3 THEN
+          -- если condition3 TRUE
+        ELSE
+          -- если все FALSE
+        END IF;
+        ```
+        
+        **⚠️ ELSIF, не ELSEIF!**
+        
+        **Пример:**
+        ```sql
+        DO $$
+        DECLARE
+          score INT := 75;
+          grade TEXT;
+        BEGIN
+          IF score >= 90 THEN
+            grade := 'A';
+          ELSIF score >= 80 THEN
+            grade := 'B';
+          ELSIF score >= 70 THEN
+            grade := 'C';
+          ELSIF score >= 60 THEN
+            grade := 'D';
+          ELSE
+            grade := 'F';
+          END IF;
+          
+          RAISE NOTICE 'Grade: %', grade;
+        END $$;
+        ```
+        
+        **С SQL запросами:**
+        ```sql
+        DO $$
+        DECLARE
+          order_count INT;
+          discount NUMERIC;
+        BEGIN
+          SELECT COUNT(*) INTO order_count FROM orders WHERE user_id = 1;
+          
+          IF order_count >= 100 THEN
+            discount := 0.20;  -- 20%
+          ELSIF order_count >= 50 THEN
+            discount := 0.15;  -- 15%
+          ELSIF order_count >= 10 THEN
+            discount := 0.10;  -- 10%
+          ELSE
+            discount := 0.0;
+          END IF;
+          
+          RAISE NOTICE 'Orders: %, Discount: %', order_count, discount;
+        END $$;
+        ```
+      en: |
+        ## IF ... ELSIF ... ELSE
+        
+        **Syntax:**
+        ```sql
+        IF condition1 THEN
+          -- if condition1 TRUE
+        ELSIF condition2 THEN
+          -- if condition2 TRUE
+        ELSIF condition3 THEN
+          -- if condition3 TRUE
+        ELSE
+          -- if all FALSE
+        END IF;
+        ```
+        
+        **⚠️ ELSIF, not ELSEIF!**
+        
+        **Example:**
+        ```sql
+        DO $$
+        DECLARE
+          score INT := 75;
+          grade TEXT;
+        BEGIN
+          IF score >= 90 THEN
+            grade := 'A';
+          ELSIF score >= 80 THEN
+            grade := 'B';
+          ELSIF score >= 70 THEN
+            grade := 'C';
+          ELSIF score >= 60 THEN
+            grade := 'D';
+          ELSE
+            grade := 'F';
+          END IF;
+          
+          RAISE NOTICE 'Grade: %', grade;
+        END $$;
+        ```
+        
+        **With SQL queries:**
+        ```sql
+        DO $$
+        DECLARE
+          order_count INT;
+          discount NUMERIC;
+        BEGIN
+          SELECT COUNT(*) INTO order_count FROM orders WHERE user_id = 1;
+          
+          IF order_count >= 100 THEN
+            discount := 0.20;  -- 20%
+          ELSIF order_count >= 50 THEN
+            discount := 0.15;  -- 15%
+          ELSIF order_count >= 10 THEN
+            discount := 0.10;  -- 10%
+          ELSE
+            discount := 0.0;
+          END IF;
+          
+          RAISE NOTICE 'Orders: %, Discount: %', order_count, discount;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## Вложенные IF
+        
+        **IF внутри IF:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 25;
+          income NUMERIC := 50000;
+          credit_approved BOOLEAN := FALSE;
+        BEGIN
+          IF age >= 18 THEN
+            IF income >= 30000 THEN
+              credit_approved := TRUE;
+              RAISE NOTICE 'Credit approved';
+            ELSE
+              RAISE NOTICE 'Insufficient income';
+            END IF;
+          ELSE
+            RAISE NOTICE 'Too young';
+          END IF;
+        END $$;
+        ```
+        
+        **Лучше через AND:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 25;
+          income NUMERIC := 50000;
+        BEGIN
+          IF age >= 18 AND income >= 30000 THEN
+            RAISE NOTICE 'Credit approved';
+          ELSIF age < 18 THEN
+            RAISE NOTICE 'Too young';
+          ELSE
+            RAISE NOTICE 'Insufficient income';
+          END IF;
+        END $$;
+        ```
+      en: |
+        ## Nested IF
+        
+        **IF inside IF:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 25;
+          income NUMERIC := 50000;
+          credit_approved BOOLEAN := FALSE;
+        BEGIN
+          IF age >= 18 THEN
+            IF income >= 30000 THEN
+              credit_approved := TRUE;
+              RAISE NOTICE 'Credit approved';
+            ELSE
+              RAISE NOTICE 'Insufficient income';
+            END IF;
+          ELSE
+            RAISE NOTICE 'Too young';
+          END IF;
+        END $$;
+        ```
+        
+        **Better with AND:**
+        ```sql
+        DO $$
+        DECLARE
+          age INT := 25;
+          income NUMERIC := 50000;
+        BEGIN
+          IF age >= 18 AND income >= 30000 THEN
+            RAISE NOTICE 'Credit approved';
+          ELSIF age < 18 THEN
+            RAISE NOTICE 'Too young';
+          ELSE
+            RAISE NOTICE 'Insufficient income';
+          END IF;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## CASE — альтернатива IF
+        
+        **CASE expression:**
+        ```sql
+        DO $$
+        DECLARE
+          day_num INT := 3;
+          day_name TEXT;
+        BEGIN
+          day_name := CASE day_num
+            WHEN 1 THEN 'Monday'
+            WHEN 2 THEN 'Tuesday'
+            WHEN 3 THEN 'Wednesday'
+            WHEN 4 THEN 'Thursday'
+            WHEN 5 THEN 'Friday'
+            WHEN 6 THEN 'Saturday'
+            WHEN 7 THEN 'Sunday'
+            ELSE 'Invalid'
+          END;
+          
+          RAISE NOTICE 'Day: %', day_name;
+        END $$;
+        ```
+        
+        **CASE с условиями:**
+        ```sql
+        DO $$
+        DECLARE
+          score INT := 85;
+          grade TEXT;
+        BEGIN
+          grade := CASE
+            WHEN score >= 90 THEN 'A'
+            WHEN score >= 80 THEN 'B'
+            WHEN score >= 70 THEN 'C'
+            WHEN score >= 60 THEN 'D'
+            ELSE 'F'
+          END;
+          
+          RAISE NOTICE 'Grade: %', grade;
+        END $$;
+        ```
+      en: |
+        ## CASE — IF alternative
+        
+        **CASE expression:**
+        ```sql
+        DO $$
+        DECLARE
+          day_num INT := 3;
+          day_name TEXT;
+        BEGIN
+          day_name := CASE day_num
+            WHEN 1 THEN 'Monday'
+            WHEN 2 THEN 'Tuesday'
+            WHEN 3 THEN 'Wednesday'
+            WHEN 4 THEN 'Thursday'
+            WHEN 5 THEN 'Friday'
+            WHEN 6 THEN 'Saturday'
+            WHEN 7 THEN 'Sunday'
+            ELSE 'Invalid'
+          END;
+          
+          RAISE NOTICE 'Day: %', day_name;
+        END $$;
+        ```
+        
+        **CASE with conditions:**
+        ```sql
+        DO $$
+        DECLARE
+          score INT := 85;
+          grade TEXT;
+        BEGIN
+          grade := CASE
+            WHEN score >= 90 THEN 'A'
+            WHEN score >= 80 THEN 'B'
+            WHEN score >= 70 THEN 'C'
+            WHEN score >= 60 THEN 'D'
+            ELSE 'F'
+          END;
+          
+          RAISE NOTICE 'Grade: %', grade;
+        END $$;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Проверьте возраст (18) и выведите 'Adult' или 'Minor'"
+      en: "Check age (18) and output 'Adult' or 'Minor'"
+    solution:
+      - "DO $$ DECLARE age INT := 18; BEGIN IF age >= 18 THEN RAISE NOTICE 'Adult'; ELSE RAISE NOTICE 'Minor'; END IF; END $$;"
+      - "DO $$ DECLARE age INT := 18; BEGIN IF age >= 18 THEN RAISE NOTICE 'Adult'; ELSE RAISE NOTICE 'Minor'; END IF; END $$"
+    mock_output: |
+      NOTICE: Adult
+      DO
+    hints:
+      - ru: "IF age >= 18 THEN ... ELSE ... END IF"
+        en: "IF age >= 18 THEN ... ELSE ... END IF"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Определите скидку: >= 100 заказов → 20%, >= 50 → 15%, >= 10 → 10%, иначе 0%"
+      en: "Determine discount: >= 100 orders → 20%, >= 50 → 15%, >= 10 → 10%, else 0%"
+    solution:
+      - "DO $$ DECLARE order_count INT := 75; discount NUMERIC; BEGIN IF order_count >= 100 THEN discount := 0.20; ELSIF order_count >= 50 THEN discount := 0.15; ELSIF order_count >= 10 THEN discount := 0.10; ELSE discount := 0.0; END IF; RAISE NOTICE 'Discount: %', discount; END $$;"
+      - "DO $$ DECLARE order_count INT := 75; discount NUMERIC; BEGIN IF order_count >= 100 THEN discount := 0.20; ELSIF order_count >= 50 THEN discount := 0.15; ELSIF order_count >= 10 THEN discount := 0.10; ELSE discount := 0.0; END IF; RAISE NOTICE 'Discount: %', discount; END $$"
+    mock_output: |
+      NOTICE: Discount: 0.15
+      DO
+    hints:
+      - ru: "IF ... ELSIF ... ELSIF ... ELSE ... END IF"
+        en: "IF ... ELSIF ... ELSIF ... ELSE ... END IF"
+      - ru: "ELSIF, не ELSEIF!"
+        en: "ELSIF, not ELSEIF!"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Проверьте баланс пользователя и выведите предупреждение, если < 100"
+      en: "Check user balance and output warning if < 100"
+    solution:
+      - "DO $$ DECLARE balance NUMERIC; BEGIN SELECT account_balance INTO balance FROM users WHERE id = 1; IF balance < 100 THEN RAISE WARNING 'Low balance: %', balance; ELSE RAISE NOTICE 'Balance OK: %', balance; END IF; END $$;"
+      - "DO $$ DECLARE balance NUMERIC; BEGIN SELECT account_balance INTO balance FROM users WHERE id = 1; IF balance < 100 THEN RAISE WARNING 'Low balance: %', balance; ELSE RAISE NOTICE 'Balance OK: %', balance; END IF; END $$"
+    mock_output: |
+      WARNING: Low balance: 50
+      DO
+    hints:
+      - ru: "SELECT ... INTO balance"
+        en: "SELECT ... INTO balance"
+      - ru: "IF balance < 100"
+        en: "IF balance < 100"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте CASE для присвоения оценки: >= 90 = A, >= 80 = B, >= 70 = C, >= 60 = D, иначе F"
+      en: "Use CASE to assign grade: >= 90 = A, >= 80 = B, >= 70 = C, >= 60 = D, else F"
+    solution:
+      - "DO $$ DECLARE score INT := 85; grade TEXT; BEGIN grade := CASE WHEN score >= 90 THEN 'A' WHEN score >= 80 THEN 'B' WHEN score >= 70 THEN 'C' WHEN score >= 60 THEN 'D' ELSE 'F' END; RAISE NOTICE 'Grade: %', grade; END $$;"
+      - "DO $$ DECLARE score INT := 85; grade TEXT; BEGIN grade := CASE WHEN score >= 90 THEN 'A' WHEN score >= 80 THEN 'B' WHEN score >= 70 THEN 'C' WHEN score >= 60 THEN 'D' ELSE 'F' END; RAISE NOTICE 'Grade: %', grade; END $$"
+    mock_output: |
+      NOTICE: Grade: B
+      DO
+    hints:
+      - ru: "grade := CASE WHEN ... THEN ... END"
+        en: "grade := CASE WHEN ... THEN ... END"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте возраст >= 18 И доход >= 30000, выведите 'Approved' или 'Rejected'"
+      en: "Check age >= 18 AND income >= 30000, output 'Approved' or 'Rejected'"
+    solution:
+      - "DO $$ DECLARE age INT := 25; income NUMERIC := 50000; BEGIN IF age >= 18 AND income >= 30000 THEN RAISE NOTICE 'Approved'; ELSE RAISE NOTICE 'Rejected'; END IF; END $$;"
+      - "DO $$ DECLARE age INT := 25; income NUMERIC := 50000; BEGIN IF age >= 18 AND income >= 30000 THEN RAISE NOTICE 'Approved'; ELSE RAISE NOTICE 'Rejected'; END IF; END $$"
+    mock_output: |
+      NOTICE: Approved
+      DO
+    hints:
+      - ru: "IF condition1 AND condition2 THEN ..."
+        en: "IF condition1 AND condition2 THEN ..."
+    multiline: true

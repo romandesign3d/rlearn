@@ -1,0 +1,553 @@
+id: 67
+order: 67
+topic: sql
+
+title:
+  ru: "LOOP / WHILE / FOR в PL/pgSQL"
+  en: "LOOP / WHILE / FOR in PL/pgSQL"
+
+description:
+  ru: "Циклы в PL/pgSQL"
+  en: "Loops in PL/pgSQL"
+
+theory:
+  - content:
+      ru: |
+        # Циклы в PL/pgSQL
+        
+        **Типы циклов:**
+        1. `LOOP` — бесконечный цикл с `EXIT`
+        2. `WHILE` — пока условие истинно
+        3. `FOR` — цикл по диапазону
+        4. `FOR` — цикл по результатам запроса
+        
+        **Управление циклом:**
+        - `EXIT` — выход из цикла
+        - `EXIT WHEN condition` — выход при условии
+        - `CONTINUE` — следующая итерация
+        - `CONTINUE WHEN condition` — следующая итерация при условии
+      en: |
+        # Loops in PL/pgSQL
+        
+        **Loop types:**
+        1. `LOOP` — infinite loop with `EXIT`
+        2. `WHILE` — while condition true
+        3. `FOR` — loop over range
+        4. `FOR` — loop over query results
+        
+        **Loop control:**
+        - `EXIT` — exit loop
+        - `EXIT WHEN condition` — exit when condition
+        - `CONTINUE` — next iteration
+        - `CONTINUE WHEN condition` — next iteration when condition
+
+  - content:
+      ru: |
+        ## LOOP — бесконечный цикл
+        
+        **Синтаксис:**
+        ```sql
+        LOOP
+          -- код
+          EXIT WHEN condition;
+        END LOOP;
+        ```
+        
+        **Пример — счётчик до 5:**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 1;
+        BEGIN
+          LOOP
+            RAISE NOTICE 'Counter: %', counter;
+            counter := counter + 1;
+            EXIT WHEN counter > 5;
+          END LOOP;
+        END $$;
+        ```
+        
+        **Результат:**
+        ```
+        NOTICE: Counter: 1
+        NOTICE: Counter: 2
+        NOTICE: Counter: 3
+        NOTICE: Counter: 4
+        NOTICE: Counter: 5
+        ```
+        
+        **С IF:**
+        ```sql
+        DO $$
+        DECLARE
+          i INT := 1;
+        BEGIN
+          LOOP
+            IF i > 10 THEN
+              EXIT;
+            END IF;
+            
+            RAISE NOTICE 'i = %', i;
+            i := i + 1;
+          END LOOP;
+        END $$;
+        ```
+      en: |
+        ## LOOP — infinite loop
+        
+        **Syntax:**
+        ```sql
+        LOOP
+          -- code
+          EXIT WHEN condition;
+        END LOOP;
+        ```
+        
+        **Example — counter to 5:**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 1;
+        BEGIN
+          LOOP
+            RAISE NOTICE 'Counter: %', counter;
+            counter := counter + 1;
+            EXIT WHEN counter > 5;
+          END LOOP;
+        END $$;
+        ```
+        
+        **Result:**
+        ```
+        NOTICE: Counter: 1
+        NOTICE: Counter: 2
+        NOTICE: Counter: 3
+        NOTICE: Counter: 4
+        NOTICE: Counter: 5
+        ```
+        
+        **With IF:**
+        ```sql
+        DO $$
+        DECLARE
+          i INT := 1;
+        BEGIN
+          LOOP
+            IF i > 10 THEN
+              EXIT;
+            END IF;
+            
+            RAISE NOTICE 'i = %', i;
+            i := i + 1;
+          END LOOP;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## WHILE — цикл с условием
+        
+        **Синтаксис:**
+        ```sql
+        WHILE condition LOOP
+          -- код
+        END LOOP;
+        ```
+        
+        **Пример — счётчик:**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 1;
+        BEGIN
+          WHILE counter <= 5 LOOP
+            RAISE NOTICE 'Counter: %', counter;
+            counter := counter + 1;
+          END LOOP;
+        END $$;
+        ```
+        
+        **С CONTINUE:**
+        ```sql
+        DO $$
+        DECLARE
+          i INT := 0;
+        BEGIN
+          WHILE i < 10 LOOP
+            i := i + 1;
+            
+            -- Пропускаем чётные
+            CONTINUE WHEN i % 2 = 0;
+            
+            RAISE NOTICE 'Odd: %', i;
+          END LOOP;
+        END $$;
+        ```
+        
+        **Результат:**
+        ```
+        NOTICE: Odd: 1
+        NOTICE: Odd: 3
+        NOTICE: Odd: 5
+        NOTICE: Odd: 7
+        NOTICE: Odd: 9
+        ```
+      en: |
+        ## WHILE — loop with condition
+        
+        **Syntax:**
+        ```sql
+        WHILE condition LOOP
+          -- code
+        END LOOP;
+        ```
+        
+        **Example — counter:**
+        ```sql
+        DO $$
+        DECLARE
+          counter INT := 1;
+        BEGIN
+          WHILE counter <= 5 LOOP
+            RAISE NOTICE 'Counter: %', counter;
+            counter := counter + 1;
+          END LOOP;
+        END $$;
+        ```
+        
+        **With CONTINUE:**
+        ```sql
+        DO $$
+        DECLARE
+          i INT := 0;
+        BEGIN
+          WHILE i < 10 LOOP
+            i := i + 1;
+            
+            -- Skip evens
+            CONTINUE WHEN i % 2 = 0;
+            
+            RAISE NOTICE 'Odd: %', i;
+          END LOOP;
+        END $$;
+        ```
+        
+        **Result:**
+        ```
+        NOTICE: Odd: 1
+        NOTICE: Odd: 3
+        NOTICE: Odd: 5
+        NOTICE: Odd: 7
+        NOTICE: Odd: 9
+        ```
+
+  - content:
+      ru: |
+        ## FOR — цикл по диапазону
+        
+        **Синтаксис:**
+        ```sql
+        FOR variable IN start..end LOOP
+          -- код
+        END LOOP;
+        ```
+        
+        **Пример:**
+        ```sql
+        DO $$
+        BEGIN
+          FOR i IN 1..5 LOOP
+            RAISE NOTICE 'i = %', i;
+          END LOOP;
+        END $$;
+        ```
+        
+        **Результат:**
+        ```
+        NOTICE: i = 1
+        NOTICE: i = 2
+        NOTICE: i = 3
+        NOTICE: i = 4
+        NOTICE: i = 5
+        ```
+        
+        **В обратном порядке (REVERSE):**
+        ```sql
+        DO $$
+        BEGIN
+          FOR i IN REVERSE 5..1 LOOP
+            RAISE NOTICE 'i = %', i;
+          END LOOP;
+        END $$;
+        ```
+        
+        **С шагом (BY):**
+        ```sql
+        DO $$
+        BEGIN
+          FOR i IN 0..10 BY 2 LOOP
+            RAISE NOTICE 'i = %', i;  -- 0, 2, 4, 6, 8, 10
+          END LOOP;
+        END $$;
+        ```
+      en: |
+        ## FOR — loop over range
+        
+        **Syntax:**
+        ```sql
+        FOR variable IN start..end LOOP
+          -- code
+        END LOOP;
+        ```
+        
+        **Example:**
+        ```sql
+        DO $$
+        BEGIN
+          FOR i IN 1..5 LOOP
+            RAISE NOTICE 'i = %', i;
+          END LOOP;
+        END $$;
+        ```
+        
+        **Result:**
+        ```
+        NOTICE: i = 1
+        NOTICE: i = 2
+        NOTICE: i = 3
+        NOTICE: i = 4
+        NOTICE: i = 5
+        ```
+        
+        **Reverse order (REVERSE):**
+        ```sql
+        DO $$
+        BEGIN
+          FOR i IN REVERSE 5..1 LOOP
+            RAISE NOTICE 'i = %', i;
+          END LOOP;
+        END $$;
+        ```
+        
+        **With step (BY):**
+        ```sql
+        DO $$
+        BEGIN
+          FOR i IN 0..10 BY 2 LOOP
+            RAISE NOTICE 'i = %', i;  -- 0, 2, 4, 6, 8, 10
+          END LOOP;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## FOR — цикл по результатам запроса
+        
+        **Синтаксис:**
+        ```sql
+        FOR record IN query LOOP
+          -- код с record
+        END LOOP;
+        ```
+        
+        **Пример:**
+        ```sql
+        DO $$
+        DECLARE
+          user_record RECORD;
+        BEGIN
+          FOR user_record IN SELECT id, name FROM users LOOP
+            RAISE NOTICE 'User: id=%, name=%', user_record.id, user_record.name;
+          END LOOP;
+        END $$;
+        ```
+        
+        **С WHERE:**
+        ```sql
+        DO $$
+        DECLARE
+          product RECORD;
+          total_price NUMERIC := 0;
+        BEGIN
+          FOR product IN 
+            SELECT name, price FROM products WHERE price > 100
+          LOOP
+            RAISE NOTICE 'Product: %, Price: %', product.name, product.price;
+            total_price := total_price + product.price;
+          END LOOP;
+          
+          RAISE NOTICE 'Total: %', total_price;
+        END $$;
+        ```
+        
+        **С UPDATE/DELETE:**
+        ```sql
+        DO $$
+        DECLARE
+          old_order RECORD;
+        BEGIN
+          FOR old_order IN 
+            SELECT id FROM orders WHERE created_at < CURRENT_DATE - INTERVAL '1 year'
+          LOOP
+            DELETE FROM order_items WHERE order_id = old_order.id;
+            DELETE FROM orders WHERE id = old_order.id;
+            RAISE NOTICE 'Deleted order: %', old_order.id;
+          END LOOP;
+        END $$;
+        ```
+      en: |
+        ## FOR — loop over query results
+        
+        **Syntax:**
+        ```sql
+        FOR record IN query LOOP
+          -- code with record
+        END LOOP;
+        ```
+        
+        **Example:**
+        ```sql
+        DO $$
+        DECLARE
+          user_record RECORD;
+        BEGIN
+          FOR user_record IN SELECT id, name FROM users LOOP
+            RAISE NOTICE 'User: id=%, name=%', user_record.id, user_record.name;
+          END LOOP;
+        END $$;
+        ```
+        
+        **With WHERE:**
+        ```sql
+        DO $$
+        DECLARE
+          product RECORD;
+          total_price NUMERIC := 0;
+        BEGIN
+          FOR product IN 
+            SELECT name, price FROM products WHERE price > 100
+          LOOP
+            RAISE NOTICE 'Product: %, Price: %', product.name, product.price;
+            total_price := total_price + product.price;
+          END LOOP;
+          
+          RAISE NOTICE 'Total: %', total_price;
+        END $$;
+        ```
+        
+        **With UPDATE/DELETE:**
+        ```sql
+        DO $$
+        DECLARE
+          old_order RECORD;
+        BEGIN
+          FOR old_order IN 
+            SELECT id FROM orders WHERE created_at < CURRENT_DATE - INTERVAL '1 year'
+          LOOP
+            DELETE FROM order_items WHERE order_id = old_order.id;
+            DELETE FROM orders WHERE id = old_order.id;
+            RAISE NOTICE 'Deleted order: %', old_order.id;
+          END LOOP;
+        END $$;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте LOOP для вывода чисел от 1 до 5"
+      en: "Use LOOP to output numbers from 1 to 5"
+    solution:
+      - "DO $$ DECLARE i INT := 1; BEGIN LOOP RAISE NOTICE '%', i; i := i + 1; EXIT WHEN i > 5; END LOOP; END $$;"
+      - "DO $$ DECLARE i INT := 1; BEGIN LOOP RAISE NOTICE '%', i; i := i + 1; EXIT WHEN i > 5; END LOOP; END $$"
+    mock_output: |
+      NOTICE: 1
+      NOTICE: 2
+      NOTICE: 3
+      NOTICE: 4
+      NOTICE: 5
+      DO
+    hints:
+      - ru: "LOOP ... EXIT WHEN condition ... END LOOP"
+        en: "LOOP ... EXIT WHEN condition ... END LOOP"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте WHILE для вывода чисел от 1 до 5"
+      en: "Use WHILE to output numbers from 1 to 5"
+    solution:
+      - "DO $$ DECLARE i INT := 1; BEGIN WHILE i <= 5 LOOP RAISE NOTICE '%', i; i := i + 1; END LOOP; END $$;"
+      - "DO $$ DECLARE i INT := 1; BEGIN WHILE i <= 5 LOOP RAISE NOTICE '%', i; i := i + 1; END LOOP; END $$"
+    mock_output: |
+      NOTICE: 1
+      NOTICE: 2
+      NOTICE: 3
+      NOTICE: 4
+      NOTICE: 5
+      DO
+    hints:
+      - ru: "WHILE condition LOOP ... END LOOP"
+        en: "WHILE condition LOOP ... END LOOP"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте FOR для вывода чисел от 1 до 5"
+      en: "Use FOR to output numbers from 1 to 5"
+    solution:
+      - "DO $$ BEGIN FOR i IN 1..5 LOOP RAISE NOTICE '%', i; END LOOP; END $$;"
+      - "DO $$ BEGIN FOR i IN 1..5 LOOP RAISE NOTICE '%', i; END LOOP; END $$"
+      - "do $$ begin for i in 1..5 loop raise notice '%', i; end loop; end $$;"
+    mock_output: |
+      NOTICE: 1
+      NOTICE: 2
+      NOTICE: 3
+      NOTICE: 4
+      NOTICE: 5
+      DO
+    hints:
+      - ru: "FOR i IN start..end LOOP ... END LOOP"
+        en: "FOR i IN start..end LOOP ... END LOOP"
+      - ru: "Переменная i создаётся автоматически"
+        en: "Variable i created automatically"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте FOR с запросом для вывода всех имён пользователей"
+      en: "Use FOR with query to output all user names"
+    solution:
+      - "DO $$ DECLARE user_rec RECORD; BEGIN FOR user_rec IN SELECT name FROM users LOOP RAISE NOTICE 'User: %', user_rec.name; END LOOP; END $$;"
+      - "DO $$ DECLARE user_rec RECORD; BEGIN FOR user_rec IN SELECT name FROM users LOOP RAISE NOTICE 'User: %', user_rec.name; END LOOP; END $$"
+    mock_output: |
+      NOTICE: User: Alice
+      NOTICE: User: Bob
+      NOTICE: User: Carol
+      DO
+    hints:
+      - ru: "FOR record IN SELECT ... LOOP"
+        en: "FOR record IN SELECT ... LOOP"
+      - ru: "record.column для доступа"
+        en: "record.column for access"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выведите только нечётные числа от 1 до 10 (используйте CONTINUE WHEN)"
+      en: "Output only odd numbers from 1 to 10 (use CONTINUE WHEN)"
+    solution:
+      - "DO $$ BEGIN FOR i IN 1..10 LOOP CONTINUE WHEN i % 2 = 0; RAISE NOTICE '%', i; END LOOP; END $$;"
+      - "DO $$ BEGIN FOR i IN 1..10 LOOP CONTINUE WHEN i % 2 = 0; RAISE NOTICE '%', i; END LOOP; END $$"
+    mock_output: |
+      NOTICE: 1
+      NOTICE: 3
+      NOTICE: 5
+      NOTICE: 7
+      NOTICE: 9
+      DO
+    hints:
+      - ru: "CONTINUE WHEN i % 2 = 0 пропускает чётные"
+        en: "CONTINUE WHEN i % 2 = 0 skips evens"
+      - ru: "% — остаток от деления (modulo)"
+        en: "% — modulo operator"
+    multiline: true

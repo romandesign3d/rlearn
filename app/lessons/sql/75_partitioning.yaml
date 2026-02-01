@@ -1,0 +1,711 @@
+id: 75
+order: 75
+topic: sql
+
+title:
+  ru: "Partitioning и проектирование под нагрузку"
+  en: "Partitioning and High-Load Design"
+
+description:
+  ru: "Разделение больших таблиц на части"
+  en: "Splitting large tables into parts"
+
+theory:
+  - content:
+      ru: |
+        # Table Partitioning — разделение таблиц
+        
+        **Partitioning** — разделение большой таблицы на меньшие части (партиции).
+        
+        **Зачем нужно:**
+        - Ускорение запросов (читать только нужные партиции)
+        - Удаление старых данных (DROP PARTITION)
+        - Параллельная обработка
+        - Управление большими таблицами (> 100 GB)
+        
+        **Без партиционирования:**
+        ```
+        logs (1 млрд строк, 500 GB):
+        ┌────────────┬─────────────┬─────────┐
+        │id          │timestamp    │message  │
+        ├────────────┼─────────────┼─────────┤
+        │1           │2020-01-01   │...      │
+        │...         │...          │...      │
+        │1000000000  │2024-12-31   │...      │
+        └────────────┴─────────────┴─────────┘
+        
+        SELECT * FROM logs WHERE timestamp > '2024-01-01';
+        -- Сканирует всю таблицу 500 GB!
+        ```
+        
+        **С партиционированием:**
+        ```
+        logs (родительская таблица)
+        ├── logs_2020 (100 GB)
+        ├── logs_2021 (100 GB)
+        ├── logs_2022 (100 GB)
+        ├── logs_2023 (100 GB)
+        └── logs_2024 (100 GB)
+        
+        SELECT * FROM logs WHERE timestamp > '2024-01-01';
+        -- Сканирует только logs_2024 (100 GB)!
+        ```
+      en: |
+        # Table Partitioning
+        
+        **Partitioning** — splitting large table into smaller parts (partitions).
+        
+        **Why needed:**
+        - Speed up queries (read only needed partitions)
+        - Remove old data (DROP PARTITION)
+        - Parallel processing
+        - Manage large tables (> 100 GB)
+        
+        **Without partitioning:**
+        ```
+        logs (1B rows, 500 GB):
+        ┌────────────┬─────────────┬─────────┐
+        │id          │timestamp    │message  │
+        ├────────────┼─────────────┼─────────┤
+        │1           │2020-01-01   │...      │
+        │...         │...          │...      │
+        │1000000000  │2024-12-31   │...      │
+        └────────────┴─────────────┴─────────┘
+        
+        SELECT * FROM logs WHERE timestamp > '2024-01-01';
+        -- Scans entire table 500 GB!
+        ```
+        
+        **With partitioning:**
+        ```
+        logs (parent table)
+        ├── logs_2020 (100 GB)
+        ├── logs_2021 (100 GB)
+        ├── logs_2022 (100 GB)
+        ├── logs_2023 (100 GB)
+        └── logs_2024 (100 GB)
+        
+        SELECT * FROM logs WHERE timestamp > '2024-01-01';
+        -- Scans only logs_2024 (100 GB)!
+        ```
+
+  - content:
+      ru: |
+        ## Range Partitioning — по диапазону
+        
+        **Создание партиционированной таблицы:**
+        ```sql
+        -- Родительская таблица
+        CREATE TABLE logs (
+          id BIGSERIAL,
+          timestamp TIMESTAMPTZ NOT NULL,
+          level TEXT,
+          message TEXT
+        ) PARTITION BY RANGE (timestamp);
+        
+        -- Партиции
+        CREATE TABLE logs_2023 PARTITION OF logs
+          FOR VALUES FROM ('2023-01-01') TO ('2024-01-01');
+        
+        CREATE TABLE logs_2024 PARTITION OF logs
+          FOR VALUES FROM ('2024-01-01') TO ('2025-01-01');
+        
+        CREATE TABLE logs_2025 PARTITION OF logs
+          FOR VALUES FROM ('2025-01-01') TO ('2026-01-01');
+        ```
+        
+        **Использование:**
+        ```sql
+        -- Вставка автоматически идёт в нужную партицию
+        INSERT INTO logs (timestamp, level, message) 
+        VALUES ('2024-05-15', 'INFO', 'Test');
+        -- Попадёт в logs_2024
+        
+        -- Запрос автоматически использует нужные партиции
+        SELECT * FROM logs WHERE timestamp > '2024-01-01';
+        -- Читает только logs_2024, logs_2025
+        ```
+      en: |
+        ## Range Partitioning
+        
+        **Create partitioned table:**
+        ```sql
+        -- Parent table
+        CREATE TABLE logs (
+          id BIGSERIAL,
+          timestamp TIMESTAMPTZ NOT NULL,
+          level TEXT,
+          message TEXT
+        ) PARTITION BY RANGE (timestamp);
+        
+        -- Partitions
+        CREATE TABLE logs_2023 PARTITION OF logs
+          FOR VALUES FROM ('2023-01-01') TO ('2024-01-01');
+        
+        CREATE TABLE logs_2024 PARTITION OF logs
+          FOR VALUES FROM ('2024-01-01') TO ('2025-01-01');
+        
+        CREATE TABLE logs_2025 PARTITION OF logs
+          FOR VALUES FROM ('2025-01-01') TO ('2026-01-01');
+        ```
+        
+        **Usage:**
+        ```sql
+        -- Insert automatically goes to correct partition
+        INSERT INTO logs (timestamp, level, message) 
+        VALUES ('2024-05-15', 'INFO', 'Test');
+        -- Goes to logs_2024
+        
+        -- Query automatically uses needed partitions
+        SELECT * FROM logs WHERE timestamp > '2024-01-01';
+        -- Reads only logs_2024, logs_2025
+        ```
+
+  - content:
+      ru: |
+        ## List Partitioning — по списку
+        
+        **По странам:**
+        ```sql
+        CREATE TABLE users (
+          id SERIAL,
+          name TEXT,
+          country TEXT NOT NULL
+        ) PARTITION BY LIST (country);
+        
+        CREATE TABLE users_us PARTITION OF users
+          FOR VALUES IN ('US', 'USA');
+        
+        CREATE TABLE users_eu PARTITION OF users
+          FOR VALUES IN ('UK', 'DE', 'FR', 'IT');
+        
+        CREATE TABLE users_other PARTITION OF users
+          DEFAULT;  -- Все остальные
+        ```
+        
+        **Hash Partitioning — по хешу:**
+        ```sql
+        CREATE TABLE orders (
+          id BIGSERIAL,
+          user_id INT NOT NULL,
+          amount NUMERIC
+        ) PARTITION BY HASH (user_id);
+        
+        CREATE TABLE orders_p0 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 0);
+        
+        CREATE TABLE orders_p1 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 1);
+        
+        CREATE TABLE orders_p2 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 2);
+        
+        CREATE TABLE orders_p3 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 3);
+        ```
+      en: |
+        ## List Partitioning
+        
+        **By countries:**
+        ```sql
+        CREATE TABLE users (
+          id SERIAL,
+          name TEXT,
+          country TEXT NOT NULL
+        ) PARTITION BY LIST (country);
+        
+        CREATE TABLE users_us PARTITION OF users
+          FOR VALUES IN ('US', 'USA');
+        
+        CREATE TABLE users_eu PARTITION OF users
+          FOR VALUES IN ('UK', 'DE', 'FR', 'IT');
+        
+        CREATE TABLE users_other PARTITION OF users
+          DEFAULT;  -- All others
+        ```
+        
+        **Hash Partitioning:**
+        ```sql
+        CREATE TABLE orders (
+          id BIGSERIAL,
+          user_id INT NOT NULL,
+          amount NUMERIC
+        ) PARTITION BY HASH (user_id);
+        
+        CREATE TABLE orders_p0 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 0);
+        
+        CREATE TABLE orders_p1 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 1);
+        
+        CREATE TABLE orders_p2 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 2);
+        
+        CREATE TABLE orders_p3 PARTITION OF orders
+          FOR VALUES WITH (MODULUS 4, REMAINDER 3);
+        ```
+
+  - content:
+      ru: |
+        ## Индексы на партициях
+        
+        **Индексы создаются на каждой партиции:**
+        ```sql
+        -- Индекс на родительской таблице
+        CREATE INDEX idx_logs_level ON logs(level);
+        -- Автоматически создаст индексы на всех партициях:
+        -- logs_2023_level_idx, logs_2024_level_idx, ...
+        ```
+        
+        **Или вручную на каждой партиции:**
+        ```sql
+        CREATE INDEX idx_logs_2024_level ON logs_2024(level);
+        CREATE INDEX idx_logs_2025_level ON logs_2025(level);
+        ```
+        
+        **⚠️ PRIMARY KEY должен включать ключ партиционирования:**
+        ```sql
+        -- ❌ Не работает:
+        CREATE TABLE logs (..., PRIMARY KEY (id)) PARTITION BY RANGE (timestamp);
+        
+        -- ✅ Работает:
+        CREATE TABLE logs (
+          id BIGSERIAL,
+          timestamp TIMESTAMPTZ NOT NULL,
+          PRIMARY KEY (id, timestamp)
+        ) PARTITION BY RANGE (timestamp);
+        ```
+      en: |
+        ## Indexes on partitions
+        
+        **Indexes created on each partition:**
+        ```sql
+        -- Index on parent table
+        CREATE INDEX idx_logs_level ON logs(level);
+        -- Automatically creates indexes on all partitions:
+        -- logs_2023_level_idx, logs_2024_level_idx, ...
+        ```
+        
+        **Or manually on each partition:**
+        ```sql
+        CREATE INDEX idx_logs_2024_level ON logs_2024(level);
+        CREATE INDEX idx_logs_2025_level ON logs_2025(level);
+        ```
+        
+        **⚠️ PRIMARY KEY must include partitioning key:**
+        ```sql
+        -- ❌ Doesn't work:
+        CREATE TABLE logs (..., PRIMARY KEY (id)) PARTITION BY RANGE (timestamp);
+        
+        -- ✅ Works:
+        CREATE TABLE logs (
+          id BIGSERIAL,
+          timestamp TIMESTAMPTZ NOT NULL,
+          PRIMARY KEY (id, timestamp)
+        ) PARTITION BY RANGE (timestamp);
+        ```
+
+  - content:
+      ru: |
+        ## Проектирование под нагрузку
+        
+        **1. Партиционирование:**
+        - Time-series данные → RANGE по timestamp
+        - География → LIST по country
+        - Равномерное распределение → HASH
+        
+        **2. Индексы:**
+        - Индексируйте WHERE условия
+        - Составные индексы для частых запросов
+        - Partial индексы для редких значений
+        - BRIN для последовательных данных
+        
+        **3. Кеширование:**
+        - MATERIALIZED VIEW для отчётов
+        - Application-level cache (Redis)
+        - Connection pooling (PgBouncer)
+        
+        **4. Денормализация (осторожно!):**
+        ```sql
+        -- Вместо JOIN каждый раз
+        SELECT o.*, u.name FROM orders o JOIN users u ON o.user_id = u.id;
+        
+        -- Дублировать user_name в orders
+        ALTER TABLE orders ADD COLUMN user_name TEXT;
+        -- Обновлять через trigger
+        ```
+        
+        **5. Архивация старых данных:**
+        ```sql
+        -- Удалить старую партицию
+        DROP TABLE logs_2020;
+        
+        -- Или перенести в архив
+        CREATE TABLE logs_archive AS SELECT * FROM logs_2020;
+        DROP TABLE logs_2020;
+        ```
+        
+        **6. Мониторинг:**
+        - pg_stat_user_tables (bloat, vacuum)
+        - pg_stat_statements (медленные запросы)
+        - EXPLAIN ANALYZE (планы запросов)
+      en: |
+        ## High-load design
+        
+        **1. Partitioning:**
+        - Time-series data → RANGE by timestamp
+        - Geography → LIST by country
+        - Even distribution → HASH
+        
+        **2. Indexes:**
+        - Index WHERE conditions
+        - Composite indexes for frequent queries
+        - Partial indexes for rare values
+        - BRIN for sequential data
+        
+        **3. Caching:**
+        - MATERIALIZED VIEW for reports
+        - Application-level cache (Redis)
+        - Connection pooling (PgBouncer)
+        
+        **4. Denormalization (carefully!):**
+        ```sql
+        -- Instead of JOIN every time
+        SELECT o.*, u.name FROM orders o JOIN users u ON o.user_id = u.id;
+        
+        -- Duplicate user_name in orders
+        ALTER TABLE orders ADD COLUMN user_name TEXT;
+        -- Update via trigger
+        ```
+        
+        **5. Archive old data:**
+        ```sql
+        -- Drop old partition
+        DROP TABLE logs_2020;
+        
+        -- Or move to archive
+        CREATE TABLE logs_archive AS SELECT * FROM logs_2020;
+        DROP TABLE logs_2020;
+        ```
+        
+        **6. Monitoring:**
+        - pg_stat_user_tables (bloat, vacuum)
+        - pg_stat_statements (slow queries)
+        - EXPLAIN ANALYZE (query plans)
+
+  - content:
+      ru: |
+        ## Подпартиционирование
+        
+        **Партиции могут быть партиционированы:**
+        
+        ```sql
+        -- Уровень 1: по годам
+        CREATE TABLE logs (
+          id BIGSERIAL,
+          timestamp TIMESTAMPTZ NOT NULL,
+          user_id INT NOT NULL,
+          message TEXT
+        ) PARTITION BY RANGE (timestamp);
+        
+        -- Уровень 2: по месяцам
+        CREATE TABLE logs_2024 PARTITION OF logs
+          FOR VALUES FROM ('2024-01-01') TO ('2025-01-01')
+          PARTITION BY RANGE (timestamp);
+        
+        -- Уровень 3: конкретные месяцы
+        CREATE TABLE logs_2024_01 PARTITION OF logs_2024
+          FOR VALUES FROM ('2024-01-01') TO ('2024-02-01');
+        
+        CREATE TABLE logs_2024_02 PARTITION OF logs_2024
+          FOR VALUES FROM ('2024-02-01') TO ('2024-03-01');
+        ```
+        
+        **Или комбинация типов:**
+        ```sql
+        -- Range + Hash
+        CREATE TABLE orders PARTITION BY RANGE (order_date);
+        CREATE TABLE orders_2024 PARTITION OF orders
+          FOR VALUES FROM ('2024-01-01') TO ('2025-01-01')
+          PARTITION BY HASH (user_id);
+        ```
+      en: |
+        ## Sub-partitioning
+        
+        **Partitions can be partitioned:**
+        
+        ```sql
+        -- Level 1: by years
+        CREATE TABLE logs (
+          id BIGSERIAL,
+          timestamp TIMESTAMPTZ NOT NULL,
+          user_id INT NOT NULL,
+          message TEXT
+        ) PARTITION BY RANGE (timestamp);
+        
+        -- Level 2: by months
+        CREATE TABLE logs_2024 PARTITION OF logs
+          FOR VALUES FROM ('2024-01-01') TO ('2025-01-01')
+          PARTITION BY RANGE (timestamp);
+        
+        -- Level 3: specific months
+        CREATE TABLE logs_2024_01 PARTITION OF logs_2024
+          FOR VALUES FROM ('2024-01-01') TO ('2024-02-01');
+        
+        CREATE TABLE logs_2024_02 PARTITION OF logs_2024
+          FOR VALUES FROM ('2024-02-01') TO ('2024-03-01');
+        ```
+        
+        **Or combination of types:**
+        ```sql
+        -- Range + Hash
+        CREATE TABLE orders PARTITION BY RANGE (order_date);
+        CREATE TABLE orders_2024 PARTITION OF orders
+          FOR VALUES FROM ('2024-01-01') TO ('2025-01-01')
+          PARTITION BY HASH (user_id);
+        ```
+
+  - content:
+      ru: |
+        ## Автоматическое создание партиций
+        
+        **pg_partman — расширение для автоматизации:**
+        ```sql
+        CREATE EXTENSION pg_partman;
+        
+        -- Создать схему партиционирования
+        SELECT partman.create_parent(
+          p_parent_table := 'public.logs',
+          p_control := 'timestamp',
+          p_type := 'native',
+          p_interval := 'monthly'
+        );
+        
+        -- Автоматическое создание будущих партиций
+        SELECT partman.run_maintenance('public.logs');
+        ```
+        
+        **Или через cron:**
+        ```bash
+        # Каждый день в 3:00
+        0 3 * * * psql -d mydb -c "SELECT partman.run_maintenance()"
+        ```
+        
+        **Удаление старых партиций:**
+        ```sql
+        -- В настройках pg_partman
+        UPDATE partman.part_config 
+        SET retention = '6 months'
+        WHERE parent_table = 'public.logs';
+        
+        -- Автоматическое удаление через run_maintenance
+        ```
+      en: |
+        ## Automatic partition creation
+        
+        **pg_partman — automation extension:**
+        ```sql
+        CREATE EXTENSION pg_partman;
+        
+        -- Create partitioning scheme
+        SELECT partman.create_parent(
+          p_parent_table := 'public.logs',
+          p_control := 'timestamp',
+          p_type := 'native',
+          p_interval := 'monthly'
+        );
+        
+        -- Automatic creation of future partitions
+        SELECT partman.run_maintenance('public.logs');
+        ```
+        
+        **Or via cron:**
+        ```bash
+        # Every day at 3:00
+        0 3 * * * psql -d mydb -c "SELECT partman.run_maintenance()"
+        ```
+        
+        **Remove old partitions:**
+        ```sql
+        -- In pg_partman settings
+        UPDATE partman.part_config 
+        SET retention = '6 months'
+        WHERE parent_table = 'public.logs';
+        
+        -- Automatic removal via run_maintenance
+        ```
+
+  - content:
+      ru: |
+        ## Стратегии для высоких нагрузок
+        
+        **1. Шардирование (Sharding):**
+        - Разделение данных по серверам
+        - Citus, PostgreSQL Foreign Data Wrappers
+        
+        **2. Репликация:**
+        - Master-Slave (чтение с реплик)
+        - Master-Master (сложнее)
+        - Streaming replication в PostgreSQL
+        
+        **3. Connection Pooling:**
+        ```bash
+        # PgBouncer
+        [databases]
+        mydb = host=localhost dbname=mydb
+        
+        [pgbouncer]
+        pool_mode = transaction
+        max_client_conn = 1000
+        default_pool_size = 25
+        ```
+        
+        **4. Query optimization:**
+        - Используйте EXPLAIN ANALYZE
+        - Добавляйте индексы на медленные запросы
+        - Избегайте N+1 queries
+        - Используйте LIMIT
+        
+        **5. Работа с временными данными:**
+        ```sql
+        -- TEMPORARY TABLE для промежуточных данных
+        CREATE TEMPORARY TABLE temp_data AS
+        SELECT * FROM big_table WHERE ...;
+        
+        -- UNLOGGED TABLE (быстрее, но без WAL)
+        CREATE UNLOGGED TABLE fast_table (...);
+        ```
+        
+        **6. Vacuum и статистика:**
+        - Агрессивный autovacuum для активных таблиц
+        - Регулярный ANALYZE
+        - Мониторинг bloat
+      en: |
+        ## High-load strategies
+        
+        **1. Sharding:**
+        - Split data across servers
+        - Citus, PostgreSQL Foreign Data Wrappers
+        
+        **2. Replication:**
+        - Master-Slave (read from replicas)
+        - Master-Master (more complex)
+        - Streaming replication in PostgreSQL
+        
+        **3. Connection Pooling:**
+        ```bash
+        # PgBouncer
+        [databases]
+        mydb = host=localhost dbname=mydb
+        
+        [pgbouncer]
+        pool_mode = transaction
+        max_client_conn = 1000
+        default_pool_size = 25
+        ```
+        
+        **4. Query optimization:**
+        - Use EXPLAIN ANALYZE
+        - Add indexes on slow queries
+        - Avoid N+1 queries
+        - Use LIMIT
+        
+        **5. Work with temporary data:**
+        ```sql
+        -- TEMPORARY TABLE for intermediate data
+        CREATE TEMPORARY TABLE temp_data AS
+        SELECT * FROM big_table WHERE ...;
+        
+        -- UNLOGGED TABLE (faster, but no WAL)
+        CREATE UNLOGGED TABLE fast_table (...);
+        ```
+        
+        **6. Vacuum and statistics:**
+        - Aggressive autovacuum for active tables
+        - Regular ANALYZE
+        - Monitor bloat
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте партиционированную таблицу logs с партиционированием по RANGE (timestamp)"
+      en: "Create partitioned table logs with RANGE partitioning (timestamp)"
+    solution:
+      - "CREATE TABLE logs (id BIGSERIAL, timestamp TIMESTAMPTZ NOT NULL, message TEXT) PARTITION BY RANGE (timestamp);"
+      - "CREATE TABLE logs (id BIGSERIAL, timestamp TIMESTAMPTZ NOT NULL, message TEXT) PARTITION BY RANGE (timestamp)"
+    mock_output: |
+      CREATE TABLE
+    hints:
+      - ru: "PARTITION BY RANGE (column)"
+        en: "PARTITION BY RANGE (column)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте партицию logs_2024 для диапазона 2024-01-01 до 2025-01-01"
+      en: "Create partition logs_2024 for range 2024-01-01 to 2025-01-01"
+    solution:
+      - "CREATE TABLE logs_2024 PARTITION OF logs FOR VALUES FROM ('2024-01-01') TO ('2025-01-01');"
+      - "CREATE TABLE logs_2024 PARTITION OF logs FOR VALUES FROM ('2024-01-01') TO ('2025-01-01')"
+    mock_output: |
+      CREATE TABLE
+    hints:
+      - ru: "PARTITION OF parent_table FOR VALUES FROM ... TO ..."
+        en: "PARTITION OF parent_table FOR VALUES FROM ... TO ..."
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Вставьте запись в партиционированную таблицу logs"
+      en: "Insert record into partitioned table logs"
+    solution:
+      - "INSERT INTO logs (timestamp, message) VALUES ('2024-05-15', 'Test log message');"
+      - "INSERT INTO logs (timestamp, message) VALUES ('2024-05-15', 'Test log message')"
+      - "insert into logs (timestamp, message) values ('2024-05-15', 'Test log message');"
+    mock_output: |
+      INSERT 0 1
+    hints:
+      - ru: "INSERT в родительскую таблицу"
+        en: "INSERT into parent table"
+      - ru: "Автоматически попадёт в нужную партицию"
+        en: "Automatically goes to correct partition"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте EXPLAIN для запроса к партиционированной таблице (проверьте Partition Pruning)"
+      en: "Use EXPLAIN for query to partitioned table (check Partition Pruning)"
+    solution:
+      - "EXPLAIN SELECT * FROM logs WHERE timestamp > '2024-01-01';"
+      - "EXPLAIN SELECT * FROM logs WHERE timestamp > '2024-01-01'"
+      - "explain select * from logs where timestamp > '2024-01-01';"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Append
+        -> Seq Scan on logs_2024
+             Filter: (timestamp > '2024-01-01')
+        -> Seq Scan on logs_2025
+             Filter: (timestamp > '2024-01-01')
+    hints:
+      - ru: "Append показывает, какие партиции используются"
+        en: "Append shows which partitions used"
+      - ru: "Partition Pruning = оптимизация партиций"
+        en: "Partition Pruning = partition optimization"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте партиционированную таблицу users с LIST партиционированием по country"
+      en: "Create partitioned table users with LIST partitioning by country"
+    solution:
+      - "CREATE TABLE users (id SERIAL, name TEXT, country TEXT NOT NULL) PARTITION BY LIST (country);"
+      - "CREATE TABLE users (id SERIAL, name TEXT, country TEXT NOT NULL) PARTITION BY LIST (country)"
+    mock_output: |
+      CREATE TABLE
+    hints:
+      - ru: "PARTITION BY LIST (column)"
+        en: "PARTITION BY LIST (column)"
+      - ru: "Столбец партиционирования должен быть NOT NULL"
+        en: "Partitioning column must be NOT NULL"
+    multiline: true

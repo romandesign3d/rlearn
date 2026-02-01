@@ -1,0 +1,129 @@
+id: 68
+order: 68
+topic: python
+
+title:
+  ru: "apply vs vectorized"
+  en: "apply vs vectorized"
+
+description:
+  ru: "Производительность операций"
+  en: "Operation performance"
+
+theory:
+  - content:
+      ru: |
+        # Векторизация vs apply
+        
+        **Векторизация (быстро):**
+        ```python
+        # ✓ Быстро
+        df['Total'] = df['Price'] * df['Quantity']
+        ```
+        
+        **apply (медленно):**
+        ```python
+        # ✗ Медленно
+        df['Total'] = df.apply(lambda row: row['Price'] * row['Quantity'], axis=1)
+        ```
+        
+        **Когда использовать apply:**
+        - Сложная логика
+        - Нельзя векторизовать
+      en: |
+        # Vectorization vs apply
+        
+        **Vectorization (fast):**
+        ```python
+        # ✓ Fast
+        df['Total'] = df['Price'] * df['Quantity']
+        ```
+        
+        **apply (slow):**
+        ```python
+        # ✗ Slow
+        df['Total'] = df.apply(lambda row: row['Price'] * row['Quantity'], axis=1)
+        ```
+        
+        **When to use apply:**
+        - Complex logic
+        - Cannot vectorize
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте колонку векторизованно: A * 2"
+      en: "Create column vectorized: A * 2"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2, 3]})\ndf['B'] = df['A'] * 2\nprint(df)"
+    mock_output: |
+         A  B
+      0  1  2
+      1  2  4
+      2  3  6
+    hints:
+      - ru: "df['B'] = df['A'] * 2"
+        en: "df['B'] = df['A'] * 2"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте apply с lambda"
+      en: "Use apply with lambda"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2, 3]})\ndf['B'] = df['A'].apply(lambda x: x ** 2)\nprint(df)"
+    mock_output: |
+         A  B
+      0  1  1
+      1  2  4
+      2  3  9
+    hints:
+      - ru: "df['A'].apply(lambda x: ...)"
+        en: "df['A'].apply(lambda x: ...)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Векторизованное условие"
+      en: "Vectorized condition"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2, 3]})\ndf['B'] = df['A'] > 1\nprint(df)"
+    mock_output: |
+         A      B
+      0  1  False
+      1  2   True
+      2  3   True
+    hints:
+      - ru: "df['B'] = df['A'] > 1"
+        en: "df['B'] = df['A'] > 1"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "apply по строкам (axis=1)"
+      en: "apply by rows (axis=1)"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})\ndf['Sum'] = df.apply(lambda row: row['A'] + row['B'], axis=1)\nprint(df)"
+    mock_output: |
+         A  B  Sum
+      0  1  3    4
+      1  2  4    6
+    hints:
+      - ru: "df.apply(lambda row: ..., axis=1)"
+        en: "df.apply(lambda row: ..., axis=1)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Векторизованная сумма двух колонок"
+      en: "Vectorized sum of two columns"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})\ndf['Sum'] = df['A'] + df['B']\nprint(df)"
+    mock_output: |
+         A  B  Sum
+      0  1  3    4
+      1  2  4    6
+    hints:
+      - ru: "df['Sum'] = df['A'] + df['B']"
+        en: "df['Sum'] = df['A'] + df['B']"
+    multiline: true

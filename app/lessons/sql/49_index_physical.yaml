@@ -1,0 +1,299 @@
+id: 49
+order: 49
+topic: sql
+
+title:
+  ru: "Индексы: Физическая модель"
+  en: "Indexes: Physical Model"
+
+description:
+  ru: "Как индексы хранятся и работают"
+  en: "How indexes are stored and work"
+
+theory:
+  - content:
+      ru: |
+        # Что такое индекс?
+        
+        **Индекс** — дополнительная структура данных для ускорения поиска.
+        
+        **Аналогия:** Индекс в книге:
+        - Без индекса: читать всю книгу (Seq Scan)
+        - С индексом: найти в оглавлении → перейти на нужную страницу (Index Scan)
+        
+        **Без индекса:**
+        ```sql
+        SELECT * FROM users WHERE id = 12345;
+        -- PostgreSQL читает ВСЕ строки по порядку
+        -- 1 млн строк = медленно!
+        ```
+        
+        **С индексом:**
+        ```sql
+        CREATE INDEX idx_users_id ON users(id);
+        
+        SELECT * FROM users WHERE id = 12345;
+        -- PostgreSQL использует индекс → находит за O(log N)
+        -- 1 млн строк → ~20 операций!
+        ```
+      en: |
+        # What is index?
+        
+        **Index** — additional data structure to speed up search.
+        
+        **Analogy:** Book index:
+        - Without index: read entire book (Seq Scan)
+        - With index: find in table of contents → jump to page (Index Scan)
+        
+        **Without index:**
+        ```sql
+        SELECT * FROM users WHERE id = 12345;
+        -- PostgreSQL reads ALL rows sequentially
+        -- 1M rows = slow!
+        ```
+        
+        **With index:**
+        ```sql
+        CREATE INDEX idx_users_id ON users(id);
+        
+        SELECT * FROM users WHERE id = 12345;
+        -- PostgreSQL uses index → finds in O(log N)
+        -- 1M rows → ~20 operations!
+        ```
+
+  - content:
+      ru: |
+        ## Как индекс хранится
+        
+        **Физически:** индекс — отдельная структура на диске.
+        
+        ```
+        Таблица users:                   Индекс idx_id:
+        ┌────┬───────┬──────┐            ┌────┬─────────┐
+        │id  │name   │email │            │id  │pointer  │
+        ├────┼───────┼──────┤            ├────┼─────────┤
+        │ 5  │Alice  │...   │            │ 1  │→ row 3  │
+        │ 10 │Bob    │...   │            │ 5  │→ row 1  │
+        │ 1  │Carol  │...   │            │ 10 │→ row 2  │
+        │ 7  │Dave   │...   │            │ 7  │→ row 4  │
+        └────┴───────┴──────┘            └────┴─────────┘
+                                         (отсортирован!)
+        ```
+        
+        **Индекс содержит:**
+        1. Значения столбца (отсортированные)
+        2. Указатели на строки в таблице
+        
+        **Стоимость:**
+        - Занимает место на диске
+        - Замедляет INSERT/UPDATE/DELETE
+      en: |
+        ## How index is stored
+        
+        **Physically:** index — separate structure on disk.
+        
+        ```
+        Table users:                     Index idx_id:
+        ┌────┬───────┬──────┐            ┌────┬─────────┐
+        │id  │name   │email │            │id  │pointer  │
+        ├────┼───────┼──────┤            ├────┼─────────┤
+        │ 5  │Alice  │...   │            │ 1  │→ row 3  │
+        │ 10 │Bob    │...   │            │ 5  │→ row 1  │
+        │ 1  │Carol  │...   │            │ 10 │→ row 2  │
+        │ 7  │Dave   │...   │            │ 7  │→ row 4  │
+        └────┴───────┴──────┘            └────┴─────────┘
+                                         (sorted!)
+        ```
+        
+        **Index contains:**
+        1. Column values (sorted)
+        2. Pointers to table rows
+        
+        **Cost:**
+        - Takes disk space
+        - Slows down INSERT/UPDATE/DELETE
+
+  - content:
+      ru: |
+        ## Создание и удаление индексов
+        
+        **Создание:**
+        ```sql
+        CREATE INDEX index_name ON table_name(column);
+        
+        -- Примеры:
+        CREATE INDEX idx_users_email ON users(email);
+        CREATE INDEX idx_orders_date ON orders(order_date);
+        CREATE INDEX idx_products_price ON products(price);
+        ```
+        
+        **Составной индекс (несколько столбцов):**
+        ```sql
+        CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);
+        -- Работает для: user_id, (user_id + order_date)
+        -- НЕ работает для: только order_date
+        ```
+        
+        **Уникальный индекс:**
+        ```sql
+        CREATE UNIQUE INDEX idx_users_email_unique ON users(email);
+        -- Гарантирует уникальность
+        ```
+        
+        **Удаление:**
+        ```sql
+        DROP INDEX index_name;
+        DROP INDEX IF EXISTS index_name;
+        ```
+      en: |
+        ## Creating and dropping indexes
+        
+        **Create:**
+        ```sql
+        CREATE INDEX index_name ON table_name(column);
+        
+        -- Examples:
+        CREATE INDEX idx_users_email ON users(email);
+        CREATE INDEX idx_orders_date ON orders(order_date);
+        CREATE INDEX idx_products_price ON products(price);
+        ```
+        
+        **Composite index (multiple columns):**
+        ```sql
+        CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);
+        -- Works for: user_id, (user_id + order_date)
+        -- NOT for: order_date only
+        ```
+        
+        **Unique index:**
+        ```sql
+        CREATE UNIQUE INDEX idx_users_email_unique ON users(email);
+        -- Guarantees uniqueness
+        ```
+        
+        **Drop:**
+        ```sql
+        DROP INDEX index_name;
+        DROP INDEX IF EXISTS index_name;
+        ```
+
+  - content:
+      ru: |
+        ## Когда создавать индексы
+        
+        **✅ Создавайте индекс на столбец, если:**
+        1. Часто используется в WHERE
+        2. Используется в JOIN (ON условие)
+        3. Используется в ORDER BY
+        4. Таблица большая (> 10 000 строк)
+        
+        **❌ НЕ создавайте индекс, если:**
+        1. Таблица маленькая (< 1000 строк)
+        2. Столбец редко используется
+        3. Много INSERT/UPDATE/DELETE
+        4. Столбец имеет мало уникальных значений (например, boolean)
+        
+        **Правило:** Индексы ускоряют чтение, замедляют запись.
+      en: |
+        ## When to create indexes
+        
+        **✅ Create index on column if:**
+        1. Often used in WHERE
+        2. Used in JOIN (ON condition)
+        3. Used in ORDER BY
+        4. Table is large (> 10,000 rows)
+        
+        **❌ DON'T create index if:**
+        1. Table is small (< 1000 rows)
+        2. Column rarely used
+        3. Many INSERT/UPDATE/DELETE
+        4. Column has few unique values (e.g., boolean)
+        
+        **Rule:** Indexes speed up reads, slow down writes.
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте индекс на email в таблице users"
+      en: "Create index on email in users table"
+    solution:
+      - "CREATE INDEX idx_users_email ON users(email);"
+      - "CREATE INDEX idx_users_email ON users(email)"
+      - "CREATE INDEX ON users(email);"
+      - "CREATE INDEX ON users(email)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX index_name ON table(column)"
+        en: "CREATE INDEX index_name ON table(column)"
+      - ru: "Имя индекса можно опустить"
+        en: "Index name can be omitted"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте уникальный индекс на username в таблице users"
+      en: "Create unique index on username in users table"
+    solution:
+      - "CREATE UNIQUE INDEX idx_users_username ON users(username);"
+      - "CREATE UNIQUE INDEX idx_users_username ON users(username)"
+      - "CREATE UNIQUE INDEX ON users(username);"
+      - "CREATE UNIQUE INDEX ON users(username)"
+    mock_output: |
+      UNIQUE INDEX created
+    hints:
+      - ru: "CREATE UNIQUE INDEX для уникальности"
+        en: "CREATE UNIQUE INDEX for uniqueness"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте составной индекс на (user_id, order_date) в таблице orders"
+      en: "Create composite index on (user_id, order_date) in orders table"
+    solution:
+      - "CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);"
+      - "CREATE INDEX idx_orders_user_date ON orders(user_id, order_date)"
+      - "CREATE INDEX ON orders(user_id, order_date);"
+      - "CREATE INDEX ON orders(user_id, order_date)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(column1, column2)"
+        en: "CREATE INDEX ON table(column1, column2)"
+      - ru: "Порядок столбцов важен!"
+        en: "Column order matters!"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Удалите индекс idx_users_email"
+      en: "Drop index idx_users_email"
+    solution:
+      - "DROP INDEX idx_users_email;"
+      - "DROP INDEX idx_users_email"
+      - "DROP INDEX IF EXISTS idx_users_email;"
+      - "DROP INDEX IF EXISTS idx_users_email"
+    mock_output: |
+      INDEX dropped
+    hints:
+      - ru: "DROP INDEX index_name"
+        en: "DROP INDEX index_name"
+      - ru: "IF EXISTS для безопасного удаления"
+        en: "IF EXISTS for safe drop"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте индекс на status в таблице orders"
+      en: "Create index on status in orders table"
+    solution:
+      - "CREATE INDEX idx_orders_status ON orders(status);"
+      - "CREATE INDEX idx_orders_status ON orders(status)"
+      - "CREATE INDEX ON orders(status);"
+      - "CREATE INDEX ON orders(status)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(column)"
+        en: "CREATE INDEX ON table(column)"
+    multiline: true

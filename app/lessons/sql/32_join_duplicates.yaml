@@ -1,0 +1,329 @@
+id: 32
+order: 32
+topic: sql
+
+title:
+  ru: "Дубликаты после JOIN: причины и исправления"
+  en: "Duplicates After JOIN: Causes and Fixes"
+
+description:
+  ru: "Почему появляются лишние строки и как их избежать"
+  en: "Why extra rows appear and how to avoid them"
+
+theory:
+  - content:
+      ru: |
+        # Проблема дубликатов
+        
+        **После JOIN иногда получается больше строк, чем ожидалось.**
+        
+        **Пример:**
+        ```
+        users:              orders:
+        id | name           id | user_id | amount
+        ---|-------         ---|---------|--------
+         1 | Alice           1 | 1       | 100
+         2 | Bob             2 | 1       | 200
+                             3 | 1       | 150
+        ```
+        
+        **Запрос:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **Результат: 3 строки (Alice появляется 3 раза!)**
+        ```
+        name  | amount
+        ------|--------
+        Alice | 100
+        Alice | 200
+        Alice | 150
+        ```
+      en: |
+        # Duplicate Problem
+        
+        **After JOIN sometimes get more rows than expected.**
+        
+        **Example:**
+        ```
+        users:              orders:
+        id | name           id | user_id | amount
+        ---|-------         ---|---------|--------
+         1 | Alice           1 | 1       | 100
+         2 | Bob             2 | 1       | 200
+                             3 | 1       | 150
+        ```
+        
+        **Query:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **Result: 3 rows (Alice appears 3 times!)**
+        ```
+        name  | amount
+        ------|--------
+        Alice | 100
+        Alice | 200
+        Alice | 150
+        ```
+
+  - content:
+      ru: |
+        ## Почему так происходит?
+        
+        **JOIN создаёт строку для каждой комбинации:**
+        
+        - Alice (id=1) связан с заказом 1 → строка 1
+        - Alice (id=1) связан с заказом 2 → строка 2
+        - Alice (id=1) связан с заказом 3 → строка 3
+        
+        **Это НЕ ошибка! Это правильное поведение JOIN.**
+        
+        **Проблема возникает, когда:**
+        1. One-to-many связь (1 пользователь → много заказов)
+        2. Many-to-many связь (через связующую таблицу)
+        3. Неправильное условие ON
+      en: |
+        ## Why does this happen?
+        
+        **JOIN creates a row for each combination:**
+        
+        - Alice (id=1) linked with order 1 → row 1
+        - Alice (id=1) linked with order 2 → row 2
+        - Alice (id=1) linked with order 3 → row 3
+        
+        **This is NOT an error! This is correct JOIN behavior.**
+        
+        **Problem occurs when:**
+        1. One-to-many relationship (1 user → many orders)
+        2. Many-to-many relationship (via junction table)
+        3. Wrong ON condition
+
+  - content:
+      ru: |
+        ## Решение 1: DISTINCT
+        
+        **Если нужны только уникальные пользователи:**
+        
+        ```sql
+        SELECT DISTINCT u.name
+        FROM users u
+        JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **Результат:**
+        ```
+        name
+        -------
+        Alice
+        Bob
+        ```
+        
+        **Важно:** DISTINCT убирает дубли, но медленнее обычного запроса.
+        
+        **Когда использовать:**
+        - Нужны только уникальные значения
+        - Дубли не несут информации
+      en: |
+        ## Solution 1: DISTINCT
+        
+        **If need only unique users:**
+        
+        ```sql
+        SELECT DISTINCT u.name
+        FROM users u
+        JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **Result:**
+        ```
+        name
+        -------
+        Alice
+        Bob
+        ```
+        
+        **Important:** DISTINCT removes duplicates, but slower than regular query.
+        
+        **When to use:**
+        - Need only unique values
+        - Duplicates carry no information
+
+  - content:
+      ru: |
+        ## Решение 2: GROUP BY
+        
+        **Если нужна агрегация:**
+        
+        ```sql
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        ```
+        
+        **Результат:**
+        ```
+        name  | order_count | total
+        ------|-------------|-------
+        Alice | 3           | 450
+        Bob   | 1           | 200
+        ```
+        
+        **GROUP BY собирает все строки пользователя в одну.**
+      en: |
+        ## Solution 2: GROUP BY
+        
+        **If need aggregation:**
+        
+        ```sql
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        ```
+        
+        **Result:**
+        ```
+        name  | order_count | total
+        ------|-------------|-------
+        Alice | 3           | 450
+        Bob   | 1           | 200
+        ```
+        
+        **GROUP BY collects all user rows into one.**
+
+  - content:
+      ru: |
+        ## Решение 3: Подзапросы
+        
+        **Если дубли из-за множественных JOIN:**
+        
+        ```sql
+        -- Плохо: дублирование
+        SELECT u.name, o.amount, p.name
+        FROM users u
+        JOIN orders o ON u.id = o.user_id
+        JOIN payments p ON u.id = p.user_id;
+        -- Если у Alice 3 заказа и 2 платежа → 6 строк!
+        
+        -- Хорошо: агрегация в подзапросе
+        SELECT
+          u.name,
+          (SELECT COUNT(*) FROM orders WHERE user_id = u.id) AS orders,
+          (SELECT COUNT(*) FROM payments WHERE user_id = u.id) AS payments
+        FROM users u;
+        ```
+      en: |
+        ## Solution 3: Subqueries
+        
+        **If duplicates from multiple JOINs:**
+        
+        ```sql
+        -- Bad: duplication
+        SELECT u.name, o.amount, p.name
+        FROM users u
+        JOIN orders o ON u.id = o.user_id
+        JOIN payments p ON u.id = p.user_id;
+        -- If Alice has 3 orders and 2 payments → 6 rows!
+        
+        -- Good: aggregation in subquery
+        SELECT
+          u.name,
+          (SELECT COUNT(*) FROM orders WHERE user_id = u.id) AS orders,
+          (SELECT COUNT(*) FROM payments WHERE user_id = u.id) AS payments
+        FROM users u;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите уникальные имена пользователей, у которых есть заказы (используйте DISTINCT)"
+      en: "Get unique user names who have orders (use DISTINCT)"
+    solution:
+      - "SELECT DISTINCT users.name FROM users JOIN orders ON users.id = orders.user_id;"
+      - "SELECT DISTINCT users.name FROM users JOIN orders ON users.id = orders.user_id"
+      - "SELECT DISTINCT u.name FROM users u JOIN orders o ON u.id = o.user_id;"
+      - "SELECT DISTINCT u.name FROM users u JOIN orders o ON u.id = o.user_id"
+    mock_output: |
+      name
+      -------
+      Alice
+      Bob
+    hints:
+      - ru: "DISTINCT убирает дубликаты"
+        en: "DISTINCT removes duplicates"
+      - ru: "SELECT DISTINCT users.name"
+        en: "SELECT DISTINCT users.name"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Подсчитайте количество заказов и общую сумму для каждого пользователя (GROUP BY)"
+      en: "Count orders and total amount per user (GROUP BY)"
+    solution:
+      - "SELECT users.name, COUNT(orders.id) AS count, SUM(orders.amount) AS total FROM users JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name;"
+      - "SELECT users.name, COUNT(orders.id) AS count, SUM(orders.amount) AS total FROM users JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name"
+      - "SELECT u.name, COUNT(o.id) AS count, SUM(o.amount) AS total FROM users u JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name;"
+      - "SELECT u.name, COUNT(o.id) AS count, SUM(o.amount) AS total FROM users u JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name"
+    mock_output: |
+      name  | count | total
+      ------|-------|-------
+      Alice | 3     | 450
+      Bob   | 1     | 200
+    hints:
+      - ru: "COUNT(orders.id), SUM(orders.amount)"
+        en: "COUNT(orders.id), SUM(orders.amount)"
+      - ru: "GROUP BY users.id, users.name"
+        en: "GROUP BY users.id, users.name"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите пользователей и количество их заказов (используйте подзапрос в SELECT)"
+      en: "Get users and their order count (use subquery in SELECT)"
+    solution:
+      - "SELECT users.name, (SELECT COUNT(*) FROM orders WHERE orders.user_id = users.id) AS order_count FROM users;"
+      - "SELECT users.name, (SELECT COUNT(*) FROM orders WHERE orders.user_id = users.id) AS order_count FROM users"
+      - "SELECT u.name, (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS order_count FROM users u;"
+      - "SELECT u.name, (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS order_count FROM users u"
+    mock_output: |
+      name    | order_count
+      --------|-------------
+      Alice   | 3
+      Bob     | 1
+      Charlie | 0
+    hints:
+      - ru: "(SELECT COUNT(*) FROM orders WHERE user_id = users.id)"
+        en: "(SELECT COUNT(*) FROM orders WHERE user_id = users.id)"
+      - ru: "Подзапрос в SELECT избегает дублей"
+        en: "Subquery in SELECT avoids duplicates"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите уникальные категории товаров, которые были заказаны"
+      en: "Find unique product categories that were ordered"
+    solution:
+      - "SELECT DISTINCT products.category FROM products JOIN order_items ON products.id = order_items.product_id;"
+      - "SELECT DISTINCT products.category FROM products JOIN order_items ON products.id = order_items.product_id"
+      - "SELECT DISTINCT p.category FROM products p JOIN order_items oi ON p.id = oi.product_id;"
+      - "SELECT DISTINCT p.category FROM products p JOIN order_items oi ON p.id = oi.product_id"
+    mock_output: |
+      category
+      -------------
+      Electronics
+      Books
+      Clothing
+    hints:
+      - ru: "DISTINCT для уникальных категорий"
+        en: "DISTINCT for unique categories"
+      - ru: "JOIN order_items ON products.id = order_items.product_id"
+        en: "JOIN order_items ON products.id = order_items.product_id"
+    multiline: true

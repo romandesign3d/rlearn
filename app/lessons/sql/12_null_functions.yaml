@@ -1,0 +1,523 @@
+id: 12
+order: 12
+topic: sql
+
+title:
+  ru: "NULL: COALESCE и NULLIF"
+  en: "NULL: COALESCE and NULLIF"
+
+description:
+  ru: "Работа с NULL значениями в вычислениях"
+  en: "Working with NULL values in calculations"
+
+theory:
+  - content:
+      ru: |
+        # Проблема NULL в вычислениях
+        
+        **NULL "заразен"** — любая операция с NULL даёт NULL:
+        
+        ```sql
+        SELECT 10 + NULL;     -- NULL
+        SELECT 'Hello' || NULL; -- NULL
+        SELECT NULL * 5;      -- NULL
+        SELECT NULL = NULL;   -- NULL (не TRUE!)
+        ```
+        
+        **Пример проблемы:**
+        ```sql
+        SELECT name, salary + bonus AS total
+        FROM employees;
+        -- Если bonus = NULL, то total тоже будет NULL!
+        ```
+        
+        **Это может привести к неожиданным результатам.**
+      en: |
+        # NULL problem in calculations
+        
+        **NULL is "contagious"** — any operation with NULL gives NULL:
+        
+        ```sql
+        SELECT 10 + NULL;     -- NULL
+        SELECT 'Hello' || NULL; -- NULL
+        SELECT NULL * 5;      -- NULL
+        SELECT NULL = NULL;   -- NULL (not TRUE!)
+        ```
+        
+        **Problem example:**
+        ```sql
+        SELECT name, salary + bonus AS total
+        FROM employees;
+        -- If bonus = NULL, then total will be NULL too!
+        ```
+        
+        **This can lead to unexpected results.**
+
+  - content:
+      ru: |
+        # COALESCE — замена NULL
+        
+        `COALESCE` возвращает **первое НЕ NULL значение** из списка.
+        
+        **Синтаксис:**
+        ```sql
+        COALESCE(value1, value2, value3, ..., default)
+        ```
+        
+        **Примеры:**
+        ```sql
+        SELECT COALESCE(NULL, 'default');     -- 'default'
+        SELECT COALESCE('hello', 'default');  -- 'hello'
+        SELECT COALESCE(NULL, NULL, 42);      -- 42
+        SELECT COALESCE(NULL, NULL, NULL);    -- NULL
+        ```
+        
+        **Практическое применение:**
+        ```sql
+        SELECT
+          name,
+          COALESCE(phone, email, 'No contact') AS contact
+        FROM users;
+        -- Если phone = NULL, возьмёт email
+        -- Если email тоже NULL, вернёт 'No contact'
+        ```
+      en: |
+        # COALESCE — NULL replacement
+        
+        `COALESCE` returns **first NOT NULL value** from list.
+        
+        **Syntax:**
+        ```sql
+        COALESCE(value1, value2, value3, ..., default)
+        ```
+        
+        **Examples:**
+        ```sql
+        SELECT COALESCE(NULL, 'default');     -- 'default'
+        SELECT COALESCE('hello', 'default');  -- 'hello'
+        SELECT COALESCE(NULL, NULL, 42);      -- 42
+        SELECT COALESCE(NULL, NULL, NULL);    -- NULL
+        ```
+        
+        **Practical application:**
+        ```sql
+        SELECT
+          name,
+          COALESCE(phone, email, 'No contact') AS contact
+        FROM users;
+        -- If phone = NULL, takes email
+        -- If email is NULL too, returns 'No contact'
+        ```
+    examples:
+      - command: "SELECT name, COALESCE(email, 'No email') AS contact FROM users;"
+        output: |
+          name    | contact
+          --------|------------------
+          Alice   | alice@example.com
+          Bob     | bob@example.com
+          Charlie | No email
+        description:
+          ru: "Замена NULL на 'No email'"
+          en: "Replace NULL with 'No email'"
+
+  - content:
+      ru: |
+        ## COALESCE в вычислениях
+        
+        **Решение проблемы с NULL в арифметике:**
+        
+        ```sql
+        -- Проблема: bonus может быть NULL
+        SELECT name, salary + bonus AS total
+        FROM employees;
+        
+        -- Решение: заменяем NULL на 0
+        SELECT name, salary + COALESCE(bonus, 0) AS total
+        FROM employees;
+        ```
+        
+        **Ещё примеры:**
+        ```sql
+        -- Сумма с учётом скидки (если нет скидки, используем 0)
+        SELECT
+          name,
+          price * (1 - COALESCE(discount, 0)) AS final_price
+        FROM products;
+        
+        -- Выбор приоритетного адреса
+        SELECT
+          name,
+          COALESCE(shipping_address, home_address, office_address) AS address
+        FROM customers;
+        ```
+      en: |
+        ## COALESCE in calculations
+        
+        **Solving NULL problem in arithmetic:**
+        
+        ```sql
+        -- Problem: bonus can be NULL
+        SELECT name, salary + bonus AS total
+        FROM employees;
+        
+        -- Solution: replace NULL with 0
+        SELECT name, salary + COALESCE(bonus, 0) AS total
+        FROM employees;
+        ```
+        
+        **More examples:**
+        ```sql
+        -- Sum with discount (if no discount, use 0)
+        SELECT
+          name,
+          price * (1 - COALESCE(discount, 0)) AS final_price
+        FROM products;
+        
+        -- Choose priority address
+        SELECT
+          name,
+          COALESCE(shipping_address, home_address, office_address) AS address
+        FROM customers;
+        ```
+
+  - content:
+      ru: |
+        # NULLIF — создание NULL
+        
+        `NULLIF` **создаёт NULL** если два значения равны.
+        
+        **Синтаксис:**
+        ```sql
+        NULLIF(value1, value2)
+        ```
+        
+        - Если `value1 = value2`, возвращает `NULL`
+        - Иначе возвращает `value1`
+        
+        **Примеры:**
+        ```sql
+        SELECT NULLIF(10, 10);      -- NULL
+        SELECT NULLIF(10, 5);       -- 10
+        SELECT NULLIF('a', 'a');    -- NULL
+        SELECT NULLIF('a', 'b');    -- 'a'
+        ```
+        
+        **Зачем это нужно?**
+        Часто используется для **защиты от деления на ноль**:
+        ```sql
+        -- Проблема: деление на ноль даёт ошибку
+        SELECT 100 / quantity FROM products;
+        
+        -- Решение: если quantity = 0, получим NULL вместо ошибки
+        SELECT 100 / NULLIF(quantity, 0) FROM products;
+        ```
+      en: |
+        # NULLIF — creating NULL
+        
+        `NULLIF` **creates NULL** if two values are equal.
+        
+        **Syntax:**
+        ```sql
+        NULLIF(value1, value2)
+        ```
+        
+        - If `value1 = value2`, returns `NULL`
+        - Otherwise returns `value1`
+        
+        **Examples:**
+        ```sql
+        SELECT NULLIF(10, 10);      -- NULL
+        SELECT NULLIF(10, 5);       -- 10
+        SELECT NULLIF('a', 'a');    -- NULL
+        SELECT NULLIF('a', 'b');    -- 'a'
+        ```
+        
+        **Why is this useful?**
+        Often used for **division by zero protection**:
+        ```sql
+        -- Problem: division by zero gives error
+        SELECT 100 / quantity FROM products;
+        
+        -- Solution: if quantity = 0, get NULL instead of error
+        SELECT 100 / NULLIF(quantity, 0) FROM products;
+        ```
+    examples:
+      - command: "SELECT name, 100 / NULLIF(quantity, 0) AS price_per_unit FROM products;"
+        output: |
+          name     | price_per_unit
+          ---------|----------------
+          Laptop   | 20
+          Mouse    | NULL
+          Keyboard | 10
+        description:
+          ru: "Защита от деления на ноль"
+          en: "Division by zero protection"
+
+  - content:
+      ru: |
+        ## NULLIF для очистки данных
+        
+        **Преобразование пустых строк в NULL:**
+        ```sql
+        SELECT
+          name,
+          NULLIF(phone, '') AS phone
+        FROM users;
+        -- Пустая строка '' становится NULL
+        ```
+        
+        **Замена "специальных" значений на NULL:**
+        ```sql
+        SELECT
+          name,
+          NULLIF(status, 'unknown') AS status
+        FROM orders;
+        -- Если status = 'unknown', станет NULL
+        ```
+        
+        **Комбинирование с COALESCE:**
+        ```sql
+        SELECT
+          name,
+          COALESCE(NULLIF(phone, ''), email, 'No contact') AS contact
+        FROM users;
+        -- 1. NULLIF превращает '' в NULL
+        -- 2. COALESCE выбирает первое не NULL (email или 'No contact')
+        ```
+      en: |
+        ## NULLIF for data cleaning
+        
+        **Converting empty strings to NULL:**
+        ```sql
+        SELECT
+          name,
+          NULLIF(phone, '') AS phone
+        FROM users;
+        -- Empty string '' becomes NULL
+        ```
+        
+        **Replacing "special" values with NULL:**
+        ```sql
+        SELECT
+          name,
+          NULLIF(status, 'unknown') AS status
+        FROM orders;
+        -- If status = 'unknown', becomes NULL
+        ```
+        
+        **Combining with COALESCE:**
+        ```sql
+        SELECT
+          name,
+          COALESCE(NULLIF(phone, ''), email, 'No contact') AS contact
+        FROM users;
+        -- 1. NULLIF turns '' into NULL
+        -- 2. COALESCE picks first not NULL (email or 'No contact')
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Безопасные вычисления:**
+        ```sql
+        SELECT
+          name,
+          price,
+          COALESCE(discount, 0) AS discount,
+          price * (1 - COALESCE(discount, 0)) AS final_price
+        FROM products;
+        ```
+        
+        **Деление с защитой:**
+        ```sql
+        SELECT
+          product_name,
+          total_sales,
+          total_orders,
+          total_sales / NULLIF(total_orders, 0) AS avg_order_value
+        FROM sales_stats;
+        ```
+        
+        **Каскадные значения по умолчанию:**
+        ```sql
+        SELECT
+          customer_name,
+          COALESCE(
+            mobile_phone,
+            home_phone,
+            work_phone,
+            'No phone number'
+          ) AS contact_phone
+        FROM customers;
+        ```
+      en: |
+        ## Practical examples
+        
+        **Safe calculations:**
+        ```sql
+        SELECT
+          name,
+          price,
+          COALESCE(discount, 0) AS discount,
+          price * (1 - COALESCE(discount, 0)) AS final_price
+        FROM products;
+        ```
+        
+        **Division with protection:**
+        ```sql
+        SELECT
+          product_name,
+          total_sales,
+          total_orders,
+          total_sales / NULLIF(total_orders, 0) AS avg_order_value
+        FROM sales_stats;
+        ```
+        
+        **Cascading defaults:**
+        ```sql
+        SELECT
+          customer_name,
+          COALESCE(
+            mobile_phone,
+            home_phone,
+            work_phone,
+            'No phone number'
+          ) AS contact_phone
+        FROM customers;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите имя и email, заменив NULL на 'No email' (используйте COALESCE)"
+      en: "Select name and email, replacing NULL with 'No email' (use COALESCE)"
+    solution:
+      - "SELECT name, COALESCE(email, 'No email') AS email FROM users;"
+      - "SELECT name, COALESCE(email, 'No email') AS email FROM users"
+      - "select name, coalesce(email, 'No email') as email from users;"
+      - "select name, coalesce(email, 'No email') as email from users"
+    mock_output: |
+      name    | email
+      --------|------------------
+      Alice   | alice@example.com
+      Bob     | bob@example.com
+      Charlie | No email
+    hints:
+      - ru: "COALESCE(email, 'No email')"
+        en: "COALESCE(email, 'No email')"
+      - ru: "COALESCE возвращает первое НЕ NULL значение"
+        en: "COALESCE returns first NOT NULL value"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите имя товара и сумму (price + bonus), заменяя NULL bonus на 0"
+      en: "Select product name and sum (price + bonus), replacing NULL bonus with 0"
+    solution:
+      - "SELECT name, price + COALESCE(bonus, 0) AS total FROM products;"
+      - "SELECT name, price + COALESCE(bonus, 0) AS total FROM products"
+      - "select name, price + coalesce(bonus, 0) as total from products;"
+      - "select name, price + coalesce(bonus, 0) as total from products"
+    mock_output: |
+      name     | total
+      ---------|--------
+      Laptop   | 1099.99
+      Mouse    | 29.99
+      Keyboard | 89.99
+    hints:
+      - ru: "price + COALESCE(bonus, 0)"
+        en: "price + COALESCE(bonus, 0)"
+      - ru: "Без COALESCE NULL bonus даст NULL в результате"
+        en: "Without COALESCE NULL bonus gives NULL in result"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите имя и результат деления 100 на quantity, защитив от деления на ноль (используйте NULLIF)"
+      en: "Select name and result of dividing 100 by quantity, protecting from division by zero (use NULLIF)"
+    solution:
+      - "SELECT name, 100 / NULLIF(quantity, 0) AS result FROM products;"
+      - "SELECT name, 100 / NULLIF(quantity, 0) AS result FROM products"
+      - "SELECT name, 100.0 / NULLIF(quantity, 0) AS result FROM products;"
+      - "SELECT name, 100.0 / NULLIF(quantity, 0) AS result FROM products"
+      - "select name, 100 / nullif(quantity, 0) as result from products;"
+      - "select name, 100 / nullif(quantity, 0) as result from products"
+    mock_output: |
+      name     | result
+      ---------|--------
+      Laptop   | 20
+      Mouse    | NULL
+      Keyboard | 10
+    hints:
+      - ru: "100 / NULLIF(quantity, 0)"
+        en: "100 / NULLIF(quantity, 0)"
+      - ru: "NULLIF превратит 0 в NULL, избегая ошибки деления"
+        en: "NULLIF turns 0 into NULL, avoiding division error"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите имя товара, цену со скидкой (price * (1 - discount)), заменяя NULL discount на 0"
+      en: "Select product name, discounted price (price * (1 - discount)), replacing NULL discount with 0"
+    solution:
+      - "SELECT name, price * (1 - COALESCE(discount, 0)) AS discounted_price FROM products;"
+      - "SELECT name, price * (1 - COALESCE(discount, 0)) AS discounted_price FROM products"
+      - "select name, price * (1 - coalesce(discount, 0)) as discounted_price from products;"
+      - "select name, price * (1 - coalesce(discount, 0)) as discounted_price from products"
+    mock_output: |
+      name     | discounted_price
+      ---------|------------------
+      Laptop   | 899.99
+      Mouse    | 29.99
+      Keyboard | 67.99
+    hints:
+      - ru: "price * (1 - COALESCE(discount, 0))"
+        en: "price * (1 - COALESCE(discount, 0))"
+      - ru: "Если скидки нет (NULL), используем 0"
+        en: "If no discount (NULL), use 0"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите имя и контакт, используя phone, если он NULL то email, если и email NULL то 'No contact'"
+      en: "Select name and contact, using phone, if NULL then email, if email NULL then 'No contact'"
+    solution:
+      - "SELECT name, COALESCE(phone, email, 'No contact') AS contact FROM users;"
+      - "SELECT name, COALESCE(phone, email, 'No contact') AS contact FROM users"
+      - "select name, coalesce(phone, email, 'No contact') as contact from users;"
+      - "select name, coalesce(phone, email, 'No contact') as contact from users"
+    mock_output: |
+      name    | contact
+      --------|------------------
+      Alice   | +7-999-123-4567
+      Bob     | bob@example.com
+      Charlie | No contact
+    hints:
+      - ru: "COALESCE(phone, email, 'No contact')"
+        en: "COALESCE(phone, email, 'No contact')"
+      - ru: "COALESCE проверяет значения слева направо"
+        en: "COALESCE checks values left to right"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Выберите name и средний чек (total_sales / orders_count), заменяя NULL на 0 и защищая от деления на ноль"
+      en: "Select name and average check (total_sales / orders_count), replacing NULL with 0 and protecting from division by zero"
+    solution:
+      - "SELECT name, COALESCE(total_sales, 0) / NULLIF(orders_count, 0) AS avg_check FROM customers;"
+      - "SELECT name, COALESCE(total_sales, 0) / NULLIF(orders_count, 0) AS avg_check FROM customers"
+      - "select name, coalesce(total_sales, 0) / nullif(orders_count, 0) as avg_check from customers;"
+      - "select name, coalesce(total_sales, 0) / nullif(orders_count, 0) as avg_check from customers"
+    mock_output: |
+      name    | avg_check
+      --------|----------
+      Alice   | 150.50
+      Bob     | NULL
+      Charlie | 75.25
+    hints:
+      - ru: "Комбинируйте COALESCE и NULLIF"
+        en: "Combine COALESCE and NULLIF"
+      - ru: "COALESCE(total_sales, 0) / NULLIF(orders_count, 0)"
+        en: "COALESCE(total_sales, 0) / NULLIF(orders_count, 0)"
+    multiline: true

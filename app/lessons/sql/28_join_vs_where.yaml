@@ -1,0 +1,294 @@
+id: 28
+order: 28
+topic: sql
+
+title:
+  ru: "JOIN vs WHERE: Разница"
+  en: "JOIN vs WHERE: Difference"
+
+description:
+  ru: "Сравнение явного и неявного объединения"
+  en: "Comparing explicit and implicit joins"
+
+theory:
+  - content:
+      ru: |
+        # Два способа объединения таблиц
+        
+        **1. С помощью JOIN (явный, рекомендуется):**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **2. С помощью WHERE (неявный, старый стиль):**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u, orders o
+        WHERE u.id = o.user_id;
+        ```
+        
+        **Оба дают одинаковый результат для INNER JOIN!**
+        
+        Но есть важные отличия...
+      en: |
+        # Two ways to join tables
+        
+        **1. Using JOIN (explicit, recommended):**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **2. Using WHERE (implicit, old style):**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u, orders o
+        WHERE u.id = o.user_id;
+        ```
+        
+        **Both give same result for INNER JOIN!**
+        
+        But there are important differences...
+    examples:
+      - command: "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id;"
+        output: |
+          name  | amount
+          ------|--------
+          Alice | 100
+          Bob   | 150
+        description:
+          ru: "JOIN синтаксис"
+          en: "JOIN syntax"
+      - command: "SELECT u.name, o.amount FROM users u, orders o WHERE u.id = o.user_id;"
+        output: |
+          name  | amount
+          ------|--------
+          Alice | 100
+          Bob   | 150
+        description:
+          ru: "WHERE синтаксис (старый)"
+          en: "WHERE syntax (old)"
+
+  - content:
+      ru: |
+        ## JOIN — современный стандарт
+        
+        **Почему JOIN лучше:**
+        
+        **1. Читаемость:**
+        ```sql
+        -- JOIN: условие связи отделено от фильтра
+        SELECT u.name, o.amount
+        FROM users u
+        JOIN orders o ON u.id = o.user_id    -- связь
+        WHERE o.amount > 100;                 -- фильтр
+        
+        -- WHERE: всё в куче
+        SELECT u.name, o.amount
+        FROM users u, orders o
+        WHERE u.id = o.user_id               -- связь
+          AND o.amount > 100;                -- фильтр
+        ```
+        
+        **2. LEFT/RIGHT/FULL JOIN:**
+        ```sql
+        -- Можно сделать только с JOIN
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        
+        -- С WHERE невозможно!
+        ```
+      en: |
+        ## JOIN — modern standard
+        
+        **Why JOIN is better:**
+        
+        **1. Readability:**
+        ```sql
+        -- JOIN: join condition separated from filter
+        SELECT u.name, o.amount
+        FROM users u
+        JOIN orders o ON u.id = o.user_id    -- join
+        WHERE o.amount > 100;                 -- filter
+        
+        -- WHERE: everything mixed
+        SELECT u.name, o.amount
+        FROM users u, orders o
+        WHERE u.id = o.user_id               -- join
+          AND o.amount > 100;                -- filter
+        ```
+        
+        **2. LEFT/RIGHT/FULL JOIN:**
+        ```sql
+        -- Can only do with JOIN
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id;
+        
+        -- Impossible with WHERE!
+        ```
+
+  - content:
+      ru: |
+        ## Опасность забытого условия
+        
+        **Если забыть условие связи в WHERE:**
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u, orders o;
+        -- Забыли WHERE u.id = o.user_id!
+        ```
+        
+        **Результат:** CROSS JOIN (декартово произведение)!
+        
+        - 3 пользователя × 5 заказов = 15 строк
+        - Каждый пользователь связан с КАЖДЫМ заказом
+        
+        **С JOIN синтаксисом:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        JOIN orders o;  -- Ошибка синтаксиса! ON обязателен
+        ```
+        
+        PostgreSQL сразу укажет на ошибку.
+      en: |
+        ## Danger of forgotten condition
+        
+        **If forget join condition in WHERE:**
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u, orders o;
+        -- Forgot WHERE u.id = o.user_id!
+        ```
+        
+        **Result:** CROSS JOIN (cartesian product)!
+        
+        - 3 users × 5 orders = 15 rows
+        - Each user linked with EVERY order
+        
+        **With JOIN syntax:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        JOIN orders o;  -- Syntax error! ON required
+        ```
+        
+        PostgreSQL immediately shows error.
+
+  - content:
+      ru: |
+        ## Рекомендации
+        
+        **✅ ВСЕГДА используйте JOIN:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        WHERE o.amount > 100;
+        ```
+        
+        **❌ Избегайте WHERE для связей:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u, orders o
+        WHERE u.id = o.user_id
+          AND o.amount > 100;
+        ```
+        
+        **Исключение:** Старый код, который нельзя изменить.
+        
+        **SQL стандарт (ANSI-92)** рекомендует JOIN с 1992 года!
+      en: |
+        ## Recommendations
+        
+        **✅ ALWAYS use JOIN:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        WHERE o.amount > 100;
+        ```
+        
+        **❌ Avoid WHERE for joins:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u, orders o
+        WHERE u.id = o.user_id
+          AND o.amount > 100;
+        ```
+        
+        **Exception:** Legacy code that can't be changed.
+        
+        **SQL standard (ANSI-92)** recommends JOIN since 1992!
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите пользователей и их заказы (используйте JOIN синтаксис)"
+      en: "Get users and their orders (use JOIN syntax)"
+    solution:
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id;"
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id;"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id"
+      - "SELECT users.name, orders.amount FROM users JOIN orders ON users.id = orders.user_id;"
+      - "SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;"
+    mock_output: |
+      name  | amount
+      ------|--------
+      Alice | 100
+      Bob   | 150
+    hints:
+      - ru: "INNER JOIN orders ON users.id = orders.user_id"
+        en: "INNER JOIN orders ON users.id = orders.user_id"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите пользователей и заказы больше 100 (JOIN + WHERE для фильтра)"
+      en: "Get users and orders over 100 (JOIN + WHERE for filter)"
+    solution:
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id WHERE orders.amount > 100;"
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id WHERE orders.amount > 100"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id WHERE o.amount > 100;"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id WHERE o.amount > 100"
+    mock_output: |
+      name  | amount
+      ------|--------
+      Alice | 200
+      Bob   | 150
+    hints:
+      - ru: "JOIN для связи, WHERE для фильтра"
+        en: "JOIN for relation, WHERE for filter"
+      - ru: "WHERE orders.amount > 100"
+        en: "WHERE orders.amount > 100"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите всех пользователей и их заказы, включая пользователей без заказов (LEFT JOIN)"
+      en: "Get all users and orders, including users without orders (LEFT JOIN)"
+    solution:
+      - "SELECT users.name, orders.amount FROM users LEFT JOIN orders ON users.id = orders.user_id;"
+      - "SELECT users.name, orders.amount FROM users LEFT JOIN orders ON users.id = orders.user_id"
+      - "SELECT u.name, o.amount FROM users u LEFT JOIN orders o ON u.id = o.user_id;"
+      - "SELECT u.name, o.amount FROM users u LEFT JOIN orders o ON u.id = o.user_id"
+    mock_output: |
+      name    | amount
+      --------|--------
+      Alice   | 100
+      Bob     | 150
+      Charlie | NULL
+    hints:
+      - ru: "LEFT JOIN для включения всех пользователей"
+        en: "LEFT JOIN to include all users"
+      - ru: "С WHERE это сделать невозможно"
+        en: "Can't do this with WHERE"
+    multiline: true

@@ -1,0 +1,363 @@
+id: 16
+order: 16
+topic: python
+
+title:
+  ru: "Функции: объявление и вызов"
+  en: "Functions: Declaration and Calling"
+
+description:
+  ru: "Создание и использование функций"
+  en: "Creating and using functions"
+
+theory:
+  - content:
+      ru: |
+        # Функции в Python
+        
+        **Функция** — именованный блок кода, который можно вызывать многократно.
+        
+        **Объявление функции:**
+        ```python
+        def greet():
+            print("Hello!")
+        
+        # Вызов функции
+        greet()  # Hello!
+        ```
+        
+        **Зачем функции:**
+        - Избежать дублирования кода
+        - Разделить задачу на подзадачи
+        - Упростить тестирование
+        - Улучшить читаемость
+        
+        **Синтаксис:**
+        ```python
+        def function_name():
+            # тело функции
+            # код, который выполняется при вызове
+        ```
+      en: |
+        # Functions in Python
+        
+        **Function** — named block of code that can be called multiple times.
+        
+        **Declare function:**
+        ```python
+        def greet():
+            print("Hello!")
+        
+        # Call function
+        greet()  # Hello!
+        ```
+        
+        **Why functions:**
+        - Avoid code duplication
+        - Divide task into subtasks
+        - Simplify testing
+        - Improve readability
+        
+        **Syntax:**
+        ```python
+        def function_name():
+            # function body
+            # code executed when called
+        ```
+
+  - content:
+      ru: |
+        ## Параметры функций
+        
+        **Функция с параметрами:**
+        ```python
+        def greet(name):
+            print(f"Hello, {name}!")
+        
+        greet("Alice")  # Hello, Alice!
+        greet("Bob")    # Hello, Bob!
+        ```
+        
+        **Несколько параметров:**
+        ```python
+        def add(a, b):
+            result = a + b
+            print(f"{a} + {b} = {result}")
+        
+        add(5, 3)   # 5 + 3 = 8
+        add(10, 20) # 10 + 20 = 30
+        ```
+        
+        **Параметры по умолчанию:**
+        ```python
+        def greet(name, greeting="Hello"):
+            print(f"{greeting}, {name}!")
+        
+        greet("Alice")              # Hello, Alice!
+        greet("Bob", "Hi")          # Hi, Bob!
+        greet("Charlie", "Hey")     # Hey, Charlie!
+        ```
+      en: |
+        ## Function parameters
+        
+        **Function with parameters:**
+        ```python
+        def greet(name):
+            print(f"Hello, {name}!")
+        
+        greet("Alice")  # Hello, Alice!
+        greet("Bob")    # Hello, Bob!
+        ```
+        
+        **Multiple parameters:**
+        ```python
+        def add(a, b):
+            result = a + b
+            print(f"{a} + {b} = {result}")
+        
+        add(5, 3)   # 5 + 3 = 8
+        add(10, 20) # 10 + 20 = 30
+        ```
+        
+        **Default parameters:**
+        ```python
+        def greet(name, greeting="Hello"):
+            print(f"{greeting}, {name}!")
+        
+        greet("Alice")              # Hello, Alice!
+        greet("Bob", "Hi")          # Hi, Bob!
+        greet("Charlie", "Hey")     # Hey, Charlie!
+        ```
+
+  - content:
+      ru: |
+        ## Возвращаемые значения
+        
+        **return — возврат значения:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        result = add(5, 3)
+        print(result)  # 8
+        ```
+        
+        **Без return:**
+        ```python
+        def print_sum(a, b):
+            print(a + b)
+        
+        result = print_sum(5, 3)
+        print(result)  # None
+        ```
+        
+        **Возврат нескольких значений:**
+        ```python
+        def min_max(numbers):
+            return min(numbers), max(numbers)
+        
+        minimum, maximum = min_max([1, 5, 3, 9, 2])
+        print(minimum, maximum)  # 1 9
+        ```
+        
+        **Ранний выход:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                return None  # Ранний выход
+            return a / b
+        
+        print(divide(10, 2))  # 5.0
+        print(divide(10, 0))  # None
+        ```
+      en: |
+        ## Return values
+        
+        **return — return value:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        result = add(5, 3)
+        print(result)  # 8
+        ```
+        
+        **Without return:**
+        ```python
+        def print_sum(a, b):
+            print(a + b)
+        
+        result = print_sum(5, 3)
+        print(result)  # None
+        ```
+        
+        **Return multiple values:**
+        ```python
+        def min_max(numbers):
+            return min(numbers), max(numbers)
+        
+        minimum, maximum = min_max([1, 5, 3, 9, 2])
+        print(minimum, maximum)  # 1 9
+        ```
+        
+        **Early exit:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                return None  # Early exit
+            return a / b
+        
+        print(divide(10, 2))  # 5.0
+        print(divide(10, 0))  # None
+        ```
+
+  - content:
+      ru: |
+        ## Именованные аргументы
+        
+        **Позиционные аргументы:**
+        ```python
+        def create_user(name, age, city):
+            print(f"{name}, {age}, {city}")
+        
+        create_user("Alice", 30, "NYC")
+        ```
+        
+        **Именованные аргументы:**
+        ```python
+        create_user(name="Alice", age=30, city="NYC")
+        create_user(city="NYC", name="Alice", age=30)  # Порядок не важен
+        ```
+        
+        **Комбинация:**
+        ```python
+        create_user("Alice", age=30, city="NYC")  # ✅
+        # create_user(name="Alice", 30, "NYC")    # ❌ Ошибка!
+        ```
+        
+        **Документация:**
+        ```python
+        def calculate_area(width, height):
+            """Вычисляет площадь прямоугольника.
+            
+            Args:
+                width: ширина
+                height: высота
+            
+            Returns:
+                площадь (width * height)
+            """
+            return width * height
+        
+        help(calculate_area)
+        ```
+      en: |
+        ## Named arguments
+        
+        **Positional arguments:**
+        ```python
+        def create_user(name, age, city):
+            print(f"{name}, {age}, {city}")
+        
+        create_user("Alice", 30, "NYC")
+        ```
+        
+        **Named arguments:**
+        ```python
+        create_user(name="Alice", age=30, city="NYC")
+        create_user(city="NYC", name="Alice", age=30)  # Order doesn't matter
+        ```
+        
+        **Combination:**
+        ```python
+        create_user("Alice", age=30, city="NYC")  # ✅
+        # create_user(name="Alice", 30, "NYC")    # ❌ Error!
+        ```
+        
+        **Documentation:**
+        ```python
+        def calculate_area(width, height):
+            """Calculate rectangle area.
+            
+            Args:
+                width: width
+                height: height
+            
+            Returns:
+                area (width * height)
+            """
+            return width * height
+        
+        help(calculate_area)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте функцию say_hello(), которая выводит 'Hello!'"
+      en: "Create function say_hello() that prints 'Hello!'"
+    solution:
+      - "def say_hello():\n    print('Hello!')\n\nsay_hello()"
+      - "def say_hello():\n    print('Hello!')"
+    mock_output: |
+      Hello!
+    hints:
+      - ru: "def function_name():"
+        en: "def function_name():"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию greet(name), которая приветствует по имени"
+      en: "Create function greet(name) that greets by name"
+    solution:
+      - "def greet(name):\n    print(f'Hello, {name}!')\n\ngreet('Alice')"
+      - "def greet(name):\n    print('Hello, ' + name + '!')\n\ngreet('Bob')"
+    mock_output: |
+      Hello, Alice!
+    hints:
+      - ru: "Используйте параметр name"
+        en: "Use parameter name"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте функцию add(a, b), которая возвращает сумму"
+      en: "Create function add(a, b) that returns sum"
+    solution:
+      - "def add(a, b):\n    return a + b\n\nprint(add(5, 3))"
+      - "def add(a, b):\n    return a + b\n\nresult = add(10, 20)\nprint(result)"
+    mock_output: |
+      8
+    hints:
+      - ru: "Используйте return"
+        en: "Use return"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию с параметром по умолчанию greeting='Hi'"
+      en: "Create function with default parameter greeting='Hi'"
+    solution:
+      - "def greet(name, greeting='Hi'):\n    print(f'{greeting}, {name}!')\n\ngreet('Alice')"
+      - "def greet(name, greeting='Hi'):\n    return f'{greeting}, {name}!'\n\nprint(greet('Bob'))"
+    mock_output: |
+      Hi, Alice!
+    hints:
+      - ru: "def func(param=default_value):"
+        en: "def func(param=default_value):"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию, возвращающую два значения (мин и макс)"
+      en: "Create function returning two values (min and max)"
+    solution:
+      - "def min_max(a, b):\n    return min(a, b), max(a, b)\n\nprint(min_max(5, 10))"
+      - "def min_max(x, y):\n    if x < y:\n        return x, y\n    return y, x\n\nprint(min_max(3, 7))"
+    mock_output: |
+      (5, 10)
+    hints:
+      - ru: "return val1, val2"
+        en: "return val1, val2"
+    multiline: true

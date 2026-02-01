@@ -1,0 +1,545 @@
+id: 73
+order: 73
+topic: sql
+
+title:
+  ru: "Блокировки и Deadlock"
+  en: "Locks and Deadlock"
+
+description:
+  ru: "LOCK, FOR UPDATE, обнаружение взаимоблокировок"
+  en: "LOCK, FOR UPDATE, deadlock detection"
+
+theory:
+  - content:
+      ru: |
+        # Блокировки в PostgreSQL
+        
+        **Блокировка (Lock)** — механизм предотвращения конфликтов между транзакциями.
+        
+        **Типы блокировок:**
+        - **Table-level locks** — блокировка всей таблицы
+        - **Row-level locks** — блокировка отдельных строк
+        
+        **Автоматические блокировки:**
+        ```sql
+        -- UPDATE автоматически блокирует строку
+        BEGIN;
+        UPDATE users SET status = 'active' WHERE id = 1;
+        -- Строка заблокирована до COMMIT
+        COMMIT;
+        ```
+        
+        **Явная блокировка:**
+        ```sql
+        BEGIN;
+        SELECT * FROM users WHERE id = 1 FOR UPDATE;
+        -- Строка заблокирована для UPDATE
+        UPDATE users SET status = 'active' WHERE id = 1;
+        COMMIT;
+        ```
+      en: |
+        # Locks in PostgreSQL
+        
+        **Lock** — mechanism to prevent conflicts between transactions.
+        
+        **Lock types:**
+        - **Table-level locks** — lock entire table
+        - **Row-level locks** — lock individual rows
+        
+        **Automatic locks:**
+        ```sql
+        -- UPDATE automatically locks row
+        BEGIN;
+        UPDATE users SET status = 'active' WHERE id = 1;
+        -- Row locked until COMMIT
+        COMMIT;
+        ```
+        
+        **Explicit lock:**
+        ```sql
+        BEGIN;
+        SELECT * FROM users WHERE id = 1 FOR UPDATE;
+        -- Row locked for UPDATE
+        UPDATE users SET status = 'active' WHERE id = 1;
+        COMMIT;
+        ```
+
+  - content:
+      ru: |
+        ## FOR UPDATE — блокировка строк
+        
+        **FOR UPDATE для эксклюзивной блокировки:**
+        ```sql
+        BEGIN;
+        SELECT * FROM accounts WHERE id = 1 FOR UPDATE;
+        -- Другие транзакции не могут изменять эту строку
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        COMMIT;
+        ```
+        
+        **Без FOR UPDATE — проблема:**
+        ```
+        Транзакция 1:                    Транзакция 2:
+        BEGIN;
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000
+                                         BEGIN;
+                                         SELECT balance FROM accounts 
+                                         WHERE id = 1;
+                                         -- balance = 1000
+        
+        UPDATE accounts 
+        SET balance = 900 
+        WHERE id = 1;
+        COMMIT;
+                                         UPDATE accounts 
+                                         SET balance = 900 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        -- Результат: 900, должно быть 800!
+        ```
+        
+        **С FOR UPDATE — правильно:**
+        ```
+        Транзакция 1:                    Транзакция 2:
+        BEGIN;
+        SELECT balance FROM accounts 
+        WHERE id = 1 FOR UPDATE;
+        -- balance = 1000
+                                         BEGIN;
+                                         SELECT balance FROM accounts 
+                                         WHERE id = 1 FOR UPDATE;
+                                         -- ЖДЁТ...
+        
+        UPDATE accounts 
+        SET balance = 900 
+        WHERE id = 1;
+        COMMIT;
+                                         -- balance = 900 (обновлённое!)
+                                         UPDATE accounts 
+                                         SET balance = 800 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        -- Результат: 800 ✅
+        ```
+      en: |
+        ## FOR UPDATE — row locking
+        
+        **FOR UPDATE for exclusive lock:**
+        ```sql
+        BEGIN;
+        SELECT * FROM accounts WHERE id = 1 FOR UPDATE;
+        -- Other transactions can't modify this row
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        COMMIT;
+        ```
+        
+        **Without FOR UPDATE — problem:**
+        ```
+        Transaction 1:                   Transaction 2:
+        BEGIN;
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000
+                                         BEGIN;
+                                         SELECT balance FROM accounts 
+                                         WHERE id = 1;
+                                         -- balance = 1000
+        
+        UPDATE accounts 
+        SET balance = 900 
+        WHERE id = 1;
+        COMMIT;
+                                         UPDATE accounts 
+                                         SET balance = 900 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        -- Result: 900, should be 800!
+        ```
+        
+        **With FOR UPDATE — correct:**
+        ```
+        Transaction 1:                   Transaction 2:
+        BEGIN;
+        SELECT balance FROM accounts 
+        WHERE id = 1 FOR UPDATE;
+        -- balance = 1000
+                                         BEGIN;
+                                         SELECT balance FROM accounts 
+                                         WHERE id = 1 FOR UPDATE;
+                                         -- WAITING...
+        
+        UPDATE accounts 
+        SET balance = 900 
+        WHERE id = 1;
+        COMMIT;
+                                         -- balance = 900 (updated!)
+                                         UPDATE accounts 
+                                         SET balance = 800 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        -- Result: 800 ✅
+        ```
+
+  - content:
+      ru: |
+        ## Варианты блокировок строк
+        
+        **FOR UPDATE** — эксклюзивная блокировка:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR UPDATE;
+        -- Блокирует для UPDATE/DELETE
+        ```
+        
+        **FOR NO KEY UPDATE** — блокировка без ключа:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR NO KEY UPDATE;
+        -- Можно обновлять внешние ключи
+        ```
+        
+        **FOR SHARE** — разделяемая блокировка:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR SHARE;
+        -- Другие могут читать, но не изменять
+        ```
+        
+        **FOR KEY SHARE** — минимальная блокировка:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR KEY SHARE;
+        -- Защита от DELETE
+        ```
+        
+        **NOWAIT — не ждать:**
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR UPDATE NOWAIT;
+        -- Если заблокировано → ошибка сразу
+        ```
+        
+        **SKIP LOCKED — пропустить заблокированные:**
+        ```sql
+        SELECT * FROM queue WHERE status = 'pending' 
+        FOR UPDATE SKIP LOCKED LIMIT 1;
+        -- Для очередей задач
+        ```
+      en: |
+        ## Row lock variants
+        
+        **FOR UPDATE** — exclusive lock:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR UPDATE;
+        -- Locks for UPDATE/DELETE
+        ```
+        
+        **FOR NO KEY UPDATE** — lock without key:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR NO KEY UPDATE;
+        -- Can update foreign keys
+        ```
+        
+        **FOR SHARE** — shared lock:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR SHARE;
+        -- Others can read, but not modify
+        ```
+        
+        **FOR KEY SHARE** — minimal lock:
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR KEY SHARE;
+        -- Protection from DELETE
+        ```
+        
+        **NOWAIT — don't wait:**
+        ```sql
+        SELECT * FROM users WHERE id = 1 FOR UPDATE NOWAIT;
+        -- If locked → error immediately
+        ```
+        
+        **SKIP LOCKED — skip locked:**
+        ```sql
+        SELECT * FROM queue WHERE status = 'pending' 
+        FOR UPDATE SKIP LOCKED LIMIT 1;
+        -- For task queues
+        ```
+
+  - content:
+      ru: |
+        ## Deadlock — взаимоблокировка
+        
+        **Deadlock возникает когда:**
+        - Транзакция 1 ждёт ресурс, заблокированный транзакцией 2
+        - Транзакция 2 ждёт ресурс, заблокированный транзакцией 1
+        
+        **Пример deadlock:**
+        ```
+        Транзакция 1:                    Транзакция 2:
+        BEGIN;
+        UPDATE accounts 
+        SET balance = balance - 100 
+        WHERE id = 1;
+        -- Заблокировала id=1
+                                         BEGIN;
+                                         UPDATE accounts 
+                                         SET balance = balance + 100 
+                                         WHERE id = 2;
+                                         -- Заблокировала id=2
+        
+        UPDATE accounts 
+        SET balance = balance + 100 
+        WHERE id = 2;
+        -- ЖДЁТ id=2...
+                                         UPDATE accounts 
+                                         SET balance = balance - 100 
+                                         WHERE id = 1;
+                                         -- ЖДЁТ id=1...
+        
+        -- DEADLOCK! PostgreSQL откатит одну транзакцию
+        ```
+        
+        **PostgreSQL обнаруживает deadlock:**
+        ```
+        ERROR: deadlock detected
+        DETAIL: Process 12345 waits for ShareLock on transaction 67890
+        ```
+      en: |
+        ## Deadlock
+        
+        **Deadlock occurs when:**
+        - Transaction 1 waits for resource locked by transaction 2
+        - Transaction 2 waits for resource locked by transaction 1
+        
+        **Deadlock example:**
+        ```
+        Transaction 1:                   Transaction 2:
+        BEGIN;
+        UPDATE accounts 
+        SET balance = balance - 100 
+        WHERE id = 1;
+        -- Locked id=1
+                                         BEGIN;
+                                         UPDATE accounts 
+                                         SET balance = balance + 100 
+                                         WHERE id = 2;
+                                         -- Locked id=2
+        
+        UPDATE accounts 
+        SET balance = balance + 100 
+        WHERE id = 2;
+        -- WAITING for id=2...
+                                         UPDATE accounts 
+                                         SET balance = balance - 100 
+                                         WHERE id = 1;
+                                         -- WAITING for id=1...
+        
+        -- DEADLOCK! PostgreSQL rolls back one transaction
+        ```
+        
+        **PostgreSQL detects deadlock:**
+        ```
+        ERROR: deadlock detected
+        DETAIL: Process 12345 waits for ShareLock on transaction 67890
+        ```
+
+  - content:
+      ru: |
+        ## Предотвращение Deadlock
+        
+        **1. Блокировать в одном порядке:**
+        ```sql
+        -- ✅ ВСЕГДА блокировать в порядке id
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        COMMIT;
+        
+        -- В другой транзакции тоже: сначала 1, потом 2
+        ```
+        
+        **2. Использовать FOR UPDATE NOWAIT:**
+        ```sql
+        BEGIN;
+        SELECT * FROM accounts WHERE id IN (1, 2) 
+        ORDER BY id  -- Важно!
+        FOR UPDATE NOWAIT;
+        
+        -- Если не удалось заблокировать → ошибка, повторить
+        EXCEPTION
+          WHEN lock_not_available THEN
+            ROLLBACK;
+            -- Повторить через время
+        ```
+        
+        **3. Короткие транзакции:**
+        ```sql
+        -- ❌ Плохо: длинная транзакция
+        BEGIN;
+        -- сложные вычисления 10 секунд
+        UPDATE accounts ...;
+        COMMIT;
+        
+        -- ✅ Хорошо: короткая транзакция
+        -- сложные вычисления вне транзакции
+        BEGIN;
+        UPDATE accounts ...;
+        COMMIT;
+        ```
+        
+        **4. Мониторинг блокировок:**
+        ```sql
+        SELECT 
+          pid,
+          usename,
+          pg_blocking_pids(pid) AS blocked_by,
+          query
+        FROM pg_stat_activity
+        WHERE pg_blocking_pids(pid)::text != '{}';
+        ```
+      en: |
+        ## Preventing Deadlock
+        
+        **1. Lock in same order:**
+        ```sql
+        -- ✅ ALWAYS lock in id order
+        BEGIN;
+        UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+        COMMIT;
+        
+        -- In another transaction too: first 1, then 2
+        ```
+        
+        **2. Use FOR UPDATE NOWAIT:**
+        ```sql
+        BEGIN;
+        SELECT * FROM accounts WHERE id IN (1, 2) 
+        ORDER BY id  -- Important!
+        FOR UPDATE NOWAIT;
+        
+        -- If can't lock → error, retry
+        EXCEPTION
+          WHEN lock_not_available THEN
+            ROLLBACK;
+            -- Retry after time
+        ```
+        
+        **3. Short transactions:**
+        ```sql
+        -- ❌ Bad: long transaction
+        BEGIN;
+        -- complex calculations 10 seconds
+        UPDATE accounts ...;
+        COMMIT;
+        
+        -- ✅ Good: short transaction
+        -- complex calculations outside transaction
+        BEGIN;
+        UPDATE accounts ...;
+        COMMIT;
+        ```
+        
+        **4. Monitor locks:**
+        ```sql
+        SELECT 
+          pid,
+          usename,
+          pg_blocking_pids(pid) AS blocked_by,
+          query
+        FROM pg_stat_activity
+        WHERE pg_blocking_pids(pid)::text != '{}';
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте FOR UPDATE для блокировки пользователя с id=1"
+      en: "Use FOR UPDATE to lock user with id=1"
+    solution:
+      - "BEGIN; SELECT * FROM users WHERE id = 1 FOR UPDATE; COMMIT;"
+      - "BEGIN; SELECT * FROM users WHERE id = 1 FOR UPDATE; COMMIT"
+      - "begin; select * from users where id = 1 for update; commit;"
+    mock_output: |
+      BEGIN
+      id | name  | email
+      ---|-------|-------
+      1  | Alice | ...
+      COMMIT
+    hints:
+      - ru: "SELECT ... FOR UPDATE в транзакции"
+        en: "SELECT ... FOR UPDATE in transaction"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте FOR UPDATE NOWAIT для немедленной ошибки при блокировке"
+      en: "Use FOR UPDATE NOWAIT for immediate error on lock"
+    solution:
+      - "BEGIN; SELECT * FROM users WHERE id = 1 FOR UPDATE NOWAIT; COMMIT;"
+      - "BEGIN; SELECT * FROM users WHERE id = 1 FOR UPDATE NOWAIT; COMMIT"
+      - "begin; select * from users where id = 1 for update nowait; commit;"
+    mock_output: |
+      BEGIN
+      id | name  | email
+      ---|-------|-------
+      1  | Alice | ...
+      COMMIT
+    hints:
+      - ru: "NOWAIT не ждёт, если заблокировано"
+        en: "NOWAIT doesn't wait if locked"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте SKIP LOCKED для получения первой незаблокированной задачи из очереди"
+      en: "Use SKIP LOCKED to get first unlocked task from queue"
+    solution:
+      - "BEGIN; SELECT * FROM tasks WHERE status = 'pending' FOR UPDATE SKIP LOCKED LIMIT 1; COMMIT;"
+      - "BEGIN; SELECT * FROM tasks WHERE status = 'pending' FOR UPDATE SKIP LOCKED LIMIT 1; COMMIT"
+    mock_output: |
+      BEGIN
+      id | title | status
+      ---|-------|--------
+      5  | Task  | pending
+      COMMIT
+    hints:
+      - ru: "SKIP LOCKED пропускает заблокированные строки"
+        en: "SKIP LOCKED skips locked rows"
+      - ru: "Полезно для очередей задач"
+        en: "Useful for task queues"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Посмотрите текущие блокировки (используйте pg_stat_activity и pg_blocking_pids)"
+      en: "View current locks (use pg_stat_activity and pg_blocking_pids)"
+    solution:
+      - "SELECT pid, usename, pg_blocking_pids(pid) AS blocked_by, query FROM pg_stat_activity WHERE pg_blocking_pids(pid)::text != '{}' AND query != '';"
+      - "SELECT pid, usename, pg_blocking_pids(pid) AS blocked_by FROM pg_stat_activity WHERE pg_blocking_pids(pid)::text != '{}';"
+    mock_output: |
+      pid   | usename | blocked_by | query
+      ------|---------|------------|-------
+      12345 | user1   | {67890}    | UPDATE ...
+    hints:
+      - ru: "pg_blocking_pids показывает блокирующие процессы"
+        en: "pg_blocking_pids shows blocking processes"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию transfer_safe с FOR UPDATE для безопасного перевода между счетами"
+      en: "Create function transfer_safe with FOR UPDATE for safe transfer between accounts"
+    solution:
+      - "CREATE FUNCTION transfer_safe(from_id INT, to_id INT, amount NUMERIC) RETURNS VOID AS $$ BEGIN PERFORM * FROM accounts WHERE id IN (from_id, to_id) ORDER BY id FOR UPDATE; UPDATE accounts SET balance = balance - amount WHERE id = from_id; UPDATE accounts SET balance = balance + amount WHERE id = to_id; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION transfer_safe(from_id INT, to_id INT, amount NUMERIC) RETURNS VOID AS $$ BEGIN PERFORM * FROM accounts WHERE id IN (from_id, to_id) ORDER BY id FOR UPDATE; UPDATE accounts SET balance = balance - amount WHERE id = from_id; UPDATE accounts SET balance = balance + amount WHERE id = to_id; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "ORDER BY id для предотвращения deadlock"
+        en: "ORDER BY id to prevent deadlock"
+      - ru: "FOR UPDATE блокирует обе строки"
+        en: "FOR UPDATE locks both rows"
+    multiline: true

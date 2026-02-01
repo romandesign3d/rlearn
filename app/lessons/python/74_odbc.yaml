@@ -1,0 +1,222 @@
+id: 74
+order: 74
+topic: python
+
+title:
+  ru: "Подключение через ODBC"
+  en: "Connection via ODBC"
+
+description:
+  ru: "pyodbc для работы с БД"
+  en: "pyodbc for working with DB"
+
+theory:
+  - content:
+      ru: |
+        # pyodbc
+        
+        **Установка:**
+        ```bash
+        pip install pyodbc
+        ```
+        
+        **Подключение:**
+        ```python
+        import pyodbc
+        
+        # Строка подключения
+        conn_str = (
+            'DRIVER={SQL Server};'
+            'SERVER=localhost;'
+            'DATABASE=mydb;'
+            'UID=user;'
+            'PWD=password'
+        )
+        
+        conn = pyodbc.connect(conn_str)
+        cursor = conn.cursor()
+        
+        # Выполнить запрос
+        cursor.execute('SELECT * FROM users')
+        rows = cursor.fetchall()
+        
+        conn.close()
+        ```
+        
+        **PostgreSQL:**
+        ```python
+        conn_str = (
+            'DRIVER={PostgreSQL Unicode};'
+            'SERVER=localhost;'
+            'PORT=5432;'
+            'DATABASE=mydb;'
+            'UID=user;'
+            'PWD=password'
+        )
+        ```
+      en: |
+        # pyodbc
+        
+        **Installation:**
+        ```bash
+        pip install pyodbc
+        ```
+        
+        **Connection:**
+        ```python
+        import pyodbc
+        
+        # Connection string
+        conn_str = (
+            'DRIVER={SQL Server};'
+            'SERVER=localhost;'
+            'DATABASE=mydb;'
+            'UID=user;'
+            'PWD=password'
+        )
+        
+        conn = pyodbc.connect(conn_str)
+        cursor = conn.cursor()
+        
+        # Execute query
+        cursor.execute('SELECT * FROM users')
+        rows = cursor.fetchall()
+        
+        conn.close()
+        ```
+        
+        **PostgreSQL:**
+        ```python
+        conn_str = (
+            'DRIVER={PostgreSQL Unicode};'
+            'SERVER=localhost;'
+            'PORT=5432;'
+            'DATABASE=mydb;'
+            'UID=user;'
+            'PWD=password'
+        )
+        ```
+
+  - content:
+      ru: |
+        ## Pandas и SQL
+        
+        **read_sql:**
+        ```python
+        import pandas as pd
+        import sqlite3
+        
+        conn = sqlite3.connect('database.db')
+        
+        # SQL в DataFrame
+        df = pd.read_sql('SELECT * FROM users', conn)
+        
+        conn.close()
+        ```
+        
+        **to_sql:**
+        ```python
+        # DataFrame в SQL
+        df.to_sql('users', conn, if_exists='replace', index=False)
+        ```
+        
+        **С параметрами:**
+        ```python
+        query = 'SELECT * FROM users WHERE age > ?'
+        df = pd.read_sql(query, conn, params=(25,))
+        ```
+      en: |
+        ## Pandas and SQL
+        
+        **read_sql:**
+        ```python
+        import pandas as pd
+        import sqlite3
+        
+        conn = sqlite3.connect('database.db')
+        
+        # SQL to DataFrame
+        df = pd.read_sql('SELECT * FROM users', conn)
+        
+        conn.close()
+        ```
+        
+        **to_sql:**
+        ```python
+        # DataFrame to SQL
+        df.to_sql('users', conn, if_exists='replace', index=False)
+        ```
+        
+        **With parameters:**
+        ```python
+        query = 'SELECT * FROM users WHERE age > ?'
+        df = pd.read_sql(query, conn, params=(25,))
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте SQLite подключение и таблицу"
+      en: "Create SQLite connection and table"
+    solution:
+      - "import sqlite3\nconn = sqlite3.connect(':memory:')\ncursor = conn.cursor()\ncursor.execute('CREATE TABLE test (id INTEGER, value TEXT)')\nprint('Table created')\nconn.close()"
+    mock_output: |
+      Table created
+    hints:
+      - ru: "sqlite3.connect() и CREATE TABLE"
+        en: "sqlite3.connect() and CREATE TABLE"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте pd.read_sql для чтения"
+      en: "Use pd.read_sql for reading"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (name TEXT, age INTEGER)')\nconn.execute(\"INSERT INTO users VALUES ('Alice', 25)\")\ndf = pd.read_sql('SELECT * FROM users', conn)\nprint(df)\nconn.close()"
+    mock_output: |
+          name  age
+      0  Alice   25
+    hints:
+      - ru: "pd.read_sql(query, conn)"
+        en: "pd.read_sql(query, conn)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Запишите DataFrame в SQL с to_sql"
+      en: "Write DataFrame to SQL with to_sql"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nconn = sqlite3.connect(':memory:')\ndf = pd.DataFrame({'name': ['Alice'], 'age': [25]})\ndf.to_sql('users', conn, index=False)\nprint('Data written')\nconn.close()"
+    mock_output: |
+      Data written
+    hints:
+      - ru: "df.to_sql('table', conn, index=False)"
+        en: "df.to_sql('table', conn, index=False)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Прочитайте SQL с условием WHERE"
+      en: "Read SQL with WHERE condition"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (name TEXT, age INTEGER)')\nconn.execute(\"INSERT INTO users VALUES ('Alice', 25)\")\nconn.execute(\"INSERT INTO users VALUES ('Bob', 30)\")\ndf = pd.read_sql('SELECT * FROM users WHERE age > 25', conn)\nprint(df)\nconn.close()"
+    mock_output: |
+        name  age
+      0  Bob   30
+    hints:
+      - ru: "SELECT * FROM ... WHERE ..."
+        en: "SELECT * FROM ... WHERE ..."
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте размер DataFrame после read_sql"
+      en: "Check DataFrame size after read_sql"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users (name TEXT)')\nconn.execute(\"INSERT INTO users VALUES ('Alice')\")\nconn.execute(\"INSERT INTO users VALUES ('Bob')\")\ndf = pd.read_sql('SELECT * FROM users', conn)\nprint(df.shape)\nconn.close()"
+    mock_output: |
+      (2, 1)
+    hints:
+      - ru: "df.shape"
+        en: "df.shape"
+    multiline: true

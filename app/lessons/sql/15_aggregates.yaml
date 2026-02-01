@@ -1,0 +1,394 @@
+id: 15
+order: 15
+topic: sql
+
+title:
+  ru: "Агрегатные функции: COUNT, SUM, AVG, MIN, MAX"
+  en: "Aggregate Functions: COUNT, SUM, AVG, MIN, MAX"
+
+description:
+  ru: "Вычисление итоговых значений по группам данных"
+  en: "Calculating summary values over data groups"
+
+theory:
+  - content:
+      ru: |
+        # Агрегатные функции
+        
+        **Агрегатные функции** вычисляют **одно значение** из **множества строк**.
+        
+        **Основные агрегатные функции:**
+        - `COUNT()` — подсчёт строк
+        - `SUM()` — сумма значений
+        - `AVG()` — среднее значение
+        - `MIN()` — минимальное значение
+        - `MAX()` — максимальное значение
+        
+        **Важно:** Агрегатные функции работают с **несколькими строками** и возвращают **одно значение**.
+      en: |
+        # Aggregate functions
+        
+        **Aggregate functions** calculate **one value** from **multiple rows**.
+        
+        **Main aggregate functions:**
+        - `COUNT()` — count rows
+        - `SUM()` — sum of values
+        - `AVG()` — average value
+        - `MIN()` — minimum value
+        - `MAX()` — maximum value
+        
+        **Important:** Aggregate functions work with **multiple rows** and return **one value**.
+
+  - content:
+      ru: |
+        ## COUNT — подсчёт строк
+        
+        **COUNT(*) — количество всех строк:**
+        ```sql
+        SELECT COUNT(*) FROM users;
+        -- Вернёт общее количество пользователей
+        ```
+        
+        **COUNT(column) — количество НЕ NULL значений:**
+        ```sql
+        SELECT COUNT(email) FROM users;
+        -- Подсчитает только строки, где email не NULL
+        ```
+        
+        **COUNT(DISTINCT column) — количество уникальных:**
+        ```sql
+        SELECT COUNT(DISTINCT city) FROM users;
+        -- Количество уникальных городов
+        ```
+        
+        **Разница:**
+        - `COUNT(*)` — считает все строки
+        - `COUNT(column)` — пропускает NULL
+        - `COUNT(DISTINCT column)` — только уникальные
+      en: |
+        ## COUNT — count rows
+        
+        **COUNT(*) — count all rows:**
+        ```sql
+        SELECT COUNT(*) FROM users;
+        -- Returns total number of users
+        ```
+        
+        **COUNT(column) — count NOT NULL values:**
+        ```sql
+        SELECT COUNT(email) FROM users;
+        -- Counts only rows where email is not NULL
+        ```
+        
+        **COUNT(DISTINCT column) — count unique:**
+        ```sql
+        SELECT COUNT(DISTINCT city) FROM users;
+        -- Number of unique cities
+        ```
+        
+        **Difference:**
+        - `COUNT(*)` — counts all rows
+        - `COUNT(column)` — skips NULL
+        - `COUNT(DISTINCT column)` — only unique
+    examples:
+      - command: "SELECT COUNT(*) AS total_users FROM users;"
+        output: |
+          total_users
+          ------------
+          10
+        description:
+          ru: "Общее количество пользователей"
+          en: "Total number of users"
+
+  - content:
+      ru: |
+        ## SUM и AVG — сумма и среднее
+        
+        **SUM — сумма значений:**
+        ```sql
+        SELECT SUM(price) FROM products;
+        -- Общая стоимость всех товаров
+        
+        SELECT SUM(quantity * price) FROM orders;
+        -- Общая выручка
+        ```
+        
+        **AVG — среднее значение:**
+        ```sql
+        SELECT AVG(age) FROM users;
+        -- Средний возраст пользователей
+        
+        SELECT AVG(price) FROM products;
+        -- Средняя цена товара
+        ```
+        
+        **NULL в вычислениях:**
+        - `SUM()` и `AVG()` **игнорируют NULL**
+        - Если все значения NULL, вернут NULL
+      en: |
+        ## SUM and AVG — sum and average
+        
+        **SUM — sum of values:**
+        ```sql
+        SELECT SUM(price) FROM products;
+        -- Total cost of all products
+        
+        SELECT SUM(quantity * price) FROM orders;
+        -- Total revenue
+        ```
+        
+        **AVG — average value:**
+        ```sql
+        SELECT AVG(age) FROM users;
+        -- Average user age
+        
+        SELECT AVG(price) FROM products;
+        -- Average product price
+        ```
+        
+        **NULL in calculations:**
+        - `SUM()` and `AVG()` **ignore NULL**
+        - If all values NULL, return NULL
+    examples:
+      - command: "SELECT AVG(price) AS avg_price FROM products;"
+        output: |
+          avg_price
+          -----------
+          369.99
+        description:
+          ru: "Средняя цена товаров"
+          en: "Average product price"
+
+  - content:
+      ru: |
+        ## MIN и MAX — минимум и максимум
+        
+        **MIN — минимальное значение:**
+        ```sql
+        SELECT MIN(price) FROM products;
+        -- Самый дешёвый товар
+        
+        SELECT MIN(age) FROM users;
+        -- Самый молодой пользователь
+        
+        SELECT MIN(created_at) FROM orders;
+        -- Самый старый заказ
+        ```
+        
+        **MAX — максимальное значение:**
+        ```sql
+        SELECT MAX(price) FROM products;
+        -- Самый дорогой товар
+        
+        SELECT MAX(age) FROM users;
+        -- Самый старший пользователь
+        ```
+        
+        **Работают с любыми типами:**
+        - Числа
+        - Даты
+        - Строки (по алфавиту)
+      en: |
+        ## MIN and MAX — minimum and maximum
+        
+        **MIN — minimum value:**
+        ```sql
+        SELECT MIN(price) FROM products;
+        -- Cheapest product
+        
+        SELECT MIN(age) FROM users;
+        -- Youngest user
+        
+        SELECT MIN(created_at) FROM orders;
+        -- Oldest order
+        ```
+        
+        **MAX — maximum value:**
+        ```sql
+        SELECT MAX(price) FROM products;
+        -- Most expensive product
+        
+        SELECT MAX(age) FROM users;
+        -- Oldest user
+        ```
+        
+        **Work with any types:**
+        - Numbers
+        - Dates
+        - Strings (alphabetically)
+    examples:
+      - command: "SELECT MIN(price) AS min_price, MAX(price) AS max_price FROM products;"
+        output: |
+          min_price | max_price
+          ----------|-----------
+          29.99     | 999.99
+        description:
+          ru: "Минимальная и максимальная цена"
+          en: "Minimum and maximum price"
+
+  - content:
+      ru: |
+        ## Комбинирование агрегатных функций
+        
+        **Можно использовать несколько функций одновременно:**
+        ```sql
+        SELECT
+          COUNT(*) AS total,
+          SUM(price) AS total_sum,
+          AVG(price) AS avg_price,
+          MIN(price) AS min_price,
+          MAX(price) AS max_price
+        FROM products;
+        ```
+        
+        **С условиями WHERE:**
+        ```sql
+        SELECT
+          COUNT(*) AS count,
+          AVG(age) AS avg_age
+        FROM users
+        WHERE city = 'Moscow';
+        ```
+        
+        **Важно:** WHERE фильтрует **до** агрегации!
+      en: |
+        ## Combining aggregate functions
+        
+        **Can use multiple functions at once:**
+        ```sql
+        SELECT
+          COUNT(*) AS total,
+          SUM(price) AS total_sum,
+          AVG(price) AS avg_price,
+          MIN(price) AS min_price,
+          MAX(price) AS max_price
+        FROM products;
+        ```
+        
+        **With WHERE conditions:**
+        ```sql
+        SELECT
+          COUNT(*) AS count,
+          AVG(age) AS avg_age
+        FROM users
+        WHERE city = 'Moscow';
+        ```
+        
+        **Important:** WHERE filters **before** aggregation!
+
+tasks:
+  - id: 1
+    description:
+      ru: "Подсчитайте общее количество пользователей (используйте COUNT)"
+      en: "Count total number of users (use COUNT)"
+    solution:
+      - "SELECT COUNT(*) FROM users;"
+      - "SELECT COUNT(*) FROM users"
+      - "select count(*) from users;"
+      - "select count(*) from users"
+    mock_output: |
+      count
+      -------
+      10
+    hints:
+      - ru: "COUNT(*) подсчитывает все строки"
+        en: "COUNT(*) counts all rows"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Вычислите среднюю цену товаров (используйте AVG)"
+      en: "Calculate average product price (use AVG)"
+    solution:
+      - "SELECT AVG(price) FROM products;"
+      - "SELECT AVG(price) FROM products"
+      - "select avg(price) from products;"
+      - "select avg(price) from products"
+    mock_output: |
+      avg
+      --------
+      369.99
+    hints:
+      - ru: "AVG(price)"
+        en: "AVG(price)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите минимальную и максимальную цену товаров"
+      en: "Find minimum and maximum product price"
+    solution:
+      - "SELECT MIN(price) AS min_price, MAX(price) AS max_price FROM products;"
+      - "SELECT MIN(price) AS min_price, MAX(price) AS max_price FROM products"
+      - "SELECT MIN(price), MAX(price) FROM products;"
+      - "SELECT MIN(price), MAX(price) FROM products"
+      - "select min(price) as min_price, max(price) as max_price from products;"
+      - "select min(price) as min_price, max(price) as max_price from products"
+    mock_output: |
+      min_price | max_price
+      ----------|-----------
+      29.99     | 999.99
+    hints:
+      - ru: "MIN(price), MAX(price)"
+        en: "MIN(price), MAX(price)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Вычислите общую сумму цен всех товаров (используйте SUM)"
+      en: "Calculate total sum of all product prices (use SUM)"
+    solution:
+      - "SELECT SUM(price) FROM products;"
+      - "SELECT SUM(price) FROM products"
+      - "select sum(price) from products;"
+      - "select sum(price) from products"
+    mock_output: |
+      sum
+      ---------
+      3699.90
+    hints:
+      - ru: "SUM(price)"
+        en: "SUM(price)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Подсчитайте количество уникальных городов пользователей (используйте COUNT DISTINCT)"
+      en: "Count number of unique user cities (use COUNT DISTINCT)"
+    solution:
+      - "SELECT COUNT(DISTINCT city) FROM users;"
+      - "SELECT COUNT(DISTINCT city) FROM users"
+      - "select count(distinct city) from users;"
+      - "select count(distinct city) from users"
+    mock_output: |
+      count
+      -------
+      3
+    hints:
+      - ru: "COUNT(DISTINCT city)"
+        en: "COUNT(DISTINCT city)"
+      - ru: "DISTINCT убирает дубликаты перед подсчётом"
+        en: "DISTINCT removes duplicates before counting"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Подсчитайте количество и среднюю цену товаров дороже 100"
+      en: "Count number and average price of products over 100"
+    solution:
+      - "SELECT COUNT(*) AS count, AVG(price) AS avg_price FROM products WHERE price > 100;"
+      - "SELECT COUNT(*) AS count, AVG(price) AS avg_price FROM products WHERE price > 100"
+      - "SELECT COUNT(*), AVG(price) FROM products WHERE price > 100;"
+      - "SELECT COUNT(*), AVG(price) FROM products WHERE price > 100"
+      - "select count(*) as count, avg(price) as avg_price from products where price > 100;"
+      - "select count(*) as count, avg(price) as avg_price from products where price > 100"
+    mock_output: |
+      count | avg_price
+      ------|----------
+      2     | 539.99
+    hints:
+      - ru: "WHERE фильтрует до агрегации"
+        en: "WHERE filters before aggregation"
+      - ru: "SELECT COUNT(*), AVG(price) FROM ... WHERE price > 100"
+        en: "SELECT COUNT(*), AVG(price) FROM ... WHERE price > 100"
+    multiline: true

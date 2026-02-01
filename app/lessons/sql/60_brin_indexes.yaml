@@ -1,0 +1,383 @@
+id: 60
+order: 60
+topic: sql
+
+title:
+  ru: "BRIN индексы"
+  en: "BRIN Indexes"
+
+description:
+  ru: "Block Range Indexes для больших последовательных данных"
+  en: "Block Range Indexes for large sequential data"
+
+theory:
+  - content:
+      ru: |
+        # BRIN — Block Range Index
+        
+        **BRIN (Block Range Index)** — компактный индекс для больших последовательных данных.
+        
+        **Идея:** Вместо индекса на каждую строку, индекс на блоки (страницы) таблицы.
+        
+        **Как работает:**
+        ```
+        Таблица logs (1 000 000 строк):
+        
+        Блок 1 (строки 1-1000):    timestamp: [2024-01-01 ... 2024-01-02]
+        Блок 2 (строки 1001-2000): timestamp: [2024-01-02 ... 2024-01-03]
+        Блок 3 (строки 2001-3000): timestamp: [2024-01-03 ... 2024-01-04]
+        ...
+        
+        BRIN индекс:
+        ┌────────┬─────────────┬─────────────┐
+        │Блок    │MIN          │MAX          │
+        ├────────┼─────────────┼─────────────┤
+        │1       │2024-01-01   │2024-01-02   │
+        │2       │2024-01-02   │2024-01-03   │
+        │3       │2024-01-03   │2024-01-04   │
+        └────────┴─────────────┴─────────────┘
+        
+        Запрос: WHERE timestamp > '2024-01-02'
+        → Читаем только блоки 2, 3, ... (пропускаем блок 1)
+        ```
+        
+        **Размер индекса:** 1000x меньше B-tree!
+      en: |
+        # BRIN — Block Range Index
+        
+        **BRIN (Block Range Index)** — compact index for large sequential data.
+        
+        **Idea:** Instead of index per row, index per blocks (pages) of table.
+        
+        **How it works:**
+        ```
+        Table logs (1,000,000 rows):
+        
+        Block 1 (rows 1-1000):    timestamp: [2024-01-01 ... 2024-01-02]
+        Block 2 (rows 1001-2000): timestamp: [2024-01-02 ... 2024-01-03]
+        Block 3 (rows 2001-3000): timestamp: [2024-01-03 ... 2024-01-04]
+        ...
+        
+        BRIN index:
+        ┌────────┬─────────────┬─────────────┐
+        │Block   │MIN          │MAX          │
+        ├────────┼─────────────┼─────────────┤
+        │1       │2024-01-01   │2024-01-02   │
+        │2       │2024-01-02   │2024-01-03   │
+        │3       │2024-01-03   │2024-01-04   │
+        └────────┴─────────────┴─────────────┘
+        
+        Query: WHERE timestamp > '2024-01-02'
+        → Read only blocks 2, 3, ... (skip block 1)
+        ```
+        
+        **Index size:** 1000x smaller than B-tree!
+
+  - content:
+      ru: |
+        ## Когда использовать BRIN
+        
+        **✅ Используйте BRIN когда:**
+        
+        **1. Данные физически отсортированы:**
+        ```sql
+        -- Таблица логов с timestamp
+        -- Новые записи добавляются в конец
+        -- timestamp растёт монотонно
+        CREATE INDEX idx_logs_timestamp ON logs USING brin(timestamp);
+        ```
+        
+        **2. Очень большие таблицы (> 100 млн строк):**
+        - Time-series данные (логи, метрики, события)
+        - IoT данные (сенсоры, телеметрия)
+        - Архивные данные
+        
+        **3. Мало места на диске:**
+        - B-tree индекс: 10 GB
+        - BRIN индекс: 10 MB (в 1000 раз меньше!)
+        
+        **❌ НЕ используйте BRIN когда:**
+        1. Данные НЕ отсортированы физически
+        2. Много UPDATE/DELETE (нарушают порядок)
+        3. Нужна высокая точность (B-tree точнее)
+        4. Таблица маленькая (< 1 млн строк)
+      en: |
+        ## When to use BRIN
+        
+        **✅ Use BRIN when:**
+        
+        **1. Data physically sorted:**
+        ```sql
+        -- Logs table with timestamp
+        -- New records added at end
+        -- timestamp grows monotonically
+        CREATE INDEX idx_logs_timestamp ON logs USING brin(timestamp);
+        ```
+        
+        **2. Very large tables (> 100M rows):**
+        - Time-series data (logs, metrics, events)
+        - IoT data (sensors, telemetry)
+        - Archive data
+        
+        **3. Limited disk space:**
+        - B-tree index: 10 GB
+        - BRIN index: 10 MB (1000x smaller!)
+        
+        **❌ DON'T use BRIN when:**
+        1. Data NOT physically sorted
+        2. Many UPDATE/DELETE (break order)
+        3. Need high precision (B-tree more precise)
+        4. Table is small (< 1M rows)
+
+  - content:
+      ru: |
+        ## Создание BRIN индекса
+        
+        **Синтаксис:**
+        ```sql
+        CREATE INDEX index_name ON table USING brin(column);
+        ```
+        
+        **Пример — логи:**
+        ```sql
+        CREATE TABLE logs (
+          id BIGSERIAL PRIMARY KEY,
+          timestamp TIMESTAMPTZ NOT NULL,
+          level TEXT,
+          message TEXT
+        );
+        
+        -- BRIN индекс на timestamp
+        CREATE INDEX idx_logs_timestamp ON logs USING brin(timestamp);
+        ```
+        
+        **Пример — метрики:**
+        ```sql
+        CREATE TABLE metrics (
+          id BIGSERIAL PRIMARY KEY,
+          sensor_id INT,
+          recorded_at TIMESTAMPTZ,
+          value NUMERIC
+        );
+        
+        -- BRIN индексы на оба столбца
+        CREATE INDEX idx_metrics_sensor ON metrics USING brin(sensor_id);
+        CREATE INDEX idx_metrics_time ON metrics USING brin(recorded_at);
+        ```
+        
+        **Размер блока (pages_per_range):**
+        ```sql
+        -- По умолчанию: 128 страниц на блок
+        CREATE INDEX idx_logs ON logs USING brin(timestamp) WITH (pages_per_range = 128);
+        
+        -- Больше блок → меньше индекс, меньше точность
+        CREATE INDEX idx_logs ON logs USING brin(timestamp) WITH (pages_per_range = 256);
+        ```
+      en: |
+        ## Creating BRIN index
+        
+        **Syntax:**
+        ```sql
+        CREATE INDEX index_name ON table USING brin(column);
+        ```
+        
+        **Example — logs:**
+        ```sql
+        CREATE TABLE logs (
+          id BIGSERIAL PRIMARY KEY,
+          timestamp TIMESTAMPTZ NOT NULL,
+          level TEXT,
+          message TEXT
+        );
+        
+        -- BRIN index on timestamp
+        CREATE INDEX idx_logs_timestamp ON logs USING brin(timestamp);
+        ```
+        
+        **Example — metrics:**
+        ```sql
+        CREATE TABLE metrics (
+          id BIGSERIAL PRIMARY KEY,
+          sensor_id INT,
+          recorded_at TIMESTAMPTZ,
+          value NUMERIC
+        );
+        
+        -- BRIN indexes on both columns
+        CREATE INDEX idx_metrics_sensor ON metrics USING brin(sensor_id);
+        CREATE INDEX idx_metrics_time ON metrics USING brin(recorded_at);
+        ```
+        
+        **Block size (pages_per_range):**
+        ```sql
+        -- Default: 128 pages per block
+        CREATE INDEX idx_logs ON logs USING brin(timestamp) WITH (pages_per_range = 128);
+        
+        -- Larger block → smaller index, less precision
+        CREATE INDEX idx_logs ON logs USING brin(timestamp) WITH (pages_per_range = 256);
+        ```
+
+  - content:
+      ru: |
+        ## Сравнение типов индексов
+        
+        **Таблица: 100 млн строк логов**
+        
+        | Параметр          | B-tree | BRIN   | GIN    |
+        |-------------------|--------|--------|--------|
+        | Размер            | 10 GB  | 10 MB  | 15 GB  |
+        | Точность          | 100%   | ~90%   | 100%   |
+        | INSERT/UPDATE     | 5 ms   | 0.1 ms | 8 ms   |
+        | SELECT (точка)    | 0.5 ms | 2 ms   | -      |
+        | SELECT (диапазон) | 10 ms  | 15 ms  | -      |
+        | Подходит для      | Общие случаи | Time-series | Массивы/JSONB |
+        
+        **Выбор индекса:**
+        
+        **B-tree:**
+        - Универсальный
+        - Высокая точность
+        - Средний размер
+        
+        **BRIN:**
+        - Огромные таблицы
+        - Данные отсортированы
+        - Минимальный размер
+        
+        **GIN:**
+        - Массивы, JSONB
+        - Полнотекстовый поиск
+        - Большой размер
+        
+        **Hash:**
+        - Только равенство (=)
+        - Редко используется
+      en: |
+        ## Index types comparison
+        
+        **Table: 100M rows of logs**
+        
+        | Parameter         | B-tree | BRIN   | GIN    |
+        |-------------------|--------|--------|--------|
+        | Size              | 10 GB  | 10 MB  | 15 GB  |
+        | Precision         | 100%   | ~90%   | 100%   |
+        | INSERT/UPDATE     | 5 ms   | 0.1 ms | 8 ms   |
+        | SELECT (point)    | 0.5 ms | 2 ms   | -      |
+        | SELECT (range)    | 10 ms  | 15 ms  | -      |
+        | Best for          | General | Time-series | Arrays/JSONB |
+        
+        **Index choice:**
+        
+        **B-tree:**
+        - Universal
+        - High precision
+        - Medium size
+        
+        **BRIN:**
+        - Huge tables
+        - Data sorted
+        - Minimal size
+        
+        **GIN:**
+        - Arrays, JSONB
+        - Full-text search
+        - Large size
+        
+        **Hash:**
+        - Only equality (=)
+        - Rarely used
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте BRIN индекс на timestamp в таблице logs"
+      en: "Create BRIN index on timestamp in logs table"
+    solution:
+      - "CREATE INDEX idx_logs_timestamp ON logs USING brin(timestamp);"
+      - "CREATE INDEX idx_logs_timestamp ON logs USING brin(timestamp)"
+      - "CREATE INDEX ON logs USING brin(timestamp);"
+      - "CREATE INDEX ON logs USING brin(timestamp)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "USING brin для последовательных данных"
+        en: "USING brin for sequential data"
+      - ru: "CREATE INDEX ... USING brin(column)"
+        en: "CREATE INDEX ... USING brin(column)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте BRIN индекс на recorded_at с размером блока 256 страниц"
+      en: "Create BRIN index on recorded_at with block size 256 pages"
+    solution:
+      - "CREATE INDEX idx_metrics_time ON metrics USING brin(recorded_at) WITH (pages_per_range = 256);"
+      - "CREATE INDEX idx_metrics_time ON metrics USING brin(recorded_at) WITH (pages_per_range = 256)"
+      - "CREATE INDEX ON metrics USING brin(recorded_at) WITH (pages_per_range = 256);"
+      - "CREATE INDEX ON metrics USING brin(recorded_at) WITH (pages_per_range = 256)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "WITH (pages_per_range = N) для настройки размера блока"
+        en: "WITH (pages_per_range = N) to configure block size"
+      - ru: "Больше pages_per_range → меньше индекс"
+        en: "Larger pages_per_range → smaller index"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Сравните размеры индексов: B-tree vs BRIN (используйте pg_size_pretty и pg_relation_size)"
+      en: "Compare index sizes: B-tree vs BRIN (use pg_size_pretty and pg_relation_size)"
+    solution:
+      - "SELECT pg_size_pretty(pg_relation_size('idx_logs_btree')), pg_size_pretty(pg_relation_size('idx_logs_brin'));"
+      - "SELECT pg_size_pretty(pg_relation_size('idx_logs_btree')), pg_size_pretty(pg_relation_size('idx_logs_brin'))"
+      - "select pg_size_pretty(pg_relation_size('index_name'));"
+    mock_output: |
+      pg_size_pretty | pg_size_pretty
+      ---------------|---------------
+      2048 MB        | 2 MB
+    hints:
+      - ru: "pg_relation_size для размера индекса"
+        en: "pg_relation_size for index size"
+      - ru: "BRIN в 1000 раз меньше B-tree"
+        en: "BRIN 1000x smaller than B-tree"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте EXPLAIN для запроса с WHERE timestamp > '2024-01-01' (проверьте использование BRIN)"
+      en: "Use EXPLAIN for query with WHERE timestamp > '2024-01-01' (check BRIN usage)"
+    solution:
+      - "EXPLAIN SELECT * FROM logs WHERE timestamp > '2024-01-01';"
+      - "EXPLAIN SELECT * FROM logs WHERE timestamp > '2024-01-01'"
+      - "explain select * from logs where timestamp > '2024-01-01';"
+      - "explain select * from logs where timestamp > '2024-01-01'"
+    mock_output: |
+      Bitmap Heap Scan on logs
+        Recheck Cond: (timestamp > '2024-01-01')
+        -> Bitmap Index Scan on idx_logs_timestamp
+             Index Cond: (timestamp > '2024-01-01')
+    hints:
+      - ru: "Bitmap Index Scan с BRIN индексом"
+        en: "Bitmap Index Scan with BRIN index"
+      - ru: "BRIN эффективен для диапазонов"
+        en: "BRIN efficient for ranges"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте таблицу sensor_data с BRIN индексами на sensor_id и timestamp"
+      en: "Create table sensor_data with BRIN indexes on sensor_id and timestamp"
+    solution:
+      - "CREATE TABLE sensor_data (id BIGSERIAL, sensor_id INT, timestamp TIMESTAMPTZ, value NUMERIC); CREATE INDEX ON sensor_data USING brin(sensor_id); CREATE INDEX ON sensor_data USING brin(timestamp);"
+      - "CREATE TABLE sensor_data (id BIGSERIAL, sensor_id INT, timestamp TIMESTAMPTZ, value NUMERIC); CREATE INDEX ON sensor_data USING brin(sensor_id); CREATE INDEX ON sensor_data USING brin(timestamp)"
+    mock_output: |
+      TABLE created
+      INDEX created
+      INDEX created
+    hints:
+      - ru: "Два BRIN индекса для разных столбцов"
+        en: "Two BRIN indexes for different columns"
+      - ru: "BRIN для IoT и time-series данных"
+        en: "BRIN for IoT and time-series data"
+    multiline: true

@@ -1,0 +1,439 @@
+id: 11
+order: 11
+topic: sql
+
+title:
+  ru: "CASE WHEN: Условная логика"
+  en: "CASE WHEN: Conditional Logic"
+
+description:
+  ru: "Создание условных выражений в SQL запросах"
+  en: "Creating conditional expressions in SQL queries"
+
+theory:
+  - content:
+      ru: |
+        # CASE WHEN — условный оператор
+        
+        `CASE WHEN` позволяет создавать **условную логику** в SQL.
+        Это аналог `if-else` в программировании.
+        
+        **Базовый синтаксис:**
+        ```sql
+        CASE
+          WHEN condition1 THEN result1
+          WHEN condition2 THEN result2
+          ELSE default_result
+        END
+        ```
+        
+        **Простой пример:**
+        ```sql
+        SELECT
+          name,
+          CASE
+            WHEN age < 18 THEN 'Несовершеннолетний'
+            WHEN age >= 18 THEN 'Совершеннолетний'
+          END AS age_category
+        FROM users;
+        ```
+      en: |
+        # CASE WHEN — conditional operator
+        
+        `CASE WHEN` allows creating **conditional logic** in SQL.
+        It's like `if-else` in programming.
+        
+        **Basic syntax:**
+        ```sql
+        CASE
+          WHEN condition1 THEN result1
+          WHEN condition2 THEN result2
+          ELSE default_result
+        END
+        ```
+        
+        **Simple example:**
+        ```sql
+        SELECT
+          name,
+          CASE
+            WHEN age < 18 THEN 'Minor'
+            WHEN age >= 18 THEN 'Adult'
+          END AS age_category
+        FROM users;
+        ```
+    examples:
+      - command: |
+          SELECT name, age,
+            CASE
+              WHEN age < 18 THEN 'Child'
+              WHEN age < 65 THEN 'Adult'
+              ELSE 'Senior'
+            END AS category
+          FROM users;
+        output: |
+          name    | age | category
+          --------|-----|----------
+          Alice   | 25  | Adult
+          Bob     | 70  | Senior
+          Charlie | 15  | Child
+        description:
+          ru: "Категории по возрасту"
+          en: "Categories by age"
+
+  - content:
+      ru: |
+        ## CASE с несколькими условиями
+        
+        Можно создавать сложную логику:
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          CASE
+            WHEN price < 100 THEN 'Дёшево'
+            WHEN price BETWEEN 100 AND 500 THEN 'Средняя цена'
+            WHEN price > 500 THEN 'Дорого'
+            ELSE 'Неизвестно'
+          END AS price_category
+        FROM products;
+        ```
+        
+        **Условия проверяются сверху вниз:**
+        - Первое истинное условие определяет результат
+        - Остальные условия игнорируются
+        - Если ни одно не истинно — возвращается `ELSE`
+        - Если `ELSE` нет и ничего не совпало — возвращается `NULL`
+      en: |
+        ## CASE with multiple conditions
+        
+        Can create complex logic:
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          CASE
+            WHEN price < 100 THEN 'Cheap'
+            WHEN price BETWEEN 100 AND 500 THEN 'Medium'
+            WHEN price > 500 THEN 'Expensive'
+            ELSE 'Unknown'
+          END AS price_category
+        FROM products;
+        ```
+        
+        **Conditions are checked top to bottom:**
+        - First true condition determines result
+        - Other conditions are ignored
+        - If none true — returns `ELSE`
+        - If no `ELSE` and nothing matched — returns `NULL`
+
+  - content:
+      ru: |
+        ## CASE в разных местах запроса
+        
+        **В SELECT (создание нового столбца):**
+        ```sql
+        SELECT
+          name,
+          CASE WHEN in_stock THEN 'Есть' ELSE 'Нет' END AS availability
+        FROM products;
+        ```
+        
+        **В ORDER BY (кастомная сортировка):**
+        ```sql
+        SELECT * FROM products
+        ORDER BY
+          CASE
+            WHEN category = 'Electronics' THEN 1
+            WHEN category = 'Books' THEN 2
+            ELSE 3
+          END;
+        ```
+        
+        **В WHERE (условная фильтрация):**
+        ```sql
+        SELECT * FROM users
+        WHERE
+          CASE
+            WHEN city = 'Moscow' THEN age > 25
+            ELSE age > 18
+          END;
+        ```
+      en: |
+        ## CASE in different parts of query
+        
+        **In SELECT (create new column):**
+        ```sql
+        SELECT
+          name,
+          CASE WHEN in_stock THEN 'Yes' ELSE 'No' END AS availability
+        FROM products;
+        ```
+        
+        **In ORDER BY (custom sorting):**
+        ```sql
+        SELECT * FROM products
+        ORDER BY
+          CASE
+            WHEN category = 'Electronics' THEN 1
+            WHEN category = 'Books' THEN 2
+            ELSE 3
+          END;
+        ```
+        
+        **In WHERE (conditional filtering):**
+        ```sql
+        SELECT * FROM users
+        WHERE
+          CASE
+            WHEN city = 'Moscow' THEN age > 25
+            ELSE age > 18
+          END;
+        ```
+
+  - content:
+      ru: |
+        ## Вложенные CASE
+        
+        Можно вкладывать `CASE` друг в друга:
+        
+        ```sql
+        SELECT
+          name,
+          CASE
+            WHEN age < 18 THEN 'Ребёнок'
+            WHEN age >= 18 THEN
+              CASE
+                WHEN age < 65 THEN 'Взрослый'
+                ELSE 'Пенсионер'
+              END
+          END AS category
+        FROM users;
+        ```
+        
+        **Но лучше использовать несколько условий:**
+        ```sql
+        CASE
+          WHEN age < 18 THEN 'Ребёнок'
+          WHEN age < 65 THEN 'Взрослый'
+          ELSE 'Пенсионер'
+        END
+        ```
+      en: |
+        ## Nested CASE
+        
+        Can nest `CASE` inside each other:
+        
+        ```sql
+        SELECT
+          name,
+          CASE
+            WHEN age < 18 THEN 'Child'
+            WHEN age >= 18 THEN
+              CASE
+                WHEN age < 65 THEN 'Adult'
+                ELSE 'Senior'
+              END
+          END AS category
+        FROM users;
+        ```
+        
+        **But better use multiple conditions:**
+        ```sql
+        CASE
+          WHEN age < 18 THEN 'Child'
+          WHEN age < 65 THEN 'Adult'
+          ELSE 'Senior'
+        END
+        ```
+
+  - content:
+      ru: |
+        ## Простой CASE (по значению)
+        
+        Есть упрощённый синтаксис для проверки равенства:
+        
+        ```sql
+        -- Полный синтаксис
+        CASE
+          WHEN status = 'new' THEN 'Новый'
+          WHEN status = 'active' THEN 'Активный'
+          WHEN status = 'closed' THEN 'Закрыт'
+        END
+        
+        -- Упрощённый синтаксис
+        CASE status
+          WHEN 'new' THEN 'Новый'
+          WHEN 'active' THEN 'Активный'
+          WHEN 'closed' THEN 'Закрыт'
+        END
+        ```
+        
+        **Используйте упрощённый для простых проверок равенства!**
+      en: |
+        ## Simple CASE (by value)
+        
+        There's simplified syntax for equality checks:
+        
+        ```sql
+        -- Full syntax
+        CASE
+          WHEN status = 'new' THEN 'New'
+          WHEN status = 'active' THEN 'Active'
+          WHEN status = 'closed' THEN 'Closed'
+        END
+        
+        -- Simplified syntax
+        CASE status
+          WHEN 'new' THEN 'New'
+          WHEN 'active' THEN 'Active'
+          WHEN 'closed' THEN 'Closed'
+        END
+        ```
+        
+        **Use simplified for simple equality checks!**
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите имя и категорию возраста (< 18: 'Child', >= 18: 'Adult')"
+      en: "Select name and age category (< 18: 'Child', >= 18: 'Adult')"
+    solution:
+      - "SELECT name, CASE WHEN age < 18 THEN 'Child' ELSE 'Adult' END AS category FROM users;"
+      - "SELECT name, CASE WHEN age < 18 THEN 'Child' ELSE 'Adult' END AS category FROM users"
+      - "SELECT name, CASE WHEN age < 18 THEN 'Child' WHEN age >= 18 THEN 'Adult' END AS category FROM users;"
+      - "SELECT name, CASE WHEN age < 18 THEN 'Child' WHEN age >= 18 THEN 'Adult' END AS category FROM users"
+      - "select name, case when age < 18 then 'Child' else 'Adult' end as category from users;"
+      - "select name, case when age < 18 then 'Child' else 'Adult' end as category from users"
+    mock_output: |
+      name    | category
+      --------|----------
+      Alice   | Adult
+      Bob     | Adult
+      Charlie | Child
+    hints:
+      - ru: "CASE WHEN age < 18 THEN 'Child' ELSE 'Adult' END"
+        en: "CASE WHEN age < 18 THEN 'Child' ELSE 'Adult' END"
+      - ru: "Не забудьте END в конце!"
+        en: "Don't forget END at the end!"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите имя товара и категорию цены (< 50: 'Cheap', 50-200: 'Medium', > 200: 'Expensive')"
+      en: "Select product name and price category (< 50: 'Cheap', 50-200: 'Medium', > 200: 'Expensive')"
+    solution:
+      - "SELECT name, CASE WHEN price < 50 THEN 'Cheap' WHEN price BETWEEN 50 AND 200 THEN 'Medium' ELSE 'Expensive' END AS category FROM products;"
+      - "SELECT name, CASE WHEN price < 50 THEN 'Cheap' WHEN price BETWEEN 50 AND 200 THEN 'Medium' ELSE 'Expensive' END AS category FROM products"
+      - "SELECT name, CASE WHEN price < 50 THEN 'Cheap' WHEN price <= 200 THEN 'Medium' ELSE 'Expensive' END AS category FROM products;"
+      - "SELECT name, CASE WHEN price < 50 THEN 'Cheap' WHEN price <= 200 THEN 'Medium' ELSE 'Expensive' END AS category FROM products"
+      - "select name, case when price < 50 then 'Cheap' when price between 50 and 200 then 'Medium' else 'Expensive' end as category from products;"
+      - "select name, case when price < 50 then 'Cheap' when price between 50 and 200 then 'Medium' else 'Expensive' end as category from products"
+    mock_output: |
+      name     | category
+      ---------|----------
+      Laptop   | Expensive
+      Mouse    | Cheap
+      Monitor  | Medium
+    hints:
+      - ru: "Используйте несколько WHEN"
+        en: "Use multiple WHEN"
+      - ru: "CASE WHEN price < 50 ... WHEN price BETWEEN 50 AND 200 ... ELSE ..."
+        en: "CASE WHEN price < 50 ... WHEN price BETWEEN 50 AND 200 ... ELSE ..."
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите имя и статус доставки (in_stock = true: 'Available', false: 'Out of stock')"
+      en: "Select name and delivery status (in_stock = true: 'Available', false: 'Out of stock')"
+    solution:
+      - "SELECT name, CASE WHEN in_stock THEN 'Available' ELSE 'Out of stock' END AS status FROM products;"
+      - "SELECT name, CASE WHEN in_stock THEN 'Available' ELSE 'Out of stock' END AS status FROM products"
+      - "SELECT name, CASE WHEN in_stock = true THEN 'Available' ELSE 'Out of stock' END AS status FROM products;"
+      - "SELECT name, CASE WHEN in_stock = true THEN 'Available' ELSE 'Out of stock' END AS status FROM products"
+      - "select name, case when in_stock then 'Available' else 'Out of stock' end as status from products;"
+      - "select name, case when in_stock then 'Available' else 'Out of stock' end as status from products"
+    mock_output: |
+      name     | status
+      ---------|-------------
+      Laptop   | Available
+      Mouse    | Available
+      Keyboard | Out of stock
+    hints:
+      - ru: "CASE WHEN in_stock THEN ... ELSE ... END"
+        en: "CASE WHEN in_stock THEN ... ELSE ... END"
+      - ru: "in_stock уже boolean, не нужно = true"
+        en: "in_stock is already boolean, no need for = true"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите имя и скидку: если цена > 500 то 10%, иначе 5% (назовите discount_percent)"
+      en: "Select name and discount: if price > 500 then 10%, else 5% (call it discount_percent)"
+    solution:
+      - "SELECT name, CASE WHEN price > 500 THEN 10 ELSE 5 END AS discount_percent FROM products;"
+      - "SELECT name, CASE WHEN price > 500 THEN 10 ELSE 5 END AS discount_percent FROM products"
+      - "select name, case when price > 500 then 10 else 5 end as discount_percent from products;"
+      - "select name, case when price > 500 then 10 else 5 end as discount_percent from products"
+    mock_output: |
+      name     | discount_percent
+      ---------|------------------
+      Laptop   | 10
+      Mouse    | 5
+      Monitor  | 10
+    hints:
+      - ru: "CASE WHEN price > 500 THEN 10 ELSE 5 END"
+        en: "CASE WHEN price > 500 THEN 10 ELSE 5 END"
+      - ru: "Просто числа 10 и 5, не строки"
+        en: "Just numbers 10 and 5, not strings"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите имя товара и приоритет доставки (category = 'Electronics': 1, 'Books': 2, остальное: 3)"
+      en: "Select product name and delivery priority (category = 'Electronics': 1, 'Books': 2, other: 3)"
+    solution:
+      - "SELECT name, CASE WHEN category = 'Electronics' THEN 1 WHEN category = 'Books' THEN 2 ELSE 3 END AS priority FROM products;"
+      - "SELECT name, CASE WHEN category = 'Electronics' THEN 1 WHEN category = 'Books' THEN 2 ELSE 3 END AS priority FROM products"
+      - "SELECT name, CASE category WHEN 'Electronics' THEN 1 WHEN 'Books' THEN 2 ELSE 3 END AS priority FROM products;"
+      - "SELECT name, CASE category WHEN 'Electronics' THEN 1 WHEN 'Books' THEN 2 ELSE 3 END AS priority FROM products"
+      - "select name, case when category = 'Electronics' then 1 when category = 'Books' then 2 else 3 end as priority from products;"
+      - "select name, case when category = 'Electronics' then 1 when category = 'Books' then 2 else 3 end as priority from products"
+    mock_output: |
+      name     | priority
+      ---------|----------
+      Laptop   | 1
+      Book     | 2
+      Chair    | 3
+    hints:
+      - ru: "CASE WHEN category = 'Electronics' THEN 1 WHEN category = 'Books' THEN 2 ELSE 3 END"
+        en: "CASE WHEN category = 'Electronics' THEN 1 WHEN category = 'Books' THEN 2 ELSE 3 END"
+      - ru: "Можно использовать упрощённый синтаксис: CASE category WHEN 'Electronics' ..."
+        en: "Can use simplified syntax: CASE category WHEN 'Electronics' ..."
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Выберите имя и возрастную группу (< 20: 'Young', 20-40: 'Middle', > 40: 'Senior'), отсортируйте по группе"
+      en: "Select name and age group (< 20: 'Young', 20-40: 'Middle', > 40: 'Senior'), sort by group"
+    solution:
+      - "SELECT name, CASE WHEN age < 20 THEN 'Young' WHEN age <= 40 THEN 'Middle' ELSE 'Senior' END AS age_group FROM users ORDER BY age_group;"
+      - "SELECT name, CASE WHEN age < 20 THEN 'Young' WHEN age <= 40 THEN 'Middle' ELSE 'Senior' END AS age_group FROM users ORDER BY age_group"
+      - "SELECT name, CASE WHEN age < 20 THEN 'Young' WHEN age BETWEEN 20 AND 40 THEN 'Middle' ELSE 'Senior' END AS age_group FROM users ORDER BY age_group;"
+      - "SELECT name, CASE WHEN age < 20 THEN 'Young' WHEN age BETWEEN 20 AND 40 THEN 'Middle' ELSE 'Senior' END AS age_group FROM users ORDER BY age_group"
+      - "select name, case when age < 20 then 'Young' when age <= 40 then 'Middle' else 'Senior' end as age_group from users order by age_group;"
+      - "select name, case when age < 20 then 'Young' when age <= 40 then 'Middle' else 'Senior' end as age_group from users order by age_group"
+    mock_output: |
+      name    | age_group
+      --------|----------
+      Alice   | Middle
+      Diana   | Middle
+      Charlie | Senior
+    hints:
+      - ru: "ORDER BY может использовать алиас age_group"
+        en: "ORDER BY can use alias age_group"
+      - ru: "Сначала CASE ... END AS age_group, потом ORDER BY age_group"
+        en: "First CASE ... END AS age_group, then ORDER BY age_group"
+    multiline: true

@@ -1,0 +1,423 @@
+id: 19
+order: 19
+topic: sql
+
+title:
+  ru: "Агрегации + CASE WHEN"
+  en: "Aggregates + CASE WHEN"
+
+description:
+  ru: "Условные вычисления внутри агрегатных функций"
+  en: "Conditional calculations inside aggregate functions"
+
+theory:
+  - content:
+      ru: |
+        # CASE WHEN в агрегатах
+        
+        **Можно использовать CASE WHEN внутри агрегатных функций** для условных вычислений.
+        
+        **Базовый пример:**
+        ```sql
+        SELECT
+          COUNT(CASE WHEN age < 18 THEN 1 END) AS minors,
+          COUNT(CASE WHEN age >= 18 THEN 1 END) AS adults
+        FROM users;
+        ```
+        
+        **Как это работает:**
+        - `CASE WHEN age < 18 THEN 1 END` возвращает 1 для несовершеннолетних, NULL для остальных
+        - `COUNT()` считает только НЕ NULL значения
+        - Результат: количество несовершеннолетних и взрослых
+      en: |
+        # CASE WHEN in aggregates
+        
+        **Can use CASE WHEN inside aggregate functions** for conditional calculations.
+        
+        **Basic example:**
+        ```sql
+        SELECT
+          COUNT(CASE WHEN age < 18 THEN 1 END) AS minors,
+          COUNT(CASE WHEN age >= 18 THEN 1 END) AS adults
+        FROM users;
+        ```
+        
+        **How it works:**
+        - `CASE WHEN age < 18 THEN 1 END` returns 1 for minors, NULL for others
+        - `COUNT()` counts only NOT NULL values
+        - Result: number of minors and adults
+    examples:
+      - command: |
+          SELECT
+            COUNT(CASE WHEN age < 18 THEN 1 END) AS minors,
+            COUNT(CASE WHEN age >= 18 THEN 1 END) AS adults
+          FROM users;
+        output: |
+          minors | adults
+          -------|--------
+          2      | 8
+        description:
+          ru: "Подсчёт по условию"
+          en: "Conditional counting"
+
+  - content:
+      ru: |
+        ## COUNT с условиями
+        
+        **Подсчёт с фильтром:**
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS total,
+          COUNT(CASE WHEN age < 30 THEN 1 END) AS young,
+          COUNT(CASE WHEN age >= 30 THEN 1 END) AS older
+        FROM users
+        GROUP BY city;
+        ```
+        
+        **Альтернатива (PostgreSQL 9.4+):**
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS total,
+          COUNT(*) FILTER (WHERE age < 30) AS young,
+          COUNT(*) FILTER (WHERE age >= 30) AS older
+        FROM users
+        GROUP BY city;
+        ```
+        
+        **CASE WHEN универсальнее** (работает во всех БД).
+      en: |
+        ## COUNT with conditions
+        
+        **Filtered counting:**
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS total,
+          COUNT(CASE WHEN age < 30 THEN 1 END) AS young,
+          COUNT(CASE WHEN age >= 30 THEN 1 END) AS older
+        FROM users
+        GROUP BY city;
+        ```
+        
+        **Alternative (PostgreSQL 9.4+):**
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS total,
+          COUNT(*) FILTER (WHERE age < 30) AS young,
+          COUNT(*) FILTER (WHERE age >= 30) AS older
+        FROM users
+        GROUP BY city;
+        ```
+        
+        **CASE WHEN is more universal** (works in all DBs).
+    examples:
+      - command: |
+          SELECT
+            city,
+            COUNT(CASE WHEN age < 30 THEN 1 END) AS young,
+            COUNT(CASE WHEN age >= 30 THEN 1 END) AS older
+          FROM users
+          GROUP BY city;
+        output: |
+          city   | young | older
+          -------|-------|-------
+          Moscow | 2     | 2
+          SPB    | 1     | 2
+        description:
+          ru: "Группировка с условным подсчётом"
+          en: "Grouping with conditional count"
+
+  - content:
+      ru: |
+        ## SUM с условиями
+        
+        **Условная сумма:**
+        ```sql
+        SELECT
+          SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) AS paid_total,
+          SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END) AS pending_total
+        FROM orders;
+        ```
+        
+        **Или с NULL (рекомендуется):**
+        ```sql
+        SELECT
+          SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_total,
+          SUM(CASE WHEN status = 'pending' THEN amount END) AS pending_total
+        FROM orders;
+        ```
+        
+        **Практический пример — расчёт выручки:**
+        ```sql
+        SELECT
+          product_id,
+          SUM(CASE WHEN order_status = 'completed' THEN quantity * price END) AS revenue,
+          SUM(CASE WHEN order_status = 'cancelled' THEN quantity * price END) AS lost_revenue
+        FROM order_items
+        GROUP BY product_id;
+        ```
+      en: |
+        ## SUM with conditions
+        
+        **Conditional sum:**
+        ```sql
+        SELECT
+          SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) AS paid_total,
+          SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END) AS pending_total
+        FROM orders;
+        ```
+        
+        **Or with NULL (recommended):**
+        ```sql
+        SELECT
+          SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_total,
+          SUM(CASE WHEN status = 'pending' THEN amount END) AS pending_total
+        FROM orders;
+        ```
+        
+        **Practical example — revenue calculation:**
+        ```sql
+        SELECT
+          product_id,
+          SUM(CASE WHEN order_status = 'completed' THEN quantity * price END) AS revenue,
+          SUM(CASE WHEN order_status = 'cancelled' THEN quantity * price END) AS lost_revenue
+        FROM order_items
+        GROUP BY product_id;
+        ```
+
+  - content:
+      ru: |
+        ## AVG с условиями
+        
+        **Средние значения по категориям:**
+        ```sql
+        SELECT
+          category,
+          AVG(CASE WHEN in_stock THEN price END) AS avg_in_stock,
+          AVG(CASE WHEN NOT in_stock THEN price END) AS avg_out_stock
+        FROM products
+        GROUP BY category;
+        ```
+        
+        **Важно:** AVG игнорирует NULL, поэтому:
+        - `AVG(CASE WHEN in_stock THEN price END)` считает среднее **только** для товаров в наличии
+        - Не нужно `ELSE 0` — это исказит среднее!
+      en: |
+        ## AVG with conditions
+        
+        **Average values by categories:**
+        ```sql
+        SELECT
+          category,
+          AVG(CASE WHEN in_stock THEN price END) AS avg_in_stock,
+          AVG(CASE WHEN NOT in_stock THEN price END) AS avg_out_stock
+        FROM products
+        GROUP BY category;
+        ```
+        
+        **Important:** AVG ignores NULL, so:
+        - `AVG(CASE WHEN in_stock THEN price END)` calculates average **only** for in-stock products
+        - Don't use `ELSE 0` — it will skew the average!
+
+  - content:
+      ru: |
+        ## Pivot-таблицы с CASE WHEN
+        
+        **Преобразование строк в столбцы:**
+        ```sql
+        SELECT
+          product_name,
+          SUM(CASE WHEN EXTRACT(MONTH FROM order_date) = 1 THEN quantity END) AS jan,
+          SUM(CASE WHEN EXTRACT(MONTH FROM order_date) = 2 THEN quantity END) AS feb,
+          SUM(CASE WHEN EXTRACT(MONTH FROM order_date) = 3 THEN quantity END) AS mar
+        FROM orders
+        GROUP BY product_name;
+        ```
+        
+        Результат:
+        ```
+        product_name | jan | feb | mar
+        -------------|-----|-----|-----
+        Laptop       | 10  | 15  | 12
+        Mouse        | 50  | 45  | 60
+        ```
+        
+        **Это называется "pivot" (поворот данных).**
+      en: |
+        ## Pivot tables with CASE WHEN
+        
+        **Converting rows to columns:**
+        ```sql
+        SELECT
+          product_name,
+          SUM(CASE WHEN EXTRACT(MONTH FROM order_date) = 1 THEN quantity END) AS jan,
+          SUM(CASE WHEN EXTRACT(MONTH FROM order_date) = 2 THEN quantity END) AS feb,
+          SUM(CASE WHEN EXTRACT(MONTH FROM order_date) = 3 THEN quantity END) AS mar
+        FROM orders
+        GROUP BY product_name;
+        ```
+        
+        Result:
+        ```
+        product_name | jan | feb | mar
+        -------------|-----|-----|-----
+        Laptop       | 10  | 15  | 12
+        Mouse        | 50  | 45  | 60
+        ```
+        
+        **This is called "pivot" (data rotation).**
+
+  - content:
+      ru: |
+        ## Процентное соотношение
+        
+        **Вычисление процентов:**
+        ```sql
+        SELECT
+          category,
+          COUNT(*) AS total,
+          COUNT(CASE WHEN in_stock THEN 1 END) AS in_stock_count,
+          ROUND(
+            100.0 * COUNT(CASE WHEN in_stock THEN 1 END) / COUNT(*),
+            2
+          ) AS in_stock_percent
+        FROM products
+        GROUP BY category;
+        ```
+        
+        **Результат:**
+        ```
+        category    | total | in_stock_count | in_stock_percent
+        ------------|-------|----------------|------------------
+        Electronics | 10    | 8              | 80.00
+        Books       | 5     | 3              | 60.00
+        ```
+      en: |
+        ## Percentage calculation
+        
+        **Calculating percentages:**
+        ```sql
+        SELECT
+          category,
+          COUNT(*) AS total,
+          COUNT(CASE WHEN in_stock THEN 1 END) AS in_stock_count,
+          ROUND(
+            100.0 * COUNT(CASE WHEN in_stock THEN 1 END) / COUNT(*),
+            2
+          ) AS in_stock_percent
+        FROM products
+        GROUP BY category;
+        ```
+        
+        **Result:**
+        ```
+        category    | total | in_stock_count | in_stock_percent
+        ------------|-------|----------------|------------------
+        Electronics | 10    | 8              | 80.00
+        Books       | 5     | 3              | 60.00
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Подсчитайте количество пользователей младше 30 и старше/равно 30"
+      en: "Count users younger than 30 and 30 or older"
+    solution:
+      - "SELECT COUNT(CASE WHEN age < 30 THEN 1 END) AS young, COUNT(CASE WHEN age >= 30 THEN 1 END) AS older FROM users;"
+      - "SELECT COUNT(CASE WHEN age < 30 THEN 1 END) AS young, COUNT(CASE WHEN age >= 30 THEN 1 END) AS older FROM users"
+      - "select count(case when age < 30 then 1 end) as young, count(case when age >= 30 then 1 end) as older from users;"
+      - "select count(case when age < 30 then 1 end) as young, count(case when age >= 30 then 1 end) as older from users"
+    mock_output: |
+      young | older
+      ------|-------
+      4     | 6
+    hints:
+      - ru: "COUNT(CASE WHEN age < 30 THEN 1 END)"
+        en: "COUNT(CASE WHEN age < 30 THEN 1 END)"
+      - ru: "CASE возвращает 1 или NULL, COUNT считает НЕ NULL"
+        en: "CASE returns 1 or NULL, COUNT counts NOT NULL"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите сумму цен товаров в наличии и не в наличии"
+      en: "Find sum of prices for in-stock and out-of-stock products"
+    solution:
+      - "SELECT SUM(CASE WHEN in_stock THEN price END) AS in_stock_sum, SUM(CASE WHEN NOT in_stock THEN price END) AS out_stock_sum FROM products;"
+      - "SELECT SUM(CASE WHEN in_stock THEN price END) AS in_stock_sum, SUM(CASE WHEN NOT in_stock THEN price END) AS out_stock_sum FROM products"
+      - "select sum(case when in_stock then price end) as in_stock_sum, sum(case when not in_stock then price end) as out_stock_sum from products;"
+      - "select sum(case when in_stock then price end) as in_stock_sum, sum(case when not in_stock then price end) as out_stock_sum from products"
+    mock_output: |
+      in_stock_sum | out_stock_sum
+      -------------|---------------
+      1029.98      | 79.99
+    hints:
+      - ru: "SUM(CASE WHEN in_stock THEN price END)"
+        en: "SUM(CASE WHEN in_stock THEN price END)"
+      - ru: "Не используйте ELSE 0, просто END"
+        en: "Don't use ELSE 0, just END"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Подсчитайте пользователей младше и старше 30 по городам"
+      en: "Count users younger and older than 30 per city"
+    solution:
+      - "SELECT city, COUNT(CASE WHEN age < 30 THEN 1 END) AS young, COUNT(CASE WHEN age >= 30 THEN 1 END) AS older FROM users GROUP BY city;"
+      - "SELECT city, COUNT(CASE WHEN age < 30 THEN 1 END) AS young, COUNT(CASE WHEN age >= 30 THEN 1 END) AS older FROM users GROUP BY city"
+      - "select city, count(case when age < 30 then 1 end) as young, count(case when age >= 30 then 1 end) as older from users group by city;"
+      - "select city, count(case when age < 30 then 1 end) as young, count(case when age >= 30 then 1 end) as older from users group by city"
+    mock_output: |
+      city   | young | older
+      -------|-------|-------
+      Moscow | 2     | 2
+      SPB    | 1     | 2
+    hints:
+      - ru: "GROUP BY city с условными COUNT"
+        en: "GROUP BY city with conditional COUNT"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите среднюю цену товаров дешевле 100 и дороже/равно 100 по категориям"
+      en: "Find average price of products under 100 and 100+ per category"
+    solution:
+      - "SELECT category, AVG(CASE WHEN price < 100 THEN price END) AS avg_cheap, AVG(CASE WHEN price >= 100 THEN price END) AS avg_expensive FROM products GROUP BY category;"
+      - "SELECT category, AVG(CASE WHEN price < 100 THEN price END) AS avg_cheap, AVG(CASE WHEN price >= 100 THEN price END) AS avg_expensive FROM products GROUP BY category"
+      - "select category, avg(case when price < 100 then price end) as avg_cheap, avg(case when price >= 100 then price end) as avg_expensive from products group by category;"
+      - "select category, avg(case when price < 100 then price end) as avg_cheap, avg(case when price >= 100 then price end) as avg_expensive from products group by category"
+    mock_output: |
+      category    | avg_cheap | avg_expensive
+      ------------|-----------|---------------
+      Electronics | 54.99     | 699.99
+      Books       | 25.50     | NULL
+    hints:
+      - ru: "AVG(CASE WHEN price < 100 THEN price END)"
+        en: "AVG(CASE WHEN price < 100 THEN price END)"
+      - ru: "AVG игнорирует NULL"
+        en: "AVG ignores NULL"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Подсчитайте общее количество товаров и процент товаров в наличии по категориям"
+      en: "Count total products and percentage in stock per category"
+    solution:
+      - "SELECT category, COUNT(*) AS total, ROUND(100.0 * COUNT(CASE WHEN in_stock THEN 1 END) / COUNT(*), 2) AS in_stock_percent FROM products GROUP BY category;"
+      - "SELECT category, COUNT(*) AS total, ROUND(100.0 * COUNT(CASE WHEN in_stock THEN 1 END) / COUNT(*), 2) AS in_stock_percent FROM products GROUP BY category"
+      - "select category, count(*) as total, round(100.0 * count(case when in_stock then 1 end) / count(*), 2) as in_stock_percent from products group by category;"
+      - "select category, count(*) as total, round(100.0 * count(case when in_stock then 1 end) / count(*), 2) as in_stock_percent from products group by category"
+    mock_output: |
+      category    | total | in_stock_percent
+      ------------|-------|------------------
+      Electronics | 10    | 80.00
+      Books       | 5     | 60.00
+    hints:
+      - ru: "100.0 * COUNT(CASE ...) / COUNT(*)"
+        en: "100.0 * COUNT(CASE ...) / COUNT(*)"
+      - ru: "ROUND(..., 2) для двух знаков"
+        en: "ROUND(..., 2) for two decimals"
+    multiline: true

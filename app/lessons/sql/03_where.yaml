@@ -1,0 +1,353 @@
+id: 3
+order: 3
+topic: sql
+
+title:
+  ru: "WHERE: Фильтрация данных"
+  en: "WHERE: Data Filtering"
+
+description:
+  ru: "Изучаем условия WHERE и логические операторы AND, OR, NOT"
+  en: "Learning WHERE conditions and logical operators AND, OR, NOT"
+
+theory:
+  - content:
+      ru: |
+        # WHERE — фильтрация строк
+        
+        Оператор `WHERE` позволяет **выбрать только те строки**, которые соответствуют условию.
+        
+        **Базовый синтаксис:**
+        ```sql
+        SELECT columns
+        FROM table_name
+        WHERE condition;
+        ```
+        
+        **Операторы сравнения:**
+        - `=` — равно
+        - `!=` или `<>` — не равно
+        - `>` — больше
+        - `<` — меньше
+        - `>=` — больше или равно
+        - `<=` — меньше или равно
+      en: |
+        # WHERE — row filtering
+        
+        The `WHERE` operator allows you to **select only rows** that match a condition.
+        
+        **Basic syntax:**
+        ```sql
+        SELECT columns
+        FROM table_name
+        WHERE condition;
+        ```
+        
+        **Comparison operators:**
+        - `=` — equals
+        - `!=` or `<>` — not equals
+        - `>` — greater than
+        - `<` — less than
+        - `>=` — greater or equal
+        - `<=` — less or equal
+    examples:
+      - command: "SELECT * FROM users WHERE age > 25;"
+        output: |
+          id | name    | age
+          ---|---------|-----
+           2 | Bob     | 30
+           3 | Charlie | 35
+        description:
+          ru: "Выбираем пользователей старше 25"
+          en: "Select users older than 25"
+
+  - content:
+      ru: |
+        ## AND — логическое И
+        
+        `AND` требует, чтобы **все условия** были истинными.
+        
+        ```sql
+        SELECT * FROM products
+        WHERE price > 50 AND in_stock = true;
+        ```
+        
+        Это вернёт только товары, которые:
+        - стоят больше 50 **И**
+        - есть в наличии
+      en: |
+        ## AND — logical AND
+        
+        `AND` requires **all conditions** to be true.
+        
+        ```sql
+        SELECT * FROM products
+        WHERE price > 50 AND in_stock = true;
+        ```
+        
+        This returns only products that:
+        - cost more than 50 **AND**
+        - are in stock
+    examples:
+      - command: "SELECT name, price FROM products WHERE price > 50 AND in_stock = true;"
+        output: |
+          name   | price
+          -------|--------
+          Laptop | 999.99
+        description:
+          ru: "Товары дороже 50 и в наличии"
+          en: "Products over 50 and in stock"
+
+  - content:
+      ru: |
+        ## OR — логическое ИЛИ
+        
+        `OR` требует, чтобы **хотя бы одно** условие было истинным.
+        
+        ```sql
+        SELECT * FROM users
+        WHERE age < 20 OR age > 60;
+        ```
+        
+        Это вернёт пользователей, которые:
+        - младше 20 **ИЛИ**
+        - старше 60
+      en: |
+        ## OR — logical OR
+        
+        `OR` requires **at least one** condition to be true.
+        
+        ```sql
+        SELECT * FROM users
+        WHERE age < 20 OR age > 60;
+        ```
+        
+        This returns users who are:
+        - younger than 20 **OR**
+        - older than 60
+    examples:
+      - command: "SELECT name FROM products WHERE price < 30 OR price > 900;"
+        output: |
+          name
+          ----------
+          Laptop
+          Mouse
+        description:
+          ru: "Очень дешёвые или очень дорогие товары"
+          en: "Very cheap or very expensive products"
+
+  - content:
+      ru: |
+        ## NOT — логическое НЕ
+        
+        `NOT` **инвертирует** условие.
+        
+        ```sql
+        SELECT * FROM products
+        WHERE NOT in_stock;
+        ```
+        
+        Это то же самое, что:
+        ```sql
+        WHERE in_stock = false
+        ```
+        
+        **Можно комбинировать:**
+        ```sql
+        WHERE NOT (age < 18 OR age > 65)
+        ```
+      en: |
+        ## NOT — logical NOT
+        
+        `NOT` **inverts** the condition.
+        
+        ```sql
+        SELECT * FROM products
+        WHERE NOT in_stock;
+        ```
+        
+        This is the same as:
+        ```sql
+        WHERE in_stock = false
+        ```
+        
+        **Can be combined:**
+        ```sql
+        WHERE NOT (age < 18 OR age > 65)
+        ```
+    examples:
+      - command: "SELECT name FROM products WHERE NOT in_stock;"
+        output: |
+          name
+          ----------
+          Keyboard
+        description:
+          ru: "Товары не в наличии"
+          en: "Out of stock products"
+
+  - content:
+      ru: |
+        ## Приоритет операторов
+        
+        При комбинировании условий используйте скобки для ясности:
+        
+        ```sql
+        -- БЕЗ скобок (может быть неочевидно)
+        WHERE age > 18 AND city = 'Moscow' OR city = 'SPB'
+        
+        -- СО скобками (понятно)
+        WHERE age > 18 AND (city = 'Moscow' OR city = 'SPB')
+        ```
+        
+        **Порядок выполнения:**
+        1. `NOT`
+        2. `AND`
+        3. `OR`
+      en: |
+        ## Operator Precedence
+        
+        When combining conditions, use parentheses for clarity:
+        
+        ```sql
+        -- WITHOUT parentheses (may be unclear)
+        WHERE age > 18 AND city = 'Moscow' OR city = 'SPB'
+        
+        -- WITH parentheses (clear)
+        WHERE age > 18 AND (city = 'Moscow' OR city = 'SPB')
+        ```
+        
+        **Execution order:**
+        1. `NOT`
+        2. `AND`
+        3. `OR`
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите всех пользователей старше 30 лет"
+      en: "Select all users older than 30"
+    solution:
+      - "SELECT * FROM users WHERE age > 30;"
+      - "SELECT * FROM users WHERE age > 30"
+      - "select * from users where age > 30;"
+      - "select * from users where age > 30"
+    mock_output: |
+      id | name    | age
+      ---|---------|-----
+       3 | Charlie | 35
+    hints:
+      - ru: "Используйте оператор > для 'больше чем'"
+        en: "Use operator > for 'greater than'"
+      - ru: "SELECT * FROM users WHERE age > 30"
+        en: "SELECT * FROM users WHERE age > 30"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите имена пользователей, которым ровно 25 лет"
+      en: "Select names of users who are exactly 25 years old"
+    solution:
+      - "SELECT name FROM users WHERE age = 25;"
+      - "SELECT name FROM users WHERE age = 25"
+      - "select name from users where age = 25;"
+      - "select name from users where age = 25"
+    mock_output: |
+      name
+      -------
+      Alice
+    hints:
+      - ru: "Для точного равенства используйте ="
+        en: "For exact equality use ="
+      - ru: "SELECT name FROM users WHERE age = ..."
+        en: "SELECT name FROM users WHERE age = ..."
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите товары дешевле 100 И в наличии"
+      en: "Select products cheaper than 100 AND in stock"
+    solution:
+      - "SELECT * FROM products WHERE price < 100 AND in_stock = true;"
+      - "SELECT * FROM products WHERE price < 100 AND in_stock = true"
+      - "select * from products where price < 100 and in_stock = true;"
+      - "select * from products where price < 100 and in_stock = true"
+      - "SELECT * FROM products WHERE price < 100 AND in_stock;"
+      - "SELECT * FROM products WHERE price < 100 AND in_stock"
+    mock_output: |
+      id | name  | price | in_stock
+      ---|-------|-------|----------
+       2 | Mouse | 29.99 | true
+    hints:
+      - ru: "Используйте AND для объединения условий"
+        en: "Use AND to combine conditions"
+      - ru: "WHERE price < 100 AND in_stock = true"
+        en: "WHERE price < 100 AND in_stock = true"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите имена товаров, которые стоят меньше 50 ИЛИ больше 500"
+      en: "Select product names that cost less than 50 OR more than 500"
+    solution:
+      - "SELECT name FROM products WHERE price < 50 OR price > 500;"
+      - "SELECT name FROM products WHERE price < 50 OR price > 500"
+      - "select name from products where price < 50 or price > 500;"
+      - "select name from products where price < 50 or price > 500"
+    mock_output: |
+      name
+      --------
+      Laptop
+      Mouse
+    hints:
+      - ru: "Используйте OR для 'или'"
+        en: "Use OR for 'or'"
+      - ru: "WHERE price < 50 OR price > 500"
+        en: "WHERE price < 50 OR price > 500"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите товары НЕ в наличии"
+      en: "Select products NOT in stock"
+    solution:
+      - "SELECT * FROM products WHERE NOT in_stock;"
+      - "SELECT * FROM products WHERE NOT in_stock"
+      - "SELECT * FROM products WHERE in_stock = false;"
+      - "SELECT * FROM products WHERE in_stock = false"
+      - "select * from products where not in_stock;"
+      - "select * from products where not in_stock"
+      - "select * from products where in_stock = false;"
+      - "select * from products where in_stock = false"
+    mock_output: |
+      id | name     | price | in_stock
+      ---|----------|-------|----------
+       3 | Keyboard | 79.99 | false
+    hints:
+      - ru: "Используйте NOT или = false"
+        en: "Use NOT or = false"
+      - ru: "WHERE NOT in_stock"
+        en: "WHERE NOT in_stock"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Выберите пользователей старше 20 И (из Moscow ИЛИ SPB)"
+      en: "Select users older than 20 AND (from Moscow OR SPB)"
+    solution:
+      - "SELECT * FROM users WHERE age > 20 AND (city = 'Moscow' OR city = 'SPB');"
+      - "SELECT * FROM users WHERE age > 20 AND (city = 'Moscow' OR city = 'SPB')"
+      - "select * from users where age > 20 and (city = 'Moscow' or city = 'SPB');"
+      - "select * from users where age > 20 and (city = 'Moscow' or city = 'SPB')"
+    mock_output: |
+      id | name  | age | city
+      ---|-------|-----|--------
+       2 | Bob   | 30  | Moscow
+       4 | Diana | 28  | SPB
+    hints:
+      - ru: "Используйте скобки для группировки OR"
+        en: "Use parentheses to group OR"
+      - ru: "WHERE age > 20 AND (city = 'Moscow' OR city = 'SPB')"
+        en: "WHERE age > 20 AND (city = 'Moscow' OR city = 'SPB')"
+      - ru: "Текстовые значения в одинарных кавычках"
+        en: "Text values in single quotes"
+    multiline: true

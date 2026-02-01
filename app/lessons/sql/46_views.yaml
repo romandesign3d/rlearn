@@ -1,0 +1,345 @@
+id: 46
+order: 46
+topic: sql
+
+title:
+  ru: "VIEW: Обычные представления"
+  en: "VIEW: Regular Views"
+
+description:
+  ru: "Виртуальные таблицы для упрощения запросов"
+  en: "Virtual tables to simplify queries"
+
+theory:
+  - content:
+      ru: |
+        # Что такое VIEW?
+        
+        **VIEW (представление)** — виртуальная таблица, основанная на SELECT запросе.
+        
+        **Синтаксис:**
+        ```sql
+        CREATE VIEW view_name AS
+        SELECT ...;
+        ```
+        
+        **Пример:**
+        ```sql
+        CREATE VIEW active_users AS
+        SELECT id, name, email
+        FROM users
+        WHERE status = 'active';
+        ```
+        
+        **Использование:**
+        ```sql
+        SELECT * FROM active_users;
+        -- Выглядит как обычная таблица!
+        ```
+        
+        **VIEW не хранит данные** — это сохранённый запрос.
+      en: |
+        # What is VIEW?
+        
+        **VIEW** — virtual table based on SELECT query.
+        
+        **Syntax:**
+        ```sql
+        CREATE VIEW view_name AS
+        SELECT ...;
+        ```
+        
+        **Example:**
+        ```sql
+        CREATE VIEW active_users AS
+        SELECT id, name, email
+        FROM users
+        WHERE status = 'active';
+        ```
+        
+        **Usage:**
+        ```sql
+        SELECT * FROM active_users;
+        -- Looks like regular table!
+        ```
+        
+        **VIEW doesn't store data** — it's a saved query.
+
+  - content:
+      ru: |
+        ## Зачем нужны VIEW?
+        
+        **1. Упрощение сложных запросов:**
+        ```sql
+        -- Сложный запрос
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        
+        -- Создаём VIEW
+        CREATE VIEW user_stats AS
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        
+        -- Теперь просто:
+        SELECT * FROM user_stats WHERE order_count > 5;
+        ```
+        
+        **2. Безопасность — скрыть столбцы:**
+        ```sql
+        -- Скрыть зарплату
+        CREATE VIEW public_employees AS
+        SELECT id, name, department
+        FROM employees;
+        -- Поле salary недоступно
+        ```
+        
+        **3. Логический уровень абстракции:**
+        ```sql
+        -- Если изменится структура таблиц, VIEW можно обновить
+        -- А приложение продолжит работать
+        ```
+      en: |
+        ## Why use VIEW?
+        
+        **1. Simplify complex queries:**
+        ```sql
+        -- Complex query
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        
+        -- Create VIEW
+        CREATE VIEW user_stats AS
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        
+        -- Now simply:
+        SELECT * FROM user_stats WHERE order_count > 5;
+        ```
+        
+        **2. Security — hide columns:**
+        ```sql
+        -- Hide salary
+        CREATE VIEW public_employees AS
+        SELECT id, name, department
+        FROM employees;
+        -- Field salary not accessible
+        ```
+        
+        **3. Logical abstraction layer:**
+        ```sql
+        -- If table structure changes, UPDATE VIEW
+        -- Application continues working
+        ```
+
+  - content:
+      ru: |
+        ## Операции с VIEW
+        
+        **Создание:**
+        ```sql
+        CREATE VIEW view_name AS SELECT ...;
+        ```
+        
+        **Замена (если существует):**
+        ```sql
+        CREATE OR REPLACE VIEW view_name AS SELECT ...;
+        ```
+        
+        **Удаление:**
+        ```sql
+        DROP VIEW view_name;
+        DROP VIEW IF EXISTS view_name;
+        ```
+        
+        **Просмотр определения:**
+        ```sql
+        -- PostgreSQL
+        \d+ view_name
+        
+        -- Или SQL
+        SELECT definition FROM pg_views WHERE viewname = 'view_name';
+        ```
+      en: |
+        ## VIEW operations
+        
+        **Create:**
+        ```sql
+        CREATE VIEW view_name AS SELECT ...;
+        ```
+        
+        **Replace (if exists):**
+        ```sql
+        CREATE OR REPLACE VIEW view_name AS SELECT ...;
+        ```
+        
+        **Drop:**
+        ```sql
+        DROP VIEW view_name;
+        DROP VIEW IF EXISTS view_name;
+        ```
+        
+        **View definition:**
+        ```sql
+        -- PostgreSQL
+        \d+ view_name
+        
+        -- Or SQL
+        SELECT definition FROM pg_views WHERE viewname = 'view_name';
+        ```
+
+  - content:
+      ru: |
+        ## Ограничения обычных VIEW
+        
+        **1. Нельзя создать индекс на VIEW:**
+        ```sql
+        -- ❌ Не работает
+        CREATE INDEX idx ON my_view(column);
+        ```
+        
+        **2. Производительность:**
+        - VIEW выполняется каждый раз при обращении
+        - Сложный VIEW = медленный запрос
+        
+        **3. UPDATE/INSERT/DELETE ограничены:**
+        ```sql
+        -- Простой VIEW — можно изменять
+        CREATE VIEW simple_view AS
+        SELECT id, name FROM users;
+        
+        UPDATE simple_view SET name = 'Alice' WHERE id = 1;  -- ✅
+        
+        -- Сложный VIEW (JOIN, GROUP BY) — нельзя изменять
+        CREATE VIEW complex_view AS
+        SELECT u.name, COUNT(o.id)
+        FROM users u JOIN orders o ON u.id = o.user_id
+        GROUP BY u.name;
+        
+        UPDATE complex_view SET name = 'Bob';  -- ❌ Ошибка!
+        ```
+      en: |
+        ## Regular VIEW limitations
+        
+        **1. Can't create index on VIEW:**
+        ```sql
+        -- ❌ Doesn't work
+        CREATE INDEX idx ON my_view(column);
+        ```
+        
+        **2. Performance:**
+        - VIEW executes every time accessed
+        - Complex VIEW = slow query
+        
+        **3. UPDATE/INSERT/DELETE limited:**
+        ```sql
+        -- Simple VIEW — can modify
+        CREATE VIEW simple_view AS
+        SELECT id, name FROM users;
+        
+        UPDATE simple_view SET name = 'Alice' WHERE id = 1;  -- ✅
+        
+        -- Complex VIEW (JOIN, GROUP BY) — can't modify
+        CREATE VIEW complex_view AS
+        SELECT u.name, COUNT(o.id)
+        FROM users u JOIN orders o ON u.id = o.user_id
+        GROUP BY u.name;
+        
+        UPDATE complex_view SET name = 'Bob';  -- ❌ Error!
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте VIEW active_users для активных пользователей (status = 'active')"
+      en: "Create VIEW active_users for active users (status = 'active')"
+    solution:
+      - "CREATE VIEW active_users AS SELECT * FROM users WHERE status = 'active';"
+      - "CREATE VIEW active_users AS SELECT * FROM users WHERE status = 'active'"
+      - "CREATE VIEW active_users AS SELECT id, name, email FROM users WHERE status = 'active';"
+      - "CREATE VIEW active_users AS SELECT id, name, email FROM users WHERE status = 'active'"
+    mock_output: |
+      VIEW created
+    hints:
+      - ru: "CREATE VIEW view_name AS SELECT ..."
+        en: "CREATE VIEW view_name AS SELECT ..."
+      - ru: "WHERE status = 'active'"
+        en: "WHERE status = 'active'"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте VIEW user_orders с именами пользователей и их заказами"
+      en: "Create VIEW user_orders with user names and their orders"
+    solution:
+      - "CREATE VIEW user_orders AS SELECT users.name, orders.order_id, orders.amount FROM users JOIN orders ON users.id = orders.user_id;"
+      - "CREATE VIEW user_orders AS SELECT users.name, orders.order_id, orders.amount FROM users JOIN orders ON users.id = orders.user_id"
+      - "CREATE VIEW user_orders AS SELECT u.name, o.order_id, o.amount FROM users u JOIN orders o ON u.id = o.user_id;"
+      - "CREATE VIEW user_orders AS SELECT u.name, o.order_id, o.amount FROM users u JOIN orders o ON u.id = o.user_id"
+    mock_output: |
+      VIEW created
+    hints:
+      - ru: "CREATE VIEW ... AS SELECT ... FROM users JOIN orders"
+        en: "CREATE VIEW ... AS SELECT ... FROM users JOIN orders"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте VIEW expensive_products для товаров дороже 500"
+      en: "Create VIEW expensive_products for products over 500"
+    solution:
+      - "CREATE VIEW expensive_products AS SELECT * FROM products WHERE price > 500;"
+      - "CREATE VIEW expensive_products AS SELECT * FROM products WHERE price > 500"
+      - "CREATE VIEW expensive_products AS SELECT id, name, price FROM products WHERE price > 500;"
+      - "CREATE VIEW expensive_products AS SELECT id, name, price FROM products WHERE price > 500"
+    mock_output: |
+      VIEW created
+    hints:
+      - ru: "WHERE price > 500"
+        en: "WHERE price > 500"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте VIEW active_users для подсчёта активных пользователей"
+      en: "Use VIEW active_users to count active users"
+    solution:
+      - "SELECT COUNT(*) FROM active_users;"
+      - "SELECT COUNT(*) FROM active_users"
+      - "select count(*) from active_users;"
+      - "select count(*) from active_users"
+    mock_output: |
+      count
+      -------
+      25
+    hints:
+      - ru: "SELECT COUNT(*) FROM view_name"
+        en: "SELECT COUNT(*) FROM view_name"
+      - ru: "VIEW используется как обычная таблица"
+        en: "VIEW used like regular table"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Удалите VIEW expensive_products"
+      en: "Drop VIEW expensive_products"
+    solution:
+      - "DROP VIEW expensive_products;"
+      - "DROP VIEW expensive_products"
+      - "DROP VIEW IF EXISTS expensive_products;"
+      - "DROP VIEW IF EXISTS expensive_products"
+    mock_output: |
+      VIEW dropped
+    hints:
+      - ru: "DROP VIEW view_name"
+        en: "DROP VIEW view_name"
+      - ru: "IF EXISTS для безопасного удаления"
+        en: "IF EXISTS for safe drop"
+    multiline: true

@@ -1,0 +1,495 @@
+id: 56
+order: 56
+topic: python
+
+title:
+  ru: "Broadcasting"
+  en: "Broadcasting"
+
+description:
+  ru: "Операции с массивами разных размеров"
+  en: "Operations with arrays of different sizes"
+
+theory:
+  - content:
+      ru: |
+        # Broadcasting
+        
+        **Broadcasting** — механизм NumPy для операций над массивами разных размеров.
+        
+        **Простой пример:**
+        ```python
+        import numpy as np
+        
+        # Массив + число
+        arr = np.array([1, 2, 3, 4, 5])
+        result = arr + 10
+        print(result)  # [11 12 13 14 15]
+        
+        # Число 10 "растягивается" до размера массива
+        # [1, 2, 3, 4, 5] + [10, 10, 10, 10, 10]
+        ```
+        
+        **Без broadcasting (списки Python):**
+        ```python
+        # Нужен цикл!
+        python_list = [1, 2, 3, 4, 5]
+        result = [x + 10 for x in python_list]
+        ```
+        
+        **С broadcasting (NumPy):**
+        ```python
+        # Просто +
+        arr = np.array([1, 2, 3, 4, 5])
+        result = arr + 10
+        ```
+        
+        **Матрица + число:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        result = matrix * 10
+        print(result)
+        # [[10 20 30]
+        #  [40 50 60]]
+        ```
+      en: |
+        # Broadcasting
+        
+        **Broadcasting** — NumPy mechanism for operations on arrays of different sizes.
+        
+        **Simple example:**
+        ```python
+        import numpy as np
+        
+        # Array + number
+        arr = np.array([1, 2, 3, 4, 5])
+        result = arr + 10
+        print(result)  # [11 12 13 14 15]
+        
+        # Number 10 "stretches" to array size
+        # [1, 2, 3, 4, 5] + [10, 10, 10, 10, 10]
+        ```
+        
+        **Without broadcasting (Python lists):**
+        ```python
+        # Need loop!
+        python_list = [1, 2, 3, 4, 5]
+        result = [x + 10 for x in python_list]
+        ```
+        
+        **With broadcasting (NumPy):**
+        ```python
+        # Just +
+        arr = np.array([1, 2, 3, 4, 5])
+        result = arr + 10
+        ```
+        
+        **Matrix + number:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        result = matrix * 10
+        print(result)
+        # [[10 20 30]
+        #  [40 50 60]]
+        ```
+
+  - content:
+      ru: |
+        ## Broadcasting с массивами
+        
+        **Массив + массив (одинакового размера):**
+        ```python
+        import numpy as np
+        
+        arr1 = np.array([1, 2, 3])
+        arr2 = np.array([10, 20, 30])
+        
+        result = arr1 + arr2
+        print(result)  # [11 22 33]
+        ```
+        
+        **Матрица + вектор:**
+        ```python
+        # Матрица 3x3
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9]])
+        
+        # Вектор (3,)
+        vector = np.array([10, 20, 30])
+        
+        # Вектор растягивается к каждой строке
+        result = matrix + vector
+        print(result)
+        # [[11 22 33]
+        #  [14 25 36]
+        #  [17 28 39]]
+        
+        # Что происходит:
+        # [[1, 2, 3],     [[10, 20, 30],
+        #  [4, 5, 6],  +   [10, 20, 30],
+        #  [7, 8, 9]]      [10, 20, 30]]
+        ```
+        
+        **Столбец + строка:**
+        ```python
+        # Столбец (3, 1)
+        col = np.array([[1],
+                       [2],
+                       [3]])
+        
+        # Строка (1, 3)
+        row = np.array([[10, 20, 30]])
+        
+        # Broadcasting создаёт матрицу 3x3
+        result = col + row
+        print(result)
+        # [[11 21 31]
+        #  [12 22 32]
+        #  [13 23 33]]
+        ```
+      en: |
+        ## Broadcasting with arrays
+        
+        **Array + array (same size):**
+        ```python
+        import numpy as np
+        
+        arr1 = np.array([1, 2, 3])
+        arr2 = np.array([10, 20, 30])
+        
+        result = arr1 + arr2
+        print(result)  # [11 22 33]
+        ```
+        
+        **Matrix + vector:**
+        ```python
+        # Matrix 3x3
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9]])
+        
+        # Vector (3,)
+        vector = np.array([10, 20, 30])
+        
+        # Vector stretches to each row
+        result = matrix + vector
+        print(result)
+        # [[11 22 33]
+        #  [14 25 36]
+        #  [17 28 39]]
+        
+        # What happens:
+        # [[1, 2, 3],     [[10, 20, 30],
+        #  [4, 5, 6],  +   [10, 20, 30],
+        #  [7, 8, 9]]      [10, 20, 30]]
+        ```
+        
+        **Column + row:**
+        ```python
+        # Column (3, 1)
+        col = np.array([[1],
+                       [2],
+                       [3]])
+        
+        # Row (1, 3)
+        row = np.array([[10, 20, 30]])
+        
+        # Broadcasting creates 3x3 matrix
+        result = col + row
+        print(result)
+        # [[11 21 31]
+        #  [12 22 32]
+        #  [13 23 33]]
+        ```
+
+  - content:
+      ru: |
+        ## Правила Broadcasting
+        
+        **Правило 1:** Массивы сравниваются справа налево.
+        ```python
+        # (3, 4, 5) + (5,) → OK
+        # 5 == 5, расширяем вторую размерность
+        
+        # (3, 4, 5) + (4, 5) → OK
+        # 5 == 5, 4 == 4, расширяем первую размерность
+        
+        # (3, 4, 5) + (3, 1, 5) → OK
+        # 5 == 5, 1 растягивается до 4
+        ```
+        
+        **Правило 2:** Размерности совместимы если:
+        - Они равны, или
+        - Одна из них равна 1
+        
+        ```python
+        import numpy as np
+        
+        # ✓ Совместимы
+        arr1 = np.ones((3, 4))     # (3, 4)
+        arr2 = np.ones((4,))       # (4,) → (1, 4) → (3, 4)
+        result = arr1 + arr2
+        
+        # ✓ Совместимы
+        arr1 = np.ones((3, 1))     # (3, 1)
+        arr2 = np.ones((1, 4))     # (1, 4)
+        result = arr1 + arr2       # → (3, 4)
+        
+        # ✗ Несовместимы
+        arr1 = np.ones((3, 4))     # (3, 4)
+        arr2 = np.ones((3,))       # (3,) → (1, 3)
+        # result = arr1 + arr2     # Ошибка! 4 != 3
+        ```
+        
+        **Примеры:**
+        ```python
+        # (256, 256, 3) изображение + (3,) RGB
+        # → Применить к каждому пикселю
+        
+        # (100, 50) + (50,)
+        # → Добавить к каждой строке
+        
+        # (100, 1) + (1, 50)
+        # → Матрица 100x50
+        ```
+      en: |
+        ## Broadcasting rules
+        
+        **Rule 1:** Arrays compared right to left.
+        ```python
+        # (3, 4, 5) + (5,) → OK
+        # 5 == 5, expand second dimension
+        
+        # (3, 4, 5) + (4, 5) → OK
+        # 5 == 5, 4 == 4, expand first dimension
+        
+        # (3, 4, 5) + (3, 1, 5) → OK
+        # 5 == 5, 1 stretches to 4
+        ```
+        
+        **Rule 2:** Dimensions compatible if:
+        - They are equal, or
+        - One of them is 1
+        
+        ```python
+        import numpy as np
+        
+        # ✓ Compatible
+        arr1 = np.ones((3, 4))     # (3, 4)
+        arr2 = np.ones((4,))       # (4,) → (1, 4) → (3, 4)
+        result = arr1 + arr2
+        
+        # ✓ Compatible
+        arr1 = np.ones((3, 1))     # (3, 1)
+        arr2 = np.ones((1, 4))     # (1, 4)
+        result = arr1 + arr2       # → (3, 4)
+        
+        # ✗ Incompatible
+        arr1 = np.ones((3, 4))     # (3, 4)
+        arr2 = np.ones((3,))       # (3,) → (1, 3)
+        # result = arr1 + arr2     # Error! 4 != 3
+        ```
+        
+        **Examples:**
+        ```python
+        # (256, 256, 3) image + (3,) RGB
+        # → Apply to each pixel
+        
+        # (100, 50) + (50,)
+        # → Add to each row
+        
+        # (100, 1) + (1, 50)
+        # → Matrix 100x50
+        ```
+
+  - content:
+      ru: |
+        ## Практическое применение
+        
+        **Нормализация данных:**
+        ```python
+        import numpy as np
+        
+        # Данные: 100 сэмплов, 5 признаков
+        data = np.random.randn(100, 5)
+        
+        # Среднее по столбцам (каждый признак)
+        mean = data.mean(axis=0)  # (5,)
+        
+        # Стандартное отклонение
+        std = data.std(axis=0)    # (5,)
+        
+        # Z-score нормализация (broadcasting!)
+        normalized = (data - mean) / std  # (100, 5)
+        
+        # mean и std растягиваются к каждой строке
+        ```
+        
+        **Применение весов:**
+        ```python
+        # Оценки студентов: 10 студентов, 5 предметов
+        scores = np.array([
+            [85, 90, 88, 92, 87],
+            [78, 82, 85, 88, 80],
+            # ... ещё 8 студентов
+        ])
+        
+        # Веса предметов
+        weights = np.array([0.2, 0.3, 0.2, 0.15, 0.15])
+        
+        # Взвешенные оценки (broadcasting)
+        weighted = scores * weights  # (10, 5)
+        
+        # Итоговая оценка каждого студента
+        final_scores = weighted.sum(axis=1)  # (10,)
+        ```
+        
+        **Преобразование изображений:**
+        ```python
+        # RGB изображение (256, 256, 3)
+        image = np.random.randint(0, 256, size=(256, 256, 3))
+        
+        # Сделать темнее (* 0.5)
+        darker = image * 0.5
+        
+        # Применить цветокоррекцию
+        correction = np.array([1.2, 1.0, 0.8])  # Больше красного
+        corrected = image * correction  # Broadcasting по RGB
+        ```
+      en: |
+        ## Practical applications
+        
+        **Data normalization:**
+        ```python
+        import numpy as np
+        
+        # Data: 100 samples, 5 features
+        data = np.random.randn(100, 5)
+        
+        # Mean by columns (each feature)
+        mean = data.mean(axis=0)  # (5,)
+        
+        # Standard deviation
+        std = data.std(axis=0)    # (5,)
+        
+        # Z-score normalization (broadcasting!)
+        normalized = (data - mean) / std  # (100, 5)
+        
+        # mean and std stretch to each row
+        ```
+        
+        **Apply weights:**
+        ```python
+        # Student scores: 10 students, 5 subjects
+        scores = np.array([
+            [85, 90, 88, 92, 87],
+            [78, 82, 85, 88, 80],
+            # ... 8 more students
+        ])
+        
+        # Subject weights
+        weights = np.array([0.2, 0.3, 0.2, 0.15, 0.15])
+        
+        # Weighted scores (broadcasting)
+        weighted = scores * weights  # (10, 5)
+        
+        # Final score per student
+        final_scores = weighted.sum(axis=1)  # (10,)
+        ```
+        
+        **Image transformations:**
+        ```python
+        # RGB image (256, 256, 3)
+        image = np.random.randint(0, 256, size=(256, 256, 3))
+        
+        # Make darker (* 0.5)
+        darker = image * 0.5
+        
+        # Apply color correction
+        correction = np.array([1.2, 1.0, 0.8])  # More red
+        corrected = image * correction  # Broadcasting over RGB
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Добавьте 100 ко всем элементам матрицы"
+      en: "Add 100 to all matrix elements"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6]])\nresult = matrix + 100\nprint(result)"
+      - "import numpy as np\nm = np.ones((2, 3))\nprint(m + 100)"
+    mock_output: |
+      [[101 102 103]
+       [104 105 106]]
+    hints:
+      - ru: "matrix + число"
+        en: "matrix + number"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Добавьте вектор [10, 20, 30] к каждой строке матрицы 3x3"
+      en: "Add vector [10, 20, 30] to each row of 3x3 matrix"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\nvector = np.array([10, 20, 30])\nresult = matrix + vector\nprint(result)"
+      - "import numpy as np\nm = np.ones((3, 3))\nv = np.array([10, 20, 30])\nprint(m + v)"
+    mock_output: |
+      [[11 22 33]
+       [14 25 36]
+       [17 28 39]]
+    hints:
+      - ru: "matrix + vector (broadcasting)"
+        en: "matrix + vector (broadcasting)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Умножьте матрицу на вектор-столбец [[2], [3]]"
+      en: "Multiply matrix by column vector [[2], [3]]"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6]])\ncol = np.array([[2], [3]])\nresult = matrix * col\nprint(result)"
+      - "import numpy as np\nm = np.ones((2, 3))\nc = np.array([[10], [20]])\nprint(m * c)"
+    mock_output: |
+      [[ 2  4  6]
+       [12 15 18]]
+    hints:
+      - ru: "Столбец растягивается по строкам"
+        en: "Column stretches across rows"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Нормализуйте данные: вычтите среднее по столбцам"
+      en: "Normalize data: subtract column means"
+    solution:
+      - "import numpy as np\ndata = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\nmean = data.mean(axis=0)\nnormalized = data - mean\nprint(normalized)"
+      - "import numpy as np\nd = np.array([[10, 20], [30, 40]])\nm = d.mean(axis=0)\nprint(d - m)"
+    mock_output: |
+      [[-3. -3. -3.]
+       [ 0.  0.  0.]
+       [ 3.  3.  3.]]
+    hints:
+      - ru: "data.mean(axis=0) и вычитание"
+        en: "data.mean(axis=0) and subtraction"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте матрицу сложением столбца и строки"
+      en: "Create matrix by adding column and row"
+    solution:
+      - "import numpy as np\ncol = np.array([[1], [2], [3]])\nrow = np.array([[10, 20, 30]])\nmatrix = col + row\nprint(matrix)"
+      - "import numpy as np\nc = np.array([[1], [2]])\nr = np.array([[5, 10]])\nprint(c + r)"
+    mock_output: |
+      [[11 21 31]
+       [12 22 32]
+       [13 23 33]]
+    hints:
+      - ru: "col (n,1) + row (1,m) → (n,m)"
+        en: "col (n,1) + row (1,m) → (n,m)"
+    multiline: true

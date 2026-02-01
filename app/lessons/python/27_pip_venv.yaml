@@ -1,0 +1,501 @@
+id: 27
+order: 27
+topic: python
+
+title:
+  ru: "pip и виртуальные окружения"
+  en: "pip and Virtual Environments"
+
+description:
+  ru: "Управление зависимостями"
+  en: "Dependency management"
+
+theory:
+  - content:
+      ru: |
+        # pip — Менеджер пакетов Python
+        
+        **pip** — стандартный инструмент для установки пакетов из PyPI (Python Package Index).
+        
+        **Основные команды:**
+        ```bash
+        # Установить пакет
+        pip install requests
+        
+        # Установить конкретную версию
+        pip install requests==2.28.0
+        
+        # Обновить пакет
+        pip install --upgrade requests
+        
+        # Удалить пакет
+        pip uninstall requests
+        
+        # Список установленных пакетов
+        pip list
+        
+        # Информация о пакете
+        pip show requests
+        
+        # Поиск пакетов
+        pip search django
+        ```
+      en: |
+        # pip — Python Package Manager
+        
+        **pip** — standard tool for installing packages from PyPI (Python Package Index).
+        
+        **Basic commands:**
+        ```bash
+        # Install package
+        pip install requests
+        
+        # Install specific version
+        pip install requests==2.28.0
+        
+        # Upgrade package
+        pip install --upgrade requests
+        
+        # Uninstall package
+        pip uninstall requests
+        
+        # List installed packages
+        pip list
+        
+        # Package info
+        pip show requests
+        
+        # Search packages
+        pip search django
+        ```
+
+  - content:
+      ru: |
+        ## requirements.txt
+        
+        **Зачем requirements.txt:**
+        - Фиксация зависимостей
+        - Воспроизводимость окружения
+        - Удобство развёртывания
+        - Контроль версий
+        
+        **Создание:**
+        ```bash
+        # Экспортировать установленные пакеты
+        pip freeze > requirements.txt
+        ```
+        
+        **Пример requirements.txt:**
+        ```
+        requests==2.28.0
+        django>=4.0,<5.0
+        flask~=2.0.0
+        pytest
+        ```
+        
+        **Операторы версий:**
+        - `==2.0.0` — точная версия
+        - `>=2.0.0` — минимум 2.0.0
+        - `<3.0.0` — меньше 3.0.0
+        - `~=2.0.0` — совместимая версия (2.0.x)
+        - Без оператора — последняя версия
+        
+        **Установка из requirements.txt:**
+        ```bash
+        pip install -r requirements.txt
+        ```
+        
+        **Обновление всех пакетов:**
+        ```bash
+        pip install -r requirements.txt --upgrade
+        ```
+      en: |
+        ## requirements.txt
+        
+        **Why requirements.txt:**
+        - Fix dependencies
+        - Environment reproducibility
+        - Easy deployment
+        - Version control
+        
+        **Create:**
+        ```bash
+        # Export installed packages
+        pip freeze > requirements.txt
+        ```
+        
+        **Example requirements.txt:**
+        ```
+        requests==2.28.0
+        django>=4.0,<5.0
+        flask~=2.0.0
+        pytest
+        ```
+        
+        **Version operators:**
+        - `==2.0.0` — exact version
+        - `>=2.0.0` — minimum 2.0.0
+        - `<3.0.0` — less than 3.0.0
+        - `~=2.0.0` — compatible version (2.0.x)
+        - No operator — latest version
+        
+        **Install from requirements.txt:**
+        ```bash
+        pip install -r requirements.txt
+        ```
+        
+        **Upgrade all packages:**
+        ```bash
+        pip install -r requirements.txt --upgrade
+        ```
+
+  - content:
+      ru: |
+        ## Виртуальные окружения (venv)
+        
+        **Зачем виртуальные окружения:**
+        - Изоляция зависимостей между проектами
+        - Разные версии одного пакета
+        - Чистота системного Python
+        - Легко удалить (просто папка)
+        
+        **Создание venv:**
+        ```bash
+        # Python 3.3+
+        python3 -m venv myenv
+        
+        # Или просто
+        python -m venv venv
+        ```
+        
+        **Активация:**
+        ```bash
+        # Linux/macOS
+        source venv/bin/activate
+        
+        # Windows
+        venv\Scripts\activate
+        ```
+        
+        **После активации:**
+        ```bash
+        (venv) $ python --version
+        (venv) $ pip list  # Только пакеты venv
+        (venv) $ pip install requests
+        ```
+        
+        **Деактивация:**
+        ```bash
+        deactivate
+        ```
+      en: |
+        ## Virtual Environments (venv)
+        
+        **Why virtual environments:**
+        - Isolate dependencies between projects
+        - Different versions of same package
+        - Keep system Python clean
+        - Easy to delete (just a folder)
+        
+        **Create venv:**
+        ```bash
+        # Python 3.3+
+        python3 -m venv myenv
+        
+        # Or simply
+        python -m venv venv
+        ```
+        
+        **Activate:**
+        ```bash
+        # Linux/macOS
+        source venv/bin/activate
+        
+        # Windows
+        venv\Scripts\activate
+        ```
+        
+        **After activation:**
+        ```bash
+        (venv) $ python --version
+        (venv) $ pip list  # Only venv packages
+        (venv) $ pip install requests
+        ```
+        
+        **Deactivate:**
+        ```bash
+        deactivate
+        ```
+
+  - content:
+      ru: |
+        ## Структура проекта с venv
+        
+        **Типичная структура:**
+        ```
+        my_project/
+        ├── venv/              # Виртуальное окружение
+        ├── src/               # Исходный код
+        │   └── main.py
+        ├── tests/
+        ├── requirements.txt
+        ├── .gitignore         # venv/ в игноре!
+        └── README.md
+        ```
+        
+        **.gitignore:**
+        ```
+        venv/
+        __pycache__/
+        *.pyc
+        .env
+        ```
+        
+        **Workflow нового проекта:**
+        ```bash
+        # 1. Создать проект
+        mkdir my_project
+        cd my_project
+        
+        # 2. Создать venv
+        python -m venv venv
+        
+        # 3. Активировать
+        source venv/bin/activate
+        
+        # 4. Установить зависимости
+        pip install requests flask
+        
+        # 5. Зафиксировать
+        pip freeze > requirements.txt
+        
+        # 6. Git
+        git init
+        echo "venv/" >> .gitignore
+        git add .
+        git commit -m "Initial commit"
+        ```
+        
+        **Workflow существующего проекта:**
+        ```bash
+        # 1. Клонировать
+        git clone <repo>
+        cd project
+        
+        # 2. Создать venv
+        python -m venv venv
+        
+        # 3. Активировать
+        source venv/bin/activate
+        
+        # 4. Установить зависимости
+        pip install -r requirements.txt
+        ```
+      en: |
+        ## Project structure with venv
+        
+        **Typical structure:**
+        ```
+        my_project/
+        ├── venv/              # Virtual environment
+        ├── src/               # Source code
+        │   └── main.py
+        ├── tests/
+        ├── requirements.txt
+        ├── .gitignore         # venv/ ignored!
+        └── README.md
+        ```
+        
+        **.gitignore:**
+        ```
+        venv/
+        __pycache__/
+        *.pyc
+        .env
+        ```
+        
+        **New project workflow:**
+        ```bash
+        # 1. Create project
+        mkdir my_project
+        cd my_project
+        
+        # 2. Create venv
+        python -m venv venv
+        
+        # 3. Activate
+        source venv/bin/activate
+        
+        # 4. Install dependencies
+        pip install requests flask
+        
+        # 5. Freeze
+        pip freeze > requirements.txt
+        
+        # 6. Git
+        git init
+        echo "venv/" >> .gitignore
+        git add .
+        git commit -m "Initial commit"
+        ```
+        
+        **Existing project workflow:**
+        ```bash
+        # 1. Clone
+        git clone <repo>
+        cd project
+        
+        # 2. Create venv
+        python -m venv venv
+        
+        # 3. Activate
+        source venv/bin/activate
+        
+        # 4. Install dependencies
+        pip install -r requirements.txt
+        ```
+
+  - content:
+      ru: |
+        ## Альтернативы
+        
+        **virtualenv:**
+        ```bash
+        pip install virtualenv
+        virtualenv venv
+        ```
+        
+        **pipenv (pip + venv):**
+        ```bash
+        pip install pipenv
+        pipenv install requests
+        pipenv shell  # Активировать
+        ```
+        
+        **poetry (современный менеджер):**
+        ```bash
+        pip install poetry
+        poetry new my_project
+        poetry add requests
+        poetry install
+        ```
+        
+        **conda (Anaconda):**
+        ```bash
+        conda create -n myenv python=3.11
+        conda activate myenv
+        conda install numpy pandas
+        ```
+        
+        **Рекомендации:**
+        - Начинающим: **venv + pip**
+        - Проекты: **poetry** или **pipenv**
+        - Data Science: **conda**
+        - Всегда используйте виртуальные окружения!
+      en: |
+        ## Alternatives
+        
+        **virtualenv:**
+        ```bash
+        pip install virtualenv
+        virtualenv venv
+        ```
+        
+        **pipenv (pip + venv):**
+        ```bash
+        pip install pipenv
+        pipenv install requests
+        pipenv shell  # Activate
+        ```
+        
+        **poetry (modern manager):**
+        ```bash
+        pip install poetry
+        poetry new my_project
+        poetry add requests
+        poetry install
+        ```
+        
+        **conda (Anaconda):**
+        ```bash
+        conda create -n myenv python=3.11
+        conda activate myenv
+        conda install numpy pandas
+        ```
+        
+        **Recommendations:**
+        - Beginners: **venv + pip**
+        - Projects: **poetry** or **pipenv**
+        - Data Science: **conda**
+        - Always use virtual environments!
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите команду для установки пакета 'requests'"
+      en: "Print command to install 'requests' package"
+    solution:
+      - "print('pip install requests')"
+      - "cmd = 'pip install requests'\nprint(cmd)"
+    mock_output: |
+      pip install requests
+    hints:
+      - ru: "Просто выведите строку с командой"
+        en: "Just print string with command"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выведите команду для создания виртуального окружения 'venv'"
+      en: "Print command to create virtual environment 'venv'"
+    solution:
+      - "print('python -m venv venv')"
+      - "print('python3 -m venv venv')"
+    mock_output: |
+      python -m venv venv
+    hints:
+      - ru: "python -m venv <name>"
+        en: "python -m venv <name>"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выведите команду активации venv для Linux"
+      en: "Print venv activation command for Linux"
+    solution:
+      - "print('source venv/bin/activate')"
+      - "cmd = 'source venv/bin/activate'\nprint(cmd)"
+    mock_output: |
+      source venv/bin/activate
+    hints:
+      - ru: "source venv/bin/activate"
+        en: "source venv/bin/activate"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выведите команду для создания requirements.txt"
+      en: "Print command to create requirements.txt"
+    solution:
+      - "print('pip freeze > requirements.txt')"
+      - "cmd = 'pip freeze > requirements.txt'\nprint(cmd)"
+    mock_output: |
+      pip freeze > requirements.txt
+    hints:
+      - ru: "pip freeze > requirements.txt"
+        en: "pip freeze > requirements.txt"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выведите команду для установки пакетов из requirements.txt"
+      en: "Print command to install packages from requirements.txt"
+    solution:
+      - "print('pip install -r requirements.txt')"
+      - "cmd = 'pip install -r requirements.txt'\nprint(cmd)"
+    mock_output: |
+      pip install -r requirements.txt
+    hints:
+      - ru: "pip install -r <file>"
+        en: "pip install -r <file>"
+    multiline: true

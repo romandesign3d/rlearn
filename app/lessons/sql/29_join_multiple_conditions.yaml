@@ -1,0 +1,235 @@
+id: 29
+order: 29
+topic: sql
+
+title:
+  ru: "JOIN по нескольким условиям"
+  en: "JOIN with Multiple Conditions"
+
+description:
+  ru: "Связывание таблиц по составному ключу"
+  en: "Joining tables on composite key"
+
+theory:
+  - content:
+      ru: |
+        # JOIN по нескольким столбцам
+        
+        **Иногда нужно связать таблицы по нескольким условиям:**
+        
+        ```sql
+        SELECT *
+        FROM orders o
+        JOIN shipments s ON o.order_id = s.order_id
+                         AND o.warehouse_id = s.warehouse_id;
+        ```
+        
+        **Используется AND для добавления условий.**
+        
+        **Когда это нужно:**
+        - Составные ключи (composite keys)
+        - Дополнительные фильтры при связи
+        - Сложные бизнес-правила
+      en: |
+        # JOIN on multiple columns
+        
+        **Sometimes need to join tables on multiple conditions:**
+        
+        ```sql
+        SELECT *
+        FROM orders o
+        JOIN shipments s ON o.order_id = s.order_id
+                         AND o.warehouse_id = s.warehouse_id;
+        ```
+        
+        **Use AND to add conditions.**
+        
+        **When needed:**
+        - Composite keys
+        - Additional filters during join
+        - Complex business rules
+
+  - content:
+      ru: |
+        ## AND vs WHERE
+        
+        **Условие в ON:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+                          AND o.status = 'paid';
+        ```
+        
+        **Условие в WHERE:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        WHERE o.status = 'paid';
+        ```
+        
+        **Разница для LEFT JOIN:**
+        - `AND в ON` — проверяет ДО связи (оставляет пользователей без paid заказов)
+        - `WHERE` — фильтрует ПОСЛЕ связи (убирает пользователей без paid заказов)
+        
+        **Для INNER JOIN — без разницы!**
+      en: |
+        ## AND vs WHERE
+        
+        **Condition in ON:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+                          AND o.status = 'paid';
+        ```
+        
+        **Condition in WHERE:**
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        LEFT JOIN orders o ON u.id = o.user_id
+        WHERE o.status = 'paid';
+        ```
+        
+        **Difference for LEFT JOIN:**
+        - `AND in ON` — checks BEFORE join (keeps users without paid orders)
+        - `WHERE` — filters AFTER join (removes users without paid orders)
+        
+        **For INNER JOIN — no difference!**
+
+  - content:
+      ru: |
+        ## Примеры использования
+        
+        **1. Составной ключ:**
+        ```sql
+        SELECT *
+        FROM sales s
+        JOIN targets t ON s.year = t.year
+                      AND s.region = t.region;
+        ```
+        
+        **2. Диапазон дат:**
+        ```sql
+        SELECT *
+        FROM events e
+        JOIN promotions p ON e.date >= p.start_date
+                          AND e.date <= p.end_date;
+        ```
+        
+        **3. Условная связь:**
+        ```sql
+        SELECT *
+        FROM products p
+        LEFT JOIN discounts d ON p.category = d.category
+                              AND p.price > d.min_price;
+        ```
+      en: |
+        ## Usage examples
+        
+        **1. Composite key:**
+        ```sql
+        SELECT *
+        FROM sales s
+        JOIN targets t ON s.year = t.year
+                      AND s.region = t.region;
+        ```
+        
+        **2. Date range:**
+        ```sql
+        SELECT *
+        FROM events e
+        JOIN promotions p ON e.date >= p.start_date
+                          AND e.date <= p.end_date;
+        ```
+        
+        **3. Conditional join:**
+        ```sql
+        SELECT *
+        FROM products p
+        LEFT JOIN discounts d ON p.category = d.category
+                              AND p.price > d.min_price;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Соедините orders и shipments по order_id И warehouse_id"
+      en: "Join orders and shipments on order_id AND warehouse_id"
+    solution:
+      - "SELECT * FROM orders o JOIN shipments s ON o.order_id = s.order_id AND o.warehouse_id = s.warehouse_id;"
+      - "SELECT * FROM orders o JOIN shipments s ON o.order_id = s.order_id AND o.warehouse_id = s.warehouse_id"
+      - "SELECT * FROM orders INNER JOIN shipments ON orders.order_id = shipments.order_id AND orders.warehouse_id = shipments.warehouse_id;"
+      - "SELECT * FROM orders INNER JOIN shipments ON orders.order_id = shipments.order_id AND orders.warehouse_id = shipments.warehouse_id"
+    mock_output: |
+      order_id | warehouse_id | ...
+      ---------|--------------|----
+      1        | 10           | ...
+      2        | 10           | ...
+    hints:
+      - ru: "ON o.order_id = s.order_id AND o.warehouse_id = s.warehouse_id"
+        en: "ON o.order_id = s.order_id AND o.warehouse_id = s.warehouse_id"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите пользователей и только оплаченные заказы (LEFT JOIN + AND в ON)"
+      en: "Get users and only paid orders (LEFT JOIN + AND in ON)"
+    solution:
+      - "SELECT users.name, orders.amount FROM users LEFT JOIN orders ON users.id = orders.user_id AND orders.status = 'paid';"
+      - "SELECT users.name, orders.amount FROM users LEFT JOIN orders ON users.id = orders.user_id AND orders.status = 'paid'"
+      - "SELECT u.name, o.amount FROM users u LEFT JOIN orders o ON u.id = o.user_id AND o.status = 'paid';"
+      - "SELECT u.name, o.amount FROM users u LEFT JOIN orders o ON u.id = o.user_id AND o.status = 'paid'"
+    mock_output: |
+      name    | amount
+      --------|--------
+      Alice   | 200
+      Bob     | NULL
+      Charlie | NULL
+    hints:
+      - ru: "AND orders.status = 'paid' в ON"
+        en: "AND orders.status = 'paid' in ON"
+      - ru: "Оставляет пользователей без paid заказов"
+        en: "Keeps users without paid orders"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Соедините products и discounts по категории И минимальной цене"
+      en: "Join products and discounts on category AND minimum price"
+    solution:
+      - "SELECT * FROM products p LEFT JOIN discounts d ON p.category = d.category AND p.price >= d.min_price;"
+      - "SELECT * FROM products p LEFT JOIN discounts d ON p.category = d.category AND p.price >= d.min_price"
+      - "SELECT * FROM products LEFT JOIN discounts ON products.category = discounts.category AND products.price >= discounts.min_price;"
+      - "SELECT * FROM products LEFT JOIN discounts ON products.category = discounts.category AND products.price >= discounts.min_price"
+    mock_output: |
+      name   | category | discount
+      -------|----------|----------
+      Laptop | Tech     | 10%
+      Mouse  | Tech     | NULL
+    hints:
+      - ru: "ON p.category = d.category AND p.price >= d.min_price"
+        en: "ON p.category = d.category AND p.price >= d.min_price"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите события во время промоакций (JOIN по диапазону дат)"
+      en: "Find events during promotions (JOIN on date range)"
+    solution:
+      - "SELECT * FROM events e JOIN promotions p ON e.date >= p.start_date AND e.date <= p.end_date;"
+      - "SELECT * FROM events e JOIN promotions p ON e.date >= p.start_date AND e.date <= p.end_date"
+      - "SELECT * FROM events INNER JOIN promotions ON events.date >= promotions.start_date AND events.date <= promotions.end_date;"
+      - "SELECT * FROM events INNER JOIN promotions ON events.date >= promotions.start_date AND events.date <= promotions.end_date"
+    mock_output: |
+      event_name | date       | promo_name
+      -----------|------------|------------
+      Sale       | 2024-01-15 | Winter
+    hints:
+      - ru: "ON e.date >= p.start_date AND e.date <= p.end_date"
+        en: "ON e.date >= p.start_date AND e.date <= p.end_date"
+      - ru: "Можно использовать >= и <="
+        en: "Can use >= and <="
+    multiline: true

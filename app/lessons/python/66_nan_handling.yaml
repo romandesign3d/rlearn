@@ -1,0 +1,183 @@
+id: 66
+order: 66
+topic: python
+
+title:
+  ru: "Работа с NaN"
+  en: "Working with NaN"
+
+description:
+  ru: "Пропущенные значения"
+  en: "Missing values"
+
+theory:
+  - content:
+      ru: |
+        # Пропущенные значения (NaN)
+        
+        **Обнаружение:**
+        ```python
+        import pandas as pd
+        import numpy as np
+        
+        df = pd.DataFrame({
+            'A': [1, 2, np.nan, 4],
+            'B': [5, np.nan, np.nan, 8]
+        })
+        
+        # Где NaN
+        print(df.isnull())
+        # или
+        print(df.isna())
+        
+        # Количество NaN в каждой колонке
+        print(df.isnull().sum())
+        # A    1
+        # B    2
+        ```
+        
+        **Удаление NaN:**
+        ```python
+        # Удалить строки с NaN
+        clean = df.dropna()
+        
+        # Удалить колонки с NaN
+        clean = df.dropna(axis=1)
+        
+        # Только если все NaN
+        clean = df.dropna(how='all')
+        ```
+        
+        **Заполнение NaN:**
+        ```python
+        # Заполнить нулями
+        filled = df.fillna(0)
+        
+        # Заполнить средним
+        filled = df.fillna(df.mean())
+        
+        # Разные значения для колонок
+        filled = df.fillna({'A': 0, 'B': 999})
+        ```
+      en: |
+        # Missing values (NaN)
+        
+        **Detection:**
+        ```python
+        import pandas as pd
+        import numpy as np
+        
+        df = pd.DataFrame({
+            'A': [1, 2, np.nan, 4],
+            'B': [5, np.nan, np.nan, 8]
+        })
+        
+        # Where NaN
+        print(df.isnull())
+        # or
+        print(df.isna())
+        
+        # Count NaN in each column
+        print(df.isnull().sum())
+        # A    1
+        # B    2
+        ```
+        
+        **Removing NaN:**
+        ```python
+        # Drop rows with NaN
+        clean = df.dropna()
+        
+        # Drop columns with NaN
+        clean = df.dropna(axis=1)
+        
+        # Only if all NaN
+        clean = df.dropna(how='all')
+        ```
+        
+        **Filling NaN:**
+        ```python
+        # Fill with zeros
+        filled = df.fillna(0)
+        
+        # Fill with mean
+        filled = df.fillna(df.mean())
+        
+        # Different values for columns
+        filled = df.fillna({'A': 0, 'B': 999})
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите количество NaN в каждой колонке"
+      en: "Find count of NaN in each column"
+    solution:
+      - "import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'A': [1, np.nan, 3], 'B': [4, 5, np.nan]})\nprint(df.isnull().sum())"
+    mock_output: |
+      A    1
+      B    1
+    hints:
+      - ru: "df.isnull().sum()"
+        en: "df.isnull().sum()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Удалите строки с NaN"
+      en: "Drop rows with NaN"
+    solution:
+      - "import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'A': [1, np.nan, 3]})\nclean = df.dropna()\nprint(clean)"
+    mock_output: |
+         A
+      0  1.0
+      2  3.0
+    hints:
+      - ru: "df.dropna()"
+        en: "df.dropna()"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Заполните NaN нулями"
+      en: "Fill NaN with zeros"
+    solution:
+      - "import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'A': [1, np.nan, 3]})\nfilled = df.fillna(0)\nprint(filled)"
+    mock_output: |
+         A
+      0  1.0
+      1  0.0
+      2  3.0
+    hints:
+      - ru: "df.fillna(0)"
+        en: "df.fillna(0)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Заполните NaN средним значением"
+      en: "Fill NaN with mean value"
+    solution:
+      - "import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'A': [1, np.nan, 3]})\nfilled = df.fillna(df.mean())\nprint(filled)"
+    mock_output: |
+         A
+      0  1.0
+      1  2.0
+      2  3.0
+    hints:
+      - ru: "df.fillna(df.mean())"
+        en: "df.fillna(df.mean())"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте есть ли NaN в DataFrame"
+      en: "Check if there are NaN in DataFrame"
+    solution:
+      - "import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'A': [1, np.nan, 3]})\nhas_nan = df.isnull().any().any()\nprint(has_nan)"
+    mock_output: |
+      True
+    hints:
+      - ru: "df.isnull().any().any()"
+        en: "df.isnull().any().any()"
+    multiline: true

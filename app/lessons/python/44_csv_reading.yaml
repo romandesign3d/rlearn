@@ -1,0 +1,431 @@
+id: 44
+order: 44
+topic: python
+
+title:
+  ru: "Чтение CSV в Python"
+  en: "Reading CSV in Python"
+
+description:
+  ru: "Модуль csv для чтения данных"
+  en: "csv module for reading data"
+
+theory:
+  - content:
+      ru: |
+        # Модуль csv
+        
+        Python имеет встроенный модуль **csv** для работы с CSV файлами.
+        
+        **Импорт:**
+        ```python
+        import csv
+        ```
+        
+        **Чтение CSV файла:**
+        ```python
+        # data.csv:
+        # Name,Age,City
+        # Alice,30,NYC
+        # Bob,25,LA
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.reader(file)
+            for row in reader:
+                print(row)
+        
+        # ['Name', 'Age', 'City']
+        # ['Alice', '30', 'NYC']
+        # ['Bob', '25', 'LA']
+        ```
+        
+        **csv.reader:**
+        - Возвращает итератор
+        - Каждая строка — список значений
+        - Всё возвращается как строки
+        - Автоматически обрабатывает кавычки
+      en: |
+        # csv module
+        
+        Python has built-in **csv** module for working with CSV files.
+        
+        **Import:**
+        ```python
+        import csv
+        ```
+        
+        **Reading CSV file:**
+        ```python
+        # data.csv:
+        # Name,Age,City
+        # Alice,30,NYC
+        # Bob,25,LA
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.reader(file)
+            for row in reader:
+                print(row)
+        
+        # ['Name', 'Age', 'City']
+        # ['Alice', '30', 'NYC']
+        # ['Bob', '25', 'LA']
+        ```
+        
+        **csv.reader:**
+        - Returns iterator
+        - Each row — list of values
+        - Everything returned as strings
+        - Automatically handles quotes
+
+  - content:
+      ru: |
+        ## Чтение с заголовками (DictReader)
+        
+        **csv.DictReader** возвращает словари вместо списков:
+        ```python
+        # data.csv:
+        # Name,Age,City
+        # Alice,30,NYC
+        # Bob,25,LA
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row)
+        
+        # {'Name': 'Alice', 'Age': '30', 'City': 'NYC'}
+        # {'Name': 'Bob', 'Age': '25', 'City': 'LA'}
+        ```
+        
+        **Доступ к данным:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                name = row['Name']
+                age = int(row['Age'])  # Конвертация в int
+                city = row['City']
+                print(f"{name} ({age}) from {city}")
+        
+        # Alice (30) from NYC
+        # Bob (25) from LA
+        ```
+        
+        **Преимущества DictReader:**
+        - Читаемый код (имена полей вместо индексов)
+        - Не важен порядок колонок
+        - Автоматически использует первую строку как заголовки
+      en: |
+        ## Reading with headers (DictReader)
+        
+        **csv.DictReader** returns dictionaries instead of lists:
+        ```python
+        # data.csv:
+        # Name,Age,City
+        # Alice,30,NYC
+        # Bob,25,LA
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row)
+        
+        # {'Name': 'Alice', 'Age': '30', 'City': 'NYC'}
+        # {'Name': 'Bob', 'Age': '25', 'City': 'LA'}
+        ```
+        
+        **Data access:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                name = row['Name']
+                age = int(row['Age'])  # Convert to int
+                city = row['City']
+                print(f"{name} ({age}) from {city}")
+        
+        # Alice (30) from NYC
+        # Bob (25) from LA
+        ```
+        
+        **DictReader advantages:**
+        - Readable code (field names instead of indices)
+        - Column order doesn't matter
+        - Automatically uses first row as headers
+
+  - content:
+      ru: |
+        ## Обработка данных из CSV
+        
+        **Чтение всех данных в список:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            data = list(reader)
+        
+        print(f"Загружено {len(data)} записей")
+        print(data[0])  # Первая запись
+        ```
+        
+        **Фильтрация данных:**
+        ```python
+        with open('users.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            adults = [row for row in reader if int(row['Age']) >= 18]
+        
+        print(f"Взрослых: {len(adults)}")
+        ```
+        
+        **Вычисления:**
+        ```python
+        # sales.csv: Product,Quantity,Price
+        
+        with open('sales.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            total = sum(
+                int(row['Quantity']) * float(row['Price'])
+                for row in reader
+            )
+        
+        print(f"Total sales: ${total:.2f}")
+        ```
+        
+        **Группировка:**
+        ```python
+        from collections import defaultdict
+        
+        # orders.csv: Customer,Amount
+        
+        with open('orders.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            by_customer = defaultdict(float)
+            
+            for row in reader:
+                customer = row['Customer']
+                amount = float(row['Amount'])
+                by_customer[customer] += amount
+        
+        for customer, total in by_customer.items():
+            print(f"{customer}: ${total:.2f}")
+        ```
+      en: |
+        ## Processing CSV data
+        
+        **Reading all data into list:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            data = list(reader)
+        
+        print(f"Loaded {len(data)} records")
+        print(data[0])  # First record
+        ```
+        
+        **Filtering data:**
+        ```python
+        with open('users.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            adults = [row for row in reader if int(row['Age']) >= 18]
+        
+        print(f"Adults: {len(adults)}")
+        ```
+        
+        **Calculations:**
+        ```python
+        # sales.csv: Product,Quantity,Price
+        
+        with open('sales.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            total = sum(
+                int(row['Quantity']) * float(row['Price'])
+                for row in reader
+            )
+        
+        print(f"Total sales: ${total:.2f}")
+        ```
+        
+        **Grouping:**
+        ```python
+        from collections import defaultdict
+        
+        # orders.csv: Customer,Amount
+        
+        with open('orders.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            by_customer = defaultdict(float)
+            
+            for row in reader:
+                customer = row['Customer']
+                amount = float(row['Amount'])
+                by_customer[customer] += amount
+        
+        for customer, total in by_customer.items():
+            print(f"{customer}: ${total:.2f}")
+        ```
+
+  - content:
+      ru: |
+        ## Обработка ошибок
+        
+        **Проверка существования файла:**
+        ```python
+        import csv
+        import os
+        
+        filename = 'data.csv'
+        
+        if not os.path.exists(filename):
+            print(f"Файл {filename} не найден")
+        else:
+            with open(filename, 'r') as file:
+                reader = csv.DictReader(file)
+                for row in reader:
+                    print(row)
+        ```
+        
+        **Обработка пустых файлов:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            data = list(reader)
+            
+            if not data:
+                print("Файл пустой")
+            else:
+                print(f"Загружено {len(data)} записей")
+        ```
+        
+        **Обработка некорректных данных:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            
+            for i, row in enumerate(reader, 1):
+                try:
+                    age = int(row['Age'])
+                    if age < 0 or age > 150:
+                        print(f"Строка {i}: некорректный возраст {age}")
+                except ValueError:
+                    print(f"Строка {i}: не удалось преобразовать возраст")
+                except KeyError as e:
+                    print(f"Строка {i}: отсутствует колонка {e}")
+        ```
+      en: |
+        ## Error handling
+        
+        **Check file existence:**
+        ```python
+        import csv
+        import os
+        
+        filename = 'data.csv'
+        
+        if not os.path.exists(filename):
+            print(f"File {filename} not found")
+        else:
+            with open(filename, 'r') as file:
+                reader = csv.DictReader(file)
+                for row in reader:
+                    print(row)
+        ```
+        
+        **Handle empty files:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            data = list(reader)
+            
+            if not data:
+                print("File is empty")
+            else:
+                print(f"Loaded {len(data)} records")
+        ```
+        
+        **Handle invalid data:**
+        ```python
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            
+            for i, row in enumerate(reader, 1):
+                try:
+                    age = int(row['Age'])
+                    if age < 0 or age > 150:
+                        print(f"Row {i}: invalid age {age}")
+                except ValueError:
+                    print(f"Row {i}: failed to convert age")
+                except KeyError as e:
+                    print(f"Row {i}: missing column {e}")
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте csv.reader для чтения строки 'Alice,30,NYC'"
+      en: "Use csv.reader to read string 'Alice,30,NYC'"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Alice,30,NYC'\nreader = csv.reader(StringIO(data))\nfor row in reader:\n    print(row)"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Alice,30,NYC')\nreader = csv.reader(csv_data)\nprint(list(reader))"
+    mock_output: |
+      ['Alice', '30', 'NYC']
+    hints:
+      - ru: "Используйте StringIO для чтения из строки"
+        en: "Use StringIO to read from string"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Прочитайте CSV с заголовками используя DictReader"
+      en: "Read CSV with headers using DictReader"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name,Age\\nAlice,30\\nBob,25'\nreader = csv.DictReader(StringIO(data))\nfor row in reader:\n    print(row['Name'], row['Age'])"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Name,Age\\nAlice,30')\nreader = csv.DictReader(csv_data)\nfor r in reader:\n    print(r)"
+    mock_output: |
+      Alice 30
+      Bob 25
+    hints:
+      - ru: "csv.DictReader(file)"
+        en: "csv.DictReader(file)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Прочитайте CSV и отфильтруйте записи где Age > 25"
+      en: "Read CSV and filter records where Age > 25"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name,Age\\nAlice,30\\nBob,20\\nCharlie,35'\nreader = csv.DictReader(StringIO(data))\nfor row in reader:\n    if int(row['Age']) > 25:\n        print(row['Name'])"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Name,Age\\nAlice,30\\nBob,20')\nfor r in csv.DictReader(csv_data):\n    if int(r['Age']) > 25:\n        print(r['Name'])"
+    mock_output: |
+      Alice
+      Charlie
+    hints:
+      - ru: "Используйте int() для преобразования Age"
+        en: "Use int() to convert Age"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Вычислите сумму всех значений Price из CSV"
+      en: "Calculate sum of all Price values from CSV"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Product,Price\\nA,10.5\\nB,20.3\\nC,15.2'\nreader = csv.DictReader(StringIO(data))\ntotal = sum(float(row['Price']) for row in reader)\nprint(total)"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Product,Price\\nA,10\\nB,20')\nreader = csv.DictReader(csv_data)\nprint(sum(float(r['Price']) for r in reader))"
+    mock_output: |
+      46.0
+    hints:
+      - ru: "sum() с generator expression"
+        en: "sum() with generator expression"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Прочитайте CSV и создайте словарь {Name: Age}"
+      en: "Read CSV and create dictionary {Name: Age}"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name,Age\\nAlice,30\\nBob,25'\nreader = csv.DictReader(StringIO(data))\nresult = {row['Name']: int(row['Age']) for row in reader}\nprint(result)"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Name,Age\\nAlice,30\\nBob,25')\nreader = csv.DictReader(csv_data)\nd = {r['Name']: r['Age'] for r in reader}\nprint(d)"
+    mock_output: |
+      {'Alice': 30, 'Bob': 25}
+    hints:
+      - ru: "Dictionary comprehension"
+        en: "Dictionary comprehension"
+    multiline: true

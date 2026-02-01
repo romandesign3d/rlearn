@@ -1,0 +1,443 @@
+id: 19
+order: 19
+topic: python
+
+title:
+  ru: "Область видимости"
+  en: "Scope"
+
+description:
+  ru: "Local, Global, Nonlocal"
+  en: "Local, Global, Nonlocal"
+
+theory:
+  - content:
+      ru: |
+        # Область видимости (Scope)
+        
+        **Scope** — область, где доступна переменная.
+        
+        **Локальная область (Local):**
+        ```python
+        def my_func():
+            x = 10  # Локальная переменная
+            print(x)
+        
+        my_func()  # 10
+        # print(x)  # ❌ Ошибка: x не существует вне функции
+        ```
+        
+        **Глобальная область (Global):**
+        ```python
+        x = 10  # Глобальная переменная
+        
+        def my_func():
+            print(x)  # Читаем глобальную
+        
+        my_func()  # 10
+        print(x)   # 10
+        ```
+        
+        **LEGB правило:**
+        - **L**ocal — локальная (внутри функции)
+        - **E**nclosing — объемлющая (вложенные функции)
+        - **G**lobal — глобальная (модуль)
+        - **B**uilt-in — встроенная (Python)
+      en: |
+        # Scope
+        
+        **Scope** — area where variable is accessible.
+        
+        **Local scope:**
+        ```python
+        def my_func():
+            x = 10  # Local variable
+            print(x)
+        
+        my_func()  # 10
+        # print(x)  # ❌ Error: x doesn't exist outside function
+        ```
+        
+        **Global scope:**
+        ```python
+        x = 10  # Global variable
+        
+        def my_func():
+            print(x)  # Read global
+        
+        my_func()  # 10
+        print(x)   # 10
+        ```
+        
+        **LEGB rule:**
+        - **L**ocal — local (inside function)
+        - **E**nclosing — enclosing (nested functions)
+        - **G**lobal — global (module)
+        - **B**uilt-in — built-in (Python)
+
+  - content:
+      ru: |
+        ## global — изменение глобальной переменной
+        
+        **Проблема:**
+        ```python
+        count = 0
+        
+        def increment():
+            count = count + 1  # ❌ Ошибка!
+        
+        # UnboundLocalError
+        ```
+        
+        **Решение с global:**
+        ```python
+        count = 0
+        
+        def increment():
+            global count
+            count = count + 1
+        
+        increment()
+        print(count)  # 1
+        
+        increment()
+        print(count)  # 2
+        ```
+        
+        **Множественные переменные:**
+        ```python
+        x = 10
+        y = 20
+        
+        def modify():
+            global x, y
+            x = 100
+            y = 200
+        
+        modify()
+        print(x, y)  # 100 200
+        ```
+        
+        **⚠️ Избегайте global:**
+        - Сложно отлаживать
+        - Побочные эффекты
+        - Лучше return и параметры
+      en: |
+        ## global — modify global variable
+        
+        **Problem:**
+        ```python
+        count = 0
+        
+        def increment():
+            count = count + 1  # ❌ Error!
+        
+        # UnboundLocalError
+        ```
+        
+        **Solution with global:**
+        ```python
+        count = 0
+        
+        def increment():
+            global count
+            count = count + 1
+        
+        increment()
+        print(count)  # 1
+        
+        increment()
+        print(count)  # 2
+        ```
+        
+        **Multiple variables:**
+        ```python
+        x = 10
+        y = 20
+        
+        def modify():
+            global x, y
+            x = 100
+            y = 200
+        
+        modify()
+        print(x, y)  # 100 200
+        ```
+        
+        **⚠️ Avoid global:**
+        - Hard to debug
+        - Side effects
+        - Better use return and parameters
+
+  - content:
+      ru: |
+        ## nonlocal — вложенные функции
+        
+        **Вложенные функции:**
+        ```python
+        def outer():
+            x = 10
+            
+            def inner():
+                print(x)  # Читаем из outer
+            
+            inner()
+        
+        outer()  # 10
+        ```
+        
+        **Изменение с nonlocal:**
+        ```python
+        def outer():
+            count = 0
+            
+            def increment():
+                nonlocal count
+                count += 1
+            
+            increment()
+            increment()
+            print(count)
+        
+        outer()  # 2
+        ```
+        
+        **Замыкание (Closure):**
+        ```python
+        def make_counter():
+            count = 0
+            
+            def increment():
+                nonlocal count
+                count += 1
+                return count
+            
+            return increment
+        
+        counter1 = make_counter()
+        print(counter1())  # 1
+        print(counter1())  # 2
+        
+        counter2 = make_counter()
+        print(counter2())  # 1
+        ```
+      en: |
+        ## nonlocal — nested functions
+        
+        **Nested functions:**
+        ```python
+        def outer():
+            x = 10
+            
+            def inner():
+                print(x)  # Read from outer
+            
+            inner()
+        
+        outer()  # 10
+        ```
+        
+        **Modify with nonlocal:**
+        ```python
+        def outer():
+            count = 0
+            
+            def increment():
+                nonlocal count
+                count += 1
+            
+            increment()
+            increment()
+            print(count)
+        
+        outer()  # 2
+        ```
+        
+        **Closure:**
+        ```python
+        def make_counter():
+            count = 0
+            
+            def increment():
+                nonlocal count
+                count += 1
+                return count
+            
+            return increment
+        
+        counter1 = make_counter()
+        print(counter1())  # 1
+        print(counter1())  # 2
+        
+        counter2 = make_counter()
+        print(counter2())  # 1
+        ```
+
+  - content:
+      ru: |
+        ## Лучшие практики
+        
+        **❌ Плохо — global:**
+        ```python
+        total = 0
+        
+        def add_to_total(n):
+            global total
+            total += n
+        
+        add_to_total(5)
+        ```
+        
+        **✅ Хорошо — return:**
+        ```python
+        def add(total, n):
+            return total + n
+        
+        total = 0
+        total = add(total, 5)
+        ```
+        
+        **❌ Плохо — изменяемые глобальные:**
+        ```python
+        users = []
+        
+        def add_user(name):
+            users.append(name)
+        ```
+        
+        **✅ Хорошо — параметры:**
+        ```python
+        def add_user(users, name):
+            return users + [name]
+        
+        users = []
+        users = add_user(users, "Alice")
+        ```
+        
+        **Константы — OK:**
+        ```python
+        PI = 3.14159
+        MAX_SIZE = 100
+        
+        def calculate_circle(r):
+            return PI * r ** 2
+        ```
+      en: |
+        ## Best practices
+        
+        **❌ Bad — global:**
+        ```python
+        total = 0
+        
+        def add_to_total(n):
+            global total
+            total += n
+        
+        add_to_total(5)
+        ```
+        
+        **✅ Good — return:**
+        ```python
+        def add(total, n):
+            return total + n
+        
+        total = 0
+        total = add(total, 5)
+        ```
+        
+        **❌ Bad — mutable globals:**
+        ```python
+        users = []
+        
+        def add_user(name):
+            users.append(name)
+        ```
+        
+        **✅ Good — parameters:**
+        ```python
+        def add_user(users, name):
+            return users + [name]
+        
+        users = []
+        users = add_user(users, "Alice")
+        ```
+        
+        **Constants — OK:**
+        ```python
+        PI = 3.14159
+        MAX_SIZE = 100
+        
+        def calculate_circle(r):
+            return PI * r ** 2
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте глобальную переменную counter и функцию для её увеличения"
+      en: "Create global variable counter and function to increment it"
+    solution:
+      - "counter = 0\n\ndef increment():\n    global counter\n    counter += 1\n\nincrement()\nprint(counter)"
+      - "counter = 0\n\ndef increment():\n    global counter\n    counter = counter + 1\n\nincrement()\nincrement()\nprint(counter)"
+    mock_output: |
+      1
+    hints:
+      - ru: "Используйте global counter"
+        en: "Use global counter"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию, читающую глобальную переменную name"
+      en: "Create function reading global variable name"
+    solution:
+      - "name = 'Alice'\n\ndef greet():\n    print(f'Hello, {name}!')\n\ngreet()"
+      - "name = 'Bob'\n\ndef show_name():\n    print(name)\n\nshow_name()"
+    mock_output: |
+      Hello, Alice!
+    hints:
+      - ru: "Для чтения global не нужен"
+        en: "global not needed for reading"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте вложенную функцию с nonlocal"
+      en: "Create nested function with nonlocal"
+    solution:
+      - "def outer():\n    x = 10\n    def inner():\n        nonlocal x\n        x += 5\n    inner()\n    print(x)\n\nouter()"
+      - "def outer():\n    count = 0\n    def increment():\n        nonlocal count\n        count = count + 1\n    increment()\n    print(count)\n\nouter()"
+    mock_output: |
+      15
+    hints:
+      - ru: "nonlocal для изменения переменной из outer"
+        en: "nonlocal to modify variable from outer"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте замыкание (closure) — счётчик"
+      en: "Create closure — counter"
+    solution:
+      - "def make_counter():\n    count = 0\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\n\ncounter = make_counter()\nprint(counter())"
+      - "def make_counter():\n    n = 0\n    def inc():\n        nonlocal n\n        n = n + 1\n        return n\n    return inc\n\nc = make_counter()\nprint(c())"
+    mock_output: |
+      1
+    hints:
+      - ru: "Функция возвращает функцию"
+        en: "Function returns function"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте константу PI и функцию для площади круга"
+      en: "Create constant PI and function for circle area"
+    solution:
+      - "PI = 3.14159\n\ndef circle_area(r):\n    return PI * r ** 2\n\nprint(circle_area(5))"
+      - "PI = 3.14\n\ndef area(radius):\n    return PI * radius * radius\n\nprint(area(10))"
+    mock_output: |
+      78.53975
+    hints:
+      - ru: "Константы обычно UPPERCASE"
+        en: "Constants usually UPPERCASE"
+    multiline: true

@@ -1,0 +1,508 @@
+id: 17
+order: 17
+topic: sql
+
+title:
+  ru: "GROUP BY по нескольким полям"
+  en: "GROUP BY Multiple Fields"
+
+description:
+  ru: "Группировка данных по комбинации столбцов"
+  en: "Grouping data by column combinations"
+
+theory:
+  - content:
+      ru: |
+        # GROUP BY по нескольким столбцам
+        
+        Можно группировать по **нескольким столбцам одновременно**.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT column1, column2, COUNT(*)
+        FROM table_name
+        GROUP BY column1, column2;
+        ```
+        
+        **Как это работает:**
+        - Создаётся группа для каждой **уникальной комбинации** значений
+        - Например: (Moscow, 25), (Moscow, 30), (SPB, 25) — это 3 разные группы
+        
+        **Пример:**
+        ```sql
+        SELECT city, age, COUNT(*)
+        FROM users
+        GROUP BY city, age;
+        ```
+        
+        Результат — группы по (город, возраст):
+        ```
+        city   | age | count
+        -------|-----|-------
+        Moscow | 25  | 2
+        Moscow | 30  | 1
+        SPB    | 25  | 1
+        SPB    | 30  | 2
+        ```
+      en: |
+        # GROUP BY multiple columns
+        
+        Can group by **multiple columns simultaneously**.
+        
+        **Syntax:**
+        ```sql
+        SELECT column1, column2, COUNT(*)
+        FROM table_name
+        GROUP BY column1, column2;
+        ```
+        
+        **How it works:**
+        - Creates group for each **unique combination** of values
+        - Example: (Moscow, 25), (Moscow, 30), (SPB, 25) — these are 3 different groups
+        
+        **Example:**
+        ```sql
+        SELECT city, age, COUNT(*)
+        FROM users
+        GROUP BY city, age;
+        ```
+        
+        Result — groups by (city, age):
+        ```
+        city   | age | count
+        -------|-----|-------
+        Moscow | 25  | 2
+        Moscow | 30  | 1
+        SPB    | 25  | 1
+        SPB    | 30  | 2
+        ```
+    examples:
+      - command: "SELECT city, age, COUNT(*) AS count FROM users GROUP BY city, age;"
+        output: |
+          city   | age | count
+          -------|-----|-------
+          Moscow | 25  | 2
+          Moscow | 30  | 1
+          SPB    | 28  | 1
+          SPB    | 30  | 2
+        description:
+          ru: "Количество пользователей по городу и возрасту"
+          en: "User count by city and age"
+
+  - content:
+      ru: |
+        ## Разница между одним и несколькими GROUP BY
+        
+        **GROUP BY city (одно поле):**
+        ```sql
+        SELECT city, COUNT(*) FROM users GROUP BY city;
+        ```
+        Результат:
+        ```
+        city   | count
+        -------|-------
+        Moscow | 5
+        SPB    | 3
+        ```
+        
+        **GROUP BY city, age (два поля):**
+        ```sql
+        SELECT city, age, COUNT(*) FROM users GROUP BY city, age;
+        ```
+        Результат:
+        ```
+        city   | age | count
+        -------|-----|-------
+        Moscow | 25  | 2
+        Moscow | 30  | 2
+        Moscow | 35  | 1
+        SPB    | 25  | 1
+        SPB    | 30  | 2
+        ```
+        
+        **Больше полей → больше групп (более детальная разбивка)**
+      en: |
+        ## Difference between single and multiple GROUP BY
+        
+        **GROUP BY city (one field):**
+        ```sql
+        SELECT city, COUNT(*) FROM users GROUP BY city;
+        ```
+        Result:
+        ```
+        city   | count
+        -------|-------
+        Moscow | 5
+        SPB    | 3
+        ```
+        
+        **GROUP BY city, age (two fields):**
+        ```sql
+        SELECT city, age, COUNT(*) FROM users GROUP BY city, age;
+        ```
+        Result:
+        ```
+        city   | age | count
+        -------|-----|-------
+        Moscow | 25  | 2
+        Moscow | 30  | 2
+        Moscow | 35  | 1
+        SPB    | 25  | 1
+        SPB    | 30  | 2
+        ```
+        
+        **More fields → more groups (more detailed breakdown)**
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **1. Продажи по дате и категории:**
+        ```sql
+        SELECT
+          order_date,
+          category,
+          COUNT(*) AS orders_count,
+          SUM(amount) AS total_sales
+        FROM orders
+        GROUP BY order_date, category
+        ORDER BY order_date, category;
+        ```
+        
+        **2. Статистика пользователей по городу и полу:**
+        ```sql
+        SELECT
+          city,
+          gender,
+          COUNT(*) AS users_count,
+          AVG(age) AS avg_age
+        FROM users
+        GROUP BY city, gender;
+        ```
+        
+        **3. Товары по производителю и категории:**
+        ```sql
+        SELECT
+          manufacturer,
+          category,
+          COUNT(*) AS product_count,
+          AVG(price) AS avg_price
+        FROM products
+        GROUP BY manufacturer, category;
+        ```
+      en: |
+        ## Practical examples
+        
+        **1. Sales by date and category:**
+        ```sql
+        SELECT
+          order_date,
+          category,
+          COUNT(*) AS orders_count,
+          SUM(amount) AS total_sales
+        FROM orders
+        GROUP BY order_date, category
+        ORDER BY order_date, category;
+        ```
+        
+        **2. User stats by city and gender:**
+        ```sql
+        SELECT
+          city,
+          gender,
+          COUNT(*) AS users_count,
+          AVG(age) AS avg_age
+        FROM users
+        GROUP BY city, gender;
+        ```
+        
+        **3. Products by manufacturer and category:**
+        ```sql
+        SELECT
+          manufacturer,
+          category,
+          COUNT(*) AS product_count,
+          AVG(price) AS avg_price
+        FROM products
+        GROUP BY manufacturer, category;
+        ```
+
+  - content:
+      ru: |
+        ## Порядок столбцов в GROUP BY
+        
+        **Порядок не влияет на результат:**
+        ```sql
+        -- Эти два запроса дадут одинаковый результат
+        GROUP BY city, age
+        GROUP BY age, city
+        ```
+        
+        **Но ORDER BY может дать разную сортировку:**
+        ```sql
+        -- Сначала по городу, потом по возрасту
+        SELECT city, age, COUNT(*)
+        FROM users
+        GROUP BY city, age
+        ORDER BY city, age;
+        
+        -- Сначала по возрасту, потом по городу
+        SELECT city, age, COUNT(*)
+        FROM users
+        GROUP BY city, age
+        ORDER BY age, city;
+        ```
+      en: |
+        ## Column order in GROUP BY
+        
+        **Order doesn't affect result:**
+        ```sql
+        -- These two queries give same result
+        GROUP BY city, age
+        GROUP BY age, city
+        ```
+        
+        **But ORDER BY can give different sorting:**
+        ```sql
+        -- First by city, then by age
+        SELECT city, age, COUNT(*)
+        FROM users
+        GROUP BY city, age
+        ORDER BY city, age;
+        
+        -- First by age, then by city
+        SELECT city, age, COUNT(*)
+        FROM users
+        GROUP BY city, age
+        ORDER BY age, city;
+        ```
+
+  - content:
+      ru: |
+        ## HAVING с несколькими полями
+        
+        **Можно фильтровать по любым агрегатам:**
+        
+        ```sql
+        SELECT city, category, COUNT(*) AS count
+        FROM users
+        GROUP BY city, category
+        HAVING COUNT(*) > 5;
+        -- Только комбинации с более чем 5 пользователями
+        ```
+        
+        ```sql
+        SELECT manufacturer, category, AVG(price) AS avg_price
+        FROM products
+        GROUP BY manufacturer, category
+        HAVING AVG(price) > 100 AND COUNT(*) > 3;
+        -- Средняя цена > 100 И количество товаров > 3
+        ```
+      en: |
+        ## HAVING with multiple fields
+        
+        **Can filter by any aggregates:**
+        
+        ```sql
+        SELECT city, category, COUNT(*) AS count
+        FROM users
+        GROUP BY city, category
+        HAVING COUNT(*) > 5;
+        -- Only combinations with more than 5 users
+        ```
+        
+        ```sql
+        SELECT manufacturer, category, AVG(price) AS avg_price
+        FROM products
+        GROUP BY manufacturer, category
+        HAVING AVG(price) > 100 AND COUNT(*) > 3;
+        -- Average price > 100 AND product count > 3
+        ```
+
+  - content:
+      ru: |
+        ## Полный запрос с группировкой
+        
+        **Типичная структура запроса:**
+        
+        ```sql
+        SELECT
+          city,
+          category,
+          COUNT(*) AS total,
+          AVG(price) AS avg_price,
+          SUM(quantity) AS total_quantity
+        FROM orders
+        WHERE order_date >= '2024-01-01'
+        GROUP BY city, category
+        HAVING COUNT(*) > 10
+        ORDER BY total DESC
+        LIMIT 20;
+        ```
+        
+        **Порядок выполнения:**
+        1. FROM orders
+        2. WHERE order_date >= '2024-01-01'
+        3. GROUP BY city, category
+        4. HAVING COUNT(*) > 10
+        5. SELECT ...
+        6. ORDER BY total DESC
+        7. LIMIT 20
+      en: |
+        ## Full query with grouping
+        
+        **Typical query structure:**
+        
+        ```sql
+        SELECT
+          city,
+          category,
+          COUNT(*) AS total,
+          AVG(price) AS avg_price,
+          SUM(quantity) AS total_quantity
+        FROM orders
+        WHERE order_date >= '2024-01-01'
+        GROUP BY city, category
+        HAVING COUNT(*) > 10
+        ORDER BY total DESC
+        LIMIT 20;
+        ```
+        
+        **Execution order:**
+        1. FROM orders
+        2. WHERE order_date >= '2024-01-01'
+        3. GROUP BY city, category
+        4. HAVING COUNT(*) > 10
+        5. SELECT ...
+        6. ORDER BY total DESC
+        7. LIMIT 20
+
+tasks:
+  - id: 1
+    description:
+      ru: "Подсчитайте количество пользователей по городу и возрасту"
+      en: "Count users by city and age"
+    solution:
+      - "SELECT city, age, COUNT(*) FROM users GROUP BY city, age;"
+      - "SELECT city, age, COUNT(*) FROM users GROUP BY city, age"
+      - "select city, age, count(*) from users group by city, age;"
+      - "select city, age, count(*) from users group by city, age"
+    mock_output: |
+      city   | age | count
+      -------|-----|-------
+      Moscow | 25  | 2
+      Moscow | 30  | 1
+      SPB    | 28  | 1
+    hints:
+      - ru: "GROUP BY city, age"
+        en: "GROUP BY city, age"
+      - ru: "Оба поля должны быть в GROUP BY"
+        en: "Both fields must be in GROUP BY"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите среднюю цену товаров по категории и производителю"
+      en: "Find average product price by category and manufacturer"
+    solution:
+      - "SELECT category, manufacturer, AVG(price) FROM products GROUP BY category, manufacturer;"
+      - "SELECT category, manufacturer, AVG(price) FROM products GROUP BY category, manufacturer"
+      - "select category, manufacturer, avg(price) from products group by category, manufacturer;"
+      - "select category, manufacturer, avg(price) from products group by category, manufacturer"
+    mock_output: |
+      category    | manufacturer | avg
+      ------------|--------------|--------
+      Electronics | Sony         | 450.00
+      Electronics | Samsung      | 380.50
+      Books       | Penguin      | 25.00
+    hints:
+      - ru: "AVG(price)"
+        en: "AVG(price)"
+      - ru: "GROUP BY category, manufacturer"
+        en: "GROUP BY category, manufacturer"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Подсчитайте количество товаров по категории и доступности (in_stock)"
+      en: "Count products by category and availability (in_stock)"
+    solution:
+      - "SELECT category, in_stock, COUNT(*) FROM products GROUP BY category, in_stock;"
+      - "SELECT category, in_stock, COUNT(*) FROM products GROUP BY category, in_stock"
+      - "select category, in_stock, count(*) from products group by category, in_stock;"
+      - "select category, in_stock, count(*) from products group by category, in_stock"
+    mock_output: |
+      category    | in_stock | count
+      ------------|----------|-------
+      Electronics | true     | 4
+      Electronics | false    | 1
+      Books       | true     | 3
+    hints:
+      - ru: "GROUP BY category, in_stock"
+        en: "GROUP BY category, in_stock"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите количество и сумму цен товаров по категории и производителю, только для групп где количество > 2 (используйте HAVING)"
+      en: "Find count and sum of prices by category and manufacturer, only for groups where count > 2 (use HAVING)"
+    solution:
+      - "SELECT category, manufacturer, COUNT(*), SUM(price) FROM products GROUP BY category, manufacturer HAVING COUNT(*) > 2;"
+      - "SELECT category, manufacturer, COUNT(*), SUM(price) FROM products GROUP BY category, manufacturer HAVING COUNT(*) > 2"
+      - "select category, manufacturer, count(*), sum(price) from products group by category, manufacturer having count(*) > 2;"
+      - "select category, manufacturer, count(*), sum(price) from products group by category, manufacturer having count(*) > 2"
+    mock_output: |
+      category    | manufacturer | count | sum
+      ------------|--------------|-------|--------
+      Electronics | Sony         | 3     | 1350.00
+      Books       | Penguin      | 4     | 100.00
+    hints:
+      - ru: "HAVING COUNT(*) > 2"
+        en: "HAVING COUNT(*) > 2"
+      - ru: "GROUP BY category, manufacturer перед HAVING"
+        en: "GROUP BY category, manufacturer before HAVING"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Подсчитайте количество пользователей по городу и возрасту, отсортируйте по городу и возрасту"
+      en: "Count users by city and age, sort by city and age"
+    solution:
+      - "SELECT city, age, COUNT(*) FROM users GROUP BY city, age ORDER BY city, age;"
+      - "SELECT city, age, COUNT(*) FROM users GROUP BY city, age ORDER BY city, age"
+      - "select city, age, count(*) from users group by city, age order by city, age;"
+      - "select city, age, count(*) from users group by city, age order by city, age"
+    mock_output: |
+      city   | age | count
+      -------|-----|-------
+      Kazan  | 35  | 3
+      Moscow | 25  | 2
+      Moscow | 30  | 2
+      SPB    | 28  | 1
+    hints:
+      - ru: "ORDER BY city, age после GROUP BY"
+        en: "ORDER BY city, age after GROUP BY"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Найдите количество и среднюю цену товаров дороже 50 по категории и производителю, покажите только группы где средняя цена > 100"
+      en: "Find count and avg price of products over 50 by category and manufacturer, show only groups where avg price > 100"
+    solution:
+      - "SELECT category, manufacturer, COUNT(*), AVG(price) FROM products WHERE price > 50 GROUP BY category, manufacturer HAVING AVG(price) > 100;"
+      - "SELECT category, manufacturer, COUNT(*), AVG(price) FROM products WHERE price > 50 GROUP BY category, manufacturer HAVING AVG(price) > 100"
+      - "select category, manufacturer, count(*), avg(price) from products where price > 50 group by category, manufacturer having avg(price) > 100;"
+      - "select category, manufacturer, count(*), avg(price) from products where price > 50 group by category, manufacturer having avg(price) > 100"
+    mock_output: |
+      category    | manufacturer | count | avg
+      ------------|--------------|-------|--------
+      Electronics | Sony         | 2     | 450.00
+      Electronics | Samsung      | 3     | 320.50
+    hints:
+      - ru: "WHERE фильтрует строки (цена > 50)"
+        en: "WHERE filters rows (price > 50)"
+      - ru: "HAVING фильтрует группы (средняя > 100)"
+        en: "HAVING filters groups (average > 100)"
+      - ru: "WHERE ... GROUP BY ... HAVING ..."
+        en: "WHERE ... GROUP BY ... HAVING ..."
+    multiline: true

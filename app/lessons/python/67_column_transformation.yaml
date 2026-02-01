@@ -1,0 +1,194 @@
+id: 67
+order: 67
+topic: python
+
+title:
+  ru: "Преобразование столбцов"
+  en: "Column Transformation"
+
+description:
+  ru: "Создание новых колонок"
+  en: "Creating new columns"
+
+theory:
+  - content:
+      ru: |
+        # Создание колонок
+        
+        **Простые операции:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Price': [100, 200, 300],
+            'Quantity': [2, 3, 1]
+        })
+        
+        # Новая колонка
+        df['Total'] = df['Price'] * df['Quantity']
+        
+        # Условная колонка
+        df['Expensive'] = df['Price'] > 150
+        
+        # На основе нескольких колонок
+        df['Avg'] = (df['Price'] + df['Quantity']) / 2
+        ```
+        
+        **assign() - цепочка:**
+        ```python
+        df = df.assign(
+            Total=df['Price'] * df['Quantity'],
+            Discount=df['Price'] * 0.1
+        )
+        ```
+      en: |
+        # Creating columns
+        
+        **Simple operations:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Price': [100, 200, 300],
+            'Quantity': [2, 3, 1]
+        })
+        
+        # New column
+        df['Total'] = df['Price'] * df['Quantity']
+        
+        # Conditional column
+        df['Expensive'] = df['Price'] > 150
+        
+        # Based on multiple columns
+        df['Avg'] = (df['Price'] + df['Quantity']) / 2
+        ```
+        
+        **assign() - chaining:**
+        ```python
+        df = df.assign(
+            Total=df['Price'] * df['Quantity'],
+            Discount=df['Price'] * 0.1
+        )
+        ```
+
+  - content:
+      ru: |
+        ## Условия (np.where, loc)
+        
+        **np.where:**
+        ```python
+        import numpy as np
+        
+        df['Category'] = np.where(
+            df['Price'] > 150,
+            'High',
+            'Low'
+        )
+        ```
+        
+        **loc для изменения:**
+        ```python
+        # Изменить значения по условию
+        df.loc[df['Price'] > 150, 'Category'] = 'High'
+        df.loc[df['Price'] <= 150, 'Category'] = 'Low'
+        ```
+      en: |
+        ## Conditions (np.where, loc)
+        
+        **np.where:**
+        ```python
+        import numpy as np
+        
+        df['Category'] = np.where(
+            df['Price'] > 150,
+            'High',
+            'Low'
+        )
+        ```
+        
+        **loc for modification:**
+        ```python
+        # Change values by condition
+        df.loc[df['Price'] > 150, 'Category'] = 'High'
+        df.loc[df['Price'] <= 150, 'Category'] = 'Low'
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте колонку Total = Price * Quantity"
+      en: "Create column Total = Price * Quantity"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Price': [10, 20], 'Quantity': [2, 3]})\ndf['Total'] = df['Price'] * df['Quantity']\nprint(df)"
+    mock_output: |
+         Price  Quantity  Total
+      0     10         2     20
+      1     20         3     60
+    hints:
+      - ru: "df['новая'] = df['col1'] * df['col2']"
+        en: "df['new'] = df['col1'] * df['col2']"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте булеву колонку: Age > 30"
+      en: "Create boolean column: Age > 30"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Age': [25, 35, 40]})\ndf['Senior'] = df['Age'] > 30\nprint(df)"
+    mock_output: |
+         Age  Senior
+      0   25   False
+      1   35    True
+      2   40    True
+    hints:
+      - ru: "df['новая'] = df['Age'] > 30"
+        en: "df['new'] = df['Age'] > 30"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте np.where для категории"
+      en: "Use np.where for category"
+    solution:
+      - "import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'Price': [50, 150, 250]})\ndf['Category'] = np.where(df['Price'] > 100, 'High', 'Low')\nprint(df)"
+    mock_output: |
+         Price Category
+      0     50      Low
+      1    150     High
+      2    250     High
+    hints:
+      - ru: "np.where(условие, если_да, если_нет)"
+        en: "np.where(condition, if_yes, if_no)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте assign() для создания колонки"
+      en: "Use assign() to create column"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2, 3]})\ndf = df.assign(B=df['A'] * 2)\nprint(df)"
+    mock_output: |
+         A  B
+      0  1  2
+      1  2  4
+      2  3  6
+    hints:
+      - ru: "df.assign(новая=значение)"
+        en: "df.assign(new=value)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Измените значения по условию используя loc"
+      en: "Change values by condition using loc"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Price': [50, 150, 250], 'Category': ['', '', '']})\ndf.loc[df['Price'] > 100, 'Category'] = 'High'\ndf.loc[df['Price'] <= 100, 'Category'] = 'Low'\nprint(df)"
+    mock_output: |
+         Price Category
+      0     50      Low
+      1    150     High
+      2    250     High
+    hints:
+      - ru: "df.loc[условие, 'col'] = значение"
+        en: "df.loc[condition, 'col'] = value"
+    multiline: true

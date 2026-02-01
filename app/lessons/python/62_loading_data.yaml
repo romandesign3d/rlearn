@@ -1,0 +1,483 @@
+id: 62
+order: 62
+topic: python
+
+title:
+  ru: "Загрузка данных из CSV и Excel"
+  en: "Loading Data from CSV and Excel"
+
+description:
+  ru: "read_csv и read_excel"
+  en: "read_csv and read_excel"
+
+theory:
+  - content:
+      ru: |
+        # Загрузка CSV в pandas
+        
+        **read_csv — основной способ:**
+        ```python
+        import pandas as pd
+        
+        # Загрузить CSV файл
+        df = pd.read_csv('data.csv')
+        print(df.head())
+        ```
+        
+        **Параметры read_csv:**
+        ```python
+        # Указать разделитель
+        df = pd.read_csv('data.csv', sep=';')
+        
+        # Указать кодировку
+        df = pd.read_csv('data.csv', encoding='utf-8')
+        
+        # Без заголовков
+        df = pd.read_csv('data.csv', header=None)
+        
+        # Свои названия колонок
+        df = pd.read_csv('data.csv', 
+                        names=['Name', 'Age', 'City'])
+        
+        # Указать индекс
+        df = pd.read_csv('data.csv', index_col=0)
+        
+        # Пропустить строки
+        df = pd.read_csv('data.csv', skiprows=2)
+        
+        # Прочитать только N строк
+        df = pd.read_csv('data.csv', nrows=100)
+        ```
+        
+        **Типы данных:**
+        ```python
+        # Указать типы колонок
+        df = pd.read_csv('data.csv', 
+                        dtype={'Age': int, 'Score': float})
+        
+        # Даты
+        df = pd.read_csv('data.csv', 
+                        parse_dates=['Date'])
+        ```
+      en: |
+        # Loading CSV in pandas
+        
+        **read_csv — main method:**
+        ```python
+        import pandas as pd
+        
+        # Load CSV file
+        df = pd.read_csv('data.csv')
+        print(df.head())
+        ```
+        
+        **read_csv parameters:**
+        ```python
+        # Specify delimiter
+        df = pd.read_csv('data.csv', sep=';')
+        
+        # Specify encoding
+        df = pd.read_csv('data.csv', encoding='utf-8')
+        
+        # No headers
+        df = pd.read_csv('data.csv', header=None)
+        
+        # Custom column names
+        df = pd.read_csv('data.csv', 
+                        names=['Name', 'Age', 'City'])
+        
+        # Specify index
+        df = pd.read_csv('data.csv', index_col=0)
+        
+        # Skip rows
+        df = pd.read_csv('data.csv', skiprows=2)
+        
+        # Read only N rows
+        df = pd.read_csv('data.csv', nrows=100)
+        ```
+        
+        **Data types:**
+        ```python
+        # Specify column types
+        df = pd.read_csv('data.csv', 
+                        dtype={'Age': int, 'Score': float})
+        
+        # Dates
+        df = pd.read_csv('data.csv', 
+                        parse_dates=['Date'])
+        ```
+
+  - content:
+      ru: |
+        ## Загрузка Excel
+        
+        **read_excel:**
+        ```python
+        import pandas as pd
+        
+        # Загрузить Excel файл
+        df = pd.read_excel('data.xlsx')
+        print(df.head())
+        ```
+        
+        **Параметры:**
+        ```python
+        # Указать лист
+        df = pd.read_excel('data.xlsx', sheet_name='Sheet1')
+        
+        # Несколько листов (возвращает словарь)
+        dfs = pd.read_excel('data.xlsx', sheet_name=None)
+        for sheet_name, df in dfs.items():
+            print(f"Sheet: {sheet_name}")
+            print(df.head())
+        
+        # Указать лист по индексу
+        df = pd.read_excel('data.xlsx', sheet_name=0)
+        
+        # Указать диапазон
+        df = pd.read_excel('data.xlsx', 
+                          usecols='A:C',  # Колонки A-C
+                          skiprows=2,      # Пропустить 2 строки
+                          nrows=10)        # Прочитать 10 строк
+        ```
+        
+        **Движок для старых файлов:**
+        ```python
+        # Для XLS файлов
+        df = pd.read_excel('data.xls', engine='xlrd')
+        
+        # Для XLSX файлов
+        df = pd.read_excel('data.xlsx', engine='openpyxl')
+        ```
+      en: |
+        ## Loading Excel
+        
+        **read_excel:**
+        ```python
+        import pandas as pd
+        
+        # Load Excel file
+        df = pd.read_excel('data.xlsx')
+        print(df.head())
+        ```
+        
+        **Parameters:**
+        ```python
+        # Specify sheet
+        df = pd.read_excel('data.xlsx', sheet_name='Sheet1')
+        
+        # Multiple sheets (returns dictionary)
+        dfs = pd.read_excel('data.xlsx', sheet_name=None)
+        for sheet_name, df in dfs.items():
+            print(f"Sheet: {sheet_name}")
+            print(df.head())
+        
+        # Specify sheet by index
+        df = pd.read_excel('data.xlsx', sheet_name=0)
+        
+        # Specify range
+        df = pd.read_excel('data.xlsx', 
+                          usecols='A:C',  # Columns A-C
+                          skiprows=2,      # Skip 2 rows
+                          nrows=10)        # Read 10 rows
+        ```
+        
+        **Engine for old files:**
+        ```python
+        # For XLS files
+        df = pd.read_excel('data.xls', engine='xlrd')
+        
+        # For XLSX files
+        df = pd.read_excel('data.xlsx', engine='openpyxl')
+        ```
+
+  - content:
+      ru: |
+        ## Сохранение данных
+        
+        **to_csv:**
+        ```python
+        # Сохранить в CSV
+        df.to_csv('output.csv', index=False)
+        
+        # С указанием разделителя
+        df.to_csv('output.csv', sep=';', index=False)
+        
+        # С кодировкой
+        df.to_csv('output.csv', 
+                  encoding='utf-8', 
+                  index=False)
+        
+        # Только определённые колонки
+        df[['Name', 'Age']].to_csv('output.csv', index=False)
+        ```
+        
+        **to_excel:**
+        ```python
+        # Сохранить в Excel
+        df.to_excel('output.xlsx', index=False)
+        
+        # Указать лист
+        df.to_excel('output.xlsx', 
+                    sheet_name='Data', 
+                    index=False)
+        
+        # Несколько листов
+        with pd.ExcelWriter('output.xlsx') as writer:
+            df1.to_excel(writer, sheet_name='Sheet1', index=False)
+            df2.to_excel(writer, sheet_name='Sheet2', index=False)
+        ```
+        
+        **Другие форматы:**
+        ```python
+        # JSON
+        df.to_json('output.json', orient='records')
+        
+        # HTML
+        df.to_html('output.html', index=False)
+        
+        # Clipboard (буфер обмена)
+        df.to_clipboard(index=False)
+        ```
+      en: |
+        ## Saving data
+        
+        **to_csv:**
+        ```python
+        # Save to CSV
+        df.to_csv('output.csv', index=False)
+        
+        # With delimiter
+        df.to_csv('output.csv', sep=';', index=False)
+        
+        # With encoding
+        df.to_csv('output.csv', 
+                  encoding='utf-8', 
+                  index=False)
+        
+        # Only certain columns
+        df[['Name', 'Age']].to_csv('output.csv', index=False)
+        ```
+        
+        **to_excel:**
+        ```python
+        # Save to Excel
+        df.to_excel('output.xlsx', index=False)
+        
+        # Specify sheet
+        df.to_excel('output.xlsx', 
+                    sheet_name='Data', 
+                    index=False)
+        
+        # Multiple sheets
+        with pd.ExcelWriter('output.xlsx') as writer:
+            df1.to_excel(writer, sheet_name='Sheet1', index=False)
+            df2.to_excel(writer, sheet_name='Sheet2', index=False)
+        ```
+        
+        **Other formats:**
+        ```python
+        # JSON
+        df.to_json('output.json', orient='records')
+        
+        # HTML
+        df.to_html('output.html', index=False)
+        
+        # Clipboard
+        df.to_clipboard(index=False)
+        ```
+
+  - content:
+      ru: |
+        ## Работа с StringIO
+        
+        **Чтение из строки (для примеров):**
+        ```python
+        from io import StringIO
+        import pandas as pd
+        
+        # CSV строка
+        csv_data = """Name,Age,City
+        Alice,25,NYC
+        Bob,30,LA
+        Charlie,35,Chicago"""
+        
+        # Прочитать как CSV
+        df = pd.read_csv(StringIO(csv_data))
+        print(df)
+        #       Name  Age     City
+        # 0    Alice   25      NYC
+        # 1      Bob   30       LA
+        # 2  Charlie   35  Chicago
+        ```
+        
+        **Запись в строку:**
+        ```python
+        # DataFrame в CSV строку
+        csv_string = df.to_csv(index=False)
+        print(csv_string)
+        ```
+        
+        **Практические примеры:**
+        ```python
+        # Загрузить данные
+        df = pd.read_csv('sales.csv')
+        
+        # Обработать
+        df['Total'] = df['Quantity'] * df['Price']
+        
+        # Сохранить
+        df.to_csv('sales_processed.csv', index=False)
+        
+        # Или в Excel
+        df.to_excel('sales_processed.xlsx', index=False)
+        ```
+        
+        **Обработка ошибок:**
+        ```python
+        try:
+            df = pd.read_csv('data.csv')
+        except FileNotFoundError:
+            print("Файл не найден")
+        except pd.errors.ParserError:
+            print("Ошибка парсинга CSV")
+        except Exception as e:
+            print(f"Ошибка: {e}")
+        ```
+      en: |
+        ## Working with StringIO
+        
+        **Reading from string (for examples):**
+        ```python
+        from io import StringIO
+        import pandas as pd
+        
+        # CSV string
+        csv_data = """Name,Age,City
+        Alice,25,NYC
+        Bob,30,LA
+        Charlie,35,Chicago"""
+        
+        # Read as CSV
+        df = pd.read_csv(StringIO(csv_data))
+        print(df)
+        #       Name  Age     City
+        # 0    Alice   25      NYC
+        # 1      Bob   30       LA
+        # 2  Charlie   35  Chicago
+        ```
+        
+        **Writing to string:**
+        ```python
+        # DataFrame to CSV string
+        csv_string = df.to_csv(index=False)
+        print(csv_string)
+        ```
+        
+        **Practical examples:**
+        ```python
+        # Load data
+        df = pd.read_csv('sales.csv')
+        
+        # Process
+        df['Total'] = df['Quantity'] * df['Price']
+        
+        # Save
+        df.to_csv('sales_processed.csv', index=False)
+        
+        # Or to Excel
+        df.to_excel('sales_processed.xlsx', index=False)
+        ```
+        
+        **Error handling:**
+        ```python
+        try:
+            df = pd.read_csv('data.csv')
+        except FileNotFoundError:
+            print("File not found")
+        except pd.errors.ParserError:
+            print("CSV parsing error")
+        except Exception as e:
+            print(f"Error: {e}")
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Прочитайте CSV строку используя StringIO"
+      en: "Read CSV string using StringIO"
+    solution:
+      - "from io import StringIO\nimport pandas as pd\n\ncsv_data = 'Name,Age\\nAlice,25\\nBob,30'\ndf = pd.read_csv(StringIO(csv_data))\nprint(df)"
+      - "import pandas as pd\nfrom io import StringIO\n\ndata = 'A,B\\n1,2\\n3,4'\ndf = pd.read_csv(StringIO(data))\nprint(df)"
+    mock_output: |
+          Name  Age
+      0  Alice   25
+      1    Bob   30
+    hints:
+      - ru: "pd.read_csv(StringIO(строка))"
+        en: "pd.read_csv(StringIO(string))"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте DataFrame и выведите его как CSV строку"
+      en: "Create DataFrame and output it as CSV string"
+    solution:
+      - "import pandas as pd\n\ndf = pd.DataFrame({'Name': ['Alice', 'Bob'], 'Age': [25, 30]})\ncsv_str = df.to_csv(index=False)\nprint(csv_str)"
+      - "import pandas as pd\n\ndf = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})\nprint(df.to_csv(index=False))"
+    mock_output: |
+      Name,Age
+      Alice,25
+      Bob,30
+    hints:
+      - ru: "df.to_csv(index=False)"
+        en: "df.to_csv(index=False)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Прочитайте CSV с разделителем точка с запятой"
+      en: "Read CSV with semicolon delimiter"
+    solution:
+      - "from io import StringIO\nimport pandas as pd\n\ncsv_data = 'Name;Age\\nAlice;25\\nBob;30'\ndf = pd.read_csv(StringIO(csv_data), sep=';')\nprint(df)"
+      - "import pandas as pd\nfrom io import StringIO\n\ndata = 'A;B\\n1;2'\ndf = pd.read_csv(StringIO(data), sep=';')\nprint(df)"
+    mock_output: |
+          Name  Age
+      0  Alice   25
+      1    Bob   30
+    hints:
+      - ru: "sep=';'"
+        en: "sep=';'"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Прочитайте только первые 2 строки CSV"
+      en: "Read only first 2 rows of CSV"
+    solution:
+      - "from io import StringIO\nimport pandas as pd\n\ncsv_data = 'Name,Age\\nAlice,25\\nBob,30\\nCharlie,35'\ndf = pd.read_csv(StringIO(csv_data), nrows=2)\nprint(df)"
+      - "import pandas as pd\nfrom io import StringIO\n\ndata = 'A,B\\n1,2\\n3,4\\n5,6'\ndf = pd.read_csv(StringIO(data), nrows=2)\nprint(df)"
+    mock_output: |
+          Name  Age
+      0  Alice   25
+      1    Bob   30
+    hints:
+      - ru: "nrows=2"
+        en: "nrows=2"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте DataFrame и добавьте вычисляемую колонку"
+      en: "Create DataFrame and add calculated column"
+    solution:
+      - "import pandas as pd\n\ndf = pd.DataFrame({'Price': [100, 200], 'Quantity': [2, 3]})\ndf['Total'] = df['Price'] * df['Quantity']\nprint(df)"
+      - "import pandas as pd\n\ndf = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})\ndf['C'] = df['A'] + df['B']\nprint(df)"
+    mock_output: |
+         Price  Quantity  Total
+      0    100         2    200
+      1    200         3    600
+    hints:
+      - ru: "df['новая'] = df['col1'] * df['col2']"
+        en: "df['new'] = df['col1'] * df['col2']"
+    multiline: true

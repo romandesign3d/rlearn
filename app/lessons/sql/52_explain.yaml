@@ -1,0 +1,333 @@
+id: 52
+order: 52
+topic: sql
+
+title:
+  ru: "EXPLAIN"
+  en: "EXPLAIN"
+
+description:
+  ru: "Просмотр плана выполнения запроса"
+  en: "Viewing query execution plan"
+
+theory:
+  - content:
+      ru: |
+        # EXPLAIN — план выполнения запроса
+        
+        **EXPLAIN** показывает, как PostgreSQL будет выполнять запрос.
+        
+        **Синтаксис:**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE id = 1;
+        ```
+        
+        **Результат — план запроса:**
+        ```
+        QUERY PLAN
+        ------------------------------------------------------
+        Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+          Index Cond: (id = 1)
+        ```
+        
+        **EXPLAIN не выполняет запрос** — только показывает план!
+        
+        **Зачем нужен:**
+        - Понять, используются ли индексы
+        - Найти узкие места
+        - Оптимизировать медленные запросы
+      en: |
+        # EXPLAIN — query execution plan
+        
+        **EXPLAIN** shows how PostgreSQL will execute query.
+        
+        **Syntax:**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE id = 1;
+        ```
+        
+        **Result — query plan:**
+        ```
+        QUERY PLAN
+        ------------------------------------------------------
+        Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+          Index Cond: (id = 1)
+        ```
+        
+        **EXPLAIN doesn't execute query** — only shows plan!
+        
+        **Why needed:**
+        - Understand if indexes used
+        - Find bottlenecks
+        - Optimize slow queries
+
+  - content:
+      ru: |
+        ## Чтение плана EXPLAIN
+        
+        **Базовая структура:**
+        ```
+        Operation (cost=start..end rows=N width=bytes)
+          Details
+        ```
+        
+        **Пример 1: Index Scan**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE id = 1;
+        ```
+        ```
+        Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+          Index Cond: (id = 1)
+        ```
+        
+        **Что означает:**
+        - `Index Scan` — тип операции (использует индекс)
+        - `users_pkey` — имя индекса
+        - `cost=0.29..8.30` — оценка стоимости (start..end)
+        - `rows=1` — ожидаемое количество строк
+        - `width=40` — средний размер строки в байтах
+        - `Index Cond: (id = 1)` — условие индекса
+        
+        **Пример 2: Seq Scan**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE email LIKE '%gmail%';
+        ```
+        ```
+        Seq Scan on users (cost=0.00..155.00 rows=100 width=40)
+          Filter: (email ~~ '%gmail%')
+        ```
+        
+        **Seq Scan** — последовательное чтение всей таблицы (медленно).
+      en: |
+        ## Reading EXPLAIN plan
+        
+        **Basic structure:**
+        ```
+        Operation (cost=start..end rows=N width=bytes)
+          Details
+        ```
+        
+        **Example 1: Index Scan**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE id = 1;
+        ```
+        ```
+        Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+          Index Cond: (id = 1)
+        ```
+        
+        **Means:**
+        - `Index Scan` — operation type (uses index)
+        - `users_pkey` — index name
+        - `cost=0.29..8.30` — cost estimate (start..end)
+        - `rows=1` — expected row count
+        - `width=40` — average row size in bytes
+        - `Index Cond: (id = 1)` — index condition
+        
+        **Example 2: Seq Scan**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE email LIKE '%gmail%';
+        ```
+        ```
+        Seq Scan on users (cost=0.00..155.00 rows=100 width=40)
+          Filter: (email ~~ '%gmail%')
+        ```
+        
+        **Seq Scan** — sequential read of entire table (slow).
+
+  - content:
+      ru: |
+        ## Cost — оценка стоимости
+        
+        **cost=start..end**
+        
+        **start** — стоимость до получения первой строки
+        **end** — стоимость получения всех строк
+        
+        **Единицы:** условные, не секунды или миллисекунды!
+        
+        **Пример:**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE id = 1;
+        -- cost=0.29..8.30
+        
+        EXPLAIN SELECT * FROM users;
+        -- cost=0.00..155.00
+        ```
+        
+        **Сравнение:**
+        - 8.30 < 155.00 → первый запрос дешевле (быстрее)
+        
+        **Факторы стоимости:**
+        - Seq Scan: чтение всех страниц
+        - Index Scan: чтение индекса + страниц таблицы
+        - Сортировка, JOIN, агрегация
+        
+        **Цель оптимизации:** минимизировать cost.
+      en: |
+        ## Cost — cost estimate
+        
+        **cost=start..end**
+        
+        **start** — cost before getting first row
+        **end** — cost of getting all rows
+        
+        **Units:** arbitrary, not seconds or milliseconds!
+        
+        **Example:**
+        ```sql
+        EXPLAIN SELECT * FROM users WHERE id = 1;
+        -- cost=0.29..8.30
+        
+        EXPLAIN SELECT * FROM users;
+        -- cost=0.00..155.00
+        ```
+        
+        **Comparison:**
+        - 8.30 < 155.00 → first query cheaper (faster)
+        
+        **Cost factors:**
+        - Seq Scan: reading all pages
+        - Index Scan: reading index + table pages
+        - Sorting, JOIN, aggregation
+        
+        **Optimization goal:** minimize cost.
+
+  - content:
+      ru: |
+        ## Типы операций в плане
+        
+        **Сканирование:**
+        - `Seq Scan` — последовательное чтение (медленно)
+        - `Index Scan` — чтение через индекс (быстро)
+        - `Index Only Scan` — чтение только индекса (очень быстро)
+        - `Bitmap Index Scan` + `Bitmap Heap Scan` — для OR и диапазонов
+        
+        **JOIN:**
+        - `Nested Loop` — вложенные циклы (малые таблицы)
+        - `Hash Join` — хеш-соединение (средние таблицы)
+        - `Merge Join` — слияние (большие отсортированные таблицы)
+        
+        **Агрегация:**
+        - `Aggregate` — COUNT, SUM, AVG
+        - `HashAggregate` — GROUP BY с хешированием
+        - `GroupAggregate` — GROUP BY с сортировкой
+        
+        **Сортировка:**
+        - `Sort` — сортировка в памяти/на диске
+        
+        **Другое:**
+        - `Limit` — LIMIT
+        - `Subquery Scan` — подзапрос
+        - `CTE Scan` — Common Table Expression
+      en: |
+        ## Operation types in plan
+        
+        **Scanning:**
+        - `Seq Scan` — sequential read (slow)
+        - `Index Scan` — read via index (fast)
+        - `Index Only Scan` — read only index (very fast)
+        - `Bitmap Index Scan` + `Bitmap Heap Scan` — for OR and ranges
+        
+        **JOIN:**
+        - `Nested Loop` — nested loops (small tables)
+        - `Hash Join` — hash join (medium tables)
+        - `Merge Join` — merge (large sorted tables)
+        
+        **Aggregation:**
+        - `Aggregate` — COUNT, SUM, AVG
+        - `HashAggregate` — GROUP BY with hashing
+        - `GroupAggregate` — GROUP BY with sorting
+        
+        **Sorting:**
+        - `Sort` — sort in memory/disk
+        
+        **Other:**
+        - `Limit` — LIMIT
+        - `Subquery Scan` — subquery
+        - `CTE Scan` — Common Table Expression
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте EXPLAIN для запроса SELECT * FROM users WHERE id = 1"
+      en: "Use EXPLAIN for query SELECT * FROM users WHERE id = 1"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE id = 1;"
+      - "EXPLAIN SELECT * FROM users WHERE id = 1"
+      - "explain select * from users where id = 1;"
+      - "explain select * from users where id = 1"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+        Index Cond: (id = 1)
+    hints:
+      - ru: "EXPLAIN перед запросом"
+        en: "EXPLAIN before query"
+      - ru: "Не выполняет запрос, только план"
+        en: "Doesn't execute query, only plan"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте EXPLAIN для запроса с JOIN: SELECT users.name, orders.amount FROM users JOIN orders ON users.id = orders.user_id"
+      en: "Use EXPLAIN for JOIN query: SELECT users.name, orders.amount FROM users JOIN orders ON users.id = orders.user_id"
+    solution:
+      - "EXPLAIN SELECT users.name, orders.amount FROM users JOIN orders ON users.id = orders.user_id;"
+      - "EXPLAIN SELECT users.name, orders.amount FROM users JOIN orders ON users.id = orders.user_id"
+      - "EXPLAIN SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;"
+      - "EXPLAIN SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Hash Join (cost=25.50..89.75 rows=1000 width=68)
+        Hash Cond: (orders.user_id = users.id)
+        -> Seq Scan on orders (cost=0.00..35.00 rows=1000)
+        -> Hash (cost=15.00..15.00 rows=500 width=36)
+              -> Seq Scan on users (cost=0.00..15.00 rows=500)
+    hints:
+      - ru: "Hash Join для соединения таблиц"
+        en: "Hash Join for table join"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте EXPLAIN для запроса с сортировкой: SELECT * FROM users ORDER BY created_at"
+      en: "Use EXPLAIN for query with sorting: SELECT * FROM users ORDER BY created_at"
+    solution:
+      - "EXPLAIN SELECT * FROM users ORDER BY created_at;"
+      - "EXPLAIN SELECT * FROM users ORDER BY created_at"
+      - "explain select * from users order by created_at;"
+      - "explain select * from users order by created_at"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Sort (cost=69.83..71.33 rows=600 width=40)
+        Sort Key: created_at
+        -> Seq Scan on users (cost=0.00..15.00 rows=600)
+    hints:
+      - ru: "Sort операция для сортировки"
+        en: "Sort operation for sorting"
+      - ru: "Без индекса — Sort, с индексом — Index Scan"
+        en: "Without index — Sort, with index — Index Scan"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Сравните планы для запросов с и без WHERE (используйте EXPLAIN для обоих)"
+      en: "Compare plans for queries with and without WHERE (use EXPLAIN for both)"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE id = 1; EXPLAIN SELECT * FROM users;"
+      - "EXPLAIN SELECT * FROM users WHERE id = 1"
+      - "explain select * from users where id = 1; explain select * from users;"
+    mock_output: |
+      Index Scan (cost=0.29..8.30 rows=1)
+      ...
+      Seq Scan (cost=0.00..155.00 rows=10000)
+    hints:
+      - ru: "WHERE id = 1 → Index Scan (дешевле)"
+        en: "WHERE id = 1 → Index Scan (cheaper)"
+      - ru: "Без WHERE → Seq Scan (дороже)"
+        en: "Without WHERE → Seq Scan (more expensive)"
+    multiline: true

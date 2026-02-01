@@ -1,0 +1,330 @@
+id: 37
+order: 37
+topic: sql
+
+title:
+  ru: "CTE vs Подзапросы"
+  en: "CTE vs Subqueries"
+
+description:
+  ru: "Когда использовать CTE, а когда подзапросы"
+  en: "When to use CTE vs subqueries"
+
+theory:
+  - content:
+      ru: |
+        # CTE vs Подзапросы
+        
+        **Один и тот же результат можно получить разными способами:**
+        
+        **С подзапросом:**
+        ```sql
+        SELECT u.name, subq.total
+        FROM users u
+        JOIN (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+        ) subq ON u.id = subq.user_id;
+        ```
+        
+        **С CTE:**
+        ```sql
+        WITH totals AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+        )
+        SELECT u.name, t.total
+        FROM users u
+        JOIN totals t ON u.id = t.user_id;
+        ```
+        
+        **Оба дают одинаковый результат!**
+      en: |
+        # CTE vs Subqueries
+        
+        **Same result can be achieved different ways:**
+        
+        **With subquery:**
+        ```sql
+        SELECT u.name, subq.total
+        FROM users u
+        JOIN (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+        ) subq ON u.id = subq.user_id;
+        ```
+        
+        **With CTE:**
+        ```sql
+        WITH totals AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+        )
+        SELECT u.name, t.total
+        FROM users u
+        JOIN totals t ON u.id = t.user_id;
+        ```
+        
+        **Both give same result!**
+
+  - content:
+      ru: |
+        ## Когда использовать CTE
+        
+        **✅ CTE лучше когда:**
+        
+        **1. Нужна многократное использование:**
+        ```sql
+        WITH active_users AS (SELECT * FROM users WHERE status = 'active')
+        SELECT
+          (SELECT COUNT(*) FROM active_users) AS total,
+          (SELECT AVG(age) FROM active_users) AS avg_age,
+          (SELECT MAX(age) FROM active_users) AS max_age;
+        ```
+        
+        **2. Сложная логика (несколько шагов):**
+        ```sql
+        WITH
+          step1 AS (SELECT ...),
+          step2 AS (SELECT ... FROM step1),
+          step3 AS (SELECT ... FROM step2)
+        SELECT * FROM step3;
+        ```
+        
+        **3. Нужна читаемость (дать имя промежуточному результату):**
+        ```sql
+        WITH high_value_customers AS (...)
+        SELECT * FROM high_value_customers;
+        -- Понятно, что это за данные!
+        ```
+      en: |
+        ## When to use CTE
+        
+        **✅ CTE better when:**
+        
+        **1. Need multiple reuse:**
+        ```sql
+        WITH active_users AS (SELECT * FROM users WHERE status = 'active')
+        SELECT
+          (SELECT COUNT(*) FROM active_users) AS total,
+          (SELECT AVG(age) FROM active_users) AS avg_age,
+          (SELECT MAX(age) FROM active_users) AS max_age;
+        ```
+        
+        **2. Complex logic (multiple steps):**
+        ```sql
+        WITH
+          step1 AS (SELECT ...),
+          step2 AS (SELECT ... FROM step1),
+          step3 AS (SELECT ... FROM step2)
+        SELECT * FROM step3;
+        ```
+        
+        **3. Need readability (name intermediate result):**
+        ```sql
+        WITH high_value_customers AS (...)
+        SELECT * FROM high_value_customers;
+        -- Clear what this data is!
+        ```
+
+  - content:
+      ru: |
+        ## Когда использовать подзапросы
+        
+        **✅ Подзапросы лучше когда:**
+        
+        **1. Простой одноразовый запрос:**
+        ```sql
+        SELECT * FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        -- Короче и понятнее, чем WITH
+        ```
+        
+        **2. Scalar подзапрос (одно значение):**
+        ```sql
+        SELECT
+          name,
+          price,
+          (SELECT AVG(price) FROM products) AS avg_price
+        FROM products;
+        ```
+        
+        **3. Коррелированный подзапрос:**
+        ```sql
+        SELECT p1.name
+        FROM products p1
+        WHERE p1.price > (
+          SELECT AVG(p2.price)
+          FROM products p2
+          WHERE p2.category = p1.category
+        );
+        ```
+      en: |
+        ## When to use subqueries
+        
+        **✅ Subqueries better when:**
+        
+        **1. Simple one-time query:**
+        ```sql
+        SELECT * FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        -- Shorter and clearer than WITH
+        ```
+        
+        **2. Scalar subquery (single value):**
+        ```sql
+        SELECT
+          name,
+          price,
+          (SELECT AVG(price) FROM products) AS avg_price
+        FROM products;
+        ```
+        
+        **3. Correlated subquery:**
+        ```sql
+        SELECT p1.name
+        FROM products p1
+        WHERE p1.price > (
+          SELECT AVG(p2.price)
+          FROM products p2
+          WHERE p2.category = p1.category
+        );
+        ```
+
+  - content:
+      ru: |
+        ## Производительность
+        
+        **В большинстве случаев производительность одинакова:**
+        - PostgreSQL оптимизирует оба варианта одинаково
+        - CTE может быть "барьером оптимизации" (materialized)
+        
+        **Materialized CTE (PostgreSQL 12+):**
+        ```sql
+        -- Материализованный (выполнится один раз)
+        WITH totals AS MATERIALIZED (
+          SELECT ...
+        )
+        SELECT ...;
+        
+        -- Не материализованный (может быть встроен)
+        WITH totals AS NOT MATERIALIZED (
+          SELECT ...
+        )
+        SELECT ...;
+        ```
+        
+        **Рекомендация:**
+        Выбирайте по **читаемости**, а не по производительности.
+      en: |
+        ## Performance
+        
+        **In most cases performance is same:**
+        - PostgreSQL optimizes both variants equally
+        - CTE can be "optimization barrier" (materialized)
+        
+        **Materialized CTE (PostgreSQL 12+):**
+        ```sql
+        -- Materialized (executes once)
+        WITH totals AS MATERIALIZED (
+          SELECT ...
+        )
+        SELECT ...;
+        
+        -- Not materialized (can be inlined)
+        WITH totals AS NOT MATERIALIZED (
+          SELECT ...
+        )
+        SELECT ...;
+        ```
+        
+        **Recommendation:**
+        Choose by **readability**, not performance.
+
+tasks:
+  - id: 1
+    description:
+      ru: "Перепишите подзапрос в CTE: SELECT * FROM users WHERE age > (SELECT AVG(age) FROM users)"
+      en: "Rewrite subquery as CTE: SELECT * FROM users WHERE age > (SELECT AVG(age) FROM users)"
+    solution:
+      - "WITH avg_age AS (SELECT AVG(age) AS avg FROM users) SELECT * FROM users WHERE age > (SELECT avg FROM avg_age);"
+      - "WITH avg_age AS (SELECT AVG(age) AS avg FROM users) SELECT * FROM users WHERE age > (SELECT avg FROM avg_age)"
+      - "WITH avg_age AS (SELECT AVG(age) AS value FROM users) SELECT * FROM users, avg_age WHERE age > avg_age.value;"
+      - "WITH avg_age AS (SELECT AVG(age) AS value FROM users) SELECT users.* FROM users, avg_age WHERE users.age > avg_age.value"
+    mock_output: |
+      id | name | age
+      ---|------|-----
+       2 | Bob  | 35
+       4 | Dana | 40
+    hints:
+      - ru: "WITH avg_age AS (SELECT AVG(age) AS avg FROM users)"
+        en: "WITH avg_age AS (SELECT AVG(age) AS avg FROM users)"
+      - ru: "WHERE age > (SELECT avg FROM avg_age)"
+        en: "WHERE age > (SELECT avg FROM avg_age)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте CTE для получения COUNT и AVG активных пользователей (переиспользуйте CTE дважды)"
+      en: "Use CTE to get COUNT and AVG of active users (reuse CTE twice)"
+    solution:
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT (SELECT COUNT(*) FROM active) AS count, (SELECT AVG(age) FROM active) AS avg_age;"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT (SELECT COUNT(*) FROM active) AS count, (SELECT AVG(age) FROM active) AS avg_age"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT COUNT(*) AS count, AVG(age) AS avg_age FROM active;"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT COUNT(*) AS count, AVG(age) AS avg_age FROM active"
+    mock_output: |
+      count | avg_age
+      ------|----------
+      10    | 32.5
+    hints:
+      - ru: "WITH active AS (SELECT * FROM users WHERE status = 'active')"
+        en: "WITH active AS (SELECT * FROM users WHERE status = 'active')"
+      - ru: "Используйте active в нескольких местах"
+        en: "Use active in multiple places"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте многошаговый CTE: шаг1 - суммы заказов, шаг2 - только > 1000, шаг3 - JOIN с users"
+      en: "Create multi-step CTE: step1 - order totals, step2 - only > 1000, step3 - JOIN with users"
+    solution:
+      - "WITH step1 AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), step2 AS (SELECT * FROM step1 WHERE total > 1000), step3 AS (SELECT users.name, step2.total FROM users JOIN step2 ON users.id = step2.user_id) SELECT * FROM step3;"
+      - "WITH step1 AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), step2 AS (SELECT * FROM step1 WHERE total > 1000), step3 AS (SELECT users.name, step2.total FROM users JOIN step2 ON users.id = step2.user_id) SELECT * FROM step3"
+      - "WITH step1 AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), step2 AS (SELECT * FROM step1 WHERE total > 1000) SELECT u.name, s2.total FROM users u JOIN step2 s2 ON u.id = s2.user_id;"
+      - "WITH step1 AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), step2 AS (SELECT * FROM step1 WHERE total > 1000) SELECT u.name, s2.total FROM users u JOIN step2 s2 ON u.id = s2.user_id"
+    mock_output: |
+      name  | total
+      ------|-------
+      Alice | 1500
+      Bob   | 2000
+    hints:
+      - ru: "WITH step1 AS (...), step2 AS (SELECT * FROM step1 WHERE ...), step3 AS (...)"
+        en: "WITH step1 AS (...), step2 AS (SELECT * FROM step1 WHERE ...), step3 AS (...)"
+      - ru: "Каждый CTE может использовать предыдущие"
+        en: "Each CTE can use previous ones"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Напишите простой подзапрос для товаров дороже средней цены (не используйте CTE)"
+      en: "Write simple subquery for products above average price (don't use CTE)"
+    solution:
+      - "SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products);"
+      - "SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products)"
+      - "select * from products where price > (select avg(price) from products);"
+      - "select * from products where price > (select avg(price) from products)"
+    mock_output: |
+      id | name   | price
+      ---|--------|--------
+       1 | Laptop | 1500
+       3 | Phone  | 900
+    hints:
+      - ru: "WHERE price > (SELECT AVG(price) FROM products)"
+        en: "WHERE price > (SELECT AVG(price) FROM products)"
+      - ru: "Для простых случаев подзапрос короче"
+        en: "For simple cases subquery is shorter"
+    multiline: true

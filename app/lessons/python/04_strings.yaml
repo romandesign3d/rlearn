@@ -1,0 +1,351 @@
+id: 4
+order: 4
+topic: python
+
+title:
+  ru: "Строки и методы строк"
+  en: "Strings and String Methods"
+
+description:
+  ru: "Работа со строками в Python"
+  en: "Working with strings in Python"
+
+theory:
+  - content:
+      ru: |
+        # Строки (str)
+        
+        **Создание строк:**
+        ```python
+        name = "Alice"
+        message = 'Hello'
+        multiline = """Многострочная
+        строка"""
+        ```
+        
+        **Кавычки:**
+        ```python
+        s1 = "It's OK"           # Одинарная внутри двойной
+        s2 = 'Say "Hi"'          # Двойная внутри одинарной
+        s3 = "Say \"Hi\""        # Экранирование
+        ```
+        
+        **Конкатенация (склеивание):**
+        ```python
+        first = "Hello"
+        last = "World"
+        full = first + " " + last  # "Hello World"
+        
+        # Повторение
+        "Ha" * 3  # "HaHaHa"
+        ```
+        
+        **Длина строки:**
+        ```python
+        len("Hello")  # 5
+        len("")       # 0
+        ```
+      en: |
+        # Strings (str)
+        
+        **Create strings:**
+        ```python
+        name = "Alice"
+        message = 'Hello'
+        multiline = """Multi-line
+        string"""
+        ```
+        
+        **Quotes:**
+        ```python
+        s1 = "It's OK"           # Single inside double
+        s2 = 'Say "Hi"'          # Double inside single
+        s3 = "Say \"Hi\""        # Escaping
+        ```
+        
+        **Concatenation:**
+        ```python
+        first = "Hello"
+        last = "World"
+        full = first + " " + last  # "Hello World"
+        
+        # Repetition
+        "Ha" * 3  # "HaHaHa"
+        ```
+        
+        **String length:**
+        ```python
+        len("Hello")  # 5
+        len("")       # 0
+        ```
+
+  - content:
+      ru: |
+        ## Индексация и срезы
+        
+        **Индексы (с 0):**
+        ```python
+        s = "Python"
+        s[0]    # 'P' (первый символ)
+        s[1]    # 'y'
+        s[-1]   # 'n' (последний)
+        s[-2]   # 'o' (предпоследний)
+        ```
+        
+        **Срезы (slicing):**
+        ```python
+        s = "Python"
+        s[0:3]   # 'Pyt' (индексы 0, 1, 2)
+        s[:3]    # 'Pyt' (с начала)
+        s[3:]    # 'hon' (до конца)
+        s[:]     # 'Python' (вся строка)
+        s[::2]   # 'Pto' (каждый второй)
+        s[::-1]  # 'nohtyP' (реверс)
+        ```
+        
+        **Строки неизменяемы (immutable):**
+        ```python
+        s = "Hello"
+        # s[0] = 'h'  # ❌ Ошибка!
+        s = s.lower() # ✅ Создать новую строку
+        ```
+      en: |
+        ## Indexing and slicing
+        
+        **Indexes (from 0):**
+        ```python
+        s = "Python"
+        s[0]    # 'P' (first char)
+        s[1]    # 'y'
+        s[-1]   # 'n' (last)
+        s[-2]   # 'o' (second-to-last)
+        ```
+        
+        **Slices:**
+        ```python
+        s = "Python"
+        s[0:3]   # 'Pyt' (indexes 0, 1, 2)
+        s[:3]    # 'Pyt' (from start)
+        s[3:]    # 'hon' (to end)
+        s[:]     # 'Python' (whole string)
+        s[::2]   # 'Pto' (every second)
+        s[::-1]  # 'nohtyP' (reverse)
+        ```
+        
+        **Strings are immutable:**
+        ```python
+        s = "Hello"
+        # s[0] = 'h'  # ❌ Error!
+        s = s.lower() # ✅ Create new string
+        ```
+
+  - content:
+      ru: |
+        ## Методы строк
+        
+        **Регистр:**
+        ```python
+        s = "Hello World"
+        s.upper()       # "HELLO WORLD"
+        s.lower()       # "hello world"
+        s.capitalize()  # "Hello world"
+        s.title()       # "Hello World"
+        s.swapcase()    # "hELLO wORLD"
+        ```
+        
+        **Поиск:**
+        ```python
+        s = "Hello World"
+        s.find("World")      # 6 (индекс начала)
+        s.find("Python")     # -1 (не найдено)
+        s.count("o")         # 2
+        "World" in s         # True
+        s.startswith("He")   # True
+        s.endswith("ld")     # True
+        ```
+        
+        **Замена:**
+        ```python
+        s = "Hello World"
+        s.replace("World", "Python")  # "Hello Python"
+        s.replace("o", "0")           # "Hell0 W0rld"
+        ```
+        
+        **Удаление пробелов:**
+        ```python
+        s = "  hello  "
+        s.strip()   # "hello"
+        s.lstrip()  # "hello  "
+        s.rstrip()  # "  hello"
+        ```
+      en: |
+        ## String methods
+        
+        **Case:**
+        ```python
+        s = "Hello World"
+        s.upper()       # "HELLO WORLD"
+        s.lower()       # "hello world"
+        s.capitalize()  # "Hello world"
+        s.title()       # "Hello World"
+        s.swapcase()    # "hELLO wORLD"
+        ```
+        
+        **Search:**
+        ```python
+        s = "Hello World"
+        s.find("World")      # 6 (start index)
+        s.find("Python")     # -1 (not found)
+        s.count("o")         # 2
+        "World" in s         # True
+        s.startswith("He")   # True
+        s.endswith("ld")     # True
+        ```
+        
+        **Replace:**
+        ```python
+        s = "Hello World"
+        s.replace("World", "Python")  # "Hello Python"
+        s.replace("o", "0")           # "Hell0 W0rld"
+        ```
+        
+        **Remove whitespace:**
+        ```python
+        s = "  hello  "
+        s.strip()   # "hello"
+        s.lstrip()  # "hello  "
+        s.rstrip()  # "  hello"
+        ```
+
+  - content:
+      ru: |
+        ## Разделение и объединение
+        
+        **split() — разделить на список:**
+        ```python
+        s = "apple,banana,orange"
+        s.split(",")  # ['apple', 'banana', 'orange']
+        
+        text = "Hello World Python"
+        text.split()  # ['Hello', 'World', 'Python']
+        ```
+        
+        **join() — объединить список:**
+        ```python
+        words = ['Hello', 'World']
+        " ".join(words)   # "Hello World"
+        ",".join(words)   # "Hello,World"
+        ```
+        
+        **f-строки (форматирование):**
+        ```python
+        name = "Alice"
+        age = 30
+        
+        # f-string
+        f"Name: {name}, Age: {age}"  # "Name: Alice, Age: 30"
+        
+        # Выражения внутри
+        f"2 + 2 = {2 + 2}"  # "2 + 2 = 4"
+        ```
+      en: |
+        ## Split and join
+        
+        **split() — split to list:**
+        ```python
+        s = "apple,banana,orange"
+        s.split(",")  # ['apple', 'banana', 'orange']
+        
+        text = "Hello World Python"
+        text.split()  # ['Hello', 'World', 'Python']
+        ```
+        
+        **join() — join list:**
+        ```python
+        words = ['Hello', 'World']
+        " ".join(words)   # "Hello World"
+        ",".join(words)   # "Hello,World"
+        ```
+        
+        **f-strings (formatting):**
+        ```python
+        name = "Alice"
+        age = 30
+        
+        # f-string
+        f"Name: {name}, Age: {age}"  # "Name: Alice, Age: 30"
+        
+        # Expressions inside
+        f"2 + 2 = {2 + 2}"  # "2 + 2 = 4"
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите первый символ строки 'Python'"
+      en: "Get first character of string 'Python'"
+    solution:
+      - "'Python'[0]"
+      - "print('Python'[0])"
+    mock_output: |
+      P
+    hints:
+      - ru: "Используйте индекс [0]"
+        en: "Use index [0]"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Переведите 'Hello World' в верхний регистр"
+      en: "Convert 'Hello World' to uppercase"
+    solution:
+      - "'Hello World'.upper()"
+      - "print('Hello World'.upper())"
+    mock_output: |
+      HELLO WORLD
+    hints:
+      - ru: "Метод .upper()"
+        en: "Method .upper()"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Замените 'World' на 'Python' в строке 'Hello World'"
+      en: "Replace 'World' with 'Python' in string 'Hello World'"
+    solution:
+      - "'Hello World'.replace('World', 'Python')"
+      - "print('Hello World'.replace('World', 'Python'))"
+    mock_output: |
+      Hello Python
+    hints:
+      - ru: "Метод .replace(old, new)"
+        en: "Method .replace(old, new)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Разделите строку 'a,b,c' по запятой"
+      en: "Split string 'a,b,c' by comma"
+    solution:
+      - "'a,b,c'.split(',')"
+      - "print('a,b,c'.split(','))"
+    mock_output: |
+      ['a', 'b', 'c']
+    hints:
+      - ru: "Метод .split(separator)"
+        en: "Method .split(separator)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте f-строку с переменными name='Alice' и age=25"
+      en: "Create f-string with variables name='Alice' and age=25"
+    solution:
+      - "name = 'Alice'\nage = 25\nf'{name} is {age} years old'"
+      - "name = 'Alice'\nage = 25\nprint(f'{name} is {age} years old')"
+    mock_output: |
+      Alice is 25 years old
+    hints:
+      - ru: "f'текст {variable}'"
+        en: "f'text {variable}'"
+    multiline: true

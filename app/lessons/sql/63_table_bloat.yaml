@@ -1,0 +1,474 @@
+id: 63
+order: 63
+topic: sql
+
+title:
+  ru: "Table Bloat и статистика"
+  en: "Table Bloat and Statistics"
+
+description:
+  ru: "Раздувание таблиц и мониторинг"
+  en: "Table bloat and monitoring"
+
+theory:
+  - content:
+      ru: |
+        # Table Bloat — раздувание таблиц
+        
+        **Bloat (раздувание)** — неиспользуемое пространство в таблице.
+        
+        **Причины:**
+        - Частые UPDATE/DELETE
+        - VACUUM не справляется
+        - Мёртвые строки не очищаются
+        
+        **Пример:**
+        ```
+        Таблица users:
+        
+        Физически на диске:     Реально используется:
+        ┌────────────┐          ┌────────────┐
+        │Live rows   │ 40%      │Live rows   │ 40%
+        │Dead rows   │ 50%  ←   │            │
+        │Free space  │ 10%      │            │
+        └────────────┘          └────────────┘
+        100 MB                  40 MB
+        
+        Bloat = 60 MB (60%)
+        ```
+        
+        **Проблемы bloat:**
+        - Медленные запросы (больше читать)
+        - Больше места на диске
+        - Медленнее VACUUM
+        - Больше памяти для кеша
+      en: |
+        # Table Bloat
+        
+        **Bloat** — unused space in table.
+        
+        **Causes:**
+        - Frequent UPDATE/DELETE
+        - VACUUM can't keep up
+        - Dead rows not cleaned
+        
+        **Example:**
+        ```
+        Table users:
+        
+        Physically on disk:     Actually used:
+        ┌────────────┐          ┌────────────┐
+        │Live rows   │ 40%      │Live rows   │ 40%
+        │Dead rows   │ 50%  ←   │            │
+        │Free space  │ 10%      │            │
+        └────────────┘          └────────────┘
+        100 MB                  40 MB
+        
+        Bloat = 60 MB (60%)
+        ```
+        
+        **Bloat problems:**
+        - Slow queries (more to read)
+        - More disk space
+        - Slower VACUUM
+        - More memory for cache
+
+  - content:
+      ru: |
+        ## Как определить bloat
+        
+        **1. Сравнить физический и логический размеры:**
+        
+        ```sql
+        SELECT 
+          schemaname,
+          tablename,
+          pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) AS total_size,
+          pg_size_pretty(pg_relation_size(schemaname||'.'||tablename)) AS table_size,
+          pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename) - pg_relation_size(schemaname||'.'||tablename)) AS indexes_size
+        FROM pg_tables
+        WHERE schemaname = 'public'
+        ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
+        ```
+        
+        **2. Проверить мёртвые строки:**
+        
+        ```sql
+        SELECT 
+          relname AS table_name,
+          n_live_tup AS live_rows,
+          n_dead_tup AS dead_rows,
+          ROUND(n_dead_tup * 100.0 / NULLIF(n_live_tup + n_dead_tup, 0), 2) AS dead_percent
+        FROM pg_stat_user_tables
+        WHERE n_dead_tup > 0
+        ORDER BY dead_percent DESC;
+        ```
+        
+        **Признаки bloat:**
+        - dead_percent > 20%
+        - Размер таблицы не соответствует количеству строк
+        - VACUUM не помогает
+      en: |
+        ## How to detect bloat
+        
+        **1. Compare physical and logical sizes:**
+        
+        ```sql
+        SELECT 
+          schemaname,
+          tablename,
+          pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) AS total_size,
+          pg_size_pretty(pg_relation_size(schemaname||'.'||tablename)) AS table_size,
+          pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename) - pg_relation_size(schemaname||'.'||tablename)) AS indexes_size
+        FROM pg_tables
+        WHERE schemaname = 'public'
+        ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
+        ```
+        
+        **2. Check dead rows:**
+        
+        ```sql
+        SELECT 
+          relname AS table_name,
+          n_live_tup AS live_rows,
+          n_dead_tup AS dead_rows,
+          ROUND(n_dead_tup * 100.0 / NULLIF(n_live_tup + n_dead_tup, 0), 2) AS dead_percent
+        FROM pg_stat_user_tables
+        WHERE n_dead_tup > 0
+        ORDER BY dead_percent DESC;
+        ```
+        
+        **Bloat signs:**
+        - dead_percent > 20%
+        - Table size doesn't match row count
+        - VACUUM doesn't help
+
+  - content:
+      ru: |
+        ## Как исправить bloat
+        
+        **1. VACUUM (первая попытка):**
+        ```sql
+        VACUUM ANALYZE users;
+        -- Попробовать обычный VACUUM
+        ```
+        
+        **2. VACUUM FULL (если VACUUM не помог):**
+        ```sql
+        VACUUM FULL users;
+        -- ⚠️ Блокирует таблицу!
+        -- Лучше делать в maintenance window
+        ```
+        
+        **3. REINDEX (для индексов):**
+        ```sql
+        REINDEX TABLE users;
+        -- Перестраивает все индексы
+        ```
+        
+        **4. pg_repack (без блокировки):**
+        ```bash
+        # Расширение pg_repack
+        pg_repack -t users
+        -- Перестраивает таблицу онлайн
+        -- Не блокирует чтение/запись
+        ```
+        
+        **5. CREATE TABLE ... AS (альтернатива):**
+        ```sql
+        BEGIN;
+        CREATE TABLE users_new AS SELECT * FROM users;
+        DROP TABLE users;
+        ALTER TABLE users_new RENAME TO users;
+        -- Восстановить индексы, права, триггеры
+        COMMIT;
+        ```
+      en: |
+        ## How to fix bloat
+        
+        **1. VACUUM (first attempt):**
+        ```sql
+        VACUUM ANALYZE users;
+        -- Try regular VACUUM
+        ```
+        
+        **2. VACUUM FULL (if VACUUM didn't help):**
+        ```sql
+        VACUUM FULL users;
+        -- ⚠️ Locks table!
+        -- Better do in maintenance window
+        ```
+        
+        **3. REINDEX (for indexes):**
+        ```sql
+        REINDEX TABLE users;
+        -- Rebuilds all indexes
+        ```
+        
+        **4. pg_repack (without lock):**
+        ```bash
+        # Extension pg_repack
+        pg_repack -t users
+        -- Rebuilds table online
+        -- Doesn't block read/write
+        ```
+        
+        **5. CREATE TABLE ... AS (alternative):**
+        ```sql
+        BEGIN;
+        CREATE TABLE users_new AS SELECT * FROM users;
+        DROP TABLE users;
+        ALTER TABLE users_new RENAME TO users;
+        -- Restore indexes, permissions, triggers
+        COMMIT;
+        ```
+
+  - content:
+      ru: |
+        ## Статистика PostgreSQL
+        
+        **pg_stat_user_tables — статистика таблиц:**
+        ```sql
+        SELECT 
+          relname,
+          n_tup_ins AS inserts,
+          n_tup_upd AS updates,
+          n_tup_del AS deletes,
+          n_live_tup AS live_rows,
+          n_dead_tup AS dead_rows,
+          last_vacuum,
+          last_autovacuum,
+          last_analyze
+        FROM pg_stat_user_tables
+        WHERE schemaname = 'public';
+        ```
+        
+        **pg_stat_user_indexes — статистика индексов:**
+        ```sql
+        SELECT 
+          schemaname,
+          tablename,
+          indexname,
+          idx_scan AS scans,
+          idx_tup_read AS tuples_read,
+          idx_tup_fetch AS tuples_fetched
+        FROM pg_stat_user_indexes
+        ORDER BY idx_scan DESC;
+        ```
+        
+        **pg_statio_user_tables — I/O статистика:**
+        ```sql
+        SELECT 
+          relname,
+          heap_blks_read AS disk_reads,
+          heap_blks_hit AS cache_hits,
+          ROUND(heap_blks_hit * 100.0 / NULLIF(heap_blks_hit + heap_blks_read, 0), 2) AS cache_hit_ratio
+        FROM pg_statio_user_tables
+        WHERE heap_blks_read + heap_blks_hit > 0
+        ORDER BY cache_hit_ratio;
+        ```
+      en: |
+        ## PostgreSQL statistics
+        
+        **pg_stat_user_tables — table statistics:**
+        ```sql
+        SELECT 
+          relname,
+          n_tup_ins AS inserts,
+          n_tup_upd AS updates,
+          n_tup_del AS deletes,
+          n_live_tup AS live_rows,
+          n_dead_tup AS dead_rows,
+          last_vacuum,
+          last_autovacuum,
+          last_analyze
+        FROM pg_stat_user_tables
+        WHERE schemaname = 'public';
+        ```
+        
+        **pg_stat_user_indexes — index statistics:**
+        ```sql
+        SELECT 
+          schemaname,
+          tablename,
+          indexname,
+          idx_scan AS scans,
+          idx_tup_read AS tuples_read,
+          idx_tup_fetch AS tuples_fetched
+        FROM pg_stat_user_indexes
+        ORDER BY idx_scan DESC;
+        ```
+        
+        **pg_statio_user_tables — I/O statistics:**
+        ```sql
+        SELECT 
+          relname,
+          heap_blks_read AS disk_reads,
+          heap_blks_hit AS cache_hits,
+          ROUND(heap_blks_hit * 100.0 / NULLIF(heap_blks_hit + heap_blks_read, 0), 2) AS cache_hit_ratio
+        FROM pg_statio_user_tables
+        WHERE heap_blks_read + heap_blks_hit > 0
+        ORDER BY cache_hit_ratio;
+        ```
+
+  - content:
+      ru: |
+        ## Профилактика bloat
+        
+        **1. Настройте autovacuum правильно:**
+        ```sql
+        -- Для активных таблиц
+        ALTER TABLE users SET (
+          autovacuum_vacuum_scale_factor = 0.05,  -- 5% вместо 20%
+          autovacuum_analyze_scale_factor = 0.05
+        );
+        ```
+        
+        **2. Используйте HOT (Heap-Only Tuples):**
+        ```sql
+        -- Оставьте fillfactor < 100 для UPDATE
+        ALTER TABLE users SET (fillfactor = 90);
+        -- 10% свободного места для HOT updates
+        ```
+        
+        **3. Регулярный мониторинг:**
+        ```sql
+        -- Еженедельная проверка bloat
+        SELECT relname, n_dead_tup, n_live_tup 
+        FROM pg_stat_user_tables 
+        WHERE n_dead_tup > 10000;
+        ```
+        
+        **4. Периодический VACUUM ANALYZE:**
+        ```bash
+        # В cron каждую ночь
+        vacuumdb -z -d mydb
+        ```
+      en: |
+        ## Bloat prevention
+        
+        **1. Configure autovacuum properly:**
+        ```sql
+        -- For active tables
+        ALTER TABLE users SET (
+          autovacuum_vacuum_scale_factor = 0.05,  -- 5% instead of 20%
+          autovacuum_analyze_scale_factor = 0.05
+        );
+        ```
+        
+        **2. Use HOT (Heap-Only Tuples):**
+        ```sql
+        -- Leave fillfactor < 100 for UPDATE
+        ALTER TABLE users SET (fillfactor = 90);
+        -- 10% free space for HOT updates
+        ```
+        
+        **3. Regular monitoring:**
+        ```sql
+        -- Weekly bloat check
+        SELECT relname, n_dead_tup, n_live_tup 
+        FROM pg_stat_user_tables 
+        WHERE n_dead_tup > 10000;
+        ```
+        
+        **4. Periodic VACUUM ANALYZE:**
+        ```bash
+        # In cron every night
+        vacuumdb -z -d mydb
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Посмотрите размеры всех таблиц в базе данных (используйте pg_size_pretty и pg_total_relation_size)"
+      en: "View sizes of all tables in database (use pg_size_pretty and pg_total_relation_size)"
+    solution:
+      - "SELECT tablename, pg_size_pretty(pg_total_relation_size('public.'||tablename)) AS size FROM pg_tables WHERE schemaname = 'public' ORDER BY pg_total_relation_size('public.'||tablename) DESC;"
+      - "SELECT tablename, pg_size_pretty(pg_total_relation_size('public.'||tablename)) AS size FROM pg_tables WHERE schemaname = 'public' ORDER BY pg_total_relation_size('public.'||tablename) DESC"
+    mock_output: |
+      tablename | size
+      ----------|-------
+      orders    | 256 MB
+      users     | 128 MB
+      products  | 64 MB
+    hints:
+      - ru: "pg_total_relation_size для полного размера"
+        en: "pg_total_relation_size for total size"
+      - ru: "pg_size_pretty для читаемого формата"
+        en: "pg_size_pretty for readable format"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите таблицы с наибольшим процентом мёртвых строк"
+      en: "Find tables with highest dead row percentage"
+    solution:
+      - "SELECT relname, n_live_tup, n_dead_tup, ROUND(n_dead_tup * 100.0 / NULLIF(n_live_tup + n_dead_tup, 0), 2) AS dead_pct FROM pg_stat_user_tables WHERE n_dead_tup > 0 ORDER BY dead_pct DESC LIMIT 10;"
+      - "SELECT relname, n_live_tup, n_dead_tup, ROUND(n_dead_tup * 100.0 / NULLIF(n_live_tup + n_dead_tup, 0), 2) AS dead_pct FROM pg_stat_user_tables WHERE n_dead_tup > 0 ORDER BY dead_pct DESC LIMIT 10"
+    mock_output: |
+      relname | n_live_tup | n_dead_tup | dead_pct
+      --------|------------|------------|----------
+      logs    | 50000      | 25000      | 33.33
+      temp    | 10000      | 8000       | 44.44
+    hints:
+      - ru: "n_dead_tup / (n_live_tup + n_dead_tup) * 100"
+        en: "n_dead_tup / (n_live_tup + n_dead_tup) * 100"
+      - ru: "> 20% — признак bloat"
+        en: "> 20% — bloat sign"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Посмотрите cache hit ratio для таблиц (используйте pg_statio_user_tables)"
+      en: "View cache hit ratio for tables (use pg_statio_user_tables)"
+    solution:
+      - "SELECT relname, heap_blks_read, heap_blks_hit, ROUND(heap_blks_hit * 100.0 / NULLIF(heap_blks_hit + heap_blks_read, 0), 2) AS cache_hit_ratio FROM pg_statio_user_tables WHERE heap_blks_read + heap_blks_hit > 0 ORDER BY cache_hit_ratio;"
+      - "SELECT relname, heap_blks_read, heap_blks_hit, ROUND(heap_blks_hit * 100.0 / NULLIF(heap_blks_hit + heap_blks_read, 0), 2) AS cache_hit_ratio FROM pg_statio_user_tables WHERE heap_blks_read + heap_blks_hit > 0 ORDER BY cache_hit_ratio"
+    mock_output: |
+      relname | heap_blks_read | heap_blks_hit | cache_hit_ratio
+      --------|----------------|---------------|----------------
+      logs    | 10000          | 5000          | 33.33
+      users   | 1000           | 99000         | 99.00
+    hints:
+      - ru: "heap_blks_hit / (heap_blks_hit + heap_blks_read)"
+        en: "heap_blks_hit / (heap_blks_hit + heap_blks_read)"
+      - ru: "> 95% — хороший cache hit ratio"
+        en: "> 95% — good cache hit ratio"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите неиспользуемые индексы (idx_scan = 0 в pg_stat_user_indexes)"
+      en: "Find unused indexes (idx_scan = 0 in pg_stat_user_indexes)"
+    solution:
+      - "SELECT schemaname, tablename, indexname, idx_scan FROM pg_stat_user_indexes WHERE idx_scan = 0 AND indexname NOT LIKE '%_pkey';"
+      - "SELECT schemaname, tablename, indexname, idx_scan FROM pg_stat_user_indexes WHERE idx_scan = 0 AND indexname NOT LIKE '%_pkey'"
+      - "select schemaname, tablename, indexname, idx_scan from pg_stat_user_indexes where idx_scan = 0;"
+    mock_output: |
+      schemaname | tablename | indexname      | idx_scan
+      -----------|-----------|----------------|----------
+      public     | users     | idx_old_field  | 0
+      public     | products  | idx_unused     | 0
+    hints:
+      - ru: "idx_scan = 0 означает, что индекс не использовался"
+        en: "idx_scan = 0 means index wasn't used"
+      - ru: "Можно удалить неиспользуемые индексы"
+        en: "Can drop unused indexes"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Настройте агрессивный autovacuum для таблицы logs (scale_factor = 0.05)"
+      en: "Configure aggressive autovacuum for logs table (scale_factor = 0.05)"
+    solution:
+      - "ALTER TABLE logs SET (autovacuum_vacuum_scale_factor = 0.05, autovacuum_analyze_scale_factor = 0.05);"
+      - "ALTER TABLE logs SET (autovacuum_vacuum_scale_factor = 0.05, autovacuum_analyze_scale_factor = 0.05)"
+      - "alter table logs set (autovacuum_vacuum_scale_factor = 0.05, autovacuum_analyze_scale_factor = 0.05);"
+    mock_output: |
+      ALTER TABLE
+    hints:
+      - ru: "ALTER TABLE ... SET (параметр = значение)"
+        en: "ALTER TABLE ... SET (parameter = value)"
+      - ru: "0.05 = 5% вместо стандартных 20%"
+        en: "0.05 = 5% instead of default 20%"
+    multiline: true

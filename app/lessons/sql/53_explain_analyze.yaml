@@ -1,0 +1,355 @@
+id: 53
+order: 53
+topic: sql
+
+title:
+  ru: "EXPLAIN ANALYZE"
+  en: "EXPLAIN ANALYZE"
+
+description:
+  ru: "Реальное выполнение запроса с замером времени"
+  en: "Actual query execution with timing"
+
+theory:
+  - content:
+      ru: |
+        # EXPLAIN ANALYZE — реальное выполнение
+        
+        **EXPLAIN** — только план (не выполняет)
+        **EXPLAIN ANALYZE** — план + реальное выполнение + статистика
+        
+        **Синтаксис:**
+        ```sql
+        EXPLAIN ANALYZE SELECT * FROM users WHERE id = 1;
+        ```
+        
+        **Результат:**
+        ```
+        QUERY PLAN
+        ------------------------------------------------------
+        Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+                                            (actual time=0.015..0.016 rows=1 loops=1)
+          Index Cond: (id = 1)
+        Planning Time: 0.123 ms
+        Execution Time: 0.045 ms
+        ```
+        
+        **Отличия от EXPLAIN:**
+        - ✅ Реально выполняет запрос
+        - ✅ Показывает фактическое время
+        - ✅ Показывает реальное количество строк
+        - ⚠️ Может быть медленным для тяжёлых запросов
+        - ⚠️ Для INSERT/UPDATE/DELETE делает изменения (используйте в транзакции!)
+      en: |
+        # EXPLAIN ANALYZE — actual execution
+        
+        **EXPLAIN** — only plan (doesn't execute)
+        **EXPLAIN ANALYZE** — plan + actual execution + statistics
+        
+        **Syntax:**
+        ```sql
+        EXPLAIN ANALYZE SELECT * FROM users WHERE id = 1;
+        ```
+        
+        **Result:**
+        ```
+        QUERY PLAN
+        ------------------------------------------------------
+        Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+                                            (actual time=0.015..0.016 rows=1 loops=1)
+          Index Cond: (id = 1)
+        Planning Time: 0.123 ms
+        Execution Time: 0.045 ms
+        ```
+        
+        **Differences from EXPLAIN:**
+        - ✅ Actually executes query
+        - ✅ Shows actual time
+        - ✅ Shows real row count
+        - ⚠️ Can be slow for heavy queries
+        - ⚠️ For INSERT/UPDATE/DELETE makes changes (use in transaction!)
+
+  - content:
+      ru: |
+        ## Чтение результатов ANALYZE
+        
+        **actual time=start..end**
+        - Реальное время в **миллисекундах**
+        - start — время до первой строки
+        - end — время до последней строки
+        
+        **rows=N**
+        - Фактическое количество строк
+        - Сравните с оценкой `rows=N` из cost
+        
+        **loops=N**
+        - Сколько раз выполнялась операция
+        - Для Nested Loop может быть > 1
+        
+        **Пример:**
+        ```
+        Index Scan ... (cost=0.29..8.30 rows=1 width=40)
+                       (actual time=0.015..0.016 rows=1 loops=1)
+        ```
+        
+        **Читаем:**
+        - Оценка: 1 строка, стоимость 8.30
+        - Реально: 1 строка, время 0.016 мс, 1 итерация
+        - ✅ Оценка совпала с реальностью!
+      en: |
+        ## Reading ANALYZE results
+        
+        **actual time=start..end**
+        - Real time in **milliseconds**
+        - start — time before first row
+        - end — time until last row
+        
+        **rows=N**
+        - Actual row count
+        - Compare with estimate `rows=N` from cost
+        
+        **loops=N**
+        - How many times operation executed
+        - For Nested Loop can be > 1
+        
+        **Example:**
+        ```
+        Index Scan ... (cost=0.29..8.30 rows=1 width=40)
+                       (actual time=0.015..0.016 rows=1 loops=1)
+        ```
+        
+        **Reading:**
+        - Estimate: 1 row, cost 8.30
+        - Actual: 1 row, time 0.016 ms, 1 loop
+        - ✅ Estimate matches reality!
+
+  - content:
+      ru: |
+        ## Planning Time vs Execution Time
+        
+        **Planning Time** — время планирования запроса:
+        - Парсинг SQL
+        - Анализ таблиц
+        - Выбор плана
+        - Обычно < 1 мс
+        
+        **Execution Time** — время выполнения запроса:
+        - Чтение данных
+        - Вычисления
+        - Сортировка, JOIN
+        - Это главная метрика!
+        
+        **Пример:**
+        ```
+        Planning Time: 0.123 ms
+        Execution Time: 45.678 ms
+        ```
+        
+        **Общее время = Planning + Execution = 45.8 мс**
+        
+        **Если Planning Time большое:**
+        - Много таблиц/индексов
+        - Сложный запрос
+        - Устаревшая статистика (нужен ANALYZE)
+      en: |
+        ## Planning Time vs Execution Time
+        
+        **Planning Time** — query planning time:
+        - SQL parsing
+        - Table analysis
+        - Plan selection
+        - Usually < 1 ms
+        
+        **Execution Time** — query execution time:
+        - Reading data
+        - Calculations
+        - Sorting, JOIN
+        - This is main metric!
+        
+        **Example:**
+        ```
+        Planning Time: 0.123 ms
+        Execution Time: 45.678 ms
+        ```
+        
+        **Total time = Planning + Execution = 45.8 ms**
+        
+        **If Planning Time large:**
+        - Many tables/indexes
+        - Complex query
+        - Outdated statistics (need ANALYZE)
+
+  - content:
+      ru: |
+        ## Использование с транзакциями
+        
+        **⚠️ EXPLAIN ANALYZE выполняет запрос!**
+        
+        **Для SELECT — безопасно:**
+        ```sql
+        EXPLAIN ANALYZE SELECT * FROM users;
+        -- Только читает
+        ```
+        
+        **Для INSERT/UPDATE/DELETE — используйте транзакцию:**
+        ```sql
+        BEGIN;
+        EXPLAIN ANALYZE DELETE FROM users WHERE id = 999;
+        ROLLBACK;
+        -- Откат изменений
+        ```
+        
+        **Или:**
+        ```sql
+        BEGIN;
+        EXPLAIN ANALYZE UPDATE users SET status = 'test' WHERE id = 1;
+        -- Смотрим план
+        ROLLBACK;
+        -- Данные не изменены
+        ```
+        
+        **Опции EXPLAIN:**
+        ```sql
+        -- Подробный вывод
+        EXPLAIN (ANALYZE, VERBOSE) SELECT ...;
+        
+        -- С буферами (чтение/запись)
+        EXPLAIN (ANALYZE, BUFFERS) SELECT ...;
+        
+        -- JSON формат
+        EXPLAIN (ANALYZE, FORMAT JSON) SELECT ...;
+        ```
+      en: |
+        ## Using with transactions
+        
+        **⚠️ EXPLAIN ANALYZE executes query!**
+        
+        **For SELECT — safe:**
+        ```sql
+        EXPLAIN ANALYZE SELECT * FROM users;
+        -- Only reads
+        ```
+        
+        **For INSERT/UPDATE/DELETE — use transaction:**
+        ```sql
+        BEGIN;
+        EXPLAIN ANALYZE DELETE FROM users WHERE id = 999;
+        ROLLBACK;
+        -- Rollback changes
+        ```
+        
+        **Or:**
+        ```sql
+        BEGIN;
+        EXPLAIN ANALYZE UPDATE users SET status = 'test' WHERE id = 1;
+        -- View plan
+        ROLLBACK;
+        -- Data unchanged
+        ```
+        
+        **EXPLAIN options:**
+        ```sql
+        -- Verbose output
+        EXPLAIN (ANALYZE, VERBOSE) SELECT ...;
+        
+        -- With buffers (read/write)
+        EXPLAIN (ANALYZE, BUFFERS) SELECT ...;
+        
+        -- JSON format
+        EXPLAIN (ANALYZE, FORMAT JSON) SELECT ...;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте EXPLAIN ANALYZE для запроса SELECT * FROM users WHERE id = 1"
+      en: "Use EXPLAIN ANALYZE for query SELECT * FROM users WHERE id = 1"
+    solution:
+      - "EXPLAIN ANALYZE SELECT * FROM users WHERE id = 1;"
+      - "EXPLAIN ANALYZE SELECT * FROM users WHERE id = 1"
+      - "explain analyze select * from users where id = 1;"
+      - "explain analyze select * from users where id = 1"
+    mock_output: |
+      Index Scan using users_pkey on users (cost=0.29..8.30 rows=1 width=40)
+                                          (actual time=0.015..0.016 rows=1 loops=1)
+        Index Cond: (id = 1)
+      Planning Time: 0.123 ms
+      Execution Time: 0.045 ms
+    hints:
+      - ru: "EXPLAIN ANALYZE выполняет запрос"
+        en: "EXPLAIN ANALYZE executes query"
+      - ru: "Смотрите на Execution Time"
+        en: "Look at Execution Time"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Сравните оценочное (rows) и фактическое (actual rows) количество строк для запроса SELECT * FROM orders WHERE status = 'completed'"
+      en: "Compare estimated (rows) and actual (actual rows) row count for query SELECT * FROM orders WHERE status = 'completed'"
+    solution:
+      - "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'completed';"
+      - "EXPLAIN ANALYZE SELECT * FROM orders WHERE status = 'completed'"
+      - "explain analyze select * from orders where status = 'completed';"
+      - "explain analyze select * from orders where status = 'completed'"
+    mock_output: |
+      Seq Scan on orders (cost=0.00..35.00 rows=100 width=60)
+                        (actual time=0.012..1.234 rows=150 loops=1)
+        Filter: (status = 'completed')
+      Planning Time: 0.100 ms
+      Execution Time: 1.500 ms
+    hints:
+      - ru: "rows=100 (оценка) vs actual rows=150 (факт)"
+        en: "rows=100 (estimate) vs actual rows=150 (actual)"
+      - ru: "Если не совпадают — нужен ANALYZE таблицы"
+        en: "If don't match — need ANALYZE table"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте EXPLAIN ANALYZE для запроса с JOIN и посмотрите время выполнения"
+      en: "Use EXPLAIN ANALYZE for JOIN query and check execution time"
+    solution:
+      - "EXPLAIN ANALYZE SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id;"
+      - "EXPLAIN ANALYZE SELECT u.name, o.amount FROM users u JOIN orders o ON u.id = o.user_id"
+      - "EXPLAIN ANALYZE SELECT users.name, orders.amount FROM users JOIN orders ON users.id = orders.user_id;"
+      - "EXPLAIN ANALYZE SELECT users.name, orders.amount FROM users JOIN orders ON users.id = orders.user_id"
+    mock_output: |
+      Hash Join (cost=25.50..89.75 rows=1000 width=68)
+               (actual time=0.234..2.456 rows=987 loops=1)
+        Hash Cond: (o.user_id = u.id)
+        -> Seq Scan on orders o (cost=0.00..35.00 rows=1000)
+                               (actual time=0.010..0.850 rows=1000 loops=1)
+        -> Hash (cost=15.00..15.00 rows=500 width=36)
+              (actual time=0.200..0.200 rows=500 loops=1)
+              -> Seq Scan on users u (cost=0.00..15.00 rows=500)
+                                    (actual time=0.005..0.100 rows=500 loops=1)
+      Planning Time: 0.180 ms
+      Execution Time: 2.650 ms
+    hints:
+      - ru: "Hash Join с реальным временем"
+        en: "Hash Join with actual time"
+      - ru: "Execution Time — итоговое время"
+        en: "Execution Time — total time"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте EXPLAIN ANALYZE в транзакции для DELETE (с ROLLBACK)"
+      en: "Use EXPLAIN ANALYZE in transaction for DELETE (with ROLLBACK)"
+    solution:
+      - "BEGIN; EXPLAIN ANALYZE DELETE FROM users WHERE id = 999; ROLLBACK;"
+      - "BEGIN; EXPLAIN ANALYZE DELETE FROM users WHERE id = 999; ROLLBACK"
+      - "begin; explain analyze delete from users where id = 999; rollback;"
+    mock_output: |
+      Delete on users (cost=0.29..8.30 rows=0 width=0)
+                     (actual time=0.025..0.025 rows=0 loops=1)
+        -> Index Scan using users_pkey on users
+      Planning Time: 0.100 ms
+      Execution Time: 0.050 ms
+      ROLLBACK
+    hints:
+      - ru: "BEGIN → EXPLAIN ANALYZE → ROLLBACK"
+        en: "BEGIN → EXPLAIN ANALYZE → ROLLBACK"
+      - ru: "ROLLBACK отменяет изменения"
+        en: "ROLLBACK cancels changes"
+    multiline: true

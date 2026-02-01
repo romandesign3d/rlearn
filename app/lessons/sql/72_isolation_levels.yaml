@@ -1,0 +1,481 @@
+id: 72
+order: 72
+topic: sql
+
+title:
+  ru: "Уровни изоляции"
+  en: "Isolation Levels"
+
+description:
+  ru: "READ COMMITTED, REPEATABLE READ, SERIALIZABLE"
+  en: "READ COMMITTED, REPEATABLE READ, SERIALIZABLE"
+
+theory:
+  - content:
+      ru: |
+        # Уровни изоляции транзакций
+        
+        **Изоляция** — степень независимости параллельных транзакций.
+        
+        **Уровни изоляции в PostgreSQL:**
+        1. **READ UNCOMMITTED** (не поддерживается, = READ COMMITTED)
+        2. **READ COMMITTED** (по умолчанию)
+        3. **REPEATABLE READ**
+        4. **SERIALIZABLE**
+        
+        **Установка уровня:**
+        ```sql
+        BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
+        -- или
+        SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+        ```
+        
+        **Проверка текущего уровня:**
+        ```sql
+        SHOW transaction_isolation;
+        ```
+        
+        **Проблемы параллелизма:**
+        - **Dirty Read** — чтение незафиксированных данных
+        - **Non-Repeatable Read** — данные изменились между чтениями
+        - **Phantom Read** — появились/исчезли строки между чтениями
+      en: |
+        # Transaction Isolation Levels
+        
+        **Isolation** — degree of independence of parallel transactions.
+        
+        **Isolation levels in PostgreSQL:**
+        1. **READ UNCOMMITTED** (not supported, = READ COMMITTED)
+        2. **READ COMMITTED** (default)
+        3. **REPEATABLE READ**
+        4. **SERIALIZABLE**
+        
+        **Set level:**
+        ```sql
+        BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
+        -- or
+        SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+        ```
+        
+        **Check current level:**
+        ```sql
+        SHOW transaction_isolation;
+        ```
+        
+        **Concurrency problems:**
+        - **Dirty Read** — reading uncommitted data
+        - **Non-Repeatable Read** — data changed between reads
+        - **Phantom Read** — rows appeared/disappeared between reads
+
+  - content:
+      ru: |
+        ## READ COMMITTED (по умолчанию)
+        
+        **Характеристики:**
+        - Видит только зафиксированные (COMMIT) изменения других транзакций
+        - Каждый запрос видит новый snapshot данных
+        - Возможен Non-Repeatable Read
+        
+        **Пример Non-Repeatable Read:**
+        ```
+        Транзакция 1:                    Транзакция 2:
+        BEGIN;
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000
+                                         BEGIN;
+                                         UPDATE accounts 
+                                         SET balance = 500 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 500  ← Изменилось!
+        COMMIT;
+        ```
+        
+        **Когда использовать:**
+        - Большинство случаев
+        - Высокая параллельность
+        - Не критично, если данные изменятся между запросами
+      en: |
+        ## READ COMMITTED (default)
+        
+        **Characteristics:**
+        - Sees only committed (COMMIT) changes from other transactions
+        - Each query sees new data snapshot
+        - Non-Repeatable Read possible
+        
+        **Non-Repeatable Read example:**
+        ```
+        Transaction 1:                   Transaction 2:
+        BEGIN;
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000
+                                         BEGIN;
+                                         UPDATE accounts 
+                                         SET balance = 500 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 500  ← Changed!
+        COMMIT;
+        ```
+        
+        **When to use:**
+        - Most cases
+        - High concurrency
+        - Not critical if data changes between queries
+
+  - content:
+      ru: |
+        ## REPEATABLE READ
+        
+        **Характеристики:**
+        - Видит snapshot данных на момент начала транзакции
+        - Все запросы в транзакции видят одни и те же данные
+        - Защита от Non-Repeatable Read
+        - Возможен Phantom Read (но PostgreSQL предотвращает)
+        
+        **Пример:**
+        ```
+        Транзакция 1:                    Транзакция 2:
+        BEGIN ISOLATION LEVEL 
+        REPEATABLE READ;
+        
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000
+                                         BEGIN;
+                                         UPDATE accounts 
+                                         SET balance = 500 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000  ← Не изменилось!
+        COMMIT;
+        ```
+        
+        **Ошибка при конфликте:**
+        ```sql
+        BEGIN ISOLATION LEVEL REPEATABLE READ;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 1;
+        -- Если другая транзакция изменила id=1:
+        -- ERROR: could not serialize access due to concurrent update
+        ROLLBACK;
+        ```
+        
+        **Когда использовать:**
+        - Нужна консистентность данных внутри транзакции
+        - Отчёты, аналитика
+        - Длинные транзакции
+      en: |
+        ## REPEATABLE READ
+        
+        **Characteristics:**
+        - Sees data snapshot at transaction start
+        - All queries in transaction see same data
+        - Protected from Non-Repeatable Read
+        - Phantom Read possible (but PostgreSQL prevents)
+        
+        **Example:**
+        ```
+        Transaction 1:                   Transaction 2:
+        BEGIN ISOLATION LEVEL 
+        REPEATABLE READ;
+        
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000
+                                         BEGIN;
+                                         UPDATE accounts 
+                                         SET balance = 500 
+                                         WHERE id = 1;
+                                         COMMIT;
+        
+        SELECT balance FROM accounts 
+        WHERE id = 1;
+        -- balance = 1000  ← Unchanged!
+        COMMIT;
+        ```
+        
+        **Error on conflict:**
+        ```sql
+        BEGIN ISOLATION LEVEL REPEATABLE READ;
+        UPDATE accounts SET balance = balance + 100 WHERE id = 1;
+        -- If another transaction modified id=1:
+        -- ERROR: could not serialize access due to concurrent update
+        ROLLBACK;
+        ```
+        
+        **When to use:**
+        - Need data consistency within transaction
+        - Reports, analytics
+        - Long transactions
+
+  - content:
+      ru: |
+        ## SERIALIZABLE
+        
+        **Характеристики:**
+        - Самый строгий уровень
+        - Транзакции выполняются как последовательно
+        - Защита от всех аномалий
+        - Может вызвать ошибки сериализации
+        
+        **Пример:**
+        ```sql
+        BEGIN ISOLATION LEVEL SERIALIZABLE;
+        
+        SELECT SUM(balance) FROM accounts;
+        -- sum = 10000
+        
+        UPDATE accounts SET balance = balance * 1.05;
+        
+        -- Если другая транзакция изменила данные:
+        -- ERROR: could not serialize access
+        COMMIT;
+        ```
+        
+        **Обработка ошибок сериализации:**
+        ```sql
+        DO $$
+        DECLARE
+          retry_count INT := 0;
+        BEGIN
+          LOOP
+            BEGIN
+              -- Попытка транзакции
+              BEGIN ISOLATION LEVEL SERIALIZABLE;
+              UPDATE accounts SET balance = balance + 100 WHERE id = 1;
+              COMMIT;
+              EXIT;  -- Успех
+            EXCEPTION
+              WHEN serialization_failure THEN
+                ROLLBACK;
+                retry_count := retry_count + 1;
+                IF retry_count >= 3 THEN
+                  RAISE EXCEPTION 'Too many retries';
+                END IF;
+                -- Повторить
+            END;
+          END LOOP;
+        END $$;
+        ```
+        
+        **Когда использовать:**
+        - Критичные финансовые операции
+        - Строгая консистентность
+        - Редко (медленнее, больше конфликтов)
+      en: |
+        ## SERIALIZABLE
+        
+        **Characteristics:**
+        - Strictest level
+        - Transactions execute as sequential
+        - Protected from all anomalies
+        - May cause serialization errors
+        
+        **Example:**
+        ```sql
+        BEGIN ISOLATION LEVEL SERIALIZABLE;
+        
+        SELECT SUM(balance) FROM accounts;
+        -- sum = 10000
+        
+        UPDATE accounts SET balance = balance * 1.05;
+        
+        -- If another transaction modified data:
+        -- ERROR: could not serialize access
+        COMMIT;
+        ```
+        
+        **Handle serialization errors:**
+        ```sql
+        DO $$
+        DECLARE
+          retry_count INT := 0;
+        BEGIN
+          LOOP
+            BEGIN
+              -- Try transaction
+              BEGIN ISOLATION LEVEL SERIALIZABLE;
+              UPDATE accounts SET balance = balance + 100 WHERE id = 1;
+              COMMIT;
+              EXIT;  -- Success
+            EXCEPTION
+              WHEN serialization_failure THEN
+                ROLLBACK;
+                retry_count := retry_count + 1;
+                IF retry_count >= 3 THEN
+                  RAISE EXCEPTION 'Too many retries';
+                END IF;
+                -- Retry
+            END;
+          END LOOP;
+        END $$;
+        ```
+        
+        **When to use:**
+        - Critical financial operations
+        - Strict consistency
+        - Rarely (slower, more conflicts)
+
+  - content:
+      ru: |
+        ## Сравнение уровней
+        
+        **Таблица:**
+        
+        | Уровень           | Dirty Read | Non-Repeatable | Phantom | Производительность |
+        |-------------------|------------|----------------|---------|-------------------|
+        | READ COMMITTED    | ❌ Нет      | ✅ Возможен     | ✅ Возможен | Высокая           |
+        | REPEATABLE READ   | ❌ Нет      | ❌ Нет          | ❌ Нет*  | Средняя           |
+        | SERIALIZABLE      | ❌ Нет      | ❌ Нет          | ❌ Нет   | Низкая            |
+        
+        \* PostgreSQL предотвращает Phantom Read на уровне REPEATABLE READ
+        
+        **Выбор уровня:**
+        
+        **READ COMMITTED:**
+        - ✅ Веб-приложения
+        - ✅ CRUD операции
+        - ✅ Высокая нагрузка
+        
+        **REPEATABLE READ:**
+        - ✅ Отчёты
+        - ✅ Аналитика
+        - ✅ Batch обработка
+        
+        **SERIALIZABLE:**
+        - ✅ Финансы
+        - ✅ Инвентаризация
+        - ✅ Критичные операции
+        
+        **Правило:** Используйте минимальный уровень изоляции, достаточный для вашей задачи.
+      en: |
+        ## Level comparison
+        
+        **Table:**
+        
+        | Level             | Dirty Read | Non-Repeatable | Phantom | Performance       |
+        |-------------------|------------|----------------|---------|-------------------|
+        | READ COMMITTED    | ❌ No       | ✅ Possible     | ✅ Possible | High              |
+        | REPEATABLE READ   | ❌ No       | ❌ No           | ❌ No*   | Medium            |
+        | SERIALIZABLE      | ❌ No       | ❌ No           | ❌ No    | Low               |
+        
+        \* PostgreSQL prevents Phantom Read at REPEATABLE READ level
+        
+        **Choose level:**
+        
+        **READ COMMITTED:**
+        - ✅ Web applications
+        - ✅ CRUD operations
+        - ✅ High load
+        
+        **REPEATABLE READ:**
+        - ✅ Reports
+        - ✅ Analytics
+        - ✅ Batch processing
+        
+        **SERIALIZABLE:**
+        - ✅ Finance
+        - ✅ Inventory
+        - ✅ Critical operations
+        
+        **Rule:** Use minimum isolation level sufficient for your task.
+
+tasks:
+  - id: 1
+    description:
+      ru: "Проверьте текущий уровень изоляции"
+      en: "Check current isolation level"
+    solution:
+      - "SHOW transaction_isolation;"
+      - "SHOW transaction_isolation"
+      - "show transaction_isolation;"
+      - "show transaction_isolation"
+    mock_output: |
+      transaction_isolation
+      ---------------------
+      read committed
+    hints:
+      - ru: "SHOW transaction_isolation"
+        en: "SHOW transaction_isolation"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Начните транзакцию с уровнем REPEATABLE READ"
+      en: "Start transaction with REPEATABLE READ level"
+    solution:
+      - "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;"
+      - "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ"
+      - "BEGIN ISOLATION LEVEL REPEATABLE READ;"
+      - "START TRANSACTION ISOLATION LEVEL REPEATABLE READ;"
+    mock_output: |
+      BEGIN
+    hints:
+      - ru: "BEGIN TRANSACTION ISOLATION LEVEL ..."
+        en: "BEGIN TRANSACTION ISOLATION LEVEL ..."
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Начните транзакцию с уровнем SERIALIZABLE"
+      en: "Start transaction with SERIALIZABLE level"
+    solution:
+      - "BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;"
+      - "BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE"
+      - "BEGIN ISOLATION LEVEL SERIALIZABLE;"
+      - "START TRANSACTION ISOLATION LEVEL SERIALIZABLE;"
+    mock_output: |
+      BEGIN
+    hints:
+      - ru: "ISOLATION LEVEL SERIALIZABLE"
+        en: "ISOLATION LEVEL SERIALIZABLE"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Установите уровень изоляции для текущей транзакции на READ COMMITTED"
+      en: "Set isolation level for current transaction to READ COMMITTED"
+    solution:
+      - "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;"
+      - "SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+      - "set transaction isolation level read committed;"
+    mock_output: |
+      SET
+    hints:
+      - ru: "SET TRANSACTION ISOLATION LEVEL ..."
+        en: "SET TRANSACTION ISOLATION LEVEL ..."
+      - ru: "Должно быть внутри транзакции"
+        en: "Must be inside transaction"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте транзакцию REPEATABLE READ, выполните два одинаковых SELECT и убедитесь, что результаты одинаковые"
+      en: "Create REPEATABLE READ transaction, execute two identical SELECTs and ensure results are same"
+    solution:
+      - "BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT COUNT(*) FROM users; SELECT COUNT(*) FROM users; COMMIT;"
+      - "BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT COUNT(*) FROM users; SELECT COUNT(*) FROM users; COMMIT"
+    mock_output: |
+      BEGIN
+      count
+      ------
+      1000
+      count
+      ------
+      1000
+      COMMIT
+    hints:
+      - ru: "REPEATABLE READ гарантирует одинаковые результаты"
+        en: "REPEATABLE READ guarantees same results"
+    multiline: true

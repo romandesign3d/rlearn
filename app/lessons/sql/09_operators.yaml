@@ -1,0 +1,473 @@
+id: 9
+order: 9
+topic: sql
+
+title:
+  ru: "BETWEEN, IN, LIKE, ILIKE"
+  en: "BETWEEN, IN, LIKE, ILIKE"
+
+description:
+  ru: "Дополнительные операторы для фильтрации данных"
+  en: "Additional operators for data filtering"
+
+theory:
+  - content:
+      ru: |
+        # BETWEEN — диапазон значений
+        
+        `BETWEEN` проверяет, находится ли значение **в диапазоне** (включительно).
+        
+        **Синтаксис:**
+        ```sql
+        column BETWEEN value1 AND value2
+        ```
+        
+        Это эквивалентно:
+        ```sql
+        column >= value1 AND column <= value2
+        ```
+        
+        **Пример:**
+        ```sql
+        SELECT * FROM products
+        WHERE price BETWEEN 50 AND 100;
+        ```
+        
+        Вернёт товары с ценой от 50 до 100 **включительно**.
+      en: |
+        # BETWEEN — value range
+        
+        `BETWEEN` checks if value is **in range** (inclusive).
+        
+        **Syntax:**
+        ```sql
+        column BETWEEN value1 AND value2
+        ```
+        
+        This is equivalent to:
+        ```sql
+        column >= value1 AND column <= value2
+        ```
+        
+        **Example:**
+        ```sql
+        SELECT * FROM products
+        WHERE price BETWEEN 50 AND 100;
+        ```
+        
+        Returns products with price from 50 to 100 **inclusive**.
+    examples:
+      - command: "SELECT name, age FROM users WHERE age BETWEEN 25 AND 30;"
+        output: |
+          name  | age
+          ------|-----
+          Alice | 25
+          Bob   | 30
+          Diana | 28
+        description:
+          ru: "Пользователи от 25 до 30 лет"
+          en: "Users aged 25 to 30"
+
+  - content:
+      ru: |
+        ## NOT BETWEEN
+        
+        Можно инвертировать с помощью `NOT`:
+        
+        ```sql
+        SELECT * FROM products
+        WHERE price NOT BETWEEN 50 AND 100;
+        ```
+        
+        Вернёт товары дешевле 50 **или** дороже 100.
+        
+        **Эквивалентно:**
+        ```sql
+        WHERE price < 50 OR price > 100
+        ```
+      en: |
+        ## NOT BETWEEN
+        
+        Can be inverted with `NOT`:
+        
+        ```sql
+        SELECT * FROM products
+        WHERE price NOT BETWEEN 50 AND 100;
+        ```
+        
+        Returns products cheaper than 50 **or** more expensive than 100.
+        
+        **Equivalent to:**
+        ```sql
+        WHERE price < 50 OR price > 100
+        ```
+
+  - content:
+      ru: |
+        # IN — список значений
+        
+        `IN` проверяет, находится ли значение **в списке**.
+        
+        **Синтаксис:**
+        ```sql
+        column IN (value1, value2, value3, ...)
+        ```
+        
+        **Пример:**
+        ```sql
+        SELECT * FROM users
+        WHERE city IN ('Moscow', 'SPB', 'Kazan');
+        ```
+        
+        Это короче, чем:
+        ```sql
+        WHERE city = 'Moscow' OR city = 'SPB' OR city = 'Kazan'
+        ```
+      en: |
+        # IN — list of values
+        
+        `IN` checks if value is **in list**.
+        
+        **Syntax:**
+        ```sql
+        column IN (value1, value2, value3, ...)
+        ```
+        
+        **Example:**
+        ```sql
+        SELECT * FROM users
+        WHERE city IN ('Moscow', 'SPB', 'Kazan');
+        ```
+        
+        This is shorter than:
+        ```sql
+        WHERE city = 'Moscow' OR city = 'SPB' OR city = 'Kazan'
+        ```
+    examples:
+      - command: "SELECT name FROM products WHERE id IN (1, 3, 5);"
+        output: |
+          name
+          ----------
+          Laptop
+          Keyboard
+          Monitor
+        description:
+          ru: "Товары с ID 1, 3 или 5"
+          en: "Products with ID 1, 3 or 5"
+
+  - content:
+      ru: |
+        ## NOT IN
+        
+        Инверсия с помощью `NOT`:
+        
+        ```sql
+        SELECT * FROM users
+        WHERE city NOT IN ('Moscow', 'SPB');
+        ```
+        
+        Вернёт пользователей **не из** Москвы и Питера.
+        
+        **Важно:** Будьте осторожны с NULL в списке!
+        ```sql
+        WHERE city NOT IN ('Moscow', NULL)  -- может дать неожиданный результат
+        ```
+      en: |
+        ## NOT IN
+        
+        Inversion with `NOT`:
+        
+        ```sql
+        SELECT * FROM users
+        WHERE city NOT IN ('Moscow', 'SPB');
+        ```
+        
+        Returns users **not from** Moscow and SPB.
+        
+        **Important:** Be careful with NULL in list!
+        ```sql
+        WHERE city NOT IN ('Moscow', NULL)  -- may give unexpected result
+        ```
+
+  - content:
+      ru: |
+        # LIKE — поиск по шаблону
+        
+        `LIKE` используется для **поиска текста по шаблону**.
+        
+        **Специальные символы:**
+        - `%` — любое количество любых символов (0 или больше)
+        - `_` — ровно один любой символ
+        
+        **Примеры:**
+        ```sql
+        -- Имена, начинающиеся с 'A'
+        WHERE name LIKE 'A%'
+        
+        -- Имена, заканчивающиеся на 'e'
+        WHERE name LIKE '%e'
+        
+        -- Имена, содержащие 'ob'
+        WHERE name LIKE '%ob%'
+        
+        -- Имена из 5 букв
+        WHERE name LIKE '_____'  -- 5 подчёркиваний
+        ```
+        
+        **LIKE чувствителен к регистру!**
+      en: |
+        # LIKE — pattern matching
+        
+        `LIKE` is used for **text pattern matching**.
+        
+        **Special characters:**
+        - `%` — any number of any characters (0 or more)
+        - `_` — exactly one any character
+        
+        **Examples:**
+        ```sql
+        -- Names starting with 'A'
+        WHERE name LIKE 'A%'
+        
+        -- Names ending with 'e'
+        WHERE name LIKE '%e'
+        
+        -- Names containing 'ob'
+        WHERE name LIKE '%ob%'
+        
+        -- Names with 5 letters
+        WHERE name LIKE '_____'  -- 5 underscores
+        ```
+        
+        **LIKE is case-sensitive!**
+    examples:
+      - command: "SELECT name FROM users WHERE name LIKE 'B%';"
+        output: |
+          name
+          ------
+          Bob
+        description:
+          ru: "Имена на букву B"
+          en: "Names starting with B"
+
+  - content:
+      ru: |
+        # ILIKE — регистронезависимый LIKE
+        
+        `ILIKE` — это **LIKE без учёта регистра** (PostgreSQL специфика).
+        
+        ```sql
+        -- LIKE (чувствителен к регистру)
+        WHERE name LIKE 'alice'  -- не найдёт 'Alice'
+        
+        -- ILIKE (не чувствителен к регистру)
+        WHERE name ILIKE 'alice'  -- найдёт 'Alice', 'ALICE', 'alice'
+        ```
+        
+        **Примеры:**
+        ```sql
+        -- Найти email с gmail (любой регистр)
+        WHERE email ILIKE '%gmail%'
+        
+        -- Найти товары с 'pro' в названии
+        WHERE name ILIKE '%pro%'  -- найдёт 'Pro', 'PRO', 'pro'
+        ```
+      en: |
+        # ILIKE — case-insensitive LIKE
+        
+        `ILIKE` — **case-insensitive LIKE** (PostgreSQL specific).
+        
+        ```sql
+        -- LIKE (case-sensitive)
+        WHERE name LIKE 'alice'  -- won't find 'Alice'
+        
+        -- ILIKE (case-insensitive)
+        WHERE name ILIKE 'alice'  -- finds 'Alice', 'ALICE', 'alice'
+        ```
+        
+        **Examples:**
+        ```sql
+        -- Find email with gmail (any case)
+        WHERE email ILIKE '%gmail%'
+        
+        -- Find products with 'pro' in name
+        WHERE name ILIKE '%pro%'  -- finds 'Pro', 'PRO', 'pro'
+        ```
+    examples:
+      - command: "SELECT name FROM products WHERE name ILIKE '%lap%';"
+        output: |
+          name
+          --------
+          Laptop
+          LAP-TOP
+        description:
+          ru: "Товары со словом 'lap' в любом регистре"
+          en: "Products with 'lap' in any case"
+
+  - content:
+      ru: |
+        ## Комбинирование операторов
+        
+        Можно комбинировать все операторы:
+        
+        ```sql
+        SELECT * FROM products
+        WHERE price BETWEEN 50 AND 500
+          AND category IN ('Electronics', 'Gadgets')
+          AND name ILIKE '%pro%';
+        ```
+        
+        **Практический пример:**
+        ```sql
+        SELECT name, email FROM users
+        WHERE age NOT BETWEEN 18 AND 65
+          AND city IN ('Moscow', 'SPB')
+          AND email LIKE '%@gmail.com';
+        ```
+      en: |
+        ## Combining operators
+        
+        Can combine all operators:
+        
+        ```sql
+        SELECT * FROM products
+        WHERE price BETWEEN 50 AND 500
+          AND category IN ('Electronics', 'Gadgets')
+          AND name ILIKE '%pro%';
+        ```
+        
+        **Practical example:**
+        ```sql
+        SELECT name, email FROM users
+        WHERE age NOT BETWEEN 18 AND 65
+          AND city IN ('Moscow', 'SPB')
+          AND email LIKE '%@gmail.com';
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите товары с ценой от 30 до 100 (используйте BETWEEN)"
+      en: "Select products with price from 30 to 100 (use BETWEEN)"
+    solution:
+      - "SELECT * FROM products WHERE price BETWEEN 30 AND 100;"
+      - "SELECT * FROM products WHERE price BETWEEN 30 AND 100"
+      - "select * from products where price between 30 and 100;"
+      - "select * from products where price between 30 and 100"
+    mock_output: |
+      id | name     | price
+      ---|----------|--------
+       2 | Mouse    | 29.99
+       3 | Keyboard | 79.99
+    hints:
+      - ru: "WHERE price BETWEEN 30 AND 100"
+        en: "WHERE price BETWEEN 30 AND 100"
+      - ru: "BETWEEN включает границы диапазона"
+        en: "BETWEEN includes range boundaries"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите пользователей из Moscow, SPB или Kazan (используйте IN)"
+      en: "Select users from Moscow, SPB or Kazan (use IN)"
+    solution:
+      - "SELECT * FROM users WHERE city IN ('Moscow', 'SPB', 'Kazan');"
+      - "SELECT * FROM users WHERE city IN ('Moscow', 'SPB', 'Kazan')"
+      - "select * from users where city in ('Moscow', 'SPB', 'Kazan');"
+      - "select * from users where city in ('Moscow', 'SPB', 'Kazan')"
+    mock_output: |
+      id | name    | city
+      ---|---------|--------
+       1 | Alice   | Moscow
+       2 | Bob     | SPB
+       4 | Diana   | Kazan
+    hints:
+      - ru: "WHERE city IN ('Moscow', 'SPB', 'Kazan')"
+        en: "WHERE city IN ('Moscow', 'SPB', 'Kazan')"
+      - ru: "Текстовые значения в одинарных кавычках"
+        en: "Text values in single quotes"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите имена пользователей, начинающиеся с 'A' (используйте LIKE)"
+      en: "Select user names starting with 'A' (use LIKE)"
+    solution:
+      - "SELECT name FROM users WHERE name LIKE 'A%';"
+      - "SELECT name FROM users WHERE name LIKE 'A%'"
+      - "select name from users where name like 'A%';"
+      - "select name from users where name like 'A%'"
+    mock_output: |
+      name
+      -------
+      Alice
+      Alex
+    hints:
+      - ru: "% означает любое количество символов"
+        en: "% means any number of characters"
+      - ru: "WHERE name LIKE 'A%'"
+        en: "WHERE name LIKE 'A%'"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите товары, содержащие 'top' в названии (регистр не важен, используйте ILIKE)"
+      en: "Select products containing 'top' in name (case-insensitive, use ILIKE)"
+    solution:
+      - "SELECT * FROM products WHERE name ILIKE '%top%';"
+      - "SELECT * FROM products WHERE name ILIKE '%top%'"
+      - "select * from products where name ilike '%top%';"
+      - "select * from products where name ilike '%top%'"
+    mock_output: |
+      id | name   | price
+      ---|--------|--------
+       1 | Laptop | 999.99
+       5 | Desktop| 1299.99
+    hints:
+      - ru: "ILIKE не чувствителен к регистру"
+        en: "ILIKE is case-insensitive"
+      - ru: "Используйте %top% для поиска в любой части"
+        en: "Use %top% to search anywhere"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите товары с ценой от 50 до 200 И категорией Electronics или Gadgets"
+      en: "Select products with price 50 to 200 AND category Electronics or Gadgets"
+    solution:
+      - "SELECT * FROM products WHERE price BETWEEN 50 AND 200 AND category IN ('Electronics', 'Gadgets');"
+      - "SELECT * FROM products WHERE price BETWEEN 50 AND 200 AND category IN ('Electronics', 'Gadgets')"
+      - "select * from products where price between 50 and 200 and category in ('Electronics', 'Gadgets');"
+      - "select * from products where price between 50 and 200 and category in ('Electronics', 'Gadgets')"
+    mock_output: |
+      id | name     | price | category
+      ---|----------|-------|-------------
+       3 | Keyboard | 79.99 | Electronics
+       6 | Tablet   | 199.99| Gadgets
+    hints:
+      - ru: "Комбинируйте BETWEEN и IN с AND"
+        en: "Combine BETWEEN and IN with AND"
+      - ru: "WHERE price BETWEEN ... AND category IN (...)"
+        en: "WHERE price BETWEEN ... AND category IN (...)"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Выберите пользователей НЕ из Moscow и SPB, с возрастом НЕ от 25 до 35"
+      en: "Select users NOT from Moscow and SPB, with age NOT between 25 and 35"
+    solution:
+      - "SELECT * FROM users WHERE city NOT IN ('Moscow', 'SPB') AND age NOT BETWEEN 25 AND 35;"
+      - "SELECT * FROM users WHERE city NOT IN ('Moscow', 'SPB') AND age NOT BETWEEN 25 AND 35"
+      - "select * from users where city not in ('Moscow', 'SPB') and age not between 25 and 35;"
+      - "select * from users where city not in ('Moscow', 'SPB') and age not between 25 and 35"
+    mock_output: |
+      id | name  | age | city
+      ---|-------|-----|-------
+       5 | Elena | 22  | Kazan
+       7 | Frank | 40  | Omsk
+    hints:
+      - ru: "Используйте NOT IN и NOT BETWEEN"
+        en: "Use NOT IN and NOT BETWEEN"
+      - ru: "WHERE city NOT IN (...) AND age NOT BETWEEN ..."
+        en: "WHERE city NOT IN (...) AND age NOT BETWEEN ..."
+    multiline: true

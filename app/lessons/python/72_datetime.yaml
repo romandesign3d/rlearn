@@ -1,0 +1,135 @@
+id: 72
+order: 72
+topic: python
+
+title:
+  ru: "Даты и время"
+  en: "Dates and Time"
+
+description:
+  ru: "Работа с datetime в pandas"
+  en: "Working with datetime in pandas"
+
+theory:
+  - content:
+      ru: |
+        # Даты в pandas
+        
+        **Преобразование в datetime:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Date': ['2024-01-01', '2024-01-02', '2024-01-03']
+        })
+        
+        # Преобразовать в datetime
+        df['Date'] = pd.to_datetime(df['Date'])
+        
+        # Извлечь компоненты
+        df['Year'] = df['Date'].dt.year
+        df['Month'] = df['Date'].dt.month
+        df['Day'] = df['Date'].dt.day
+        df['DayOfWeek'] = df['Date'].dt.dayofweek
+        ```
+        
+        **date_range:**
+        ```python
+        dates = pd.date_range('2024-01-01', periods=5, freq='D')
+        ```
+      en: |
+        # Dates in pandas
+        
+        **Convert to datetime:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'Date': ['2024-01-01', '2024-01-02', '2024-01-03']
+        })
+        
+        # Convert to datetime
+        df['Date'] = pd.to_datetime(df['Date'])
+        
+        # Extract components
+        df['Year'] = df['Date'].dt.year
+        df['Month'] = df['Date'].dt.month
+        df['Day'] = df['Date'].dt.day
+        df['DayOfWeek'] = df['Date'].dt.dayofweek
+        ```
+        
+        **date_range:**
+        ```python
+        dates = pd.date_range('2024-01-01', periods=5, freq='D')
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Преобразуйте строки в datetime"
+      en: "Convert strings to datetime"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Date': ['2024-01-01', '2024-01-02']})\ndf['Date'] = pd.to_datetime(df['Date'])\nprint(df['Date'].dtype)"
+    mock_output: |
+      datetime64[ns]
+    hints:
+      - ru: "pd.to_datetime(df['Date'])"
+        en: "pd.to_datetime(df['Date'])"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Извлеките год из datetime"
+      en: "Extract year from datetime"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Date': pd.to_datetime(['2024-01-01', '2025-06-15'])})\ndf['Year'] = df['Date'].dt.year\nprint(df)"
+    mock_output: |
+            Date  Year
+      0 2024-01-01  2024
+      1 2025-06-15  2025
+    hints:
+      - ru: "df['Date'].dt.year"
+        en: "df['Date'].dt.year"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте date_range из 5 дней"
+      en: "Create date_range of 5 days"
+    solution:
+      - "import pandas as pd\ndates = pd.date_range('2024-01-01', periods=5, freq='D')\nprint(dates)"
+    mock_output: |
+      DatetimeIndex(['2024-01-01', '2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05'], dtype='datetime64[ns]', freq='D')
+    hints:
+      - ru: "pd.date_range(start, periods, freq)"
+        en: "pd.date_range(start, periods, freq)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Извлеките месяц из datetime"
+      en: "Extract month from datetime"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Date': pd.to_datetime(['2024-01-15', '2024-06-20'])})\ndf['Month'] = df['Date'].dt.month\nprint(df)"
+    mock_output: |
+            Date  Month
+      0 2024-01-15      1
+      1 2024-06-20      6
+    hints:
+      - ru: "df['Date'].dt.month"
+        en: "df['Date'].dt.month"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите день недели (0=Monday)"
+      en: "Find day of week (0=Monday)"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Date': pd.to_datetime(['2024-01-01'])})\ndf['DayOfWeek'] = df['Date'].dt.dayofweek\nprint(df)"
+    mock_output: |
+            Date  DayOfWeek
+      0 2024-01-01          0
+    hints:
+      - ru: "df['Date'].dt.dayofweek"
+        en: "df['Date'].dt.dayofweek"
+    multiline: true

@@ -1,0 +1,415 @@
+id: 42
+order: 42
+topic: sql
+
+title:
+  ru: "ROW_NUMBER, RANK, DENSE_RANK"
+  en: "ROW_NUMBER, RANK, DENSE_RANK"
+
+description:
+  ru: "Ранжирующие оконные функции"
+  en: "Ranking window functions"
+
+theory:
+  - content:
+      ru: |
+        # Ранжирующие функции
+        
+        **Три основные функции для нумерации строк:**
+        
+        **ROW_NUMBER()** — уникальный номер (1, 2, 3, 4, ...)
+        **RANK()** — ранг с пропусками (1, 2, 2, 4, ...)
+        **DENSE_RANK()** — ранг без пропусков (1, 2, 2, 3, ...)
+        
+        **Пример данных:**
+        ```
+        products:
+        name   | price
+        -------|-------
+        A      | 100
+        B      | 200
+        C      | 200
+        D      | 300
+        ```
+      en: |
+        # Ranking functions
+        
+        **Three main functions for row numbering:**
+        
+        **ROW_NUMBER()** — unique number (1, 2, 3, 4, ...)
+        **RANK()** — rank with gaps (1, 2, 2, 4, ...)
+        **DENSE_RANK()** — rank without gaps (1, 2, 2, 3, ...)
+        
+        **Example data:**
+        ```
+        products:
+        name   | price
+        -------|-------
+        A      | 100
+        B      | 200
+        C      | 200
+        D      | 300
+        ```
+
+  - content:
+      ru: |
+        ## ROW_NUMBER() — уникальный номер строки
+        
+        **Присваивает уникальный номер каждой строке:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num
+        FROM products;
+        ```
+        
+        **Результат:**
+        ```
+        name | price | row_num
+        -----|-------|--------
+        D    | 300   | 1
+        B    | 200   | 2       ← уникальный номер
+        C    | 200   | 3       ← даже при одинаковой цене
+        A    | 100   | 4
+        ```
+        
+        **Особенности:**
+        - Всегда уникальные номера
+        - Порядок при одинаковых значениях — произвольный
+        - Используется для TOP-N запросов
+      en: |
+        ## ROW_NUMBER() — unique row number
+        
+        **Assigns unique number to each row:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num
+        FROM products;
+        ```
+        
+        **Result:**
+        ```
+        name | price | row_num
+        -----|-------|--------
+        D    | 300   | 1
+        B    | 200   | 2       ← unique number
+        C    | 200   | 3       ← even with same price
+        A    | 100   | 4
+        ```
+        
+        **Features:**
+        - Always unique numbers
+        - Order for equal values — arbitrary
+        - Used for TOP-N queries
+    examples:
+      - command: "SELECT name, price, ROW_NUMBER() OVER (ORDER BY price DESC) AS rn FROM products;"
+        output: |
+          name | price | rn
+          -----|-------|----
+          D    | 300   | 1
+          B    | 200   | 2
+          C    | 200   | 3
+        description:
+          ru: "Уникальная нумерация"
+          en: "Unique numbering"
+
+  - content:
+      ru: |
+        ## RANK() — ранг с пропусками
+        
+        **Одинаковым значениям присваивается одинаковый ранг:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          RANK() OVER (ORDER BY price DESC) AS rank
+        FROM products;
+        ```
+        
+        **Результат:**
+        ```
+        name | price | rank
+        -----|-------|------
+        D    | 300   | 1
+        B    | 200   | 2
+        C    | 200   | 2    ← одинаковый ранг
+        A    | 100   | 4    ← пропуск (нет ранга 3)
+        ```
+        
+        **Особенности:**
+        - Одинаковые значения → одинаковый ранг
+        - Следующий ранг пропускается (2, 2, **4** вместо 3)
+        - Используется для олимпиадной таблицы (золото, серебро-серебро, 4-е место)
+      en: |
+        ## RANK() — rank with gaps
+        
+        **Equal values get same rank:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          RANK() OVER (ORDER BY price DESC) AS rank
+        FROM products;
+        ```
+        
+        **Result:**
+        ```
+        name | price | rank
+        -----|-------|------
+        D    | 300   | 1
+        B    | 200   | 2
+        C    | 200   | 2    ← same rank
+        A    | 100   | 4    ← gap (no rank 3)
+        ```
+        
+        **Features:**
+        - Equal values → same rank
+        - Next rank is skipped (2, 2, **4** instead of 3)
+        - Used for olympic standings (gold, silver-silver, 4th place)
+
+  - content:
+      ru: |
+        ## DENSE_RANK() — ранг без пропусков
+        
+        **Одинаковый ранг, но БЕЗ пропусков:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rank
+        FROM products;
+        ```
+        
+        **Результат:**
+        ```
+        name | price | dense_rank
+        -----|-------|------------
+        D    | 300   | 1
+        B    | 200   | 2
+        C    | 200   | 2    ← одинаковый ранг
+        A    | 100   | 3    ← НЕТ пропуска
+        ```
+        
+        **Особенности:**
+        - Одинаковые значения → одинаковый ранг
+        - Следующий ранг НЕ пропускается (2, 2, **3**)
+        - Используется когда важна непрерывность рангов
+      en: |
+        ## DENSE_RANK() — rank without gaps
+        
+        **Same rank but NO gaps:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rank
+        FROM products;
+        ```
+        
+        **Result:**
+        ```
+        name | price | dense_rank
+        -----|-------|------------
+        D    | 300   | 1
+        B    | 200   | 2
+        C    | 200   | 2    ← same rank
+        A    | 100   | 3    ← NO gap
+        ```
+        
+        **Features:**
+        - Equal values → same rank
+        - Next rank NOT skipped (2, 2, **3**)
+        - Used when continuous ranks important
+
+  - content:
+      ru: |
+        ## PARTITION BY с ранжированием
+        
+        **Ранжирование внутри групп:**
+        
+        ```sql
+        SELECT
+          category,
+          name,
+          price,
+          ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank_in_category
+        FROM products;
+        ```
+        
+        **Результат:**
+        ```
+        category    | name   | price | rank_in_category
+        ------------|--------|-------|------------------
+        Electronics | Laptop | 1500  | 1
+        Electronics | Phone  | 900   | 2
+        Electronics | Mouse  | 20    | 3
+        Books       | Book   | 20    | 1
+        Books       | Pen    | 10    | 2
+        ```
+        
+        **Каждая категория ранжируется независимо!**
+        
+        **Применение: TOP-3 в каждой категории:**
+        ```sql
+        SELECT * FROM (
+          SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn
+          FROM products
+        ) ranked
+        WHERE rn <= 3;
+        ```
+      en: |
+        ## PARTITION BY with ranking
+        
+        **Ranking within groups:**
+        
+        ```sql
+        SELECT
+          category,
+          name,
+          price,
+          ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank_in_category
+        FROM products;
+        ```
+        
+        **Result:**
+        ```
+        category    | name   | price | rank_in_category
+        ------------|--------|-------|------------------
+        Electronics | Laptop | 1500  | 1
+        Electronics | Phone  | 900   | 2
+        Electronics | Mouse  | 20    | 3
+        Books       | Book   | 20    | 1
+        Books       | Pen    | 10    | 2
+        ```
+        
+        **Each category ranked independently!**
+        
+        **Application: TOP-3 in each category:**
+        ```sql
+        SELECT * FROM (
+          SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn
+          FROM products
+        ) ranked
+        WHERE rn <= 3;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Пронумеруйте товары по цене (от дорогих к дешёвым) с помощью ROW_NUMBER"
+      en: "Number products by price (expensive to cheap) using ROW_NUMBER"
+    solution:
+      - "SELECT name, price, ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num FROM products;"
+      - "SELECT name, price, ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num FROM products"
+      - "SELECT *, ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num FROM products;"
+      - "SELECT *, ROW_NUMBER() OVER (ORDER BY price DESC) AS row_num FROM products"
+    mock_output: |
+      name   | price | row_num
+      -------|-------|--------
+      Laptop | 1500  | 1
+      Phone  | 900   | 2
+      Mouse  | 20    | 3
+    hints:
+      - ru: "ROW_NUMBER() OVER (ORDER BY price DESC)"
+        en: "ROW_NUMBER() OVER (ORDER BY price DESC)"
+      - ru: "DESC для сортировки от большего к меньшему"
+        en: "DESC to sort from highest to lowest"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Присвойте ранг товарам по цене с помощью RANK (с пропусками)"
+      en: "Assign rank to products by price using RANK (with gaps)"
+    solution:
+      - "SELECT name, price, RANK() OVER (ORDER BY price DESC) AS rank FROM products;"
+      - "SELECT name, price, RANK() OVER (ORDER BY price DESC) AS rank FROM products"
+      - "SELECT *, RANK() OVER (ORDER BY price DESC) AS rank FROM products;"
+      - "SELECT *, RANK() OVER (ORDER BY price DESC) AS rank FROM products"
+    mock_output: |
+      name   | price | rank
+      -------|-------|------
+      Laptop | 1500  | 1
+      Phone  | 900   | 2
+      Mouse  | 20    | 3
+    hints:
+      - ru: "RANK() OVER (ORDER BY price DESC)"
+        en: "RANK() OVER (ORDER BY price DESC)"
+      - ru: "RANK даёт одинаковый ранг одинаковым ценам"
+        en: "RANK gives same rank to same prices"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Присвойте плотный ранг товарам по цене с помощью DENSE_RANK"
+      en: "Assign dense rank to products by price using DENSE_RANK"
+    solution:
+      - "SELECT name, price, DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rank FROM products;"
+      - "SELECT name, price, DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rank FROM products"
+      - "SELECT *, DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rank FROM products;"
+      - "SELECT *, DENSE_RANK() OVER (ORDER BY price DESC) AS dense_rank FROM products"
+    mock_output: |
+      name   | price | dense_rank
+      -------|-------|------------
+      Laptop | 1500  | 1
+      Phone  | 900   | 2
+      Mouse  | 20    | 3
+    hints:
+      - ru: "DENSE_RANK() OVER (ORDER BY price DESC)"
+        en: "DENSE_RANK() OVER (ORDER BY price DESC)"
+      - ru: "DENSE_RANK без пропусков"
+        en: "DENSE_RANK without gaps"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Пронумеруйте товары внутри каждой категории (PARTITION BY category)"
+      en: "Number products within each category (PARTITION BY category)"
+    solution:
+      - "SELECT name, category, price, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank_in_category FROM products;"
+      - "SELECT name, category, price, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank_in_category FROM products"
+      - "SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank_in_category FROM products;"
+      - "SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank_in_category FROM products"
+    mock_output: |
+      name   | category    | price | rank_in_category
+      -------|-------------|-------|------------------
+      Laptop | Electronics | 1500  | 1
+      Phone  | Electronics | 900   | 2
+      Book   | Books       | 20    | 1
+    hints:
+      - ru: "ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC)"
+        en: "ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC)"
+      - ru: "PARTITION BY для независимого ранжирования"
+        en: "PARTITION BY for independent ranking"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите топ-2 самых дорогих товара в каждой категории (используйте подзапрос с ROW_NUMBER)"
+      en: "Find top-2 most expensive products in each category (use subquery with ROW_NUMBER)"
+    solution:
+      - "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn FROM products) ranked WHERE rn <= 2;"
+      - "SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn FROM products) ranked WHERE rn <= 2"
+      - "SELECT name, category, price FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn FROM products) ranked WHERE rn <= 2;"
+      - "SELECT name, category, price FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rn FROM products) ranked WHERE rn <= 2"
+    mock_output: |
+      name   | category    | price | rn
+      -------|-------------|-------|----
+      Laptop | Electronics | 1500  | 1
+      Phone  | Electronics | 900   | 2
+      Book   | Books       | 20    | 1
+      Pen    | Books       | 10    | 2
+    hints:
+      - ru: "SELECT * FROM (SELECT *, ROW_NUMBER() ...) WHERE rn <= 2"
+        en: "SELECT * FROM (SELECT *, ROW_NUMBER() ...) WHERE rn <= 2"
+      - ru: "Подзапрос для добавления rn, затем WHERE"
+        en: "Subquery to add rn, then WHERE"
+    multiline: true

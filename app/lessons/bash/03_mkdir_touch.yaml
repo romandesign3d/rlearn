@@ -1,0 +1,323 @@
+id: 3
+order: 3
+topic: bash
+title:
+  ru: "Команды mkdir и touch - создание директорий и файлов"
+  en: "mkdir and touch commands - creating directories and files"
+
+description:
+  ru: "Учимся создавать директории и файлы в Linux"
+  en: "Learning to create directories and files in Linux"
+
+theory:
+  - content:
+      ru: |
+        # Команда mkdir
+        
+        Команда `mkdir` (make directory) создаёт новые директории.
+        
+        **Базовое использование:**
+        ```bash
+        mkdir dirname
+        ```
+        
+        Это создаст директорию с именем `dirname` в текущей директории.
+      en: |
+        # The mkdir command
+        
+        The `mkdir` (make directory) command creates new directories.
+        
+        **Basic usage:**
+        ```bash
+        mkdir dirname
+        ```
+        
+        This will create a directory named `dirname` in the current directory.
+    examples:
+      - command: "mkdir projects"
+        output: |
+          $ mkdir projects
+          $ ls
+          projects/
+        description:
+          ru: "Создали директорию projects"
+          en: "Created projects directory"
+
+  - content:
+      ru: |
+        ## Флаг -p (--parents)
+        
+        Флаг `-p` создаёт вложенные директории и не выдаёт ошибку, если директория уже существует.
+        
+        **Использование:**
+        ```bash
+        mkdir -p path/to/nested/directory
+        ```
+        
+        Это создаст всю цепочку директорий, даже если промежуточных директорий не существует.
+      en: |
+        ## The -p (--parents) flag
+        
+        The `-p` flag creates nested directories and doesn't error if the directory already exists.
+        
+        **Usage:**
+        ```bash
+        mkdir -p path/to/nested/directory
+        ```
+        
+        This will create the entire directory chain, even if intermediate directories don't exist.
+    examples:
+      - command: "mkdir -p projects/web/frontend"
+        output: |
+          $ mkdir -p projects/web/frontend
+          $ ls -R projects
+          projects:
+          web/
+          
+          projects/web:
+          frontend/
+        description:
+          ru: "Создали вложенную структуру директорий за один раз"
+          en: "Created nested directory structure at once"
+
+  - content:
+      ru: |
+        ## Флаг -v (--verbose)
+        
+        Флаг `-v` выводит сообщение о каждой создаваемой директории.
+        
+        **Использование:**
+        ```bash
+        mkdir -v dirname
+        ```
+      en: |
+        ## The -v (--verbose) flag
+        
+        The `-v` flag prints a message for each created directory.
+        
+        **Usage:**
+        ```bash
+        mkdir -v dirname
+        ```
+    examples:
+      - command: "mkdir -v mydir"
+        output: |
+          $ mkdir -v mydir
+          mkdir: created directory 'mydir'
+        description:
+          ru: "Получили подтверждение создания"
+          en: "Got confirmation of creation"
+
+  - content:
+      ru: |
+        ## Создание нескольких директорий
+        
+        Можно создать несколько директорий одной командой:
+        
+        ```bash
+        mkdir dir1 dir2 dir3
+        ```
+      en: |
+        ## Creating multiple directories
+        
+        You can create multiple directories with one command:
+        
+        ```bash
+        mkdir dir1 dir2 dir3
+        ```
+    examples:
+      - command: "mkdir docs images videos"
+        output: |
+          $ mkdir docs images videos
+          $ ls
+          docs/  images/  videos/
+        description:
+          ru: "Создали три директории одновременно"
+          en: "Created three directories at once"
+
+  - content:
+      ru: |
+        # Команда touch
+        
+        Команда `touch` изначально предназначена для изменения временных меток файлов,
+        но часто используется для создания пустых файлов.
+        
+        **Базовое использование:**
+        ```bash
+        touch filename
+        ```
+        
+        Если файл не существует, `touch` создаст пустой файл.
+        Если файл существует, обновится время его последнего изменения.
+      en: |
+        # The touch command
+        
+        The `touch` command is originally designed to modify file timestamps,
+        but is often used to create empty files.
+        
+        **Basic usage:**
+        ```bash
+        touch filename
+        ```
+        
+        If the file doesn't exist, `touch` will create an empty file.
+        If the file exists, its last modification time will be updated.
+    examples:
+      - command: "touch readme.txt"
+        output: |
+          $ touch readme.txt
+          $ ls -l readme.txt
+          -rw-r--r-- 1 user user 0 Jan 28 10:30 readme.txt
+        description:
+          ru: "Создали пустой файл размером 0 байт"
+          en: "Created empty file with size 0 bytes"
+
+  - content:
+      ru: |
+        ## Флаг -c (--no-create)
+        
+        Флаг `-c` не создаёт файл, если его не существует.
+        Используется только для обновления времени существующего файла.
+        
+        **Использование:**
+        ```bash
+        touch -c filename
+        ```
+      en: |
+        ## The -c (--no-create) flag
+        
+        The `-c` flag doesn't create the file if it doesn't exist.
+        Only used to update the time of an existing file.
+        
+        **Usage:**
+        ```bash
+        touch -c filename
+        ```
+
+  - content:
+      ru: |
+        ## Создание нескольких файлов
+        
+        Как и с `mkdir`, можно создать несколько файлов:
+        
+        ```bash
+        touch file1.txt file2.txt file3.txt
+        ```
+        
+        Или использовать brace expansion:
+        ```bash
+        touch file{1..5}.txt
+        ```
+        Создаст: file1.txt, file2.txt, file3.txt, file4.txt, file5.txt
+      en: |
+        ## Creating multiple files
+        
+        Like with `mkdir`, you can create multiple files:
+        
+        ```bash
+        touch file1.txt file2.txt file3.txt
+        ```
+        
+        Or use brace expansion:
+        ```bash
+        touch file{1..5}.txt
+        ```
+        Creates: file1.txt, file2.txt, file3.txt, file4.txt, file5.txt
+    examples:
+      - command: "touch note1.txt note2.txt note3.txt"
+        output: |
+          $ touch note1.txt note2.txt note3.txt
+          $ ls
+          note1.txt  note2.txt  note3.txt
+        description:
+          ru: "Создали три файла одновременно"
+          en: "Created three files at once"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте директорию с именем test"
+      en: "Create a directory named test"
+    solution: "mkdir test"
+    mock_output: |
+      $ mkdir test
+      $ ls
+      test/
+    hints:
+      - ru: "Используйте команду mkdir с именем директории"
+        en: "Use the mkdir command with directory name"
+
+  - id: 2
+    description:
+      ru: "Создайте вложенную структуру директорий work/projects/python"
+      en: "Create nested directory structure work/projects/python"
+    solution: "mkdir -p work/projects/python"
+    mock_output: |
+      $ mkdir -p work/projects/python
+      $ ls -R work
+      work:
+      projects/
+      
+      work/projects:
+      python/
+    hints:
+      - ru: "Для создания вложенных директорий используйте флаг -p"
+        en: "Use the -p flag to create nested directories"
+
+  - id: 3
+    description:
+      ru: "Создайте три директории: docs, images и videos одной командой"
+      en: "Create three directories: docs, images and videos with one command"
+    solution: "mkdir docs images videos"
+    mock_output: |
+      $ mkdir docs images videos
+      $ ls
+      docs/  images/  videos/
+    hints:
+      - ru: "Перечислите все директории через пробел"
+        en: "List all directories separated by space"
+
+  - id: 4
+    description:
+      ru: "Создайте пустой файл с именем notes.txt"
+      en: "Create an empty file named notes.txt"
+    solution: "touch notes.txt"
+    mock_output: |
+      $ touch notes.txt
+      $ ls -lh notes.txt
+      -rw-r--r-- 1 user user 0 Jan 28 10:30 notes.txt
+    hints:
+      - ru: "Используйте команду touch для создания файла"
+        en: "Use the touch command to create a file"
+
+  - id: 5
+    description:
+      ru: "Создайте директорию mydir с выводом подтверждения (verbose)"
+      en: "Create directory mydir with confirmation output (verbose)"
+    solution: "mkdir -v mydir"
+    mock_output: |
+      $ mkdir -v mydir
+      mkdir: created directory 'mydir'
+    hints:
+      - ru: "Используйте флаг -v для verbose режима"
+        en: "Use the -v flag for verbose mode"
+
+  - id: 6
+    description:
+      ru: "Создайте три файла: file1.txt, file2.txt, file3.txt одной командой"
+      en: "Create three files: file1.txt, file2.txt, file3.txt with one command"
+    solution:
+      - "touch file1.txt file2.txt file3.txt"
+      - "touch file{1..3}.txt"
+      - "touch {file1.txt,file2.txt,file3.txt}"
+    mock_output: |
+      $ touch file1.txt file2.txt file3.txt
+      $ ls
+      file1.txt  file2.txt  file3.txt
+    hints:
+      - ru: "Перечислите все файлы через пробел после команды touch"
+        en: "List all files separated by space after touch command"
+      - ru: "Можно использовать brace expansion: file{1..3}.txt"
+        en: "You can use brace expansion: file{1..3}.txt"
+      - ru: "Синтаксис: touch file1 file2 file3"
+        en: "Syntax: touch file1 file2 file3"

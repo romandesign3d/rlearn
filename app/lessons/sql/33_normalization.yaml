@@ -1,0 +1,390 @@
+id: 33
+order: 33
+topic: sql
+
+title:
+  ru: "Нормальные формы данных (1NF, 2NF, 3NF, BCNF)"
+  en: "Normal Forms (1NF, 2NF, 3NF, BCNF)"
+
+description:
+  ru: "Проектирование баз данных без избыточности"
+  en: "Designing databases without redundancy"
+
+theory:
+  - content:
+      ru: |
+        # Зачем нормализация?
+        
+        **Нормализация** — процесс организации данных для:
+        - **Устранения дубликатов** (избыточности)
+        - **Избежания аномалий** (ошибок при INSERT/UPDATE/DELETE)
+        - **Упрощения JOIN** (логичные связи)
+        
+        **Плохой пример (денормализованная таблица):**
+        ```
+        orders:
+        id | customer_name | customer_city | product_name | price
+        ---|---------------|---------------|--------------|-------
+         1 | Alice         | Moscow        | Laptop       | 1000
+         2 | Alice         | Moscow        | Mouse        | 20
+         3 | Bob           | SPB           | Laptop       | 1000
+        ```
+        
+        **Проблемы:**
+        - Имя и город Alice дублируются
+        - Цена Laptop дублируется
+        - Если Alice переедет → нужно обновить много строк
+        - Если удалить заказ Bob → потеряем информацию о цене Laptop
+      en: |
+        # Why normalization?
+        
+        **Normalization** — process of organizing data to:
+        - **Eliminate duplicates** (redundancy)
+        - **Avoid anomalies** (errors in INSERT/UPDATE/DELETE)
+        - **Simplify JOIN** (logical relationships)
+        
+        **Bad example (denormalized table):**
+        ```
+        orders:
+        id | customer_name | customer_city | product_name | price
+        ---|---------------|---------------|--------------|-------
+         1 | Alice         | Moscow        | Laptop       | 1000
+         2 | Alice         | Moscow        | Mouse        | 20
+         3 | Bob           | SPB           | Laptop       | 1000
+        ```
+        
+        **Problems:**
+        - Alice's name and city duplicated
+        - Laptop price duplicated
+        - If Alice moves → need to update many rows
+        - If delete Bob's order → lose Laptop price info
+
+  - content:
+      ru: |
+        ## 1NF (Первая нормальная форма)
+        
+        **Требования:**
+        1. Атомарность значений (нет массивов/списков)
+        2. Каждая строка уникальна (есть первичный ключ)
+        3. Нет повторяющихся групп столбцов
+        
+        **❌ Нарушение 1NF:**
+        ```
+        users:
+        id | name  | phones
+        ---|-------|---------------------
+         1 | Alice | +7-111, +7-222, +7-333  ← массив!
+        ```
+        
+        **✅ 1NF:**
+        ```
+        users:               phones:
+        id | name            user_id | phone
+        ---|-------          --------|----------
+         1 | Alice            1      | +7-111
+                              1      | +7-222
+                              1      | +7-333
+        ```
+      en: |
+        ## 1NF (First Normal Form)
+        
+        **Requirements:**
+        1. Atomic values (no arrays/lists)
+        2. Each row unique (has primary key)
+        3. No repeating column groups
+        
+        **❌ Violates 1NF:**
+        ```
+        users:
+        id | name  | phones
+        ---|-------|---------------------
+         1 | Alice | +7-111, +7-222, +7-333  ← array!
+        ```
+        
+        **✅ 1NF:**
+        ```
+        users:               phones:
+        id | name            user_id | phone
+        ---|-------          --------|----------
+         1 | Alice            1      | +7-111
+                              1      | +7-222
+                              1      | +7-333
+        ```
+
+  - content:
+      ru: |
+        ## 2NF (Вторая нормальная форма)
+        
+        **Требования:**
+        1. Соответствует 1NF
+        2. Нет частичной зависимости от составного ключа
+        
+        **❌ Нарушение 2NF:**
+        ```
+        order_items:
+        order_id | product_id | product_name | quantity
+        ---------|------------|--------------|----------
+         1       | 10         | Laptop       | 2
+         2       | 10         | Laptop       | 1        ← дубль!
+        ```
+        
+        `product_name` зависит только от `product_id`, а не от всего ключа `(order_id, product_id)`.
+        
+        **✅ 2NF:**
+        ```
+        order_items:              products:
+        order_id | product_id | quantity   product_id | product_name
+        ---------|------------|-------     -----------|--------------
+         1       | 10         | 2           10        | Laptop
+         2       | 10         | 1
+        ```
+      en: |
+        ## 2NF (Second Normal Form)
+        
+        **Requirements:**
+        1. Meets 1NF
+        2. No partial dependency on composite key
+        
+        **❌ Violates 2NF:**
+        ```
+        order_items:
+        order_id | product_id | product_name | quantity
+        ---------|------------|--------------|----------
+         1       | 10         | Laptop       | 2
+         2       | 10         | Laptop       | 1        ← duplicate!
+        ```
+        
+        `product_name` depends only on `product_id`, not full key `(order_id, product_id)`.
+        
+        **✅ 2NF:**
+        ```
+        order_items:              products:
+        order_id | product_id | quantity   product_id | product_name
+        ---------|------------|-------     -----------|--------------
+         1       | 10         | 2           10        | Laptop
+         2       | 10         | 1
+        ```
+
+  - content:
+      ru: |
+        ## 3NF (Третья нормальная форма)
+        
+        **Требования:**
+        1. Соответствует 2NF
+        2. Нет транзитивной зависимости (A → B → C)
+        
+        **❌ Нарушение 3NF:**
+        ```
+        users:
+        id | name  | city   | country
+        ---|-------|--------|----------
+         1 | Alice | Moscow | Russia
+         2 | Bob   | Moscow | Russia   ← city → country (дубль!)
+        ```
+        
+        `country` зависит от `city`, а не напрямую от `id`.
+        
+        **✅ 3NF:**
+        ```
+        users:               cities:
+        id | name  | city_id   city_id | city   | country
+        ---|-------|-------    ---------|--------|----------
+         1 | Alice | 1          1       | Moscow | Russia
+         2 | Bob   | 1
+        ```
+      en: |
+        ## 3NF (Third Normal Form)
+        
+        **Requirements:**
+        1. Meets 2NF
+        2. No transitive dependency (A → B → C)
+        
+        **❌ Violates 3NF:**
+        ```
+        users:
+        id | name  | city   | country
+        ---|-------|--------|----------
+         1 | Alice | Moscow | Russia
+         2 | Bob   | Moscow | Russia   ← city → country (duplicate!)
+        ```
+        
+        `country` depends on `city`, not directly on `id`.
+        
+        **✅ 3NF:**
+        ```
+        users:               cities:
+        id | name  | city_id   city_id | city   | country
+        ---|-------|-------    ---------|--------|----------
+         1 | Alice | 1          1       | Moscow | Russia
+         2 | Bob   | 1
+        ```
+
+  - content:
+      ru: |
+        ## BCNF (Нормальная форма Бойса-Кодда)
+        
+        **Требования:**
+        1. Соответствует 3NF
+        2. Каждая зависимость X → Y имеет X как суперключ
+        
+        **Редкий случай, когда 3NF недостаточно.**
+        
+        **Практическое правило:**
+        - 3NF достаточно для 95% задач
+        - BCNF нужен для очень сложных схем
+        
+        **Связь с производительностью:**
+        - Нормализация → меньше дублей → меньше места
+        - Нормализация → больше JOIN → может быть медленнее
+        - Баланс: нормализуйте, но денормализуйте где нужна скорость
+      en: |
+        ## BCNF (Boyce-Codd Normal Form)
+        
+        **Requirements:**
+        1. Meets 3NF
+        2. Every dependency X → Y has X as superkey
+        
+        **Rare case when 3NF is not enough.**
+        
+        **Practical rule:**
+        - 3NF sufficient for 95% of tasks
+        - BCNF needed for very complex schemas
+        
+        **Performance relation:**
+        - Normalization → less duplicates → less space
+        - Normalization → more JOINs → may be slower
+        - Balance: normalize, but denormalize where speed needed
+
+tasks:
+  - id: 1
+    description:
+      ru: "Напишите запрос для получения пользователей и их телефонов из нормализованной схемы (users + phones)"
+      en: "Write query to get users and phones from normalized schema (users + phones)"
+    solution:
+      - "SELECT users.name, phones.phone FROM users LEFT JOIN phones ON users.id = phones.user_id;"
+      - "SELECT users.name, phones.phone FROM users LEFT JOIN phones ON users.id = phones.user_id"
+      - "SELECT u.name, p.phone FROM users u LEFT JOIN phones p ON u.id = p.user_id;"
+      - "SELECT u.name, p.phone FROM users u LEFT JOIN phones p ON u.id = p.user_id"
+    mock_output: |
+      name  | phone
+      ------|--------
+      Alice | +7-111
+      Alice | +7-222
+      Bob   | +7-333
+    hints:
+      - ru: "LEFT JOIN phones ON users.id = phones.user_id"
+        en: "LEFT JOIN phones ON users.id = phones.user_id"
+      - ru: "Нормализация 1NF: телефоны в отдельной таблице"
+        en: "1NF normalization: phones in separate table"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите заказы с названиями товаров из нормализованной схемы (order_items + products)"
+      en: "Get orders with product names from normalized schema (order_items + products)"
+    solution:
+      - "SELECT order_items.order_id, products.name, order_items.quantity FROM order_items JOIN products ON order_items.product_id = products.id;"
+      - "SELECT order_items.order_id, products.name, order_items.quantity FROM order_items JOIN products ON order_items.product_id = products.id"
+      - "SELECT oi.order_id, p.name, oi.quantity FROM order_items oi JOIN products p ON oi.product_id = p.id;"
+      - "SELECT oi.order_id, p.name, oi.quantity FROM order_items oi JOIN products p ON oi.product_id = p.id"
+    mock_output: |
+      order_id | name   | quantity
+      ---------|--------|----------
+      1        | Laptop | 2
+      2        | Mouse  | 5
+    hints:
+      - ru: "JOIN products ON order_items.product_id = products.id"
+        en: "JOIN products ON order_items.product_id = products.id"
+      - ru: "Нормализация 2NF: product_name вынесен в products"
+        en: "2NF normalization: product_name extracted to products"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите пользователей, города и страны из нормализованной схемы (users + cities)"
+      en: "Get users, cities and countries from normalized schema (users + cities)"
+    solution:
+      - "SELECT users.name, cities.city, cities.country FROM users JOIN cities ON users.city_id = cities.id;"
+      - "SELECT users.name, cities.city, cities.country FROM users JOIN cities ON users.city_id = cities.id"
+      - "SELECT u.name, c.city, c.country FROM users u JOIN cities c ON u.city_id = c.id;"
+      - "SELECT u.name, c.city, c.country FROM users u JOIN cities c ON u.city_id = c.id"
+    mock_output: |
+      name  | city   | country
+      ------|--------|----------
+      Alice | Moscow | Russia
+      Bob   | Moscow | Russia
+      Carol | SPB    | Russia
+    hints:
+      - ru: "JOIN cities ON users.city_id = cities.id"
+        en: "JOIN cities ON users.city_id = cities.id"
+      - ru: "Нормализация 3NF: country зависит от city"
+        en: "3NF normalization: country depends on city"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Подсчитайте количество телефонов для каждого пользователя (нормализованная схема)"
+      en: "Count phones per user (normalized schema)"
+    solution:
+      - "SELECT users.name, COUNT(phones.id) AS phone_count FROM users LEFT JOIN phones ON users.id = phones.user_id GROUP BY users.id, users.name;"
+      - "SELECT users.name, COUNT(phones.id) AS phone_count FROM users LEFT JOIN phones ON users.id = phones.user_id GROUP BY users.id, users.name"
+      - "SELECT u.name, COUNT(p.id) AS phone_count FROM users u LEFT JOIN phones p ON u.id = p.user_id GROUP BY u.id, u.name;"
+      - "SELECT u.name, COUNT(p.id) AS phone_count FROM users u LEFT JOIN phones p ON u.id = p.user_id GROUP BY u.id, u.name"
+    mock_output: |
+      name  | phone_count
+      ------|-------------
+      Alice | 2
+      Bob   | 1
+      Carol | 0
+    hints:
+      - ru: "COUNT(phones.id) с LEFT JOIN"
+        en: "COUNT(phones.id) with LEFT JOIN"
+      - ru: "GROUP BY users.id, users.name"
+        en: "GROUP BY users.id, users.name"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите товары и количество заказов для каждого (нормализованная схема order_items + products)"
+      en: "Find products and order count for each (normalized schema order_items + products)"
+    solution:
+      - "SELECT products.name, COUNT(order_items.order_id) AS order_count FROM products LEFT JOIN order_items ON products.id = order_items.product_id GROUP BY products.id, products.name;"
+      - "SELECT products.name, COUNT(order_items.order_id) AS order_count FROM products LEFT JOIN order_items ON products.id = order_items.product_id GROUP BY products.id, products.name"
+      - "SELECT p.name, COUNT(oi.order_id) AS order_count FROM products p LEFT JOIN order_items oi ON p.id = oi.product_id GROUP BY p.id, p.name;"
+      - "SELECT p.name, COUNT(oi.order_id) AS order_count FROM products p LEFT JOIN order_items oi ON p.id = oi.product_id GROUP BY p.id, p.name"
+    mock_output: |
+      name     | order_count
+      ---------|-------------
+      Laptop   | 3
+      Mouse    | 5
+      Keyboard | 0
+    hints:
+      - ru: "LEFT JOIN для товаров без заказов"
+        en: "LEFT JOIN for products without orders"
+      - ru: "COUNT(order_items.order_id) GROUP BY products.id"
+        en: "COUNT(order_items.order_id) GROUP BY products.id"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Получите пользователей из Moscow с их телефонами (users + cities + phones, две связи)"
+      en: "Get users from Moscow with phones (users + cities + phones, two joins)"
+    solution:
+      - "SELECT users.name, phones.phone FROM users JOIN cities ON users.city_id = cities.id LEFT JOIN phones ON users.id = phones.user_id WHERE cities.city = 'Moscow';"
+      - "SELECT users.name, phones.phone FROM users JOIN cities ON users.city_id = cities.id LEFT JOIN phones ON users.id = phones.user_id WHERE cities.city = 'Moscow'"
+      - "SELECT u.name, p.phone FROM users u JOIN cities c ON u.city_id = c.id LEFT JOIN phones p ON u.id = p.user_id WHERE c.city = 'Moscow';"
+      - "SELECT u.name, p.phone FROM users u JOIN cities c ON u.city_id = c.id LEFT JOIN phones p ON u.id = p.user_id WHERE c.city = 'Moscow'"
+    mock_output: |
+      name  | phone
+      ------|--------
+      Alice | +7-111
+      Alice | +7-222
+      Bob   | +7-333
+    hints:
+      - ru: "JOIN cities ON users.city_id = cities.id"
+        en: "JOIN cities ON users.city_id = cities.id"
+      - ru: "LEFT JOIN phones ON users.id = phones.user_id"
+        en: "LEFT JOIN phones ON users.id = phones.user_id"
+      - ru: "WHERE cities.city = 'Moscow'"
+        en: "WHERE cities.city = 'Moscow'"
+    multiline: true

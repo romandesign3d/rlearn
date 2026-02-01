@@ -1,0 +1,323 @@
+id: 47
+order: 47
+topic: sql
+
+title:
+  ru: "MATERIALIZED VIEW"
+  en: "MATERIALIZED VIEW"
+
+description:
+  ru: "Материализованные представления с хранением данных"
+  en: "Materialized views with data storage"
+
+theory:
+  - content:
+      ru: |
+        # MATERIALIZED VIEW
+        
+        **MATERIALIZED VIEW** — представление, которое **физически хранит** результаты запроса.
+        
+        **Отличие от обычного VIEW:**
+        - **VIEW** — виртуальная таблица (запрос выполняется каждый раз)
+        - **MATERIALIZED VIEW** — физическая таблица (данные сохранены)
+        
+        **Синтаксис:**
+        ```sql
+        CREATE MATERIALIZED VIEW mv_name AS
+        SELECT ...;
+        ```
+        
+        **Пример:**
+        ```sql
+        CREATE MATERIALIZED VIEW user_stats AS
+        SELECT
+          user_id,
+          COUNT(*) AS order_count,
+          SUM(amount) AS total_spent
+        FROM orders
+        GROUP BY user_id;
+        ```
+        
+        **Данные сохранены на диске!**
+      en: |
+        # MATERIALIZED VIEW
+        
+        **MATERIALIZED VIEW** — view that **physically stores** query results.
+        
+        **Difference from regular VIEW:**
+        - **VIEW** — virtual table (query executes each time)
+        - **MATERIALIZED VIEW** — physical table (data saved)
+        
+        **Syntax:**
+        ```sql
+        CREATE MATERIALIZED VIEW mv_name AS
+        SELECT ...;
+        ```
+        
+        **Example:**
+        ```sql
+        CREATE MATERIALIZED VIEW user_stats AS
+        SELECT
+          user_id,
+          COUNT(*) AS order_count,
+          SUM(amount) AS total_spent
+        FROM orders
+        GROUP BY user_id;
+        ```
+        
+        **Data stored on disk!**
+
+  - content:
+      ru: |
+        ## Преимущества MATERIALIZED VIEW
+        
+        **1. Производительность:**
+        ```sql
+        -- Медленный запрос (выполняется каждый раз)
+        SELECT user_id, COUNT(*), SUM(amount)
+        FROM orders
+        GROUP BY user_id;
+        -- 5 секунд
+        
+        -- MATERIALIZED VIEW (данные уже готовы)
+        CREATE MATERIALIZED VIEW user_stats AS
+        SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total
+        FROM orders
+        GROUP BY user_id;
+        
+        SELECT * FROM user_stats;
+        -- 0.001 секунды!
+        ```
+        
+        **2. Можно создать индексы:**
+        ```sql
+        CREATE INDEX ON user_stats(user_id);
+        -- Ещё быстрее!
+        ```
+        
+        **3. Сложные агрегации:**
+        - Подходит для тяжёлых аналитических запросов
+        - Dashboard, отчёты, статистика
+      en: |
+        ## MATERIALIZED VIEW advantages
+        
+        **1. Performance:**
+        ```sql
+        -- Slow query (executes each time)
+        SELECT user_id, COUNT(*), SUM(amount)
+        FROM orders
+        GROUP BY user_id;
+        -- 5 seconds
+        
+        -- MATERIALIZED VIEW (data already ready)
+        CREATE MATERIALIZED VIEW user_stats AS
+        SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total
+        FROM orders
+        GROUP BY user_id;
+        
+        SELECT * FROM user_stats;
+        -- 0.001 seconds!
+        ```
+        
+        **2. Can create indexes:**
+        ```sql
+        CREATE INDEX ON user_stats(user_id);
+        -- Even faster!
+        ```
+        
+        **3. Complex aggregations:**
+        - Suitable for heavy analytical queries
+        - Dashboards, reports, statistics
+
+  - content:
+      ru: |
+        ## Обновление MATERIALIZED VIEW
+        
+        **Проблема:** Данные устаревают!
+        
+        ```sql
+        -- Создали MV
+        CREATE MATERIALIZED VIEW user_stats AS
+        SELECT user_id, COUNT(*) FROM orders GROUP BY user_id;
+        
+        -- Добавили новые заказы
+        INSERT INTO orders VALUES (101, 1, 500);
+        
+        -- MV НЕ обновился автоматически!
+        SELECT * FROM user_stats;  -- Старые данные
+        ```
+        
+        **Решение: REFRESH**
+        ```sql
+        REFRESH MATERIALIZED VIEW user_stats;
+        -- Данные обновлены
+        ```
+        
+        **REFRESH CONCURRENTLY (без блокировки):**
+        ```sql
+        -- Требует уникального индекса
+        CREATE UNIQUE INDEX ON user_stats(user_id);
+        
+        REFRESH MATERIALIZED VIEW CONCURRENTLY user_stats;
+        -- Можно читать во время обновления!
+        ```
+      en: |
+        ## Updating MATERIALIZED VIEW
+        
+        **Problem:** Data becomes stale!
+        
+        ```sql
+        -- Created MV
+        CREATE MATERIALIZED VIEW user_stats AS
+        SELECT user_id, COUNT(*) FROM orders GROUP BY user_id;
+        
+        -- Added new orders
+        INSERT INTO orders VALUES (101, 1, 500);
+        
+        -- MV NOT auto-updated!
+        SELECT * FROM user_stats;  -- Old data
+        ```
+        
+        **Solution: REFRESH**
+        ```sql
+        REFRESH MATERIALIZED VIEW user_stats;
+        -- Data updated
+        ```
+        
+        **REFRESH CONCURRENTLY (without lock):**
+        ```sql
+        -- Requires unique index
+        CREATE UNIQUE INDEX ON user_stats(user_id);
+        
+        REFRESH MATERIALIZED VIEW CONCURRENTLY user_stats;
+        -- Can read during refresh!
+        ```
+
+  - content:
+      ru: |
+        ## Когда использовать MATERIALIZED VIEW
+        
+        **✅ Используйте когда:**
+        1. Запрос медленный (секунды/минуты)
+        2. Данные редко меняются (обновление раз в час/день)
+        3. Допустимы немного устаревшие данные
+        4. Нужны индексы для ускорения
+        
+        **❌ НЕ используйте когда:**
+        1. Нужны актуальные данные в реальном времени
+        2. Запрос быстрый (миллисекунды)
+        3. Данные постоянно меняются
+        4. Места на диске мало
+        
+        **Примеры использования:**
+        - Аналитические дашборды
+        - Отчёты за месяц/год
+        - Рейтинги, топы
+        - Статистика пользователей
+      en: |
+        ## When to use MATERIALIZED VIEW
+        
+        **✅ Use when:**
+        1. Query is slow (seconds/minutes)
+        2. Data changes rarely (refresh hourly/daily)
+        3. Slightly stale data acceptable
+        4. Need indexes for speedup
+        
+        **❌ DON'T use when:**
+        1. Need real-time actual data
+        2. Query is fast (milliseconds)
+        3. Data constantly changing
+        4. Limited disk space
+        
+        **Usage examples:**
+        - Analytical dashboards
+        - Monthly/yearly reports
+        - Rankings, tops
+        - User statistics
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте MATERIALIZED VIEW user_order_stats с подсчётом заказов по пользователям"
+      en: "Create MATERIALIZED VIEW user_order_stats with order count per user"
+    solution:
+      - "CREATE MATERIALIZED VIEW user_order_stats AS SELECT user_id, COUNT(*) AS order_count FROM orders GROUP BY user_id;"
+      - "CREATE MATERIALIZED VIEW user_order_stats AS SELECT user_id, COUNT(*) AS order_count FROM orders GROUP BY user_id"
+      - "CREATE MATERIALIZED VIEW user_order_stats AS SELECT user_id, COUNT(*) FROM orders GROUP BY user_id;"
+      - "CREATE MATERIALIZED VIEW user_order_stats AS SELECT user_id, COUNT(*) FROM orders GROUP BY user_id"
+    mock_output: |
+      MATERIALIZED VIEW created
+    hints:
+      - ru: "CREATE MATERIALIZED VIEW ... AS SELECT ..."
+        en: "CREATE MATERIALIZED VIEW ... AS SELECT ..."
+      - ru: "Используйте GROUP BY user_id"
+        en: "Use GROUP BY user_id"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Обновите MATERIALIZED VIEW user_order_stats"
+      en: "Refresh MATERIALIZED VIEW user_order_stats"
+    solution:
+      - "REFRESH MATERIALIZED VIEW user_order_stats;"
+      - "REFRESH MATERIALIZED VIEW user_order_stats"
+      - "refresh materialized view user_order_stats;"
+      - "refresh materialized view user_order_stats"
+    mock_output: |
+      MATERIALIZED VIEW refreshed
+    hints:
+      - ru: "REFRESH MATERIALIZED VIEW view_name"
+        en: "REFRESH MATERIALIZED VIEW view_name"
+      - ru: "Обновляет данные в MV"
+        en: "Updates data in MV"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте MATERIALIZED VIEW product_sales с общей суммой продаж по товарам"
+      en: "Create MATERIALIZED VIEW product_sales with total sales per product"
+    solution:
+      - "CREATE MATERIALIZED VIEW product_sales AS SELECT product_id, SUM(quantity * price) AS total_sales FROM order_items GROUP BY product_id;"
+      - "CREATE MATERIALIZED VIEW product_sales AS SELECT product_id, SUM(quantity * price) AS total_sales FROM order_items GROUP BY product_id"
+      - "CREATE MATERIALIZED VIEW product_sales AS SELECT product_id, SUM(amount) AS total_sales FROM sales GROUP BY product_id;"
+      - "CREATE MATERIALIZED VIEW product_sales AS SELECT product_id, SUM(amount) AS total_sales FROM sales GROUP BY product_id"
+    mock_output: |
+      MATERIALIZED VIEW created
+    hints:
+      - ru: "SUM(...) с GROUP BY product_id"
+        en: "SUM(...) with GROUP BY product_id"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте индекс на user_id в MATERIALIZED VIEW user_order_stats"
+      en: "Create index on user_id in MATERIALIZED VIEW user_order_stats"
+    solution:
+      - "CREATE INDEX ON user_order_stats(user_id);"
+      - "CREATE INDEX ON user_order_stats(user_id)"
+      - "CREATE INDEX idx_user ON user_order_stats(user_id);"
+      - "CREATE INDEX idx_user ON user_order_stats(user_id)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON view_name(column)"
+        en: "CREATE INDEX ON view_name(column)"
+      - ru: "На MV можно создавать индексы!"
+        en: "Can create indexes on MV!"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Удалите MATERIALIZED VIEW user_order_stats"
+      en: "Drop MATERIALIZED VIEW user_order_stats"
+    solution:
+      - "DROP MATERIALIZED VIEW user_order_stats;"
+      - "DROP MATERIALIZED VIEW user_order_stats"
+      - "DROP MATERIALIZED VIEW IF EXISTS user_order_stats;"
+      - "DROP MATERIALIZED VIEW IF EXISTS user_order_stats"
+    mock_output: |
+      MATERIALIZED VIEW dropped
+    hints:
+      - ru: "DROP MATERIALIZED VIEW view_name"
+        en: "DROP MATERIALIZED VIEW view_name"
+    multiline: true

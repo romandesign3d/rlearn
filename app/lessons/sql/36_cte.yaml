@@ -1,0 +1,315 @@
+id: 36
+order: 36
+topic: sql
+
+title:
+  ru: "CTE: Common Table Expressions (WITH)"
+  en: "CTE: Common Table Expressions (WITH)"
+
+description:
+  ru: "Временные именованные результаты запросов"
+  en: "Temporary named query results"
+
+theory:
+  - content:
+      ru: |
+        # Что такое CTE?
+        
+        **CTE (Common Table Expression)** — временная именованная таблица, существующая только в рамках одного запроса.
+        
+        **Синтаксис:**
+        ```sql
+        WITH cte_name AS (
+          SELECT ...
+        )
+        SELECT * FROM cte_name;
+        ```
+        
+        **Пример:**
+        ```sql
+        WITH high_spenders AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+          HAVING SUM(amount) > 1000
+        )
+        SELECT u.name, hs.total
+        FROM users u
+        JOIN high_spenders hs ON u.id = hs.user_id;
+        ```
+      en: |
+        # What is CTE?
+        
+        **CTE (Common Table Expression)** — temporary named table existing only within one query.
+        
+        **Syntax:**
+        ```sql
+        WITH cte_name AS (
+          SELECT ...
+        )
+        SELECT * FROM cte_name;
+        ```
+        
+        **Example:**
+        ```sql
+        WITH high_spenders AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+          HAVING SUM(amount) > 1000
+        )
+        SELECT u.name, hs.total
+        FROM users u
+        JOIN high_spenders hs ON u.id = hs.user_id;
+        ```
+
+  - content:
+      ru: |
+        ## Зачем нужны CTE?
+        
+        **1. Читаемость — разбить сложный запрос на части:**
+        
+        **Без CTE (сложно читать):**
+        ```sql
+        SELECT u.name, subq.total
+        FROM users u
+        JOIN (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+          HAVING SUM(amount) > 1000
+        ) subq ON u.id = subq.user_id;
+        ```
+        
+        **С CTE (понятнее):**
+        ```sql
+        WITH high_spenders AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+          HAVING SUM(amount) > 1000
+        )
+        SELECT u.name, hs.total
+        FROM users u
+        JOIN high_spenders hs ON u.id = hs.user_id;
+        ```
+      en: |
+        ## Why use CTE?
+        
+        **1. Readability — break complex query into parts:**
+        
+        **Without CTE (hard to read):**
+        ```sql
+        SELECT u.name, subq.total
+        FROM users u
+        JOIN (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+          HAVING SUM(amount) > 1000
+        ) subq ON u.id = subq.user_id;
+        ```
+        
+        **With CTE (clearer):**
+        ```sql
+        WITH high_spenders AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+          HAVING SUM(amount) > 1000
+        )
+        SELECT u.name, hs.total
+        FROM users u
+        JOIN high_spenders hs ON u.id = hs.user_id;
+        ```
+
+  - content:
+      ru: |
+        ## Переиспользование CTE
+        
+        **CTE можно использовать несколько раз в запросе:**
+        
+        ```sql
+        WITH active_users AS (
+          SELECT * FROM users WHERE status = 'active'
+        )
+        SELECT
+          (SELECT COUNT(*) FROM active_users) AS total_active,
+          (SELECT COUNT(*) FROM active_users WHERE age > 30) AS active_over_30;
+        ```
+        
+        **Без CTE пришлось бы дублировать фильтр:**
+        ```sql
+        SELECT
+          (SELECT COUNT(*) FROM users WHERE status = 'active'),
+          (SELECT COUNT(*) FROM users WHERE status = 'active' AND age > 30);
+        ```
+      en: |
+        ## Reusing CTE
+        
+        **CTE can be used multiple times in query:**
+        
+        ```sql
+        WITH active_users AS (
+          SELECT * FROM users WHERE status = 'active'
+        )
+        SELECT
+          (SELECT COUNT(*) FROM active_users) AS total_active,
+          (SELECT COUNT(*) FROM active_users WHERE age > 30) AS active_over_30;
+        ```
+        
+        **Without CTE would need to duplicate filter:**
+        ```sql
+        SELECT
+          (SELECT COUNT(*) FROM users WHERE status = 'active'),
+          (SELECT COUNT(*) FROM users WHERE status = 'active' AND age > 30);
+        ```
+
+  - content:
+      ru: |
+        ## Несколько CTE
+        
+        **Можно определить несколько CTE через запятую:**
+        
+        ```sql
+        WITH
+          high_spenders AS (
+            SELECT user_id, SUM(amount) AS total
+            FROM orders
+            GROUP BY user_id
+            HAVING SUM(amount) > 1000
+          ),
+          active_users AS (
+            SELECT * FROM users WHERE status = 'active'
+          )
+        SELECT u.name, hs.total
+        FROM active_users u
+        JOIN high_spenders hs ON u.id = hs.user_id;
+        ```
+        
+        **Второй CTE может использовать первый!**
+      en: |
+        ## Multiple CTEs
+        
+        **Can define multiple CTEs separated by comma:**
+        
+        ```sql
+        WITH
+          high_spenders AS (
+            SELECT user_id, SUM(amount) AS total
+            FROM orders
+            GROUP BY user_id
+            HAVING SUM(amount) > 1000
+          ),
+          active_users AS (
+            SELECT * FROM users WHERE status = 'active'
+          )
+        SELECT u.name, hs.total
+        FROM active_users u
+        JOIN high_spenders hs ON u.id = hs.user_id;
+        ```
+        
+        **Second CTE can use first one!**
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте CTE с пользователями старше 30 и выберите из него всех"
+      en: "Create CTE with users over 30 and select all from it"
+    solution:
+      - "WITH older_users AS (SELECT * FROM users WHERE age > 30) SELECT * FROM older_users;"
+      - "WITH older_users AS (SELECT * FROM users WHERE age > 30) SELECT * FROM older_users"
+      - "with older_users as (select * from users where age > 30) select * from older_users;"
+      - "with older_users as (select * from users where age > 30) select * from older_users"
+    mock_output: |
+      id | name    | age
+      ---|---------|-----
+       2 | Bob     | 35
+       4 | Diana   | 40
+    hints:
+      - ru: "WITH cte_name AS (SELECT ...) SELECT * FROM cte_name"
+        en: "WITH cte_name AS (SELECT ...) SELECT * FROM cte_name"
+      - ru: "CTE определяется перед основным запросом"
+        en: "CTE defined before main query"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте CTE с суммой заказов по пользователям, соедините с users для получения имён"
+      en: "Create CTE with order totals per user, join with users to get names"
+    solution:
+      - "WITH totals AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id) SELECT users.name, totals.total FROM users JOIN totals ON users.id = totals.user_id;"
+      - "WITH totals AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id) SELECT users.name, totals.total FROM users JOIN totals ON users.id = totals.user_id"
+      - "WITH totals AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id) SELECT u.name, t.total FROM users u JOIN totals t ON u.id = t.user_id;"
+      - "WITH totals AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id) SELECT u.name, t.total FROM users u JOIN totals t ON u.id = t.user_id"
+    mock_output: |
+      name  | total
+      ------|-------
+      Alice | 500
+      Bob   | 1200
+    hints:
+      - ru: "WITH totals AS (SELECT user_id, SUM(amount) ...)"
+        en: "WITH totals AS (SELECT user_id, SUM(amount) ...)"
+      - ru: "JOIN totals ON users.id = totals.user_id"
+        en: "JOIN totals ON users.id = totals.user_id"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте CTE с активными пользователями и подсчитайте их количество"
+      en: "Create CTE with active users and count them"
+    solution:
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT COUNT(*) FROM active;"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT COUNT(*) FROM active"
+      - "with active as (select * from users where status = 'active') select count(*) from active;"
+      - "with active as (select * from users where status = 'active') select count(*) from active"
+    mock_output: |
+      count
+      -------
+      15
+    hints:
+      - ru: "WITH active AS (SELECT * FROM users WHERE status = 'active')"
+        en: "WITH active AS (SELECT * FROM users WHERE status = 'active')"
+      - ru: "SELECT COUNT(*) FROM active"
+        en: "SELECT COUNT(*) FROM active"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте два CTE: дорогие товары (price > 1000) и категория Electronics, найдите пересечение"
+      en: "Create two CTEs: expensive products (price > 1000) and Electronics category, find intersection"
+    solution:
+      - "WITH expensive AS (SELECT * FROM products WHERE price > 1000), electronics AS (SELECT * FROM products WHERE category = 'Electronics') SELECT e.* FROM expensive e JOIN electronics el ON e.id = el.id;"
+      - "WITH expensive AS (SELECT * FROM products WHERE price > 1000), electronics AS (SELECT * FROM products WHERE category = 'Electronics') SELECT e.* FROM expensive e JOIN electronics el ON e.id = el.id"
+      - "WITH expensive AS (SELECT id FROM products WHERE price > 1000), electronics AS (SELECT id FROM products WHERE category = 'Electronics') SELECT products.* FROM products WHERE id IN (SELECT id FROM expensive) AND id IN (SELECT id FROM electronics);"
+    mock_output: |
+      id | name   | price | category
+      ---|--------|-------|-------------
+       1 | Laptop | 1500  | Electronics
+    hints:
+      - ru: "WITH cte1 AS (...), cte2 AS (...)"
+        en: "WITH cte1 AS (...), cte2 AS (...)"
+      - ru: "JOIN двух CTE для пересечения"
+        en: "JOIN two CTEs for intersection"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Используйте CTE для получения пользователей с заказами > 1000, затем их городов"
+      en: "Use CTE to get users with orders > 1000, then their cities"
+    solution:
+      - "WITH big_spenders AS (SELECT user_id FROM orders GROUP BY user_id HAVING SUM(amount) > 1000) SELECT DISTINCT users.city FROM users JOIN big_spenders ON users.id = big_spenders.user_id;"
+      - "WITH big_spenders AS (SELECT user_id FROM orders GROUP BY user_id HAVING SUM(amount) > 1000) SELECT DISTINCT users.city FROM users JOIN big_spenders ON users.id = big_spenders.user_id"
+      - "WITH big_spenders AS (SELECT user_id FROM orders GROUP BY user_id HAVING SUM(amount) > 1000) SELECT DISTINCT u.city FROM users u JOIN big_spenders bs ON u.id = bs.user_id;"
+      - "WITH big_spenders AS (SELECT user_id FROM orders GROUP BY user_id HAVING SUM(amount) > 1000) SELECT DISTINCT u.city FROM users u JOIN big_spenders bs ON u.id = bs.user_id"
+    mock_output: |
+      city
+      --------
+      Moscow
+      SPB
+    hints:
+      - ru: "WITH big_spenders AS (SELECT user_id ... HAVING SUM(amount) > 1000)"
+        en: "WITH big_spenders AS (SELECT user_id ... HAVING SUM(amount) > 1000)"
+      - ru: "JOIN users с CTE"
+        en: "JOIN users with CTE"
+    multiline: true

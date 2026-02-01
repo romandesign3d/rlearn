@@ -1,0 +1,593 @@
+id: 41
+order: 41
+topic: python
+
+title:
+  ru: "Докстринги"
+  en: "Docstrings"
+
+description:
+  ru: "Документирование кода"
+  en: "Code documentation"
+
+theory:
+  - content:
+      ru: |
+        # Докстринги (Docstrings)
+        
+        **Docstring** — строка документации для модуля, класса, функции или метода.
+        
+        **Обычный комментарий vs Docstring:**
+        ```python
+        # Обычный комментарий (игнорируется)
+        
+        def add(a, b):
+            """Это docstring — часть объекта функции"""
+            return a + b
+        
+        # Доступ к docstring
+        print(add.__doc__)
+        # Это docstring — часть объекта функции
+        ```
+        
+        **Синтаксис:**
+        ```python
+        def function():
+            """Однострочный docstring."""
+            pass
+        
+        def function():
+            """
+            Многострочный docstring.
+            
+            Дополнительное описание.
+            """
+            pass
+        ```
+        
+        **Зачем нужны:**
+        - Документация кода
+        - Помогают IDE показывать подсказки
+        - Автоматическая генерация документации
+        - `help()` функция их использует
+      en: |
+        # Docstrings
+        
+        **Docstring** — documentation string for module, class, function or method.
+        
+        **Regular comment vs Docstring:**
+        ```python
+        # Regular comment (ignored)
+        
+        def add(a, b):
+            """This is docstring — part of function object"""
+            return a + b
+        
+        # Access docstring
+        print(add.__doc__)
+        # This is docstring — part of function object
+        ```
+        
+        **Syntax:**
+        ```python
+        def function():
+            """Single-line docstring."""
+            pass
+        
+        def function():
+            """
+            Multi-line docstring.
+            
+            Additional description.
+            """
+            pass
+        ```
+        
+        **Why needed:**
+        - Code documentation
+        - Help IDE show hints
+        - Automatic documentation generation
+        - `help()` function uses them
+
+  - content:
+      ru: |
+        ## Докстринги функций
+        
+        **Однострочные:**
+        ```python
+        def greet(name):
+            """Возвращает приветствие для указанного имени."""
+            return f"Hello, {name}!"
+        
+        def add(a, b):
+            """Складывает два числа."""
+            return a + b
+        ```
+        
+        **Многострочные (Google Style):**
+        ```python
+        def calculate_area(width, height):
+            """
+            Вычисляет площадь прямоугольника.
+            
+            Args:
+                width (float): Ширина прямоугольника
+                height (float): Высота прямоугольника
+            
+            Returns:
+                float: Площадь прямоугольника
+            
+            Examples:
+                >>> calculate_area(10, 5)
+                50
+            """
+            return width * height
+        ```
+        
+        **С исключениями:**
+        ```python
+        def divide(a, b):
+            """
+            Делит первое число на второе.
+            
+            Args:
+                a (float): Делимое
+                b (float): Делитель
+            
+            Returns:
+                float: Результат деления
+            
+            Raises:
+                ValueError: Если b равно нулю
+            """
+            if b == 0:
+                raise ValueError("Деление на ноль")
+            return a / b
+        ```
+      en: |
+        ## Function docstrings
+        
+        **Single-line:**
+        ```python
+        def greet(name):
+            """Returns greeting for specified name."""
+            return f"Hello, {name}!"
+        
+        def add(a, b):
+            """Adds two numbers."""
+            return a + b
+        ```
+        
+        **Multi-line (Google Style):**
+        ```python
+        def calculate_area(width, height):
+            """
+            Calculate rectangle area.
+            
+            Args:
+                width (float): Rectangle width
+                height (float): Rectangle height
+            
+            Returns:
+                float: Rectangle area
+            
+            Examples:
+                >>> calculate_area(10, 5)
+                50
+            """
+            return width * height
+        ```
+        
+        **With exceptions:**
+        ```python
+        def divide(a, b):
+            """
+            Divide first number by second.
+            
+            Args:
+                a (float): Dividend
+                b (float): Divisor
+            
+            Returns:
+                float: Division result
+            
+            Raises:
+                ValueError: If b is zero
+            """
+            if b == 0:
+                raise ValueError("Division by zero")
+            return a / b
+        ```
+
+  - content:
+      ru: |
+        ## Докстринги классов
+        
+        **Класс:**
+        ```python
+        class Rectangle:
+            """
+            Класс для представления прямоугольника.
+            
+            Attributes:
+                width (float): Ширина прямоугольника
+                height (float): Высота прямоугольника
+            """
+            
+            def __init__(self, width, height):
+                """
+                Инициализирует прямоугольник.
+                
+                Args:
+                    width (float): Ширина
+                    height (float): Высота
+                """
+                self.width = width
+                self.height = height
+            
+            def area(self):
+                """
+                Вычисляет площадь.
+                
+                Returns:
+                    float: Площадь прямоугольника
+                """
+                return self.width * self.height
+        ```
+        
+        **Использование:**
+        ```python
+        # help() показывает docstrings
+        help(Rectangle)
+        help(Rectangle.area)
+        
+        # Доступ к docstring
+        print(Rectangle.__doc__)
+        print(Rectangle.area.__doc__)
+        ```
+      en: |
+        ## Class docstrings
+        
+        **Class:**
+        ```python
+        class Rectangle:
+            """
+            Class representing a rectangle.
+            
+            Attributes:
+                width (float): Rectangle width
+                height (float): Rectangle height
+            """
+            
+            def __init__(self, width, height):
+                """
+                Initialize rectangle.
+                
+                Args:
+                    width (float): Width
+                    height (float): Height
+                """
+                self.width = width
+                self.height = height
+            
+            def area(self):
+                """
+                Calculate area.
+                
+                Returns:
+                    float: Rectangle area
+                """
+                return self.width * self.height
+        ```
+        
+        **Usage:**
+        ```python
+        # help() shows docstrings
+        help(Rectangle)
+        help(Rectangle.area)
+        
+        # Access docstring
+        print(Rectangle.__doc__)
+        print(Rectangle.area.__doc__)
+        ```
+
+  - content:
+      ru: |
+        ## Стили документации
+        
+        **Google Style (рекомендуется):**
+        ```python
+        def function(arg1, arg2):
+            """
+            Краткое описание.
+            
+            Дополнительное описание функции,
+            может быть несколько строк.
+            
+            Args:
+                arg1 (int): Описание первого аргумента
+                arg2 (str): Описание второго аргумента
+            
+            Returns:
+                bool: Описание возвращаемого значения
+            
+            Raises:
+                ValueError: Когда возникает исключение
+            """
+            pass
+        ```
+        
+        **NumPy Style:**
+        ```python
+        def function(arg1, arg2):
+            """
+            Краткое описание.
+            
+            Дополнительное описание функции.
+            
+            Parameters
+            ----------
+            arg1 : int
+                Описание первого аргумента
+            arg2 : str
+                Описание второго аргумента
+            
+            Returns
+            -------
+            bool
+                Описание возвращаемого значения
+            """
+            pass
+        ```
+        
+        **reStructuredText (Sphinx):**
+        ```python
+        def function(arg1, arg2):
+            """
+            Краткое описание.
+            
+            :param arg1: Описание первого аргумента
+            :type arg1: int
+            :param arg2: Описание второго аргумента
+            :type arg2: str
+            :returns: Описание возвращаемого значения
+            :rtype: bool
+            :raises ValueError: Когда возникает исключение
+            """
+            pass
+        ```
+      en: |
+        ## Documentation styles
+        
+        **Google Style (recommended):**
+        ```python
+        def function(arg1, arg2):
+            """
+            Brief description.
+            
+            Additional function description,
+            can be multiple lines.
+            
+            Args:
+                arg1 (int): First argument description
+                arg2 (str): Second argument description
+            
+            Returns:
+                bool: Return value description
+            
+            Raises:
+                ValueError: When exception occurs
+            """
+            pass
+        ```
+        
+        **NumPy Style:**
+        ```python
+        def function(arg1, arg2):
+            """
+            Brief description.
+            
+            Additional function description.
+            
+            Parameters
+            ----------
+            arg1 : int
+                First argument description
+            arg2 : str
+                Second argument description
+            
+            Returns
+            -------
+            bool
+                Return value description
+            """
+            pass
+        ```
+        
+        **reStructuredText (Sphinx):**
+        ```python
+        def function(arg1, arg2):
+            """
+            Brief description.
+            
+            :param arg1: First argument description
+            :type arg1: int
+            :param arg2: Second argument description
+            :type arg2: str
+            :returns: Return value description
+            :rtype: bool
+            :raises ValueError: When exception occurs
+            """
+            pass
+        ```
+
+  - content:
+      ru: |
+        ## Практические советы
+        
+        **Что документировать:**
+        ```python
+        # ✓ Документируйте публичные API
+        def public_function():
+            """Публичная функция — нужен docstring."""
+            pass
+        
+        # ✓ Документируйте классы
+        class MyClass:
+            """Класс — нужен docstring."""
+            pass
+        
+        # ✗ Не обязательно для очевидных вещей
+        def _private_helper():
+            # Приватная функция — комментарий достаточно
+            pass
+        ```
+        
+        **Хорошие практики:**
+        ```python
+        # ✓ Хорошо: Описывает что делает, а не как
+        def calculate_discount(price, percent):
+            """Вычисляет цену со скидкой."""
+            return price * (1 - percent / 100)
+        
+        # ✗ Плохо: Описывает очевидное
+        def add(a, b):
+            """Функция add складывает a и b и возвращает результат."""
+            return a + b
+        
+        # ✓ Хорошо: Краткое и ясное
+        def add(a, b):
+            """Складывает два числа."""
+            return a + b
+        ```
+        
+        **Инструменты:**
+        ```python
+        # Sphinx — генерация документации из docstrings
+        # pip install sphinx
+        
+        # pydoc — встроенный генератор документации
+        # python -m pydoc mymodule
+        
+        # IDE используют docstrings для подсказок
+        ```
+      en: |
+        ## Practical tips
+        
+        **What to document:**
+        ```python
+        # ✓ Document public API
+        def public_function():
+            """Public function — needs docstring."""
+            pass
+        
+        # ✓ Document classes
+        class MyClass:
+            """Class — needs docstring."""
+            pass
+        
+        # ✗ Not required for obvious things
+        def _private_helper():
+            # Private function — comment is enough
+            pass
+        ```
+        
+        **Best practices:**
+        ```python
+        # ✓ Good: Describes what, not how
+        def calculate_discount(price, percent):
+            """Calculate discounted price."""
+            return price * (1 - percent / 100)
+        
+        # ✗ Bad: Describes obvious
+        def add(a, b):
+            """Function add adds a and b and returns result."""
+            return a + b
+        
+        # ✓ Good: Brief and clear
+        def add(a, b):
+            """Add two numbers."""
+            return a + b
+        ```
+        
+        **Tools:**
+        ```python
+        # Sphinx — generate documentation from docstrings
+        # pip install sphinx
+        
+        # pydoc — built-in documentation generator
+        # python -m pydoc mymodule
+        
+        # IDEs use docstrings for hints
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Добавьте однострочный docstring к функции greet(name)"
+      en: "Add single-line docstring to function greet(name)"
+    solution:
+      - "def greet(name):\n    \"\"\"Возвращает приветствие.\"\"\"\n    return f'Hello, {name}!'\n\nprint(greet('Alice'))"
+      - "def greet(name):\n    \"\"\"Returns greeting message.\"\"\"\n    return f'Hi, {name}'\n\nprint(greet.__doc__)"
+    mock_output: |
+      Hello, Alice!
+    hints:
+      - ru: "\"\"\"Описание функции.\"\"\""
+        en: "\"\"\"Function description.\"\"\""
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию add с docstring в Google Style"
+      en: "Create function add with docstring in Google Style"
+    solution:
+      - "def add(a, b):\n    \"\"\"\n    Складывает два числа.\n    \n    Args:\n        a (int): Первое число\n        b (int): Второе число\n    \n    Returns:\n        int: Сумма чисел\n    \"\"\"\n    return a + b\n\nprint(add(5, 3))"
+      - "def add(a, b):\n    \"\"\"\n    Add two numbers.\n    \n    Args:\n        a: First number\n        b: Second number\n    \n    Returns:\n        Sum of numbers\n    \"\"\"\n    return a + b\n\nprint(add(10, 20))"
+    mock_output: |
+      8
+    hints:
+      - ru: "Args: для параметров, Returns: для результата"
+        en: "Args: for parameters, Returns: for result"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Добавьте docstring к классу Person"
+      en: "Add docstring to class Person"
+    solution:
+      - "class Person:\n    \"\"\"Класс для представления человека.\"\"\"\n    \n    def __init__(self, name):\n        self.name = name\n\np = Person('Alice')\nprint(Person.__doc__)"
+      - "class Person:\n    \"\"\"Represents a person.\"\"\"\n    \n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\nprint(Person.__doc__)"
+    mock_output: |
+      Класс для представления человека.
+    hints:
+      - ru: "Docstring сразу после class"
+        en: "Docstring right after class"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте help() для просмотра docstring функции"
+      en: "Use help() to view function docstring"
+    solution:
+      - "def test():\n    \"\"\"Тестовая функция.\"\"\"\n    pass\n\nhelp(test)"
+      - "def example():\n    \"\"\"Example function.\"\"\"\n    return 42\n\nhelp(example)"
+    mock_output: |
+      Help on function test
+    hints:
+      - ru: "help(функция)"
+        en: "help(function)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию с docstring, описывающим исключение"
+      en: "Create function with docstring describing exception"
+    solution:
+      - "def divide(a, b):\n    \"\"\"\n    Делит a на b.\n    \n    Args:\n        a: Делимое\n        b: Делитель\n    \n    Returns:\n        Результат деления\n    \n    Raises:\n        ValueError: Если b равно 0\n    \"\"\"\n    if b == 0:\n        raise ValueError('Division by zero')\n    return a / b\n\nprint(divide(10, 2))"
+      - "def divide(a, b):\n    \"\"\"\n    Divide a by b.\n    \n    Raises:\n        ValueError: If b is zero\n    \"\"\"\n    if b == 0:\n        raise ValueError('Zero')\n    return a / b\n\nprint(divide.__doc__)"
+    mock_output: |
+      5.0
+    hints:
+      - ru: "Raises: для описания исключений"
+        en: "Raises: to describe exceptions"
+    multiline: true

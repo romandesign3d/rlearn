@@ -1,0 +1,389 @@
+id: 4
+order: 4
+topic: sql
+
+title:
+  ru: "ORDER BY, LIMIT, OFFSET"
+  en: "ORDER BY, LIMIT, OFFSET"
+
+description:
+  ru: "Сортировка результатов и ограничение количества строк"
+  en: "Sorting results and limiting rows"
+
+theory:
+  - content:
+      ru: |
+        # ORDER BY — сортировка
+        
+        `ORDER BY` сортирует результаты запроса.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT columns
+        FROM table_name
+        ORDER BY column [ASC | DESC];
+        ```
+        
+        - `ASC` — по возрастанию (по умолчанию)
+        - `DESC` — по убыванию
+        
+        ```sql
+        -- Сортировка по возрасту (от младших к старшим)
+        SELECT * FROM users ORDER BY age;
+        
+        -- Сортировка по возрасту (от старших к младшим)
+        SELECT * FROM users ORDER BY age DESC;
+        ```
+      en: |
+        # ORDER BY — sorting
+        
+        `ORDER BY` sorts query results.
+        
+        **Syntax:**
+        ```sql
+        SELECT columns
+        FROM table_name
+        ORDER BY column [ASC | DESC];
+        ```
+        
+        - `ASC` — ascending (default)
+        - `DESC` — descending
+        
+        ```sql
+        -- Sort by age (youngest to oldest)
+        SELECT * FROM users ORDER BY age;
+        
+        -- Sort by age (oldest to youngest)
+        SELECT * FROM users ORDER BY age DESC;
+        ```
+    examples:
+      - command: "SELECT name, age FROM users ORDER BY age DESC;"
+        output: |
+          name    | age
+          --------|-----
+          Charlie | 35
+          Bob     | 30
+          Alice   | 25
+        description:
+          ru: "Пользователи от старших к младшим"
+          en: "Users from oldest to youngest"
+
+  - content:
+      ru: |
+        ## Сортировка по нескольким столбцам
+        
+        Можно сортировать по нескольким столбцам:
+        
+        ```sql
+        SELECT * FROM users
+        ORDER BY city ASC, age DESC;
+        ```
+        
+        Это означает:
+        1. Сначала сортируем по городу (A-Z)
+        2. Внутри каждого города — по возрасту (от старших к младшим)
+        
+        **Порядок имеет значение!**
+      en: |
+        ## Sorting by multiple columns
+        
+        You can sort by multiple columns:
+        
+        ```sql
+        SELECT * FROM users
+        ORDER BY city ASC, age DESC;
+        ```
+        
+        This means:
+        1. First sort by city (A-Z)
+        2. Within each city — by age (oldest to youngest)
+        
+        **Order matters!**
+    examples:
+      - command: "SELECT name, city, age FROM users ORDER BY city, age DESC;"
+        output: |
+          name  | city   | age
+          ------|--------|-----
+          Bob   | Moscow | 30
+          Alice | Moscow | 25
+          Diana | SPB    | 28
+        description:
+          ru: "Сортировка по городу, затем по возрасту"
+          en: "Sort by city, then by age"
+
+  - content:
+      ru: |
+        ## LIMIT — ограничение строк
+        
+        `LIMIT` ограничивает **количество возвращаемых строк**.
+        
+        ```sql
+        SELECT * FROM users
+        ORDER BY age DESC
+        LIMIT 3;
+        ```
+        
+        Вернёт **только 3 самых старых** пользователя.
+        
+        **LIMIT всегда используется после ORDER BY!**
+      en: |
+        ## LIMIT — row limit
+        
+        `LIMIT` restricts the **number of returned rows**.
+        
+        ```sql
+        SELECT * FROM users
+        ORDER BY age DESC
+        LIMIT 3;
+        ```
+        
+        Returns **only 3 oldest** users.
+        
+        **LIMIT always comes after ORDER BY!**
+    examples:
+      - command: "SELECT name, price FROM products ORDER BY price DESC LIMIT 2;"
+        output: |
+          name   | price
+          -------|--------
+          Laptop | 999.99
+          Keyboard | 79.99
+        description:
+          ru: "Два самых дорогих товара"
+          en: "Two most expensive products"
+
+  - content:
+      ru: |
+        ## OFFSET — пропуск строк
+        
+        `OFFSET` **пропускает** указанное количество строк.
+        
+        ```sql
+        SELECT * FROM users
+        ORDER BY age
+        LIMIT 2 OFFSET 2;
+        ```
+        
+        Это значит:
+        1. Отсортируй по возрасту
+        2. Пропусти первые 2 строки
+        3. Верни следующие 2 строки
+        
+        **Используется для пагинации (постраничной навигации).**
+      en: |
+        ## OFFSET — skip rows
+        
+        `OFFSET` **skips** specified number of rows.
+        
+        ```sql
+        SELECT * FROM users
+        ORDER BY age
+        LIMIT 2 OFFSET 2;
+        ```
+        
+        This means:
+        1. Sort by age
+        2. Skip first 2 rows
+        3. Return next 2 rows
+        
+        **Used for pagination.**
+    examples:
+      - command: "SELECT name, age FROM users ORDER BY age LIMIT 2 OFFSET 1;"
+        output: |
+          name | age
+          -----|-----
+          Bob  | 30
+          Charlie | 35
+        description:
+          ru: "Пропускаем первого пользователя, берём следующих двух"
+          en: "Skip first user, take next two"
+
+  - content:
+      ru: |
+        ## Пагинация — практический пример
+        
+        **Страница 1** (первые 10 записей):
+        ```sql
+        SELECT * FROM products
+        ORDER BY id
+        LIMIT 10 OFFSET 0;
+        ```
+        
+        **Страница 2** (записи 11-20):
+        ```sql
+        SELECT * FROM products
+        ORDER BY id
+        LIMIT 10 OFFSET 10;
+        ```
+        
+        **Страница 3** (записи 21-30):
+        ```sql
+        SELECT * FROM products
+        ORDER BY id
+        LIMIT 10 OFFSET 20;
+        ```
+        
+        **Формула:** `OFFSET = (page_number - 1) * page_size`
+      en: |
+        ## Pagination — practical example
+        
+        **Page 1** (first 10 records):
+        ```sql
+        SELECT * FROM products
+        ORDER BY id
+        LIMIT 10 OFFSET 0;
+        ```
+        
+        **Page 2** (records 11-20):
+        ```sql
+        SELECT * FROM products
+        ORDER BY id
+        LIMIT 10 OFFSET 10;
+        ```
+        
+        **Page 3** (records 21-30):
+        ```sql
+        SELECT * FROM products
+        ORDER BY id
+        LIMIT 10 OFFSET 20;
+        ```
+        
+        **Formula:** `OFFSET = (page_number - 1) * page_size`
+
+tasks:
+  - id: 1
+    description:
+      ru: "Отсортируйте пользователей по возрасту от младших к старшим"
+      en: "Sort users by age from youngest to oldest"
+    solution:
+      - "SELECT * FROM users ORDER BY age;"
+      - "SELECT * FROM users ORDER BY age"
+      - "SELECT * FROM users ORDER BY age ASC;"
+      - "SELECT * FROM users ORDER BY age ASC"
+      - "select * from users order by age;"
+      - "select * from users order by age"
+    mock_output: |
+      id | name    | age
+      ---|---------|-----
+       1 | Alice   | 25
+       2 | Bob     | 30
+       3 | Charlie | 35
+    hints:
+      - ru: "Используйте ORDER BY column"
+        en: "Use ORDER BY column"
+      - ru: "ASC по умолчанию (можно не указывать)"
+        en: "ASC is default (can be omitted)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Отсортируйте товары по цене от дорогих к дешёвым"
+      en: "Sort products by price from expensive to cheap"
+    solution:
+      - "SELECT * FROM products ORDER BY price DESC;"
+      - "SELECT * FROM products ORDER BY price DESC"
+      - "select * from products order by price desc;"
+      - "select * from products order by price desc"
+    mock_output: |
+      id | name     | price
+      ---|----------|--------
+       1 | Laptop   | 999.99
+       3 | Keyboard | 79.99
+       2 | Mouse    | 29.99
+    hints:
+      - ru: "Используйте DESC для обратной сортировки"
+        en: "Use DESC for reverse sorting"
+      - ru: "ORDER BY price DESC"
+        en: "ORDER BY price DESC"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите 2 самых дорогих товара"
+      en: "Select 2 most expensive products"
+    solution:
+      - "SELECT * FROM products ORDER BY price DESC LIMIT 2;"
+      - "SELECT * FROM products ORDER BY price DESC LIMIT 2"
+      - "select * from products order by price desc limit 2;"
+      - "select * from products order by price desc limit 2"
+    mock_output: |
+      id | name     | price
+      ---|----------|--------
+       1 | Laptop   | 999.99
+       3 | Keyboard | 79.99
+    hints:
+      - ru: "Сначала сортируйте по цене DESC"
+        en: "First sort by price DESC"
+      - ru: "Затем добавьте LIMIT 2"
+        en: "Then add LIMIT 2"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите имена 3 самых молодых пользователей"
+      en: "Select names of 3 youngest users"
+    solution:
+      - "SELECT name FROM users ORDER BY age LIMIT 3;"
+      - "SELECT name FROM users ORDER BY age LIMIT 3"
+      - "SELECT name FROM users ORDER BY age ASC LIMIT 3;"
+      - "SELECT name FROM users ORDER BY age ASC LIMIT 3"
+      - "select name from users order by age limit 3;"
+      - "select name from users order by age limit 3"
+    mock_output: |
+      name
+      ---------
+      Alice
+      Bob
+      Charlie
+    hints:
+      - ru: "ORDER BY age для сортировки от младших"
+        en: "ORDER BY age to sort from youngest"
+      - ru: "SELECT name ... LIMIT 3"
+        en: "SELECT name ... LIMIT 3"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите пользователей, пропустив первого, покажите следующих двух (отсортировано по возрасту)"
+      en: "Select users, skip first one, show next two (sorted by age)"
+    solution:
+      - "SELECT * FROM users ORDER BY age LIMIT 2 OFFSET 1;"
+      - "SELECT * FROM users ORDER BY age LIMIT 2 OFFSET 1"
+      - "select * from users order by age limit 2 offset 1;"
+      - "select * from users order by age limit 2 offset 1"
+    mock_output: |
+      id | name    | age
+      ---|---------|-----
+       2 | Bob     | 30
+       3 | Charlie | 35
+    hints:
+      - ru: "OFFSET 1 пропускает первую строку"
+        en: "OFFSET 1 skips first row"
+      - ru: "ORDER BY age LIMIT 2 OFFSET 1"
+        en: "ORDER BY age LIMIT 2 OFFSET 1"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Выберите товары, отсортированные по цене по возрастанию, затем по имени по алфавиту"
+      en: "Select products sorted by price ascending, then by name alphabetically"
+    solution:
+      - "SELECT * FROM products ORDER BY price, name;"
+      - "SELECT * FROM products ORDER BY price, name"
+      - "SELECT * FROM products ORDER BY price ASC, name ASC;"
+      - "SELECT * FROM products ORDER BY price ASC, name ASC"
+      - "select * from products order by price, name;"
+      - "select * from products order by price, name"
+    mock_output: |
+      id | name     | price
+      ---|----------|--------
+       2 | Mouse    | 29.99
+       3 | Keyboard | 79.99
+       1 | Laptop   | 999.99
+    hints:
+      - ru: "Перечислите столбцы через запятую"
+        en: "List columns separated by comma"
+      - ru: "ORDER BY price, name"
+        en: "ORDER BY price, name"
+      - ru: "ASC можно не указывать (по умолчанию)"
+        en: "ASC can be omitted (default)"
+    multiline: true

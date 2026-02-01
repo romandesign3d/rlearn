@@ -1,0 +1,492 @@
+id: 18
+order: 18
+topic: sql
+
+title:
+  ru: "HAVING vs WHERE: Различия"
+  en: "HAVING vs WHERE: Differences"
+
+description:
+  ru: "Понимание разницы между фильтрацией строк и групп"
+  en: "Understanding the difference between row and group filtering"
+
+theory:
+  - content:
+      ru: |
+        # WHERE vs HAVING — ключевая разница
+        
+        **WHERE** — фильтрует **строки** ДО группировки
+        **HAVING** — фильтрует **группы** ПОСЛЕ группировки
+        
+        ```sql
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        WHERE age > 25              -- фильтр строк
+        GROUP BY city
+        HAVING COUNT(*) > 3;        -- фильтр групп
+        ```
+        
+        **Порядок выполнения:**
+        1. FROM users
+        2. **WHERE age > 25** ← убираем строки с возрастом ≤ 25
+        3. GROUP BY city
+        4. **HAVING COUNT(*) > 3** ← убираем группы с количеством ≤ 3
+        5. SELECT city, COUNT(*)
+      en: |
+        # WHERE vs HAVING — key difference
+        
+        **WHERE** — filters **rows** BEFORE grouping
+        **HAVING** — filters **groups** AFTER grouping
+        
+        ```sql
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        WHERE age > 25              -- row filter
+        GROUP BY city
+        HAVING COUNT(*) > 3;        -- group filter
+        ```
+        
+        **Execution order:**
+        1. FROM users
+        2. **WHERE age > 25** ← remove rows with age ≤ 25
+        3. GROUP BY city
+        4. **HAVING COUNT(*) > 3** ← remove groups with count ≤ 3
+        5. SELECT city, COUNT(*)
+
+  - content:
+      ru: |
+        ## WHERE — фильтр строк
+        
+        **WHERE работает с отдельными строками:**
+        
+        ```sql
+        -- Пользователи старше 30
+        SELECT * FROM users
+        WHERE age > 30;
+        
+        -- Товары в наличии
+        SELECT * FROM products
+        WHERE in_stock = true;
+        
+        -- Заказы за январь
+        SELECT * FROM orders
+        WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31';
+        ```
+        
+        **WHERE может использовать:**
+        - Обычные столбцы таблицы
+        - Условия сравнения (=, >, <, BETWEEN, IN, LIKE)
+        - Логические операторы (AND, OR, NOT)
+        
+        **WHERE НЕ может использовать:**
+        - Агрегатные функции (COUNT, SUM, AVG и т.д.)
+        - Алиасы из SELECT
+      en: |
+        ## WHERE — row filter
+        
+        **WHERE works with individual rows:**
+        
+        ```sql
+        -- Users older than 30
+        SELECT * FROM users
+        WHERE age > 30;
+        
+        -- Products in stock
+        SELECT * FROM products
+        WHERE in_stock = true;
+        
+        -- Orders in January
+        SELECT * FROM orders
+        WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31';
+        ```
+        
+        **WHERE can use:**
+        - Regular table columns
+        - Comparison conditions (=, >, <, BETWEEN, IN, LIKE)
+        - Logical operators (AND, OR, NOT)
+        
+        **WHERE CANNOT use:**
+        - Aggregate functions (COUNT, SUM, AVG etc.)
+        - Aliases from SELECT
+    examples:
+      - command: "SELECT * FROM users WHERE age > 25 AND city = 'Moscow';"
+        output: |
+          id | name  | age | city
+          ---|-------|-----|--------
+           2 | Bob   | 30  | Moscow
+           5 | Elena | 28  | Moscow
+        description:
+          ru: "WHERE фильтрует строки"
+          en: "WHERE filters rows"
+
+  - content:
+      ru: |
+        ## HAVING — фильтр групп
+        
+        **HAVING работает с результатами группировки:**
+        
+        ```sql
+        -- Города с более чем 5 пользователями
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        GROUP BY city
+        HAVING COUNT(*) > 5;
+        
+        -- Категории со средней ценой выше 100
+        SELECT category, AVG(price) AS avg_price
+        FROM products
+        GROUP BY category
+        HAVING AVG(price) > 100;
+        ```
+        
+        **HAVING может использовать:**
+        - Агрегатные функции (COUNT, SUM, AVG, MIN, MAX)
+        - Столбцы из GROUP BY
+        - Алиасы агрегатных функций (в некоторых БД)
+        
+        **HAVING НЕ может использовать:**
+        - Столбцы, не входящие в GROUP BY (если они не в агрегате)
+      en: |
+        ## HAVING — group filter
+        
+        **HAVING works with grouping results:**
+        
+        ```sql
+        -- Cities with more than 5 users
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        GROUP BY city
+        HAVING COUNT(*) > 5;
+        
+        -- Categories with avg price over 100
+        SELECT category, AVG(price) AS avg_price
+        FROM products
+        GROUP BY category
+        HAVING AVG(price) > 100;
+        ```
+        
+        **HAVING can use:**
+        - Aggregate functions (COUNT, SUM, AVG, MIN, MAX)
+        - Columns from GROUP BY
+        - Aggregate function aliases (in some DBs)
+        
+        **HAVING CANNOT use:**
+        - Columns not in GROUP BY (unless in aggregate)
+    examples:
+      - command: "SELECT city, COUNT(*) AS count FROM users GROUP BY city HAVING COUNT(*) >= 3;"
+        output: |
+          city   | count
+          -------|-------
+          Moscow | 4
+          SPB    | 3
+        description:
+          ru: "HAVING фильтрует группы"
+          en: "HAVING filters groups"
+
+  - content:
+      ru: |
+        ## Типичные ошибки
+        
+        **❌ Ошибка 1: Агрегат в WHERE**
+        ```sql
+        -- НЕПРАВИЛЬНО!
+        SELECT city, COUNT(*)
+        FROM users
+        WHERE COUNT(*) > 3      -- ❌ WHERE не работает с агрегатами
+        GROUP BY city;
+        
+        -- ПРАВИЛЬНО!
+        SELECT city, COUNT(*)
+        FROM users
+        GROUP BY city
+        HAVING COUNT(*) > 3;    -- ✅ HAVING для агрегатов
+        ```
+        
+        **❌ Ошибка 2: Столбец вне GROUP BY в HAVING**
+        ```sql
+        -- НЕПРАВИЛЬНО!
+        SELECT city, COUNT(*)
+        FROM users
+        GROUP BY city
+        HAVING age > 25;        -- ❌ age не в GROUP BY
+        
+        -- ПРАВИЛЬНО (если нужен фильтр по age)!
+        SELECT city, COUNT(*)
+        FROM users
+        WHERE age > 25          -- ✅ WHERE для обычных столбцов
+        GROUP BY city;
+        ```
+      en: |
+        ## Common mistakes
+        
+        **❌ Error 1: Aggregate in WHERE**
+        ```sql
+        -- WRONG!
+        SELECT city, COUNT(*)
+        FROM users
+        WHERE COUNT(*) > 3      -- ❌ WHERE doesn't work with aggregates
+        GROUP BY city;
+        
+        -- CORRECT!
+        SELECT city, COUNT(*)
+        FROM users
+        GROUP BY city
+        HAVING COUNT(*) > 3;    -- ✅ HAVING for aggregates
+        ```
+        
+        **❌ Error 2: Column not in GROUP BY in HAVING**
+        ```sql
+        -- WRONG!
+        SELECT city, COUNT(*)
+        FROM users
+        GROUP BY city
+        HAVING age > 25;        -- ❌ age not in GROUP BY
+        
+        -- CORRECT (if need filter by age)!
+        SELECT city, COUNT(*)
+        FROM users
+        WHERE age > 25          -- ✅ WHERE for regular columns
+        GROUP BY city;
+        ```
+
+  - content:
+      ru: |
+        ## Комбинирование WHERE и HAVING
+        
+        **Можно использовать оба одновременно:**
+        
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS active_users,
+          AVG(age) AS avg_age
+        FROM users
+        WHERE status = 'active'           -- фильтр строк
+          AND registration_date > '2023-01-01'
+        GROUP BY city
+        HAVING COUNT(*) > 10              -- фильтр групп
+          AND AVG(age) < 40;
+        ```
+        
+        **Порядок выполнения:**
+        1. WHERE фильтрует строки (берём только активных после 2023)
+        2. GROUP BY группирует оставшиеся по городам
+        3. HAVING фильтрует группы (> 10 человек И средний возраст < 40)
+        
+        **Правило выбора:**
+        - Фильтр по обычному столбцу? → WHERE
+        - Фильтр по агрегату? → HAVING
+      en: |
+        ## Combining WHERE and HAVING
+        
+        **Can use both simultaneously:**
+        
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS active_users,
+          AVG(age) AS avg_age
+        FROM users
+        WHERE status = 'active'           -- row filter
+          AND registration_date > '2023-01-01'
+        GROUP BY city
+        HAVING COUNT(*) > 10              -- group filter
+          AND AVG(age) < 40;
+        ```
+        
+        **Execution order:**
+        1. WHERE filters rows (only active after 2023)
+        2. GROUP BY groups remaining by city
+        3. HAVING filters groups (> 10 people AND avg age < 40)
+        
+        **Selection rule:**
+        - Filter by regular column? → WHERE
+        - Filter by aggregate? → HAVING
+
+  - content:
+      ru: |
+        ## Производительность: WHERE vs HAVING
+        
+        **WHERE работает быстрее, так как фильтрует ДО группировки:**
+        
+        ```sql
+        -- МЕДЛЕННЕЕ: группируем все, потом фильтруем
+        SELECT city, AVG(age)
+        FROM users
+        GROUP BY city
+        HAVING city = 'Moscow';     -- фильтр после группировки
+        
+        -- БЫСТРЕЕ: фильтруем сначала, потом группируем
+        SELECT city, AVG(age)
+        FROM users
+        WHERE city = 'Moscow'       -- фильтр до группировки
+        GROUP BY city;
+        ```
+        
+        **Правило оптимизации:**
+        Если можно использовать WHERE вместо HAVING — используйте WHERE!
+        
+        **Но если нужен агрегат — только HAVING:**
+        ```sql
+        -- Это можно сделать только через HAVING
+        SELECT city, AVG(age)
+        FROM users
+        GROUP BY city
+        HAVING AVG(age) > 30;
+        ```
+      en: |
+        ## Performance: WHERE vs HAVING
+        
+        **WHERE works faster because it filters BEFORE grouping:**
+        
+        ```sql
+        -- SLOWER: group all, then filter
+        SELECT city, AVG(age)
+        FROM users
+        GROUP BY city
+        HAVING city = 'Moscow';     -- filter after grouping
+        
+        -- FASTER: filter first, then group
+        SELECT city, AVG(age)
+        FROM users
+        WHERE city = 'Moscow'       -- filter before grouping
+        GROUP BY city;
+        ```
+        
+        **Optimization rule:**
+        If you can use WHERE instead of HAVING — use WHERE!
+        
+        **But if need aggregate — only HAVING:**
+        ```sql
+        -- This can only be done with HAVING
+        SELECT city, AVG(age)
+        FROM users
+        GROUP BY city
+        HAVING AVG(age) > 30;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите города с более чем 3 пользователями (используйте HAVING)"
+      en: "Find cities with more than 3 users (use HAVING)"
+    solution:
+      - "SELECT city, COUNT(*) FROM users GROUP BY city HAVING COUNT(*) > 3;"
+      - "SELECT city, COUNT(*) FROM users GROUP BY city HAVING COUNT(*) > 3"
+      - "select city, count(*) from users group by city having count(*) > 3;"
+      - "select city, count(*) from users group by city having count(*) > 3"
+    mock_output: |
+      city   | count
+      -------|-------
+      Moscow | 4
+      SPB    | 5
+    hints:
+      - ru: "HAVING COUNT(*) > 3"
+        en: "HAVING COUNT(*) > 3"
+      - ru: "HAVING фильтрует группы"
+        en: "HAVING filters groups"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите пользователей старше 25 из Moscow (используйте WHERE)"
+      en: "Find users older than 25 from Moscow (use WHERE)"
+    solution:
+      - "SELECT * FROM users WHERE age > 25 AND city = 'Moscow';"
+      - "SELECT * FROM users WHERE age > 25 AND city = 'Moscow'"
+      - "select * from users where age > 25 and city = 'Moscow';"
+      - "select * from users where age > 25 and city = 'Moscow'"
+    mock_output: |
+      id | name | age | city
+      ---|------|-----|--------
+       2 | Bob  | 30  | Moscow
+    hints:
+      - ru: "WHERE age > 25 AND city = 'Moscow'"
+        en: "WHERE age > 25 AND city = 'Moscow'"
+      - ru: "WHERE фильтрует строки"
+        en: "WHERE filters rows"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите категории со средней ценой > 100 (используйте GROUP BY и HAVING)"
+      en: "Find categories with avg price > 100 (use GROUP BY and HAVING)"
+    solution:
+      - "SELECT category, AVG(price) FROM products GROUP BY category HAVING AVG(price) > 100;"
+      - "SELECT category, AVG(price) FROM products GROUP BY category HAVING AVG(price) > 100"
+      - "select category, avg(price) from products group by category having avg(price) > 100;"
+      - "select category, avg(price) from products group by category having avg(price) > 100"
+    mock_output: |
+      category    | avg
+      ------------|--------
+      Electronics | 450.00
+      Furniture   | 350.00
+    hints:
+      - ru: "HAVING AVG(price) > 100"
+        en: "HAVING AVG(price) > 100"
+      - ru: "Фильтр по агрегату → HAVING"
+        en: "Filter by aggregate → HAVING"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Подсчитайте пользователей старше 20 по городам, покажите только города с количеством > 2"
+      en: "Count users older than 20 per city, show only cities with count > 2"
+    solution:
+      - "SELECT city, COUNT(*) FROM users WHERE age > 20 GROUP BY city HAVING COUNT(*) > 2;"
+      - "SELECT city, COUNT(*) FROM users WHERE age > 20 GROUP BY city HAVING COUNT(*) > 2"
+      - "select city, count(*) from users where age > 20 group by city having count(*) > 2;"
+      - "select city, count(*) from users where age > 20 group by city having count(*) > 2"
+    mock_output: |
+      city   | count
+      -------|-------
+      Moscow | 3
+      SPB    | 4
+    hints:
+      - ru: "WHERE age > 20 фильтрует строки"
+        en: "WHERE age > 20 filters rows"
+      - ru: "HAVING COUNT(*) > 2 фильтрует группы"
+        en: "HAVING COUNT(*) > 2 filters groups"
+      - ru: "Используйте оба: WHERE ... GROUP BY ... HAVING ..."
+        en: "Use both: WHERE ... GROUP BY ... HAVING ..."
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите категории товаров дороже 50 со средней ценой > 200"
+      en: "Find product categories over 50 with avg price > 200"
+    solution:
+      - "SELECT category, AVG(price) FROM products WHERE price > 50 GROUP BY category HAVING AVG(price) > 200;"
+      - "SELECT category, AVG(price) FROM products WHERE price > 50 GROUP BY category HAVING AVG(price) > 200"
+      - "select category, avg(price) from products where price > 50 group by category having avg(price) > 200;"
+      - "select category, avg(price) from products where price > 50 group by category having avg(price) > 200"
+    mock_output: |
+      category    | avg
+      ------------|--------
+      Electronics | 450.00
+    hints:
+      - ru: "WHERE price > 50 (фильтр строк до группировки)"
+        en: "WHERE price > 50 (filter rows before grouping)"
+      - ru: "HAVING AVG(price) > 200 (фильтр групп после)"
+        en: "HAVING AVG(price) > 200 (filter groups after)"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Найдите города с более чем 3 активными пользователями (status = 'active'), со средним возрастом < 35"
+      en: "Find cities with more than 3 active users (status = 'active'), with avg age < 35"
+    solution:
+      - "SELECT city, COUNT(*), AVG(age) FROM users WHERE status = 'active' GROUP BY city HAVING COUNT(*) > 3 AND AVG(age) < 35;"
+      - "SELECT city, COUNT(*), AVG(age) FROM users WHERE status = 'active' GROUP BY city HAVING COUNT(*) > 3 AND AVG(age) < 35"
+      - "select city, count(*), avg(age) from users where status = 'active' group by city having count(*) > 3 and avg(age) < 35;"
+      - "select city, count(*), avg(age) from users where status = 'active' group by city having count(*) > 3 and avg(age) < 35"
+    mock_output: |
+      city   | count | avg
+      -------|-------|------
+      Moscow | 4     | 28.5
+    hints:
+      - ru: "WHERE status = 'active' (обычный столбец)"
+        en: "WHERE status = 'active' (regular column)"
+      - ru: "HAVING COUNT(*) > 3 AND AVG(age) < 35 (агрегаты)"
+        en: "HAVING COUNT(*) > 3 AND AVG(age) < 35 (aggregates)"
+    multiline: true

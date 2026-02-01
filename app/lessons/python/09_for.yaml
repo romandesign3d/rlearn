@@ -1,0 +1,425 @@
+id: 9
+order: 9
+topic: python
+
+title:
+  ru: "Цикл for"
+  en: "for Loop"
+
+description:
+  ru: "Итерация по последовательностям"
+  en: "Iteration over sequences"
+
+theory:
+  - content:
+      ru: |
+        # Цикл for
+        
+        **Базовый синтаксис:**
+        ```python
+        for item in sequence:
+            # действия с item
+        ```
+        
+        **Итерация по списку:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        for fruit in fruits:
+            print(fruit)
+        
+        # Вывод:
+        # apple
+        # banana
+        # orange
+        ```
+        
+        **Итерация по строке:**
+        ```python
+        for char in "Python":
+            print(char)
+        
+        # Вывод:
+        # P
+        # y
+        # t
+        # h
+        # o
+        # n
+        ```
+      en: |
+        # for Loop
+        
+        **Basic syntax:**
+        ```python
+        for item in sequence:
+            # actions with item
+        ```
+        
+        **Iterate over list:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        for fruit in fruits:
+            print(fruit)
+        
+        # Output:
+        # apple
+        # banana
+        # orange
+        ```
+        
+        **Iterate over string:**
+        ```python
+        for char in "Python":
+            print(char)
+        
+        # Output:
+        # P
+        # y
+        # t
+        # h
+        # o
+        # n
+        ```
+
+  - content:
+      ru: |
+        ## range() — числовые последовательности
+        
+        **range(stop):**
+        ```python
+        for i in range(5):
+            print(i)
+        
+        # Вывод: 0 1 2 3 4
+        ```
+        
+        **range(start, stop):**
+        ```python
+        for i in range(2, 7):
+            print(i)
+        
+        # Вывод: 2 3 4 5 6
+        ```
+        
+        **range(start, stop, step):**
+        ```python
+        # Чётные числа
+        for i in range(0, 10, 2):
+            print(i)
+        # Вывод: 0 2 4 6 8
+        
+        # Обратный порядок
+        for i in range(10, 0, -1):
+            print(i)
+        # Вывод: 10 9 8 7 6 5 4 3 2 1
+        ```
+        
+        **range — ленивая последовательность:**
+        ```python
+        r = range(1000000)  # Не создаёт миллион чисел!
+        # Генерирует по требованию
+        ```
+      en: |
+        ## range() — numeric sequences
+        
+        **range(stop):**
+        ```python
+        for i in range(5):
+            print(i)
+        
+        # Output: 0 1 2 3 4
+        ```
+        
+        **range(start, stop):**
+        ```python
+        for i in range(2, 7):
+            print(i)
+        
+        # Output: 2 3 4 5 6
+        ```
+        
+        **range(start, stop, step):**
+        ```python
+        # Even numbers
+        for i in range(0, 10, 2):
+            print(i)
+        # Output: 0 2 4 6 8
+        
+        # Reverse order
+        for i in range(10, 0, -1):
+            print(i)
+        # Output: 10 9 8 7 6 5 4 3 2 1
+        ```
+        
+        **range — lazy sequence:**
+        ```python
+        r = range(1000000)  # Doesn't create million numbers!
+        # Generates on demand
+        ```
+
+  - content:
+      ru: |
+        ## enumerate() — индекс и значение
+        
+        **Получить индекс в цикле:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        for index, fruit in enumerate(fruits):
+            print(f"{index}: {fruit}")
+        
+        # Вывод:
+        # 0: apple
+        # 1: banana
+        # 2: orange
+        ```
+        
+        **Начать с другого индекса:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        for index, fruit in enumerate(fruits, start=1):
+            print(f"{index}. {fruit}")
+        
+        # Вывод:
+        # 1. apple
+        # 2. banana
+        # 3. orange
+        ```
+        
+        **Вместо range(len()):**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        # ❌ Неудобно
+        for i in range(len(fruits)):
+            print(f"{i}: {fruits[i]}")
+        
+        # ✅ Лучше
+        for i, fruit in enumerate(fruits):
+            print(f"{i}: {fruit}")
+        ```
+      en: |
+        ## enumerate() — index and value
+        
+        **Get index in loop:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        for index, fruit in enumerate(fruits):
+            print(f"{index}: {fruit}")
+        
+        # Output:
+        # 0: apple
+        # 1: banana
+        # 2: orange
+        ```
+        
+        **Start with different index:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        for index, fruit in enumerate(fruits, start=1):
+            print(f"{index}. {fruit}")
+        
+        # Output:
+        # 1. apple
+        # 2. banana
+        # 3. orange
+        ```
+        
+        **Instead of range(len()):**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        # ❌ Inconvenient
+        for i in range(len(fruits)):
+            print(f"{i}: {fruits[i]}")
+        
+        # ✅ Better
+        for i, fruit in enumerate(fruits):
+            print(f"{i}: {fruit}")
+        ```
+
+  - content:
+      ru: |
+        ## break, continue, else в for
+        
+        **break в for:**
+        ```python
+        for i in range(10):
+            if i == 5:
+                break
+            print(i)
+        # Вывод: 0 1 2 3 4
+        ```
+        
+        **continue в for:**
+        ```python
+        for i in range(5):
+            if i == 2:
+                continue
+            print(i)
+        # Вывод: 0 1 3 4
+        ```
+        
+        **else в for:**
+        ```python
+        numbers = [1, 3, 5, 7, 9]
+        
+        for num in numbers:
+            if num % 2 == 0:
+                print("Найдено чётное")
+                break
+        else:
+            print("Все нечётные")  # Выполнится
+        ```
+        
+        **Вложенные циклы:**
+        ```python
+        for i in range(3):
+            for j in range(3):
+                print(f"({i}, {j})", end=" ")
+            print()
+        
+        # Вывод:
+        # (0, 0) (0, 1) (0, 2)
+        # (1, 0) (1, 1) (1, 2)
+        # (2, 0) (2, 1) (2, 2)
+        ```
+      en: |
+        ## break, continue, else in for
+        
+        **break in for:**
+        ```python
+        for i in range(10):
+            if i == 5:
+                break
+            print(i)
+        # Output: 0 1 2 3 4
+        ```
+        
+        **continue in for:**
+        ```python
+        for i in range(5):
+            if i == 2:
+                continue
+            print(i)
+        # Output: 0 1 3 4
+        ```
+        
+        **else in for:**
+        ```python
+        numbers = [1, 3, 5, 7, 9]
+        
+        for num in numbers:
+            if num % 2 == 0:
+                print("Found even")
+                break
+        else:
+            print("All odd")  # Executes
+        ```
+        
+        **Nested loops:**
+        ```python
+        for i in range(3):
+            for j in range(3):
+                print(f"({i}, {j})", end=" ")
+            print()
+        
+        # Output:
+        # (0, 0) (0, 1) (0, 2)
+        # (1, 0) (1, 1) (1, 2)
+        # (2, 0) (2, 1) (2, 2)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите элементы списка ['a', 'b', 'c'] с помощью for"
+      en: "Print elements of list ['a', 'b', 'c'] using for"
+    solution:
+      - "for item in ['a', 'b', 'c']:\n    print(item)"
+      - "items = ['a', 'b', 'c']\nfor item in items:\n    print(item)"
+    mock_output: |
+      a
+      b
+      c
+    hints:
+      - ru: "for item in list:"
+        en: "for item in list:"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выведите числа от 0 до 9 с помощью range()"
+      en: "Print numbers from 0 to 9 using range()"
+    solution:
+      - "for i in range(10):\n    print(i)"
+      - "for num in range(10):\n    print(num)"
+    mock_output: |
+      0
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    hints:
+      - ru: "range(10) даёт 0-9"
+        en: "range(10) gives 0-9"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выведите чётные числа от 0 до 10 (используйте range с шагом)"
+      en: "Print even numbers from 0 to 10 (use range with step)"
+    solution:
+      - "for i in range(0, 11, 2):\n    print(i)"
+      - "for i in range(0, 10, 2):\n    print(i)"
+    mock_output: |
+      0
+      2
+      4
+      6
+      8
+      10
+    hints:
+      - ru: "range(start, stop, step)"
+        en: "range(start, stop, step)"
+      - ru: "Шаг 2 для чётных"
+        en: "Step 2 for even"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте enumerate для вывода индекса и значения ['x', 'y', 'z']"
+      en: "Use enumerate to print index and value of ['x', 'y', 'z']"
+    solution:
+      - "for i, val in enumerate(['x', 'y', 'z']):\n    print(f'{i}: {val}')"
+      - "items = ['x', 'y', 'z']\nfor index, value in enumerate(items):\n    print(f'{index}: {value}')"
+    mock_output: |
+      0: x
+      1: y
+      2: z
+    hints:
+      - ru: "enumerate(list) возвращает (индекс, значение)"
+        en: "enumerate(list) returns (index, value)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Посчитайте сумму чисел от 1 до 100"
+      en: "Calculate sum of numbers from 1 to 100"
+    solution:
+      - "total = 0\nfor i in range(1, 101):\n    total += i\nprint(total)"
+      - "sum = 0\nfor num in range(1, 101):\n    sum += num\nprint(sum)"
+    mock_output: |
+      5050
+    hints:
+      - ru: "Используйте переменную для накопления"
+        en: "Use variable for accumulation"
+    multiline: true

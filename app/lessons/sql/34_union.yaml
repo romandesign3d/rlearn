@@ -1,0 +1,366 @@
+id: 34
+order: 34
+topic: sql
+
+title:
+  ru: "UNION и UNION ALL"
+  en: "UNION and UNION ALL"
+
+description:
+  ru: "Объединение результатов нескольких запросов"
+  en: "Combining results from multiple queries"
+
+theory:
+  - content:
+      ru: |
+        # UNION — объединение запросов
+        
+        **UNION** объединяет результаты двух или более SELECT запросов в один результат.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT column1, column2 FROM table1
+        UNION
+        SELECT column1, column2 FROM table2;
+        ```
+        
+        **Пример:**
+        ```sql
+        SELECT name FROM customers
+        UNION
+        SELECT name FROM suppliers;
+        ```
+        
+        **Результат:** все уникальные имена из обеих таблиц.
+      en: |
+        # UNION — combining queries
+        
+        **UNION** combines results from two or more SELECT queries into one result.
+        
+        **Syntax:**
+        ```sql
+        SELECT column1, column2 FROM table1
+        UNION
+        SELECT column1, column2 FROM table2;
+        ```
+        
+        **Example:**
+        ```sql
+        SELECT name FROM customers
+        UNION
+        SELECT name FROM suppliers;
+        ```
+        
+        **Result:** all unique names from both tables.
+
+  - content:
+      ru: |
+        ## UNION vs UNION ALL
+        
+        **UNION** — убирает дубликаты (медленнее):
+        ```sql
+        SELECT city FROM customers
+        UNION
+        SELECT city FROM suppliers;
+        -- Результат: Moscow, SPB, Kazan (уникальные)
+        ```
+        
+        **UNION ALL** — оставляет все строки (быстрее):
+        ```sql
+        SELECT city FROM customers
+        UNION ALL
+        SELECT city FROM suppliers;
+        -- Результат: Moscow, Moscow, SPB, Moscow, Kazan (все)
+        ```
+        
+        **Когда использовать:**
+        - **UNION** — нужны уникальные значения
+        - **UNION ALL** — нужны все строки (или точно знаете, что дублей нет)
+      en: |
+        ## UNION vs UNION ALL
+        
+        **UNION** — removes duplicates (slower):
+        ```sql
+        SELECT city FROM customers
+        UNION
+        SELECT city FROM suppliers;
+        -- Result: Moscow, SPB, Kazan (unique)
+        ```
+        
+        **UNION ALL** — keeps all rows (faster):
+        ```sql
+        SELECT city FROM customers
+        UNION ALL
+        SELECT city FROM suppliers;
+        -- Result: Moscow, Moscow, SPB, Moscow, Kazan (all)
+        ```
+        
+        **When to use:**
+        - **UNION** — need unique values
+        - **UNION ALL** — need all rows (or sure no duplicates)
+    examples:
+      - command: "SELECT name FROM customers UNION SELECT name FROM suppliers;"
+        output: |
+          name
+          --------
+          Alice
+          Bob
+          Charlie
+        description:
+          ru: "Уникальные имена"
+          en: "Unique names"
+      - command: "SELECT name FROM customers UNION ALL SELECT name FROM suppliers;"
+        output: |
+          name
+          --------
+          Alice
+          Bob
+          Alice
+          Charlie
+        description:
+          ru: "Все имена (с дублями)"
+          en: "All names (with duplicates)"
+
+  - content:
+      ru: |
+        ## Требования к UNION
+        
+        **1. Одинаковое количество столбцов:**
+        ```sql
+        -- ✅ Правильно
+        SELECT name, city FROM customers
+        UNION
+        SELECT name, city FROM suppliers;
+        
+        -- ❌ Ошибка: разное количество столбцов
+        SELECT name FROM customers
+        UNION
+        SELECT name, city FROM suppliers;
+        ```
+        
+        **2. Совместимые типы данных:**
+        ```sql
+        -- ✅ Правильно (text и text)
+        SELECT name FROM customers
+        UNION
+        SELECT name FROM suppliers;
+        
+        -- ❌ Ошибка (text и integer несовместимы)
+        SELECT name FROM customers
+        UNION
+        SELECT age FROM suppliers;
+        ```
+        
+        **3. ORDER BY только в конце:**
+        ```sql
+        SELECT name FROM customers
+        UNION
+        SELECT name FROM suppliers
+        ORDER BY name;  -- Сортирует весь результат
+        ```
+      en: |
+        ## UNION requirements
+        
+        **1. Same number of columns:**
+        ```sql
+        -- ✅ Correct
+        SELECT name, city FROM customers
+        UNION
+        SELECT name, city FROM suppliers;
+        
+        -- ❌ Error: different column count
+        SELECT name FROM customers
+        UNION
+        SELECT name, city FROM suppliers;
+        ```
+        
+        **2. Compatible data types:**
+        ```sql
+        -- ✅ Correct (text and text)
+        SELECT name FROM customers
+        UNION
+        SELECT name FROM suppliers;
+        
+        -- ❌ Error (text and integer incompatible)
+        SELECT name FROM customers
+        UNION
+        SELECT age FROM suppliers;
+        ```
+        
+        **3. ORDER BY only at end:**
+        ```sql
+        SELECT name FROM customers
+        UNION
+        SELECT name FROM suppliers
+        ORDER BY name;  -- Sorts entire result
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **1. Объединение активных и архивных записей:**
+        ```sql
+        SELECT id, name, 'active' AS status FROM active_users
+        UNION ALL
+        SELECT id, name, 'archived' AS status FROM archived_users;
+        ```
+        
+        **2. Полный список email из разных таблиц:**
+        ```sql
+        SELECT email FROM customers
+        UNION
+        SELECT email FROM employees
+        UNION
+        SELECT email FROM partners;
+        ```
+        
+        **3. Добавление итоговой строки:**
+        ```sql
+        SELECT category, SUM(amount) AS total
+        FROM sales
+        GROUP BY category
+        UNION ALL
+        SELECT 'TOTAL', SUM(amount)
+        FROM sales;
+        ```
+      en: |
+        ## Practical examples
+        
+        **1. Combining active and archived records:**
+        ```sql
+        SELECT id, name, 'active' AS status FROM active_users
+        UNION ALL
+        SELECT id, name, 'archived' AS status FROM archived_users;
+        ```
+        
+        **2. Complete email list from different tables:**
+        ```sql
+        SELECT email FROM customers
+        UNION
+        SELECT email FROM employees
+        UNION
+        SELECT email FROM partners;
+        ```
+        
+        **3. Adding total row:**
+        ```sql
+        SELECT category, SUM(amount) AS total
+        FROM sales
+        GROUP BY category
+        UNION ALL
+        SELECT 'TOTAL', SUM(amount)
+        FROM sales;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите все уникальные города из customers и suppliers (используйте UNION)"
+      en: "Get all unique cities from customers and suppliers (use UNION)"
+    solution:
+      - "SELECT city FROM customers UNION SELECT city FROM suppliers;"
+      - "SELECT city FROM customers UNION SELECT city FROM suppliers"
+      - "select city from customers union select city from suppliers;"
+      - "select city from customers union select city from suppliers"
+    mock_output: |
+      city
+      --------
+      Moscow
+      SPB
+      Kazan
+    hints:
+      - ru: "UNION автоматически убирает дубли"
+        en: "UNION automatically removes duplicates"
+      - ru: "SELECT city FROM table1 UNION SELECT city FROM table2"
+        en: "SELECT city FROM table1 UNION SELECT city FROM table2"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите все города (с дублями) из customers и suppliers (используйте UNION ALL)"
+      en: "Get all cities (with duplicates) from customers and suppliers (use UNION ALL)"
+    solution:
+      - "SELECT city FROM customers UNION ALL SELECT city FROM suppliers;"
+      - "SELECT city FROM customers UNION ALL SELECT city FROM suppliers"
+      - "select city from customers union all select city from suppliers;"
+      - "select city from customers union all select city from suppliers"
+    mock_output: |
+      city
+      --------
+      Moscow
+      SPB
+      Moscow
+      Kazan
+      Moscow
+    hints:
+      - ru: "UNION ALL оставляет все строки"
+        en: "UNION ALL keeps all rows"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Объедините active_users (id, name) и archived_users (id, name) с добавлением статуса"
+      en: "Combine active_users (id, name) and archived_users (id, name) with status added"
+    solution:
+      - "SELECT id, name, 'active' AS status FROM active_users UNION ALL SELECT id, name, 'archived' AS status FROM archived_users;"
+      - "SELECT id, name, 'active' AS status FROM active_users UNION ALL SELECT id, name, 'archived' AS status FROM archived_users"
+      - "SELECT id, name, 'active' FROM active_users UNION ALL SELECT id, name, 'archived' FROM archived_users;"
+      - "SELECT id, name, 'active' FROM active_users UNION ALL SELECT id, name, 'archived' FROM archived_users"
+    mock_output: |
+      id | name    | status
+      ---|---------|----------
+       1 | Alice   | active
+       2 | Bob     | active
+       3 | Charlie | archived
+    hints:
+      - ru: "Добавьте третий столбец: 'active' AS status"
+        en: "Add third column: 'active' AS status"
+      - ru: "UNION ALL для объединения"
+        en: "UNION ALL to combine"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите email из customers, employees и partners (уникальные)"
+      en: "Get emails from customers, employees and partners (unique)"
+    solution:
+      - "SELECT email FROM customers UNION SELECT email FROM employees UNION SELECT email FROM partners;"
+      - "SELECT email FROM customers UNION SELECT email FROM employees UNION SELECT email FROM partners"
+      - "select email from customers union select email from employees union select email from partners;"
+      - "select email from customers union select email from employees union select email from partners"
+    mock_output: |
+      email
+      ------------------
+      alice@example.com
+      bob@example.com
+      carol@example.com
+    hints:
+      - ru: "Можно использовать несколько UNION подряд"
+        en: "Can use multiple UNIONs in a row"
+      - ru: "UNION убирает дубликаты"
+        en: "UNION removes duplicates"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Получите имена из customers и suppliers, отсортированные по алфавиту"
+      en: "Get names from customers and suppliers, sorted alphabetically"
+    solution:
+      - "SELECT name FROM customers UNION SELECT name FROM suppliers ORDER BY name;"
+      - "SELECT name FROM customers UNION SELECT name FROM suppliers ORDER BY name"
+      - "select name from customers union select name from suppliers order by name;"
+      - "select name from customers union select name from suppliers order by name"
+    mock_output: |
+      name
+      --------
+      Alice
+      Bob
+      Charlie
+      Diana
+    hints:
+      - ru: "ORDER BY идёт в конце после всех UNION"
+        en: "ORDER BY goes at the end after all UNIONs"
+      - ru: "ORDER BY name для сортировки"
+        en: "ORDER BY name for sorting"
+    multiline: true

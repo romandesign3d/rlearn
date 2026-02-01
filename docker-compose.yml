@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # FastAPI приложение
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bash_learning_app
+    restart: unless-stopped
+    volumes:
+      # Hot reload: монтируем код приложения
+      - ./app:/app
+      # Persistent data: БД
+      - ./app/data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - bash_learning_network
+    # В dev режиме пробрасываем порт напрямую
+    profiles:
+      - dev
+    ports:
+      - "8000:8000"
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # FastAPI для production (без прямого доступа, только через nginx)
+  app_prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bash_learning_app_prod
+    restart: unless-stopped
+    volumes:
+      - ./app:/app
+      - ./app/data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - bash_learning_network
+    profiles:
+      - prod
+      - certbot
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+
+  # Nginx для production
+  nginx:
+    image: nginx:alpine
+    container_name: bash_learning_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - app_prod
+    networks:
+      - bash_learning_network
+    profiles:
+      - prod
+
+  # Nginx для получения сертификатов (только HTTP)
+  nginx_certbot:
+    image: nginx:alpine
+    container_name: bash_learning_nginx_certbot
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/certbot.conf:/etc/nginx/nginx.conf:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - app_prod
+    networks:
+      - bash_learning_network
+    profiles:
+      - certbot
+
+  # Certbot для получения SSL сертификатов
+  certbot:
+    image: certbot/certbot
+    container_name: bash_learning_certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    profiles:
+      - certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+networks:
+  bash_learning_network:
+    driver: bridge

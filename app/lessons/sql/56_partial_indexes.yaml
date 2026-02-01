@@ -1,0 +1,372 @@
+id: 56
+order: 56
+topic: sql
+
+title:
+  ru: "Partial Indexes"
+  en: "Partial Indexes"
+
+description:
+  ru: "Частичные индексы с WHERE условием"
+  en: "Partial indexes with WHERE condition"
+
+theory:
+  - content:
+      ru: |
+        # Partial Index — частичный индекс
+        
+        **Partial Index** — индекс только для части строк таблицы.
+        
+        **Синтаксис:**
+        ```sql
+        CREATE INDEX index_name ON table(column) WHERE condition;
+        ```
+        
+        **Пример:**
+        ```sql
+        CREATE INDEX idx_active_users ON users(email) WHERE status = 'active';
+        ```
+        
+        **Индекс содержит только строки с status = 'active':**
+        ```
+        Таблица users (10 000 строк):    Индекс idx_active_users:
+        ┌────┬───────┬────────┐           ┌───────────┬─────────┐
+        │id  │email  │status  │           │email      │pointer  │
+        ├────┼───────┼────────┤           ├───────────┼─────────┤
+        │1   │a@x.ru │active  │───────→   │a@x.ru     │→ row 1  │
+        │2   │b@x.ru │banned  │           │c@x.ru     │→ row 3  │
+        │3   │c@x.ru │active  │───────→   │d@x.ru     │→ row 4  │
+        │4   │d@x.ru │active  │───────→   └───────────┴─────────┘
+        │... │...    │...     │           (только 3000 строк)
+        └────┴───────┴────────┘
+        ```
+        
+        **Преимущества:**
+        - Меньше размер индекса
+        - Быстрее INSERT/UPDATE/DELETE
+        - Эффективнее для специфичных запросов
+      en: |
+        # Partial Index
+        
+        **Partial Index** — index only for part of table rows.
+        
+        **Syntax:**
+        ```sql
+        CREATE INDEX index_name ON table(column) WHERE condition;
+        ```
+        
+        **Example:**
+        ```sql
+        CREATE INDEX idx_active_users ON users(email) WHERE status = 'active';
+        ```
+        
+        **Index contains only rows with status = 'active':**
+        ```
+        Table users (10,000 rows):       Index idx_active_users:
+        ┌────┬───────┬────────┐           ┌───────────┬─────────┐
+        │id  │email  │status  │           │email      │pointer  │
+        ├────┼───────┼────────┤           ├───────────┼─────────┤
+        │1   │a@x.ru │active  │───────→   │a@x.ru     │→ row 1  │
+        │2   │b@x.ru │banned  │           │c@x.ru     │→ row 3  │
+        │3   │c@x.ru │active  │───────→   │d@x.ru     │→ row 4  │
+        │4   │d@x.ru │active  │───────→   └───────────┴─────────┘
+        │... │...    │...     │           (only 3000 rows)
+        └────┴───────┴────────┘
+        ```
+        
+        **Advantages:**
+        - Smaller index size
+        - Faster INSERT/UPDATE/DELETE
+        - More efficient for specific queries
+
+  - content:
+      ru: |
+        ## Когда использовать Partial Index
+        
+        **✅ Используйте когда:**
+        
+        **1. Часто фильтруете по одному значению:**
+        ```sql
+        -- Часто запрашиваем активных пользователей
+        SELECT * FROM users WHERE status = 'active' AND email = 'alice@example.com';
+        
+        CREATE INDEX idx_active_users_email ON users(email) WHERE status = 'active';
+        -- Вместо индекса на (status, email)
+        ```
+        
+        **2. Редкие значения (NULL, false, deleted):**
+        ```sql
+        -- Только 1% заказов ожидают подтверждения
+        CREATE INDEX idx_pending_orders ON orders(id) WHERE status = 'pending';
+        ```
+        
+        **3. Исключение больших групп:**
+        ```sql
+        -- 90% пользователей активны, 10% удалены
+        CREATE INDEX idx_deleted_users ON users(id) WHERE deleted_at IS NOT NULL;
+        -- Индекс только для удалённых
+        ```
+        
+        **4. Временные данные:**
+        ```sql
+        CREATE INDEX idx_recent_logs ON logs(timestamp) 
+        WHERE timestamp > CURRENT_DATE - INTERVAL '7 days';
+        -- Только последние 7 дней
+        ```
+      en: |
+        ## When to use Partial Index
+        
+        **✅ Use when:**
+        
+        **1. Often filter by one value:**
+        ```sql
+        -- Often query active users
+        SELECT * FROM users WHERE status = 'active' AND email = 'alice@example.com';
+        
+        CREATE INDEX idx_active_users_email ON users(email) WHERE status = 'active';
+        -- Instead of index on (status, email)
+        ```
+        
+        **2. Rare values (NULL, false, deleted):**
+        ```sql
+        -- Only 1% orders pending
+        CREATE INDEX idx_pending_orders ON orders(id) WHERE status = 'pending';
+        ```
+        
+        **3. Exclude large groups:**
+        ```sql
+        -- 90% users active, 10% deleted
+        CREATE INDEX idx_deleted_users ON users(id) WHERE deleted_at IS NOT NULL;
+        -- Index only for deleted
+        ```
+        
+        **4. Temporal data:**
+        ```sql
+        CREATE INDEX idx_recent_logs ON logs(timestamp) 
+        WHERE timestamp > CURRENT_DATE - INTERVAL '7 days';
+        -- Only last 7 days
+        ```
+
+  - content:
+      ru: |
+        ## Важное условие: WHERE должен совпадать
+        
+        **⚠️ Индекс используется, только если WHERE в запросе совпадает с WHERE индекса!**
+        
+        **Пример:**
+        ```sql
+        CREATE INDEX idx_active ON users(email) WHERE status = 'active';
+        ```
+        
+        **✅ Индекс работает:**
+        ```sql
+        SELECT * FROM users WHERE status = 'active' AND email = 'alice@example.com';
+        -- WHERE совпадает
+        ```
+        
+        **❌ Индекс НЕ работает:**
+        ```sql
+        SELECT * FROM users WHERE email = 'alice@example.com';
+        -- Нет условия status = 'active'
+        
+        SELECT * FROM users WHERE status = 'banned' AND email = 'alice@example.com';
+        -- status = 'banned', а индекс для 'active'
+        ```
+        
+        **Решение для обоих случаев:**
+        ```sql
+        -- Обычный индекс (без WHERE)
+        CREATE INDEX idx_email ON users(email);
+        
+        -- Или два индекса:
+        CREATE INDEX idx_active_email ON users(email) WHERE status = 'active';
+        CREATE INDEX idx_other_email ON users(email) WHERE status != 'active';
+        ```
+      en: |
+        ## Important: WHERE must match
+        
+        **⚠️ Index used only if query WHERE matches index WHERE!**
+        
+        **Example:**
+        ```sql
+        CREATE INDEX idx_active ON users(email) WHERE status = 'active';
+        ```
+        
+        **✅ Index works:**
+        ```sql
+        SELECT * FROM users WHERE status = 'active' AND email = 'alice@example.com';
+        -- WHERE matches
+        ```
+        
+        **❌ Index DOESN'T work:**
+        ```sql
+        SELECT * FROM users WHERE email = 'alice@example.com';
+        -- No condition status = 'active'
+        
+        SELECT * FROM users WHERE status = 'banned' AND email = 'alice@example.com';
+        -- status = 'banned', but index for 'active'
+        ```
+        
+        **Solution for both cases:**
+        ```sql
+        -- Regular index (without WHERE)
+        CREATE INDEX idx_email ON users(email);
+        
+        -- Or two indexes:
+        CREATE INDEX idx_active_email ON users(email) WHERE status = 'active';
+        CREATE INDEX idx_other_email ON users(email) WHERE status != 'active';
+        ```
+
+  - content:
+      ru: |
+        ## Сравнение: Partial vs Обычный индекс
+        
+        **Таблица orders: 1 000 000 строк**
+        - 99% заказов: status = 'completed'
+        - 1% заказов: status = 'pending'
+        
+        **Вариант 1: Обычный индекс**
+        ```sql
+        CREATE INDEX idx_status ON orders(status);
+        -- Размер: ~50 MB
+        ```
+        
+        **Вариант 2: Partial индекс**
+        ```sql
+        CREATE INDEX idx_pending ON orders(id) WHERE status = 'pending';
+        -- Размер: ~0.5 MB (в 100 раз меньше!)
+        ```
+        
+        **Производительность:**
+        ```sql
+        SELECT * FROM orders WHERE status = 'pending';
+        
+        -- Обычный индекс: Bitmap Scan (~10 ms)
+        -- Partial индекс: Index Scan (~1 ms)
+        ```
+        
+        **Экономия:**
+        - Диск: 50 MB → 0.5 MB
+        - Память (cache): меньше
+        - INSERT/UPDATE: быстрее (меньше индекс)
+      en: |
+        ## Comparison: Partial vs Regular index
+        
+        **Table orders: 1,000,000 rows**
+        - 99% orders: status = 'completed'
+        - 1% orders: status = 'pending'
+        
+        **Option 1: Regular index**
+        ```sql
+        CREATE INDEX idx_status ON orders(status);
+        -- Size: ~50 MB
+        ```
+        
+        **Option 2: Partial index**
+        ```sql
+        CREATE INDEX idx_pending ON orders(id) WHERE status = 'pending';
+        -- Size: ~0.5 MB (100x smaller!)
+        ```
+        
+        **Performance:**
+        ```sql
+        SELECT * FROM orders WHERE status = 'pending';
+        
+        -- Regular index: Bitmap Scan (~10 ms)
+        -- Partial index: Index Scan (~1 ms)
+        ```
+        
+        **Savings:**
+        - Disk: 50 MB → 0.5 MB
+        - Memory (cache): less
+        - INSERT/UPDATE: faster (smaller index)
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте частичный индекс на email для активных пользователей (WHERE status = 'active')"
+      en: "Create partial index on email for active users (WHERE status = 'active')"
+    solution:
+      - "CREATE INDEX idx_active_users_email ON users(email) WHERE status = 'active';"
+      - "CREATE INDEX idx_active_users_email ON users(email) WHERE status = 'active'"
+      - "CREATE INDEX ON users(email) WHERE status = 'active';"
+      - "CREATE INDEX ON users(email) WHERE status = 'active'"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(column) WHERE condition"
+        en: "CREATE INDEX ON table(column) WHERE condition"
+      - ru: "WHERE добавляет условие фильтрации"
+        en: "WHERE adds filter condition"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте частичный индекс для неудалённых пользователей (WHERE deleted_at IS NULL)"
+      en: "Create partial index for non-deleted users (WHERE deleted_at IS NULL)"
+    solution:
+      - "CREATE INDEX idx_not_deleted_users ON users(id) WHERE deleted_at IS NULL;"
+      - "CREATE INDEX idx_not_deleted_users ON users(id) WHERE deleted_at IS NULL"
+      - "CREATE INDEX ON users(id) WHERE deleted_at IS NULL;"
+      - "CREATE INDEX ON users(id) WHERE deleted_at IS NULL"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "WHERE deleted_at IS NULL для неудалённых"
+        en: "WHERE deleted_at IS NULL for non-deleted"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Проверьте EXPLAIN для запроса с WHERE status = 'active' (используется ли частичный индекс?)"
+      en: "Check EXPLAIN for query with WHERE status = 'active' (is partial index used?)"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE status = 'active' AND email = 'alice@example.com';"
+      - "EXPLAIN SELECT * FROM users WHERE status = 'active' AND email = 'alice@example.com'"
+      - "explain select * from users where status = 'active' and email = 'alice@example.com';"
+      - "explain select * from users where status = 'active' and email = 'alice@example.com'"
+    mock_output: |
+      Index Scan using idx_active_users_email on users
+        Index Cond: (email = 'alice@example.com')
+        Filter: (status = 'active')
+    hints:
+      - ru: "Индекс используется, если WHERE совпадает"
+        en: "Index used if WHERE matches"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте частичный индекс для заказов за последние 30 дней"
+      en: "Create partial index for orders from last 30 days"
+    solution:
+      - "CREATE INDEX idx_recent_orders ON orders(order_date) WHERE order_date > CURRENT_DATE - INTERVAL '30 days';"
+      - "CREATE INDEX idx_recent_orders ON orders(order_date) WHERE order_date > CURRENT_DATE - INTERVAL '30 days'"
+      - "CREATE INDEX ON orders(order_date) WHERE order_date > CURRENT_DATE - 30;"
+      - "CREATE INDEX ON orders(order_date) WHERE order_date > NOW() - INTERVAL '30 days'"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CURRENT_DATE - INTERVAL '30 days' для последних 30 дней"
+        en: "CURRENT_DATE - INTERVAL '30 days' for last 30 days"
+      - ru: "Индекс для временных данных"
+        en: "Index for temporal data"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте размер обычного и частичного индексов (используйте pg_size_pretty и pg_relation_size)"
+      en: "Check size of regular and partial indexes (use pg_size_pretty and pg_relation_size)"
+    solution:
+      - "SELECT pg_size_pretty(pg_relation_size('idx_active_users_email'));"
+      - "SELECT pg_size_pretty(pg_relation_size('idx_active_users_email'))"
+      - "select pg_size_pretty(pg_relation_size('index_name'));"
+    mock_output: |
+      pg_size_pretty
+      ---------------
+      512 kB
+    hints:
+      - ru: "pg_relation_size для размера индекса"
+        en: "pg_relation_size for index size"
+      - ru: "pg_size_pretty для читаемого формата"
+        en: "pg_size_pretty for readable format"
+    multiline: true

@@ -1,0 +1,513 @@
+id: 35
+order: 35
+topic: python
+
+title:
+  ru: "__init__, атрибуты и методы"
+  en: "__init__, Attributes and Methods"
+
+description:
+  ru: "Конструктор и инициализация"
+  en: "Constructor and initialization"
+
+theory:
+  - content:
+      ru: |
+        # __init__ — Конструктор
+        
+        **__init__** — специальный метод для инициализации объекта.
+        
+        **Зачем нужен __init__:**
+        - Устанавливает начальное состояние объекта
+        - Принимает параметры при создании
+        - Автоматически вызывается при `ClassName()`
+        
+        **Без __init__:**
+        ```python
+        class Person:
+            pass
+        
+        person = Person()
+        person.name = "Alice"
+        person.age = 30
+        # Неудобно, легко забыть установить атрибуты
+        ```
+        
+        **С __init__:**
+        ```python
+        class Person:
+            def __init__(self, name, age):
+                self.name = name
+                self.age = age
+        
+        person = Person("Alice", 30)
+        print(person.name)  # Alice
+        print(person.age)   # 30
+        ```
+      en: |
+        # __init__ — Constructor
+        
+        **__init__** — special method for object initialization.
+        
+        **Why __init__ is needed:**
+        - Sets initial object state
+        - Accepts parameters on creation
+        - Automatically called with `ClassName()`
+        
+        **Without __init__:**
+        ```python
+        class Person:
+            pass
+        
+        person = Person()
+        person.name = "Alice"
+        person.age = 30
+        # Inconvenient, easy to forget setting attributes
+        ```
+        
+        **With __init__:**
+        ```python
+        class Person:
+            def __init__(self, name, age):
+                self.name = name
+                self.age = age
+        
+        person = Person("Alice", 30)
+        print(person.name)  # Alice
+        print(person.age)   # 30
+        ```
+
+  - content:
+      ru: |
+        ## Параметры __init__
+        
+        **self — обязательный первый параметр:**
+        ```python
+        class Dog:
+            def __init__(self, name):
+                self.name = name  # self ссылается на создаваемый объект
+        
+        dog = Dog("Buddy")
+        # Python автоматически передаёт dog как self
+        ```
+        
+        **Обязательные параметры:**
+        ```python
+        class Rectangle:
+            def __init__(self, width, height):
+                self.width = width
+                self.height = height
+        
+        rect = Rectangle(10, 5)
+        # rect = Rectangle()  # TypeError: missing arguments
+        ```
+        
+        **Параметры по умолчанию:**
+        ```python
+        class Person:
+            def __init__(self, name, age=0, city="Unknown"):
+                self.name = name
+                self.age = age
+                self.city = city
+        
+        p1 = Person("Alice")
+        p2 = Person("Bob", 25)
+        p3 = Person("Charlie", 30, "NYC")
+        ```
+        
+        **Любое количество параметров:**
+        ```python
+        class Config:
+            def __init__(self, **kwargs):
+                for key, value in kwargs.items():
+                    setattr(self, key, value)
+        
+        config = Config(host="localhost", port=8000, debug=True)
+        print(config.host)   # localhost
+        print(config.port)   # 8000
+        print(config.debug)  # True
+        ```
+      en: |
+        ## __init__ parameters
+        
+        **self — mandatory first parameter:**
+        ```python
+        class Dog:
+            def __init__(self, name):
+                self.name = name  # self refers to creating object
+        
+        dog = Dog("Buddy")
+        # Python automatically passes dog as self
+        ```
+        
+        **Required parameters:**
+        ```python
+        class Rectangle:
+            def __init__(self, width, height):
+                self.width = width
+                self.height = height
+        
+        rect = Rectangle(10, 5)
+        # rect = Rectangle()  # TypeError: missing arguments
+        ```
+        
+        **Default parameters:**
+        ```python
+        class Person:
+            def __init__(self, name, age=0, city="Unknown"):
+                self.name = name
+                self.age = age
+                self.city = city
+        
+        p1 = Person("Alice")
+        p2 = Person("Bob", 25)
+        p3 = Person("Charlie", 30, "NYC")
+        ```
+        
+        **Any number of parameters:**
+        ```python
+        class Config:
+            def __init__(self, **kwargs):
+                for key, value in kwargs.items():
+                    setattr(self, key, value)
+        
+        config = Config(host="localhost", port=8000, debug=True)
+        print(config.host)   # localhost
+        print(config.port)   # 8000
+        print(config.debug)  # True
+        ```
+
+  - content:
+      ru: |
+        ## Атрибуты экземпляра
+        
+        **Создание атрибутов:**
+        ```python
+        class Person:
+            def __init__(self, name, age):
+                self.name = name      # Атрибут экземпляра
+                self.age = age        # Атрибут экземпляра
+                self.is_adult = age >= 18  # Вычисляемый атрибут
+        
+        person = Person("Alice", 30)
+        ```
+        
+        **Приватные атрибуты (по соглашению):**
+        ```python
+        class BankAccount:
+            def __init__(self, balance):
+                self._balance = balance  # _ означает "приватный"
+            
+            def get_balance(self):
+                return self._balance
+            
+            def deposit(self, amount):
+                self._balance += amount
+        
+        account = BankAccount(1000)
+        print(account.get_balance())  # 1000
+        account.deposit(500)
+        print(account.get_balance())  # 1500
+        ```
+        
+        **Атрибуты могут быть любого типа:**
+        ```python
+        class Student:
+            def __init__(self, name, grades):
+                self.name = name
+                self.grades = grades  # Список
+                self.info = {         # Словарь
+                    "enrolled": True,
+                    "year": 2024
+                }
+        
+        student = Student("Alice", [85, 90, 88])
+        ```
+      en: |
+        ## Instance attributes
+        
+        **Creating attributes:**
+        ```python
+        class Person:
+            def __init__(self, name, age):
+                self.name = name      # Instance attribute
+                self.age = age        # Instance attribute
+                self.is_adult = age >= 18  # Computed attribute
+        
+        person = Person("Alice", 30)
+        ```
+        
+        **Private attributes (by convention):**
+        ```python
+        class BankAccount:
+            def __init__(self, balance):
+                self._balance = balance  # _ means "private"
+            
+            def get_balance(self):
+                return self._balance
+            
+            def deposit(self, amount):
+                self._balance += amount
+        
+        account = BankAccount(1000)
+        print(account.get_balance())  # 1000
+        account.deposit(500)
+        print(account.get_balance())  # 1500
+        ```
+        
+        **Attributes can be any type:**
+        ```python
+        class Student:
+            def __init__(self, name, grades):
+                self.name = name
+                self.grades = grades  # List
+                self.info = {         # Dict
+                    "enrolled": True,
+                    "year": 2024
+                }
+        
+        student = Student("Alice", [85, 90, 88])
+        ```
+
+  - content:
+      ru: |
+        ## Методы экземпляра
+        
+        **Методы работают с атрибутами:**
+        ```python
+        class Rectangle:
+            def __init__(self, width, height):
+                self.width = width
+                self.height = height
+            
+            def area(self):
+                return self.width * self.height
+            
+            def perimeter(self):
+                return 2 * (self.width + self.height)
+            
+            def resize(self, new_width, new_height):
+                self.width = new_width
+                self.height = new_height
+        
+        rect = Rectangle(10, 5)
+        print(rect.area())       # 50
+        print(rect.perimeter())  # 30
+        rect.resize(20, 10)
+        print(rect.area())       # 200
+        ```
+        
+        **Методы могут вызывать другие методы:**
+        ```python
+        class Circle:
+            def __init__(self, radius):
+                self.radius = radius
+            
+            def area(self):
+                return 3.14 * self.radius ** 2
+            
+            def diameter(self):
+                return 2 * self.radius
+            
+            def describe(self):
+                return f"Circle: radius={self.radius}, area={self.area()}"
+        
+        circle = Circle(5)
+        print(circle.describe())
+        # Circle: radius=5, area=78.5
+        ```
+      en: |
+        ## Instance methods
+        
+        **Methods work with attributes:**
+        ```python
+        class Rectangle:
+            def __init__(self, width, height):
+                self.width = width
+                self.height = height
+            
+            def area(self):
+                return self.width * self.height
+            
+            def perimeter(self):
+                return 2 * (self.width + self.height)
+            
+            def resize(self, new_width, new_height):
+                self.width = new_width
+                self.height = new_height
+        
+        rect = Rectangle(10, 5)
+        print(rect.area())       # 50
+        print(rect.perimeter())  # 30
+        rect.resize(20, 10)
+        print(rect.area())       # 200
+        ```
+        
+        **Methods can call other methods:**
+        ```python
+        class Circle:
+            def __init__(self, radius):
+                self.radius = radius
+            
+            def area(self):
+                return 3.14 * self.radius ** 2
+            
+            def diameter(self):
+                return 2 * self.radius
+            
+            def describe(self):
+                return f"Circle: radius={self.radius}, area={self.area()}"
+        
+        circle = Circle(5)
+        print(circle.describe())
+        # Circle: radius=5, area=78.5
+        ```
+
+  - content:
+      ru: |
+        ## Практический пример
+        
+        **Класс BankAccount:**
+        ```python
+        class BankAccount:
+            def __init__(self, owner, balance=0):
+                self.owner = owner
+                self.balance = balance
+                self.transactions = []
+            
+            def deposit(self, amount):
+                if amount > 0:
+                    self.balance += amount
+                    self.transactions.append(f"+{amount}")
+                    return True
+                return False
+            
+            def withdraw(self, amount):
+                if 0 < amount <= self.balance:
+                    self.balance -= amount
+                    self.transactions.append(f"-{amount}")
+                    return True
+                return False
+            
+            def get_balance(self):
+                return self.balance
+            
+            def get_history(self):
+                return self.transactions
+        
+        # Использование
+        account = BankAccount("Alice", 1000)
+        account.deposit(500)
+        account.withdraw(200)
+        print(account.get_balance())   # 1300
+        print(account.get_history())   # ['+500', '-200']
+        ```
+      en: |
+        ## Practical example
+        
+        **BankAccount class:**
+        ```python
+        class BankAccount:
+            def __init__(self, owner, balance=0):
+                self.owner = owner
+                self.balance = balance
+                self.transactions = []
+            
+            def deposit(self, amount):
+                if amount > 0:
+                    self.balance += amount
+                    self.transactions.append(f"+{amount}")
+                    return True
+                return False
+            
+            def withdraw(self, amount):
+                if 0 < amount <= self.balance:
+                    self.balance -= amount
+                    self.transactions.append(f"-{amount}")
+                    return True
+                return False
+            
+            def get_balance(self):
+                return self.balance
+            
+            def get_history(self):
+                return self.transactions
+        
+        # Usage
+        account = BankAccount("Alice", 1000)
+        account.deposit(500)
+        account.withdraw(200)
+        print(account.get_balance())   # 1300
+        print(account.get_history())   # ['+500', '-200']
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте класс Person с __init__(name, age)"
+      en: "Create class Person with __init__(name, age)"
+    solution:
+      - "class Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\np = Person('Alice', 30)\nprint(p.name)"
+      - "class Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\nperson = Person('Bob', 25)\nprint(person.age)"
+    mock_output: |
+      Alice
+    hints:
+      - ru: "def __init__(self, name, age):"
+        en: "def __init__(self, name, age):"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте класс Rectangle с __init__(width, height) и методом area()"
+      en: "Create class Rectangle with __init__(width, height) and method area()"
+    solution:
+      - "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    \n    def area(self):\n        return self.width * self.height\n\nrect = Rectangle(10, 5)\nprint(rect.area())"
+      - "class Rectangle:\n    def __init__(self, w, h):\n        self.width = w\n        self.height = h\n    \n    def area(self):\n        return self.width * self.height\n\nr = Rectangle(4, 3)\nprint(r.area())"
+    mock_output: |
+      50
+    hints:
+      - ru: "return self.width * self.height"
+        en: "return self.width * self.height"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте класс Counter с __init__() и методами increment() и get_count()"
+      en: "Create class Counter with __init__() and methods increment() and get_count()"
+    solution:
+      - "class Counter:\n    def __init__(self):\n        self.count = 0\n    \n    def increment(self):\n        self.count += 1\n    \n    def get_count(self):\n        return self.count\n\nc = Counter()\nc.increment()\nc.increment()\nprint(c.get_count())"
+      - "class Counter:\n    def __init__(self):\n        self.count = 0\n    \n    def increment(self):\n        self.count += 1\n    \n    def get_count(self):\n        return self.count\n\ncounter = Counter()\ncounter.increment()\nprint(counter.get_count())"
+    mock_output: |
+      2
+    hints:
+      - ru: "self.count = 0 в __init__"
+        en: "self.count = 0 in __init__"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте класс Circle с __init__(radius) и методами area() и perimeter()"
+      en: "Create class Circle with __init__(radius) and methods area() and perimeter()"
+    solution:
+      - "class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n    \n    def area(self):\n        return 3.14 * self.radius ** 2\n    \n    def perimeter(self):\n        return 2 * 3.14 * self.radius\n\nc = Circle(5)\nprint(c.area())"
+      - "class Circle:\n    def __init__(self, r):\n        self.radius = r\n    \n    def area(self):\n        return 3.14 * self.radius * self.radius\n    \n    def perimeter(self):\n        return 2 * 3.14 * self.radius\n\ncircle = Circle(10)\nprint(circle.perimeter())"
+    mock_output: |
+      78.5
+    hints:
+      - ru: "area = π * r²"
+        en: "area = π * r²"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте класс с параметрами по умолчанию: User(name, role='user')"
+      en: "Create class with default parameters: User(name, role='user')"
+    solution:
+      - "class User:\n    def __init__(self, name, role='user'):\n        self.name = name\n        self.role = role\n\nu1 = User('Alice')\nu2 = User('Bob', 'admin')\nprint(u1.role)\nprint(u2.role)"
+      - "class User:\n    def __init__(self, name, role='user'):\n        self.name = name\n        self.role = role\n\nuser = User('Charlie')\nprint(user.role)"
+    mock_output: |
+      user
+    hints:
+      - ru: "def __init__(self, name, role='user'):"
+        en: "def __init__(self, name, role='user'):"
+    multiline: true

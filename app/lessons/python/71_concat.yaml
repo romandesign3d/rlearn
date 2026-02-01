@@ -1,0 +1,143 @@
+id: 71
+order: 71
+topic: python
+
+title:
+  ru: "concat"
+  en: "concat"
+
+description:
+  ru: "Склеивание DataFrame"
+  en: "Concatenating DataFrames"
+
+theory:
+  - content:
+      ru: |
+        # concat
+        
+        **Вертикальное склеивание (axis=0):**
+        ```python
+        import pandas as pd
+        
+        df1 = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+        df2 = pd.DataFrame({'A': [5, 6], 'B': [7, 8]})
+        
+        result = pd.concat([df1, df2])
+        #    A  B
+        # 0  1  3
+        # 1  2  4
+        # 0  5  7
+        # 1  6  8
+        
+        # Сбросить индексы
+        result = pd.concat([df1, df2], ignore_index=True)
+        ```
+        
+        **Горизонтальное склеивание (axis=1):**
+        ```python
+        result = pd.concat([df1, df2], axis=1)
+        ```
+      en: |
+        # concat
+        
+        **Vertical concatenation (axis=0):**
+        ```python
+        import pandas as pd
+        
+        df1 = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})
+        df2 = pd.DataFrame({'A': [5, 6], 'B': [7, 8]})
+        
+        result = pd.concat([df1, df2])
+        #    A  B
+        # 0  1  3
+        # 1  2  4
+        # 0  5  7
+        # 1  6  8
+        
+        # Reset indices
+        result = pd.concat([df1, df2], ignore_index=True)
+        ```
+        
+        **Horizontal concatenation (axis=1):**
+        ```python
+        result = pd.concat([df1, df2], axis=1)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Склейте два DataFrame вертикально"
+      en: "Concatenate two DataFrames vertically"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'A': [1, 2]})\ndf2 = pd.DataFrame({'A': [3, 4]})\nresult = pd.concat([df1, df2])\nprint(result)"
+    mock_output: |
+         A
+      0  1
+      1  2
+      0  3
+      1  4
+    hints:
+      - ru: "pd.concat([df1, df2])"
+        en: "pd.concat([df1, df2])"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "concat с ignore_index=True"
+      en: "concat with ignore_index=True"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'A': [1, 2]})\ndf2 = pd.DataFrame({'A': [3, 4]})\nresult = pd.concat([df1, df2], ignore_index=True)\nprint(result)"
+    mock_output: |
+         A
+      0  1
+      1  2
+      2  3
+      3  4
+    hints:
+      - ru: "ignore_index=True"
+        en: "ignore_index=True"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Горизонтальное склеивание (axis=1)"
+      en: "Horizontal concatenation (axis=1)"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'A': [1, 2]})\ndf2 = pd.DataFrame({'B': [3, 4]})\nresult = pd.concat([df1, df2], axis=1)\nprint(result)"
+    mock_output: |
+         A  B
+      0  1  3
+      1  2  4
+    hints:
+      - ru: "axis=1"
+        en: "axis=1"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Склейте 3 DataFrame"
+      en: "Concatenate 3 DataFrames"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'A': [1]})\ndf2 = pd.DataFrame({'A': [2]})\ndf3 = pd.DataFrame({'A': [3]})\nresult = pd.concat([df1, df2, df3], ignore_index=True)\nprint(result)"
+    mock_output: |
+         A
+      0  1
+      1  2
+      2  3
+    hints:
+      - ru: "pd.concat([df1, df2, df3])"
+        en: "pd.concat([df1, df2, df3])"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте размер после concat"
+      en: "Check size after concat"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'A': [1, 2]})\ndf2 = pd.DataFrame({'A': [3, 4, 5]})\nresult = pd.concat([df1, df2], ignore_index=True)\nprint(result.shape)"
+    mock_output: |
+      (5, 1)
+    hints:
+      - ru: "result.shape"
+        en: "result.shape"
+    multiline: true

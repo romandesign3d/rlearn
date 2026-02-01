@@ -1,0 +1,303 @@
+id: 39
+order: 39
+topic: sql
+
+title:
+  ru: "Многоуровневые CTE"
+  en: "Multi-level CTEs"
+
+description:
+  ru: "Цепочки CTE для сложной логики"
+  en: "CTE chains for complex logic"
+
+theory:
+  - content:
+      ru: |
+        # Многоуровневые CTE
+        
+        **Можно создавать цепочки CTE, где каждый следующий использует предыдущий:**
+        
+        ```sql
+        WITH
+          step1 AS (
+            SELECT user_id, SUM(amount) AS total
+            FROM orders
+            GROUP BY user_id
+          ),
+          step2 AS (
+            SELECT * FROM step1
+            WHERE total > 1000
+          ),
+          step3 AS (
+            SELECT u.name, s2.total
+            FROM users u
+            JOIN step2 s2 ON u.id = s2.user_id
+          )
+        SELECT * FROM step3;
+        ```
+        
+        **Каждый CTE:**
+        - Видит все предыдущие CTE
+        - Выполняется последовательно
+        - Делает код более читаемым
+      en: |
+        # Multi-level CTEs
+        
+        **Can create CTE chains where each uses previous ones:**
+        
+        ```sql
+        WITH
+          step1 AS (
+            SELECT user_id, SUM(amount) AS total
+            FROM orders
+            GROUP BY user_id
+          ),
+          step2 AS (
+            SELECT * FROM step1
+            WHERE total > 1000
+          ),
+          step3 AS (
+            SELECT u.name, s2.total
+            FROM users u
+            JOIN step2 s2 ON u.id = s2.user_id
+          )
+        SELECT * FROM step3;
+        ```
+        
+        **Each CTE:**
+        - Sees all previous CTEs
+        - Executes sequentially
+        - Makes code more readable
+
+  - content:
+      ru: |
+        ## Практический пример: ETL pipeline
+        
+        **Задача:** Найти активных VIP клиентов с высоким LTV.
+        
+        ```sql
+        WITH
+          -- Шаг 1: Подсчёт общей суммы заказов
+          order_totals AS (
+            SELECT
+              user_id,
+              COUNT(*) AS order_count,
+              SUM(amount) AS lifetime_value
+            FROM orders
+            WHERE status = 'completed'
+            GROUP BY user_id
+          ),
+          
+          -- Шаг 2: Фильтр VIP (LTV > 10000)
+          vip_users AS (
+            SELECT *
+            FROM order_totals
+            WHERE lifetime_value > 10000
+          ),
+          
+          -- Шаг 3: Добавление данных пользователя
+          vip_with_details AS (
+            SELECT
+              u.id,
+              u.name,
+              u.email,
+              v.order_count,
+              v.lifetime_value
+            FROM users u
+            JOIN vip_users v ON u.id = v.user_id
+            WHERE u.status = 'active'
+          ),
+          
+          -- Шаг 4: Сортировка по LTV
+          final_result AS (
+            SELECT *
+            FROM vip_with_details
+            ORDER BY lifetime_value DESC
+          )
+        
+        SELECT * FROM final_result;
+        ```
+      en: |
+        ## Practical example: ETL pipeline
+        
+        **Task:** Find active VIP customers with high LTV.
+        
+        ```sql
+        WITH
+          -- Step 1: Calculate order totals
+          order_totals AS (
+            SELECT
+              user_id,
+              COUNT(*) AS order_count,
+              SUM(amount) AS lifetime_value
+            FROM orders
+            WHERE status = 'completed'
+            GROUP BY user_id
+          ),
+          
+          -- Step 2: Filter VIP (LTV > 10000)
+          vip_users AS (
+            SELECT *
+            FROM order_totals
+            WHERE lifetime_value > 10000
+          ),
+          
+          -- Step 3: Add user data
+          vip_with_details AS (
+            SELECT
+              u.id,
+              u.name,
+              u.email,
+              v.order_count,
+              v.lifetime_value
+            FROM users u
+            JOIN vip_users v ON u.id = v.user_id
+            WHERE u.status = 'active'
+          ),
+          
+          -- Step 4: Sort by LTV
+          final_result AS (
+            SELECT *
+            FROM vip_with_details
+            ORDER BY lifetime_value DESC
+          )
+        
+        SELECT * FROM final_result;
+        ```
+
+  - content:
+      ru: |
+        ## Преимущества многоуровневых CTE
+        
+        **1. Читаемость — пошаговая логика:**
+        ```sql
+        WITH
+          raw_data AS (...),      -- 1. Сырые данные
+          cleaned AS (...),       -- 2. Очистка
+          aggregated AS (...),    -- 3. Агрегация
+          enriched AS (...)       -- 4. Обогащение
+        SELECT * FROM enriched;
+        ```
+        
+        **2. Отладка — можно проверить промежуточный результат:**
+        ```sql
+        WITH
+          step1 AS (...),
+          step2 AS (...)
+        SELECT * FROM step1;  -- Проверить step1
+        -- SELECT * FROM step2;  -- Потом step2
+        ```
+        
+        **3. Переиспользование — один CTE в нескольких местах:**
+        ```sql
+        WITH
+          active_users AS (SELECT * FROM users WHERE status = 'active')
+        SELECT
+          (SELECT COUNT(*) FROM active_users),
+          (SELECT AVG(age) FROM active_users);
+        ```
+      en: |
+        ## Advantages of multi-level CTEs
+        
+        **1. Readability — step-by-step logic:**
+        ```sql
+        WITH
+          raw_data AS (...),      -- 1. Raw data
+          cleaned AS (...),       -- 2. Cleaning
+          aggregated AS (...),    -- 3. Aggregation
+          enriched AS (...)       -- 4. Enrichment
+        SELECT * FROM enriched;
+        ```
+        
+        **2. Debugging — can check intermediate result:**
+        ```sql
+        WITH
+          step1 AS (...),
+          step2 AS (...)
+        SELECT * FROM step1;  -- Check step1
+        -- SELECT * FROM step2;  -- Then step2
+        ```
+        
+        **3. Reuse — one CTE in multiple places:**
+        ```sql
+        WITH
+          active_users AS (SELECT * FROM users WHERE status = 'active')
+        SELECT
+          (SELECT COUNT(*) FROM active_users),
+          (SELECT AVG(age) FROM active_users);
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте 3-шаговый CTE: 1) суммы заказов, 2) фильтр > 1000, 3) JOIN с users"
+      en: "Create 3-step CTE: 1) order totals, 2) filter > 1000, 3) JOIN with users"
+    solution:
+      - "WITH step1 AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), step2 AS (SELECT * FROM step1 WHERE total > 1000), step3 AS (SELECT users.name, step2.total FROM users JOIN step2 ON users.id = step2.user_id) SELECT * FROM step3;"
+      - "WITH step1 AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), step2 AS (SELECT * FROM step1 WHERE total > 1000), step3 AS (SELECT users.name, step2.total FROM users JOIN step2 ON users.id = step2.user_id) SELECT * FROM step3"
+      - "WITH totals AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), filtered AS (SELECT * FROM totals WHERE total > 1000) SELECT u.name, f.total FROM users u JOIN filtered f ON u.id = f.user_id;"
+      - "WITH totals AS (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id), filtered AS (SELECT * FROM totals WHERE total > 1000) SELECT u.name, f.total FROM users u JOIN filtered f ON u.id = f.user_id"
+    mock_output: |
+      name  | total
+      ------|-------
+      Alice | 1500
+      Bob   | 2000
+    hints:
+      - ru: "WITH step1 AS (...), step2 AS (SELECT * FROM step1 WHERE ...), step3 AS (...)"
+        en: "WITH step1 AS (...), step2 AS (SELECT * FROM step1 WHERE ...), step3 AS (...)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте CTE: 1) активные пользователи, 2) их email, 3) COUNT email"
+      en: "Create CTE: 1) active users, 2) their emails, 3) COUNT emails"
+    solution:
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active'), emails AS (SELECT email FROM active), counted AS (SELECT COUNT(*) AS count FROM emails) SELECT * FROM counted;"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active'), emails AS (SELECT email FROM active), counted AS (SELECT COUNT(*) AS count FROM emails) SELECT * FROM counted"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active'), emails AS (SELECT email FROM active) SELECT COUNT(*) FROM emails;"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active'), emails AS (SELECT email FROM active) SELECT COUNT(*) FROM emails"
+    mock_output: |
+      count
+      -------
+      25
+    hints:
+      - ru: "WITH active AS (...), emails AS (SELECT email FROM active)"
+        en: "WITH active AS (...), emails AS (SELECT email FROM active)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте многошаговый CTE для продуктов: 1) Electronics, 2) цена > 500, 3) сортировка"
+      en: "Create multi-step CTE for products: 1) Electronics, 2) price > 500, 3) sorting"
+    solution:
+      - "WITH electronics AS (SELECT * FROM products WHERE category = 'Electronics'), expensive AS (SELECT * FROM electronics WHERE price > 500), sorted AS (SELECT * FROM expensive ORDER BY price DESC) SELECT * FROM sorted;"
+      - "WITH electronics AS (SELECT * FROM products WHERE category = 'Electronics'), expensive AS (SELECT * FROM electronics WHERE price > 500), sorted AS (SELECT * FROM expensive ORDER BY price DESC) SELECT * FROM sorted"
+      - "WITH electronics AS (SELECT * FROM products WHERE category = 'Electronics'), expensive AS (SELECT * FROM electronics WHERE price > 500) SELECT * FROM expensive ORDER BY price DESC;"
+      - "WITH electronics AS (SELECT * FROM products WHERE category = 'Electronics'), expensive AS (SELECT * FROM electronics WHERE price > 500) SELECT * FROM expensive ORDER BY price DESC"
+    mock_output: |
+      id | name   | price | category
+      ---|--------|-------|-------------
+       1 | Laptop | 1500  | Electronics
+       3 | Phone  | 900   | Electronics
+    hints:
+      - ru: "WITH step1 AS (...), step2 AS (SELECT * FROM step1 WHERE ...)"
+        en: "WITH step1 AS (...), step2 AS (SELECT * FROM step1 WHERE ...)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте активных пользователей дважды: COUNT(*) и AVG(age)"
+      en: "Use active users twice: COUNT(*) and AVG(age)"
+    solution:
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT (SELECT COUNT(*) FROM active) AS count, (SELECT AVG(age) FROM active) AS avg_age;"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT (SELECT COUNT(*) FROM active) AS count, (SELECT AVG(age) FROM active) AS avg_age"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT COUNT(*) AS count, AVG(age) AS avg_age FROM active;"
+      - "WITH active AS (SELECT * FROM users WHERE status = 'active') SELECT COUNT(*) AS count, AVG(age) AS avg_age FROM active"
+    mock_output: |
+      count | avg_age
+      ------|----------
+      25    | 32.5
+    hints:
+      - ru: "WITH active AS (...) SELECT (SELECT COUNT(*) FROM active), (SELECT AVG(age) FROM active)"
+        en: "WITH active AS (...) SELECT (SELECT COUNT(*) FROM active), (SELECT AVG(age) FROM active)"
+    multiline: true

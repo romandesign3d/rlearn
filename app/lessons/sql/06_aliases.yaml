@@ -1,0 +1,378 @@
+id: 6
+order: 6
+topic: sql
+
+title:
+  ru: "Алиасы столбцов и таблиц"
+  en: "Column and Table Aliases"
+
+description:
+  ru: "Использование AS для создания удобных имён"
+  en: "Using AS to create convenient names"
+
+theory:
+  - content:
+      ru: |
+        # Алиасы (AS) — псевдонимы
+        
+        **Алиас** — это временное альтернативное имя для столбца или таблицы.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT column_name AS alias_name
+        FROM table_name;
+        ```
+        
+        Ключевое слово `AS` можно опустить:
+        ```sql
+        SELECT column_name alias_name
+        FROM table_name;
+        ```
+        
+        **Алиас используется только в результате запроса!**
+      en: |
+        # Aliases (AS) — nicknames
+        
+        **Alias** — temporary alternative name for column or table.
+        
+        **Syntax:**
+        ```sql
+        SELECT column_name AS alias_name
+        FROM table_name;
+        ```
+        
+        `AS` keyword can be omitted:
+        ```sql
+        SELECT column_name alias_name
+        FROM table_name;
+        ```
+        
+        **Alias is used only in query results!**
+    examples:
+      - command: "SELECT name AS product_name, price AS cost FROM products;"
+        output: |
+          product_name | cost
+          -------------|--------
+          Laptop       | 999.99
+          Mouse        | 29.99
+        description:
+          ru: "Столбцы переименованы в результате"
+          en: "Columns renamed in results"
+
+  - content:
+      ru: |
+        ## Зачем нужны алиасы столбцов?
+        
+        **1. Улучшение читаемости:**
+        ```sql
+        SELECT
+          name AS "Имя товара",
+          price AS "Цена в рублях"
+        FROM products;
+        ```
+        
+        **2. Для вычисляемых столбцов:**
+        ```sql
+        SELECT
+          name,
+          price * 1.2 AS price_with_tax
+        FROM products;
+        ```
+        
+        **3. Если имя столбца сложное:**
+        ```sql
+        SELECT very_long_column_name AS short
+        FROM table_name;
+        ```
+      en: |
+        ## Why use column aliases?
+        
+        **1. Improve readability:**
+        ```sql
+        SELECT
+          name AS "Product Name",
+          price AS "Price in USD"
+        FROM products;
+        ```
+        
+        **2. For calculated columns:**
+        ```sql
+        SELECT
+          name,
+          price * 1.2 AS price_with_tax
+        FROM products;
+        ```
+        
+        **3. If column name is complex:**
+        ```sql
+        SELECT very_long_column_name AS short
+        FROM table_name;
+        ```
+    examples:
+      - command: "SELECT name, price, price * 0.85 AS discounted_price FROM products;"
+        output: |
+          name   | price  | discounted_price
+          -------|--------|------------------
+          Laptop | 999.99 | 849.99
+          Mouse  | 29.99  | 25.49
+        description:
+          ru: "Вычисляем цену со скидкой 15%"
+          en: "Calculate 15% discounted price"
+
+  - content:
+      ru: |
+        ## Алиасы с пробелами
+        
+        Если алиас содержит пробелы, используйте **двойные кавычки**:
+        
+        ```sql
+        SELECT
+          name AS "Название товара",
+          price AS "Цена"
+        FROM products;
+        ```
+        
+        **Без кавычек** (только латиница и подчёркивания):
+        ```sql
+        SELECT name AS product_name FROM products;
+        ```
+        
+        **С кавычками** (любые символы, пробелы, кириллица):
+        ```sql
+        SELECT name AS "Product Name" FROM products;
+        ```
+      en: |
+        ## Aliases with spaces
+        
+        If alias contains spaces, use **double quotes**:
+        
+        ```sql
+        SELECT
+          name AS "Product Name",
+          price AS "Cost"
+        FROM products;
+        ```
+        
+        **Without quotes** (only letters, numbers, underscores):
+        ```sql
+        SELECT name AS product_name FROM products;
+        ```
+        
+        **With quotes** (any characters, spaces):
+        ```sql
+        SELECT name AS "Product Name" FROM products;
+        ```
+
+  - content:
+      ru: |
+        ## Алиасы таблиц
+        
+        Можно создавать алиасы для **таблиц**:
+        
+        ```sql
+        SELECT p.name, p.price
+        FROM products AS p;
+        ```
+        
+        Теперь `p` — это алиас для `products`.
+        
+        **Зачем это нужно?**
+        - Сокращает запись (вместо `products.name` пишем `p.name`)
+        - Обязательно для JOIN (об этом позже)
+        - Удобно для сложных запросов
+      en: |
+        ## Table aliases
+        
+        You can create **table** aliases:
+        
+        ```sql
+        SELECT p.name, p.price
+        FROM products AS p;
+        ```
+        
+        Now `p` is an alias for `products`.
+        
+        **Why use it?**
+        - Shortens notation (write `p.name` instead of `products.name`)
+        - Required for JOINs (more on this later)
+        - Convenient for complex queries
+    examples:
+      - command: "SELECT u.name, u.city FROM users AS u WHERE u.age > 25;"
+        output: |
+          name    | city
+          --------|--------
+          Bob     | Moscow
+          Charlie | SPB
+        description:
+          ru: "Используем алиас u для users"
+          en: "Using alias u for users"
+
+  - content:
+      ru: |
+        ## Важное правило!
+        
+        **Алиас создаётся в SELECT, но недоступен в WHERE!**
+        
+        ```sql
+        -- НЕПРАВИЛЬНО! Не работает:
+        SELECT price * 0.85 AS discounted_price
+        FROM products
+        WHERE discounted_price < 50;
+        ```
+        
+        **Правильно:**
+        ```sql
+        SELECT price * 0.85 AS discounted_price
+        FROM products
+        WHERE price * 0.85 < 50;
+        ```
+        
+        **Почему?** Логический порядок выполнения SQL:
+        1. FROM
+        2. WHERE
+        3. SELECT
+        
+        Алиас создаётся в SELECT (шаг 3), а WHERE выполняется раньше (шаг 2)!
+      en: |
+        ## Important rule!
+        
+        **Alias is created in SELECT, but unavailable in WHERE!**
+        
+        ```sql
+        -- WRONG! Doesn't work:
+        SELECT price * 0.85 AS discounted_price
+        FROM products
+        WHERE discounted_price < 50;
+        ```
+        
+        **Correct:**
+        ```sql
+        SELECT price * 0.85 AS discounted_price
+        FROM products
+        WHERE price * 0.85 < 50;
+        ```
+        
+        **Why?** Logical order of SQL execution:
+        1. FROM
+        2. WHERE
+        3. SELECT
+        
+        Alias is created in SELECT (step 3), but WHERE executes earlier (step 2)!
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите имя как full_name и возраст как years из таблицы users"
+      en: "Select name as full_name and age as years from users table"
+    solution:
+      - "SELECT name AS full_name, age AS years FROM users;"
+      - "SELECT name AS full_name, age AS years FROM users"
+      - "SELECT name full_name, age years FROM users;"
+      - "SELECT name full_name, age years FROM users"
+      - "select name as full_name, age as years from users;"
+      - "select name as full_name, age as years from users"
+    mock_output: |
+      full_name | years
+      ----------|-------
+      Alice     | 25
+      Bob       | 30
+      Charlie   | 35
+    hints:
+      - ru: "Используйте AS для создания алиасов"
+        en: "Use AS to create aliases"
+      - ru: "SELECT name AS full_name, age AS years"
+        en: "SELECT name AS full_name, age AS years"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите цену товара и цену с налогом 20% (назовите столбец price_with_vat)"
+      en: "Select product price and price with 20% tax (call column price_with_vat)"
+    solution:
+      - "SELECT price, price * 1.2 AS price_with_vat FROM products;"
+      - "SELECT price, price * 1.2 AS price_with_vat FROM products"
+      - "SELECT price, price * 1.20 AS price_with_vat FROM products;"
+      - "SELECT price, price * 1.20 AS price_with_vat FROM products"
+      - "select price, price * 1.2 as price_with_vat from products;"
+      - "select price, price * 1.2 as price_with_vat from products"
+    mock_output: |
+      price  | price_with_vat
+      -------|----------------
+      999.99 | 1199.99
+      29.99  | 35.99
+      79.99  | 95.99
+    hints:
+      - ru: "Умножьте price на 1.2 для добавления 20%"
+        en: "Multiply price by 1.2 to add 20%"
+      - ru: "SELECT price, price * 1.2 AS ..."
+        en: "SELECT price, price * 1.2 AS ..."
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите имя товара с алиасом 'Product' и цену с алиасом 'Cost'"
+      en: "Select product name with alias 'Product' and price with alias 'Cost'"
+    solution:
+      - "SELECT name AS \"Product\", price AS \"Cost\" FROM products;"
+      - "SELECT name AS \"Product\", price AS \"Cost\" FROM products"
+      - "select name as \"Product\", price as \"Cost\" from products;"
+      - "select name as \"Product\", price as \"Cost\" from products"
+    mock_output: |
+      Product  | Cost
+      ---------|--------
+      Laptop   | 999.99
+      Mouse    | 29.99
+      Keyboard | 79.99
+    hints:
+      - ru: "Используйте двойные кавычки для алиасов с заглавными буквами"
+        en: "Use double quotes for aliases with capital letters"
+      - ru: "SELECT name AS \"Product\", price AS \"Cost\""
+        en: "SELECT name AS \"Product\", price AS \"Cost\""
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте алиас u для таблицы users и выберите u.name и u.city для возраста больше 25"
+      en: "Use alias u for users table and select u.name and u.city for age greater than 25"
+    solution:
+      - "SELECT u.name, u.city FROM users AS u WHERE u.age > 25;"
+      - "SELECT u.name, u.city FROM users AS u WHERE u.age > 25"
+      - "SELECT u.name, u.city FROM users u WHERE u.age > 25;"
+      - "SELECT u.name, u.city FROM users u WHERE u.age > 25"
+      - "select u.name, u.city from users as u where u.age > 25;"
+      - "select u.name, u.city from users as u where u.age > 25"
+    mock_output: |
+      name    | city
+      --------|--------
+      Bob     | Moscow
+      Charlie | SPB
+    hints:
+      - ru: "FROM users AS u создаёт алиас"
+        en: "FROM users AS u creates alias"
+      - ru: "Затем используйте u.name, u.city, u.age"
+        en: "Then use u.name, u.city, u.age"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите имя товара, цену и половину цены (назовите half_price)"
+      en: "Select product name, price and half price (call it half_price)"
+    solution:
+      - "SELECT name, price, price / 2 AS half_price FROM products;"
+      - "SELECT name, price, price / 2 AS half_price FROM products"
+      - "SELECT name, price, price / 2.0 AS half_price FROM products;"
+      - "SELECT name, price, price / 2.0 AS half_price FROM products"
+      - "select name, price, price / 2 as half_price from products;"
+      - "select name, price, price / 2 as half_price from products"
+    mock_output: |
+      name     | price  | half_price
+      ---------|--------|------------
+      Laptop   | 999.99 | 499.99
+      Mouse    | 29.99  | 14.99
+      Keyboard | 79.99  | 39.99
+    hints:
+      - ru: "Разделите price на 2"
+        en: "Divide price by 2"
+      - ru: "SELECT name, price, price / 2 AS half_price"
+        en: "SELECT name, price, price / 2 AS half_price"
+    multiline: true

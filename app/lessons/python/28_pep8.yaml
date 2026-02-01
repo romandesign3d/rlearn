@@ -1,0 +1,541 @@
+id: 28
+order: 28
+topic: python
+
+title:
+  ru: "Стиль кода и PEP8"
+  en: "Code Style and PEP8"
+
+description:
+  ru: "Читаемость и соглашения"
+  en: "Readability and conventions"
+
+theory:
+  - content:
+      ru: |
+        # PEP8 — Руководство по стилю Python
+        
+        **PEP (Python Enhancement Proposal)** — документы с предложениями по улучшению Python.
+        
+        **PEP 8** — официальное руководство по стилю кода.
+        
+        **Зачем стиль:**
+        - Читаемость кода
+        - Единообразие в команде
+        - Легче поддержка
+        - Меньше ошибок
+        
+        **Принцип:**
+        > "Код читается чаще, чем пишется"
+        
+        **Zen of Python:**
+        ```python
+        import this
+        ```
+        
+        Основные принципы:
+        - Beautiful is better than ugly
+        - Explicit is better than implicit
+        - Simple is better than complex
+        - Readability counts
+      en: |
+        # PEP8 — Python Style Guide
+        
+        **PEP (Python Enhancement Proposal)** — documents with Python improvement proposals.
+        
+        **PEP 8** — official code style guide.
+        
+        **Why style:**
+        - Code readability
+        - Team consistency
+        - Easier maintenance
+        - Fewer errors
+        
+        **Principle:**
+        > "Code is read more often than written"
+        
+        **Zen of Python:**
+        ```python
+        import this
+        ```
+        
+        Core principles:
+        - Beautiful is better than ugly
+        - Explicit is better than implicit
+        - Simple is better than complex
+        - Readability counts
+
+  - content:
+      ru: |
+        ## Отступы и форматирование
+        
+        **Отступы — 4 пробела:**
+        ```python
+        # Правильно
+        def greet(name):
+            if name:
+                print(f"Hello, {name}!")
+            else:
+                print("Hello!")
+        
+        # Неправильно (2 пробела или табы)
+        def greet(name):
+          if name:
+            print(f"Hello, {name}!")
+        ```
+        
+        **Длина строки — 79 символов:**
+        ```python
+        # Правильно
+        result = some_function(
+            argument1, argument2,
+            argument3, argument4
+        )
+        
+        # Неправильно
+        result = some_function(argument1, argument2, argument3, argument4, argument5, argument6)
+        ```
+        
+        **Пустые строки:**
+        ```python
+        # Две пустые строки между функциями верхнего уровня
+        def function1():
+            pass
+        
+        
+        def function2():
+            pass
+        
+        
+        class MyClass:
+            # Одна пустая строка между методами
+            def method1(self):
+                pass
+            
+            def method2(self):
+                pass
+        ```
+      en: |
+        ## Indentation and Formatting
+        
+        **Indentation — 4 spaces:**
+        ```python
+        # Correct
+        def greet(name):
+            if name:
+                print(f"Hello, {name}!")
+            else:
+                print("Hello!")
+        
+        # Wrong (2 spaces or tabs)
+        def greet(name):
+          if name:
+            print(f"Hello, {name}!")
+        ```
+        
+        **Line length — 79 characters:**
+        ```python
+        # Correct
+        result = some_function(
+            argument1, argument2,
+            argument3, argument4
+        )
+        
+        # Wrong
+        result = some_function(argument1, argument2, argument3, argument4, argument5, argument6)
+        ```
+        
+        **Blank lines:**
+        ```python
+        # Two blank lines between top-level functions
+        def function1():
+            pass
+        
+        
+        def function2():
+            pass
+        
+        
+        class MyClass:
+            # One blank line between methods
+            def method1(self):
+                pass
+            
+            def method2(self):
+                pass
+        ```
+
+  - content:
+      ru: |
+        ## Именование
+        
+        **Переменные и функции — snake_case:**
+        ```python
+        # Правильно
+        user_name = "Alice"
+        total_count = 42
+        
+        def calculate_total():
+            pass
+        
+        def get_user_data():
+            pass
+        
+        # Неправильно
+        userName = "Alice"
+        TotalCount = 42
+        
+        def CalculateTotal():
+            pass
+        ```
+        
+        **Классы — PascalCase:**
+        ```python
+        # Правильно
+        class UserProfile:
+            pass
+        
+        class DatabaseConnection:
+            pass
+        
+        # Неправильно
+        class user_profile:
+            pass
+        ```
+        
+        **Константы — UPPER_CASE:**
+        ```python
+        # Правильно
+        MAX_SIZE = 100
+        API_KEY = "secret"
+        DEFAULT_TIMEOUT = 30
+        
+        # Неправильно
+        max_size = 100
+        apiKey = "secret"
+        ```
+        
+        **Приватные атрибуты — _underscore:**
+        ```python
+        class MyClass:
+            def __init__(self):
+                self.public = "public"
+                self._private = "private"
+                self.__very_private = "very private"
+        ```
+      en: |
+        ## Naming
+        
+        **Variables and functions — snake_case:**
+        ```python
+        # Correct
+        user_name = "Alice"
+        total_count = 42
+        
+        def calculate_total():
+            pass
+        
+        def get_user_data():
+            pass
+        
+        # Wrong
+        userName = "Alice"
+        TotalCount = 42
+        
+        def CalculateTotal():
+            pass
+        ```
+        
+        **Classes — PascalCase:**
+        ```python
+        # Correct
+        class UserProfile:
+            pass
+        
+        class DatabaseConnection:
+            pass
+        
+        # Wrong
+        class user_profile:
+            pass
+        ```
+        
+        **Constants — UPPER_CASE:**
+        ```python
+        # Correct
+        MAX_SIZE = 100
+        API_KEY = "secret"
+        DEFAULT_TIMEOUT = 30
+        
+        # Wrong
+        max_size = 100
+        apiKey = "secret"
+        ```
+        
+        **Private attributes — _underscore:**
+        ```python
+        class MyClass:
+            def __init__(self):
+                self.public = "public"
+                self._private = "private"
+                self.__very_private = "very private"
+        ```
+
+  - content:
+      ru: |
+        ## Импорты
+        
+        **Порядок импортов:**
+        ```python
+        # 1. Стандартная библиотека
+        import os
+        import sys
+        from datetime import datetime
+        
+        # 2. Сторонние библиотеки
+        import requests
+        import numpy as np
+        
+        # 3. Локальные модули
+        from myapp import utils
+        from myapp.models import User
+        ```
+        
+        **Форматирование:**
+        ```python
+        # Правильно
+        import os
+        import sys
+        from datetime import datetime, timedelta
+        
+        # Неправильно
+        import os, sys  # Не на одной строке
+        from datetime import *  # Не *
+        ```
+        
+        **Длинные импорты:**
+        ```python
+        # Правильно
+        from myapp.models import (
+            User, Product, Order,
+            Payment, Invoice, Category
+        )
+        
+        # Или
+        from myapp.models import User
+        from myapp.models import Product
+        from myapp.models import Order
+        ```
+      en: |
+        ## Imports
+        
+        **Import order:**
+        ```python
+        # 1. Standard library
+        import os
+        import sys
+        from datetime import datetime
+        
+        # 2. Third-party libraries
+        import requests
+        import numpy as np
+        
+        # 3. Local modules
+        from myapp import utils
+        from myapp.models import User
+        ```
+        
+        **Formatting:**
+        ```python
+        # Correct
+        import os
+        import sys
+        from datetime import datetime, timedelta
+        
+        # Wrong
+        import os, sys  # Not on same line
+        from datetime import *  # Not *
+        ```
+        
+        **Long imports:**
+        ```python
+        # Correct
+        from myapp.models import (
+            User, Product, Order,
+            Payment, Invoice, Category
+        )
+        
+        # Or
+        from myapp.models import User
+        from myapp.models import Product
+        from myapp.models import Order
+        ```
+
+  - content:
+      ru: |
+        ## Комментарии и docstrings
+        
+        **Комментарии:**
+        ```python
+        # Правильно: объясняют ЗАЧЕМ, а не ЧТО
+        # Округляем вверх, чтобы гарантировать достаточно памяти
+        size = math.ceil(size / block_size) * block_size
+        
+        # Неправильно: очевидные комментарии
+        x = x + 1  # Увеличиваем x на 1
+        ```
+        
+        **Docstrings:**
+        ```python
+        def calculate_area(width, height):
+            """
+            Вычисляет площадь прямоугольника.
+            
+            Args:
+                width (float): Ширина прямоугольника
+                height (float): Высота прямоугольника
+            
+            Returns:
+                float: Площадь прямоугольника
+            
+            Raises:
+                ValueError: Если width или height отрицательные
+            """
+            if width < 0 or height < 0:
+                raise ValueError("Dimensions must be positive")
+            return width * height
+        ```
+        
+        **Инструменты проверки:**
+        ```bash
+        # flake8 — проверка PEP8
+        pip install flake8
+        flake8 mycode.py
+        
+        # black — автоформатирование
+        pip install black
+        black mycode.py
+        
+        # pylint — комплексная проверка
+        pip install pylint
+        pylint mycode.py
+        ```
+      en: |
+        ## Comments and docstrings
+        
+        **Comments:**
+        ```python
+        # Correct: explain WHY, not WHAT
+        # Round up to ensure enough memory
+        size = math.ceil(size / block_size) * block_size
+        
+        # Wrong: obvious comments
+        x = x + 1  # Increment x by 1
+        ```
+        
+        **Docstrings:**
+        ```python
+        def calculate_area(width, height):
+            """
+            Calculate rectangle area.
+            
+            Args:
+                width (float): Rectangle width
+                height (float): Rectangle height
+            
+            Returns:
+                float: Rectangle area
+            
+            Raises:
+                ValueError: If width or height is negative
+            """
+            if width < 0 or height < 0:
+                raise ValueError("Dimensions must be positive")
+            return width * height
+        ```
+        
+        **Checking tools:**
+        ```bash
+        # flake8 — PEP8 checker
+        pip install flake8
+        flake8 mycode.py
+        
+        # black — auto-formatter
+        pip install black
+        black mycode.py
+        
+        # pylint — comprehensive checker
+        pip install pylint
+        pylint mycode.py
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Назовите переменную для 'общее количество' по PEP8"
+      en: "Name variable for 'total count' per PEP8"
+    solution:
+      - "total_count = 42\nprint(total_count)"
+      - "total_count = 100\nprint('total_count')"
+    mock_output: |
+      42
+    hints:
+      - ru: "snake_case для переменных"
+        en: "snake_case for variables"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Назовите класс для 'профиль пользователя' по PEP8"
+      en: "Name class for 'user profile' per PEP8"
+    solution:
+      - "class UserProfile:\n    pass\nprint('UserProfile')"
+      - "class UserProfile:\n    def __init__(self):\n        pass"
+    mock_output: |
+      UserProfile
+    hints:
+      - ru: "PascalCase для классов"
+        en: "PascalCase for classes"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте константу MAX_SIZE со значением 100"
+      en: "Create constant MAX_SIZE with value 100"
+    solution:
+      - "MAX_SIZE = 100\nprint(MAX_SIZE)"
+      - "MAX_SIZE = 100\nprint('MAX_SIZE:', MAX_SIZE)"
+    mock_output: |
+      100
+    hints:
+      - ru: "UPPER_CASE для констант"
+        en: "UPPER_CASE for constants"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Импортируйте os и sys на отдельных строках"
+      en: "Import os and sys on separate lines"
+    solution:
+      - "import os\nimport sys\nprint('imported')"
+      - "import os\nimport sys"
+    mock_output: |
+      imported
+    hints:
+      - ru: "Каждый import на своей строке"
+        en: "Each import on separate line"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию get_user_data с docstring"
+      en: "Create function get_user_data with docstring"
+    solution:
+      - "def get_user_data():\n    \"\"\"Get user data from database.\"\"\"\n    return {'name': 'Alice'}\n\nprint(get_user_data())"
+      - "def get_user_data():\n    \"\"\"Retrieve user information.\"\"\"\n    pass"
+    mock_output: |
+      {'name': 'Alice'}
+    hints:
+      - ru: "Docstring в тройных кавычках"
+        en: "Docstring in triple quotes"
+    multiline: true

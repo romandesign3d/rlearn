@@ -1,0 +1,303 @@
+id: 1
+order: 1
+topic: sql
+
+title:
+  ru: "SQL и PostgreSQL: Основы"
+  en: "SQL and PostgreSQL: Basics"
+
+description:
+  ru: "Знакомство с SQL, PostgreSQL, структурой таблиц и типами данных"
+  en: "Introduction to SQL, PostgreSQL, table structure and data types"
+
+theory:
+  - content:
+      ru: |
+        # Что такое SQL?
+        
+        **SQL (Structured Query Language)** — язык структурированных запросов.
+        Это стандартный язык для работы с **реляционными базами данных**.
+        
+        **PostgreSQL** — одна из самых популярных и мощных СУБД (систем управления базами данных).
+        
+        С помощью SQL вы можете:
+        - Получать данные из таблиц (`SELECT`)
+        - Добавлять новые записи (`INSERT`)
+        - Изменять существующие (`UPDATE`)
+        - Удалять данные (`DELETE`)
+      en: |
+        # What is SQL?
+        
+        **SQL (Structured Query Language)** — a language for working with databases.
+        It's the standard language for **relational databases**.
+        
+        **PostgreSQL** — one of the most popular and powerful DBMS (Database Management Systems).
+        
+        With SQL you can:
+        - Retrieve data from tables (`SELECT`)
+        - Add new records (`INSERT`)
+        - Modify existing ones (`UPDATE`)
+        - Delete data (`DELETE`)
+
+  - content:
+      ru: |
+        ## Структура таблицы
+        
+        **Таблица** — основная структура хранения данных.
+        Она состоит из:
+        
+        - **Столбцов (columns)** — определяют тип данных
+        - **Строк (rows)** — содержат конкретные записи
+        
+        Пример таблицы `users`:
+        
+        | id | name    | age | email             |
+        |----|---------|-----|-------------------|
+        | 1  | Alice   | 25  | alice@example.com |
+        | 2  | Bob     | 30  | bob@example.com   |
+        | 3  | Charlie | 35  | NULL              |
+        
+        - **id, name, age, email** — столбцы
+        - Каждая строка — отдельный пользователь
+      en: |
+        ## Table Structure
+        
+        **Table** — the main data storage structure.
+        It consists of:
+        
+        - **Columns** — define data types
+        - **Rows** — contain specific records
+        
+        Example `users` table:
+        
+        | id | name    | age | email             |
+        |----|---------|-----|-------------------|
+        | 1  | Alice   | 25  | alice@example.com |
+        | 2  | Bob     | 30  | bob@example.com   |
+        | 3  | Charlie | 35  | NULL              |
+        
+        - **id, name, age, email** — columns
+        - Each row — separate user
+    examples:
+      - command: "\\d users"
+        output: |
+          Table "public.users"
+           Column |  Type   | Nullable
+          --------+---------+----------
+           id     | integer | not null
+           name   | text    | not null
+           age    | integer |
+           email  | text    |
+        description:
+          ru: "Команда \\d показывает структуру таблицы"
+          en: "\\d command shows table structure"
+
+  - content:
+      ru: |
+        ## Типы данных
+        
+        PostgreSQL поддерживает множество типов данных:
+        
+        **Числовые:**
+        - `INTEGER` — целые числа (-2147483648 до 2147483647)
+        - `BIGINT` — большие целые числа
+        - `NUMERIC(p,s)` — точные десятичные числа
+        - `REAL`, `DOUBLE PRECISION` — вещественные числа
+        
+        **Текстовые:**
+        - `TEXT` — текст неограниченной длины
+        - `VARCHAR(n)` — текст до n символов
+        - `CHAR(n)` — текст фиксированной длины
+        
+        **Дата и время:**
+        - `DATE` — дата (2024-01-31)
+        - `TIME` — время (14:30:00)
+        - `TIMESTAMP` — дата и время
+        
+        **Логический:**
+        - `BOOLEAN` — TRUE/FALSE
+      en: |
+        ## Data Types
+        
+        PostgreSQL supports many data types:
+        
+        **Numeric:**
+        - `INTEGER` — whole numbers
+        - `BIGINT` — large integers
+        - `NUMERIC(p,s)` — exact decimals
+        - `REAL`, `DOUBLE PRECISION` — floating point
+        
+        **Text:**
+        - `TEXT` — unlimited text
+        - `VARCHAR(n)` — text up to n chars
+        - `CHAR(n)` — fixed length text
+        
+        **Date and Time:**
+        - `DATE` — date (2024-01-31)
+        - `TIME` — time (14:30:00)
+        - `TIMESTAMP` — date and time
+        
+        **Boolean:**
+        - `BOOLEAN` — TRUE/FALSE
+
+  - content:
+      ru: |
+        ## NULL значения
+        
+        `NULL` — это **отсутствие значения**.
+        Это **НЕ** пустая строка, и НЕ ноль!
+        
+        `NULL` означает:
+        - Значение неизвестно
+        - Значение отсутствует
+        - Значение не применимо
+        
+        ```sql
+        -- Charlie не указал email, поэтому там NULL
+        SELECT * FROM users WHERE email IS NULL;
+        ```
+        
+        **Важно:**
+        - `NULL = NULL` вернёт `NULL` (не TRUE!)
+        - Используйте `IS NULL` или `IS NOT NULL`
+      en: |
+        ## NULL values
+        
+        `NULL` — **absence of value**.
+        It's **NOT** an empty string, and NOT zero!
+        
+        `NULL` means:
+        - Value is unknown
+        - Value is absent
+        - Value is not applicable
+        
+        ```sql
+        -- Charlie didn't provide email, so it's NULL
+        SELECT * FROM users WHERE email IS NULL;
+        ```
+        
+        **Important:**
+        - `NULL = NULL` returns `NULL` (not TRUE!)
+        - Use `IS NULL` or `IS NOT NULL`
+    examples:
+      - command: "SELECT name FROM users WHERE email IS NULL;"
+        output: |
+          name
+          ---------
+          Charlie
+        description:
+          ru: "Находим пользователей без email"
+          en: "Find users without email"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите все столбцы из таблицы products"
+      en: "Select all columns from products table"
+    solution:
+      - "SELECT * FROM products;"
+      - "SELECT * FROM products"
+      - "select * from products;"
+      - "select * from products"
+    mock_output: |
+      id | name     | price  | in_stock
+      ---|----------|--------|----------
+       1 | Laptop   | 999.99 | true
+       2 | Mouse    | 29.99  | true
+       3 | Keyboard | 79.99  | false
+    hints:
+      - ru: "Используйте SELECT * FROM table_name"
+        en: "Use SELECT * FROM table_name"
+      - ru: "Символ * означает 'все столбцы'"
+        en: "Symbol * means 'all columns'"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите только столбцы name и price из таблицы products"
+      en: "Select only name and price columns from products table"
+    solution:
+      - "SELECT name, price FROM products;"
+      - "SELECT name, price FROM products"
+      - "select name, price from products;"
+      - "select name, price from products"
+      - "SELECT name,price FROM products;"
+      - "SELECT name,price FROM products"
+    mock_output: |
+      name     | price
+      ---------|--------
+      Laptop   | 999.99
+      Mouse    | 29.99
+      Keyboard | 79.99
+    hints:
+      - ru: "Перечислите нужные столбцы через запятую"
+        en: "List needed columns separated by comma"
+      - ru: "SELECT column1, column2 FROM table_name"
+        en: "SELECT column1, column2 FROM table_name"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите все столбцы из таблицы users"
+      en: "Select all columns from users table"
+    solution:
+      - "SELECT * FROM users;"
+      - "SELECT * FROM users"
+      - "select * from users;"
+      - "select * from users"
+    mock_output: |
+      id | name    | age | email
+      ---|---------|-----|------------------
+       1 | Alice   | 25  | alice@example.com
+       2 | Bob     | 30  | bob@example.com
+       3 | Charlie | 35  | NULL
+    hints:
+      - ru: "Используйте * для всех столбцов"
+        en: "Use * for all columns"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите столбцы id и name из таблицы users"
+      en: "Select id and name columns from users table"
+    solution:
+      - "SELECT id, name FROM users;"
+      - "SELECT id, name FROM users"
+      - "select id, name from users;"
+      - "select id, name from users"
+      - "SELECT id,name FROM users;"
+      - "SELECT id,name FROM users"
+    mock_output: |
+      id | name
+      ---|----------
+       1 | Alice
+       2 | Bob
+       3 | Charlie
+    hints:
+      - ru: "SELECT id, name FROM ..."
+        en: "SELECT id, name FROM ..."
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите столбцы name, age и email из таблицы users"
+      en: "Select name, age and email columns from users table"
+    solution:
+      - "SELECT name, age, email FROM users;"
+      - "SELECT name, age, email FROM users"
+      - "select name, age, email from users;"
+      - "select name, age, email from users"
+      - "SELECT name,age,email FROM users;"
+      - "SELECT name,age,email FROM users"
+    mock_output: |
+      name    | age | email
+      --------|-----|------------------
+      Alice   | 25  | alice@example.com
+      Bob     | 30  | bob@example.com
+      Charlie | 35  | NULL
+    hints:
+      - ru: "Перечислите три столбца через запятую"
+        en: "List three columns separated by comma"
+      - ru: "SELECT name, age, email FROM ..."
+        en: "SELECT name, age, email FROM ..."
+    multiline: true

@@ -1,0 +1,363 @@
+id: 15
+order: 15
+topic: python
+
+title:
+  ru: "Mutable vs Immutable"
+  en: "Mutable vs Immutable"
+
+description:
+  ru: "Изменяемые и неизменяемые типы"
+  en: "Mutable and immutable types"
+
+theory:
+  - content:
+      ru: |
+        # Mutable vs Immutable
+        
+        **Immutable (неизменяемые)** — нельзя изменить после создания:
+        - `int`, `float`, `bool`
+        - `str`
+        - `tuple`
+        - `frozenset`
+        
+        **Mutable (изменяемые)** — можно изменить:
+        - `list`
+        - `dict`
+        - `set`
+        
+        **Пример с str (immutable):**
+        ```python
+        s = "hello"
+        # s[0] = 'H'  # ❌ Ошибка!
+        s = s.upper()  # ✅ Новая строка
+        ```
+        
+        **Пример с list (mutable):**
+        ```python
+        lst = [1, 2, 3]
+        lst[0] = 99  # ✅ OK
+        print(lst)   # [99, 2, 3]
+        ```
+      en: |
+        # Mutable vs Immutable
+        
+        **Immutable** — cannot be changed after creation:
+        - `int`, `float`, `bool`
+        - `str`
+        - `tuple`
+        - `frozenset`
+        
+        **Mutable** — can be changed:
+        - `list`
+        - `dict`
+        - `set`
+        
+        **Example with str (immutable):**
+        ```python
+        s = "hello"
+        # s[0] = 'H'  # ❌ Error!
+        s = s.upper()  # ✅ New string
+        ```
+        
+        **Example with list (mutable):**
+        ```python
+        lst = [1, 2, 3]
+        lst[0] = 99  # ✅ OK
+        print(lst)   # [99, 2, 3]
+        ```
+
+  - content:
+      ru: |
+        ## Ссылки и копирование
+        
+        **Immutable — безопасно:**
+        ```python
+        a = "hello"
+        b = a
+        b = "world"
+        print(a)  # "hello" (не изменилось)
+        ```
+        
+        **Mutable — опасно!**
+        ```python
+        a = [1, 2, 3]
+        b = a           # Ссылка на тот же список!
+        b[0] = 99
+        print(a)        # [99, 2, 3] (изменилось!)
+        ```
+        
+        **Правильное копирование:**
+        ```python
+        # Копия списка
+        a = [1, 2, 3]
+        b = a.copy()    # или a[:]
+        b[0] = 99
+        print(a)        # [1, 2, 3] (не изменилось)
+        
+        # Копия словаря
+        d1 = {"a": 1}
+        d2 = d1.copy()
+        d2["a"] = 2
+        print(d1)       # {'a': 1}
+        ```
+      en: |
+        ## References and copying
+        
+        **Immutable — safe:**
+        ```python
+        a = "hello"
+        b = a
+        b = "world"
+        print(a)  # "hello" (unchanged)
+        ```
+        
+        **Mutable — dangerous!**
+        ```python
+        a = [1, 2, 3]
+        b = a           # Reference to same list!
+        b[0] = 99
+        print(a)        # [99, 2, 3] (changed!)
+        ```
+        
+        **Proper copying:**
+        ```python
+        # List copy
+        a = [1, 2, 3]
+        b = a.copy()    # or a[:]
+        b[0] = 99
+        print(a)        # [1, 2, 3] (unchanged)
+        
+        # Dict copy
+        d1 = {"a": 1}
+        d2 = d1.copy()
+        d2["a"] = 2
+        print(d1)       # {'a': 1}
+        ```
+
+  - content:
+      ru: |
+        ## Аргументы функций
+        
+        **Immutable в функциях:**
+        ```python
+        def change_number(x):
+            x = 100
+            print(f"Inside: {x}")
+        
+        num = 5
+        change_number(num)
+        print(f"Outside: {num}")  # 5 (не изменилось)
+        ```
+        
+        **Mutable в функциях:**
+        ```python
+        def change_list(lst):
+            lst[0] = 99
+            print(f"Inside: {lst}")
+        
+        numbers = [1, 2, 3]
+        change_list(numbers)
+        print(f"Outside: {numbers}")  # [99, 2, 3] (изменилось!)
+        ```
+        
+        **Безопасный подход:**
+        ```python
+        def add_item_safe(lst, item):
+            result = lst.copy()
+            result.append(item)
+            return result
+        
+        original = [1, 2, 3]
+        new = add_item_safe(original, 4)
+        print(original)  # [1, 2, 3]
+        print(new)       # [1, 2, 3, 4]
+        ```
+      en: |
+        ## Function arguments
+        
+        **Immutable in functions:**
+        ```python
+        def change_number(x):
+            x = 100
+            print(f"Inside: {x}")
+        
+        num = 5
+        change_number(num)
+        print(f"Outside: {num}")  # 5 (unchanged)
+        ```
+        
+        **Mutable in functions:**
+        ```python
+        def change_list(lst):
+            lst[0] = 99
+            print(f"Inside: {lst}")
+        
+        numbers = [1, 2, 3]
+        change_list(numbers)
+        print(f"Outside: {numbers}")  # [99, 2, 3] (changed!)
+        ```
+        
+        **Safe approach:**
+        ```python
+        def add_item_safe(lst, item):
+            result = lst.copy()
+            result.append(item)
+            return result
+        
+        original = [1, 2, 3]
+        new = add_item_safe(original, 4)
+        print(original)  # [1, 2, 3]
+        print(new)       # [1, 2, 3, 4]
+        ```
+
+  - content:
+      ru: |
+        ## Глубокое копирование
+        
+        **Проблема вложенных структур:**
+        ```python
+        import copy
+        
+        a = [[1, 2], [3, 4]]
+        b = a.copy()      # Поверхностная копия
+        b[0][0] = 99
+        print(a)          # [[99, 2], [3, 4]] (изменилось!)
+        ```
+        
+        **Глубокое копирование:**
+        ```python
+        import copy
+        
+        a = [[1, 2], [3, 4]]
+        b = copy.deepcopy(a)  # Глубокая копия
+        b[0][0] = 99
+        print(a)              # [[1, 2], [3, 4]] (не изменилось)
+        ```
+        
+        **Когда использовать:**
+        - `copy()` — для простых структур
+        - `deepcopy()` — для вложенных списков/словарей
+        
+        **Практика:**
+        ```python
+        # Конфигурация с вложенными dict
+        config = {
+            "db": {"host": "localhost", "port": 5432},
+            "api": {"timeout": 30}
+        }
+        
+        config_copy = copy.deepcopy(config)
+        config_copy["db"]["host"] = "prod-server"
+        # config не изменится
+        ```
+      en: |
+        ## Deep copying
+        
+        **Nested structure problem:**
+        ```python
+        import copy
+        
+        a = [[1, 2], [3, 4]]
+        b = a.copy()      # Shallow copy
+        b[0][0] = 99
+        print(a)          # [[99, 2], [3, 4]] (changed!)
+        ```
+        
+        **Deep copying:**
+        ```python
+        import copy
+        
+        a = [[1, 2], [3, 4]]
+        b = copy.deepcopy(a)  # Deep copy
+        b[0][0] = 99
+        print(a)              # [[1, 2], [3, 4]] (unchanged)
+        ```
+        
+        **When to use:**
+        - `copy()` — for simple structures
+        - `deepcopy()` — for nested lists/dicts
+        
+        **Practice:**
+        ```python
+        # Configuration with nested dict
+        config = {
+            "db": {"host": "localhost", "port": 5432},
+            "api": {"timeout": 30}
+        }
+        
+        config_copy = copy.deepcopy(config)
+        config_copy["db"]["host"] = "prod-server"
+        # config unchanged
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Измените первый элемент списка [1, 2, 3] на 99"
+      en: "Change first element of list [1, 2, 3] to 99"
+    solution:
+      - "lst = [1, 2, 3]\nlst[0] = 99\nprint(lst)"
+      - "lst = [1, 2, 3]\nlst[0] = 99"
+    mock_output: |
+      [99, 2, 3]
+    hints:
+      - ru: "Списки изменяемые (mutable)"
+        en: "Lists are mutable"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте копию списка [1, 2, 3] и измените первый элемент копии"
+      en: "Create copy of list [1, 2, 3] and change first element of copy"
+    solution:
+      - "a = [1, 2, 3]\nb = a.copy()\nb[0] = 99\nprint(a)"
+      - "a = [1, 2, 3]\nb = a[:]\nb[0] = 99\nprint(a)"
+    mock_output: |
+      [1, 2, 3]
+    hints:
+      - ru: "Используйте .copy() или [:]"
+        en: "Use .copy() or [:]"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте две переменные со строкой 'hello', измените одну"
+      en: "Create two variables with string 'hello', change one"
+    solution:
+      - "a = 'hello'\nb = a\nb = 'world'\nprint(a)"
+      - "a = 'hello'\nb = a\nb = 'bye'\nprint(a)"
+    mock_output: |
+      hello
+    hints:
+      - ru: "Строки неизменяемые (immutable)"
+        en: "Strings are immutable"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Проверьте, что изменение списка внутри функции влияет на оригинал"
+      en: "Check that changing list inside function affects original"
+    solution:
+      - "def modify(lst):\n    lst.append(4)\n\nnums = [1, 2, 3]\nmodify(nums)\nprint(nums)"
+      - "def f(x):\n    x.append(99)\n\na = [1, 2]\nf(a)\nprint(a)"
+    mock_output: |
+      [1, 2, 3, 4]
+    hints:
+      - ru: "Списки передаются по ссылке"
+        en: "Lists passed by reference"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте глубокую копию вложенного списка [[1, 2], [3, 4]]"
+      en: "Create deep copy of nested list [[1, 2], [3, 4]]"
+    solution:
+      - "import copy\na = [[1, 2], [3, 4]]\nb = copy.deepcopy(a)\nb[0][0] = 99\nprint(a)"
+      - "import copy\noriginal = [[1, 2], [3, 4]]\ncopy_list = copy.deepcopy(original)\nprint(original)"
+    mock_output: |
+      [[1, 2], [3, 4]]
+    hints:
+      - ru: "copy.deepcopy() для глубокого копирования"
+        en: "copy.deepcopy() for deep copying"
+    multiline: true

@@ -1,0 +1,371 @@
+id: 12
+order: 12
+topic: python
+
+title:
+  ru: "Кортежи (tuple)"
+  en: "Tuples (tuple)"
+
+description:
+  ru: "Неизменяемые последовательности"
+  en: "Immutable sequences"
+
+theory:
+  - content:
+      ru: |
+        # Кортежи (tuple)
+        
+        **Кортеж** — неизменяемая упорядоченная коллекция элементов.
+        
+        **Создание кортежей:**
+        ```python
+        # С круглыми скобками
+        point = (10, 20)
+        colors = ("red", "green", "blue")
+        
+        # Без скобок (распаковка)
+        coordinates = 10, 20, 30
+        
+        # Одноэлементный кортеж (запятая обязательна!)
+        single = (42,)
+        not_tuple = (42)  # Это int, не tuple!
+        
+        # Пустой кортеж
+        empty = ()
+        ```
+        
+        **Доступ к элементам:**
+        ```python
+        point = (10, 20, 30)
+        
+        point[0]    # 10
+        point[-1]   # 30
+        point[1:3]  # (20, 30)
+        ```
+      en: |
+        # Tuples (tuple)
+        
+        **Tuple** — immutable ordered collection of elements.
+        
+        **Create tuples:**
+        ```python
+        # With parentheses
+        point = (10, 20)
+        colors = ("red", "green", "blue")
+        
+        # Without parentheses (unpacking)
+        coordinates = 10, 20, 30
+        
+        # Single-element tuple (comma required!)
+        single = (42,)
+        not_tuple = (42)  # This is int, not tuple!
+        
+        # Empty tuple
+        empty = ()
+        ```
+        
+        **Access elements:**
+        ```python
+        point = (10, 20, 30)
+        
+        point[0]    # 10
+        point[-1]   # 30
+        point[1:3]  # (20, 30)
+        ```
+
+  - content:
+      ru: |
+        ## Неизменяемость (immutability)
+        
+        **Кортежи нельзя изменить:**
+        ```python
+        point = (10, 20)
+        
+        # ❌ Ошибка!
+        point[0] = 30  # TypeError
+        point.append(30)  # AttributeError
+        ```
+        
+        **Но можно создать новый:**
+        ```python
+        point = (10, 20)
+        point = (30, 40)  # OK, новый кортеж
+        ```
+        
+        **Зачем неизменяемость:**
+        - Защита от случайных изменений
+        - Можно использовать как ключи в словарях
+        - Быстрее списков
+        - Гарантия целостности данных
+        
+        ```python
+        # Координаты не должны меняться
+        origin = (0, 0)
+        
+        # Дата рождения не меняется
+        birth_date = (1990, 5, 15)
+        ```
+      en: |
+        ## Immutability
+        
+        **Tuples cannot be changed:**
+        ```python
+        point = (10, 20)
+        
+        # ❌ Error!
+        point[0] = 30  # TypeError
+        point.append(30)  # AttributeError
+        ```
+        
+        **But can create new:**
+        ```python
+        point = (10, 20)
+        point = (30, 40)  # OK, new tuple
+        ```
+        
+        **Why immutability:**
+        - Protection from accidental changes
+        - Can be used as dict keys
+        - Faster than lists
+        - Data integrity guarantee
+        
+        ```python
+        # Coordinates shouldn't change
+        origin = (0, 0)
+        
+        # Birth date doesn't change
+        birth_date = (1990, 5, 15)
+        ```
+
+  - content:
+      ru: |
+        ## Распаковка (unpacking)
+        
+        **Базовая распаковка:**
+        ```python
+        point = (10, 20)
+        x, y = point
+        print(x)  # 10
+        print(y)  # 20
+        ```
+        
+        **Множественная распаковка:**
+        ```python
+        rgb = (255, 128, 0)
+        r, g, b = rgb
+        print(f"R:{r} G:{g} B:{b}")
+        ```
+        
+        **Обмен значений:**
+        ```python
+        a = 5
+        b = 10
+        a, b = b, a
+        print(a, b)  # 10 5
+        ```
+        
+        **Распаковка с *:**
+        ```python
+        numbers = (1, 2, 3, 4, 5)
+        first, *middle, last = numbers
+        print(first)   # 1
+        print(middle)  # [2, 3, 4]
+        print(last)    # 5
+        ```
+        
+        **Игнорирование значений:**
+        ```python
+        person = ("Alice", 30, "Engineer")
+        name, _, job = person
+        # Возраст игнорируется
+        ```
+      en: |
+        ## Unpacking
+        
+        **Basic unpacking:**
+        ```python
+        point = (10, 20)
+        x, y = point
+        print(x)  # 10
+        print(y)  # 20
+        ```
+        
+        **Multiple unpacking:**
+        ```python
+        rgb = (255, 128, 0)
+        r, g, b = rgb
+        print(f"R:{r} G:{g} B:{b}")
+        ```
+        
+        **Swap values:**
+        ```python
+        a = 5
+        b = 10
+        a, b = b, a
+        print(a, b)  # 10 5
+        ```
+        
+        **Unpacking with *:**
+        ```python
+        numbers = (1, 2, 3, 4, 5)
+        first, *middle, last = numbers
+        print(first)   # 1
+        print(middle)  # [2, 3, 4]
+        print(last)    # 5
+        ```
+        
+        **Ignore values:**
+        ```python
+        person = ("Alice", 30, "Engineer")
+        name, _, job = person
+        # Age ignored
+        ```
+
+  - content:
+      ru: |
+        ## Кортеж vs Список
+        
+        **Когда использовать tuple:**
+        - Данные не должны меняться
+        - Координаты: `(x, y)`
+        - RGB цвета: `(255, 0, 0)`
+        - Дата: `(year, month, day)`
+        - Возврат из функций
+        
+        **Когда использовать list:**
+        - Данные будут меняться
+        - Коллекция пользователей
+        - История действий
+        - Очередь задач
+        
+        **Сравнение:**
+        ```python
+        # Tuple - фиксированная структура
+        point = (10, 20)
+        rgb = (255, 0, 0)
+        
+        # List - динамическая коллекция
+        tasks = ["task1", "task2"]
+        tasks.append("task3")  # OK
+        ```
+        
+        **Производительность:**
+        ```python
+        import sys
+        
+        t = (1, 2, 3)
+        l = [1, 2, 3]
+        
+        sys.getsizeof(t)  # 48 bytes
+        sys.getsizeof(l)  # 64 bytes
+        # Tuple компактнее!
+        ```
+      en: |
+        ## Tuple vs List
+        
+        **When to use tuple:**
+        - Data shouldn't change
+        - Coordinates: `(x, y)`
+        - RGB colors: `(255, 0, 0)`
+        - Date: `(year, month, day)`
+        - Function returns
+        
+        **When to use list:**
+        - Data will change
+        - User collection
+        - Action history
+        - Task queue
+        
+        **Comparison:**
+        ```python
+        # Tuple - fixed structure
+        point = (10, 20)
+        rgb = (255, 0, 0)
+        
+        # List - dynamic collection
+        tasks = ["task1", "task2"]
+        tasks.append("task3")  # OK
+        ```
+        
+        **Performance:**
+        ```python
+        import sys
+        
+        t = (1, 2, 3)
+        l = [1, 2, 3]
+        
+        sys.getsizeof(t)  # 48 bytes
+        sys.getsizeof(l)  # 64 bytes
+        # Tuple more compact!
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте кортеж (1, 2, 3) и получите второй элемент"
+      en: "Create tuple (1, 2, 3) and get second element"
+    solution:
+      - "(1, 2, 3)[1]"
+      - "t = (1, 2, 3)\nprint(t[1])"
+    mock_output: |
+      2
+    hints:
+      - ru: "tuple[index] для доступа"
+        en: "tuple[index] for access"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Распакуйте кортеж (10, 20) в переменные x и y"
+      en: "Unpack tuple (10, 20) into variables x and y"
+    solution:
+      - "x, y = (10, 20)\nprint(x, y)"
+      - "x, y = 10, 20\nprint(x, y)"
+    mock_output: |
+      10 20
+    hints:
+      - ru: "x, y = tuple"
+        en: "x, y = tuple"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте одноэлементный кортеж с числом 42"
+      en: "Create single-element tuple with number 42"
+    solution:
+      - "(42,)"
+      - "t = (42,)\nprint(t)"
+    mock_output: |
+      (42,)
+    hints:
+      - ru: "Запятая обязательна! (42,)"
+        en: "Comma required! (42,)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Обменяйте значения переменных a=5 и b=10"
+      en: "Swap values of variables a=5 and b=10"
+    solution:
+      - "a = 5\nb = 10\na, b = b, a\nprint(a, b)"
+      - "a, b = 5, 10\na, b = b, a\nprint(a, b)"
+    mock_output: |
+      10 5
+    hints:
+      - ru: "a, b = b, a для обмена"
+        en: "a, b = b, a for swap"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте кортеж (1, 2, 3, 4, 5) и получите первый и последний элементы"
+      en: "Create tuple (1, 2, 3, 4, 5) and get first and last elements"
+    solution:
+      - "t = (1, 2, 3, 4, 5)\nfirst, *_, last = t\nprint(first, last)"
+      - "t = (1, 2, 3, 4, 5)\nprint(t[0], t[-1])"
+    mock_output: |
+      1 5
+    hints:
+      - ru: "t[0] и t[-1] для первого и последнего"
+        en: "t[0] and t[-1] for first and last"
+    multiline: true

@@ -1,0 +1,378 @@
+id: 13
+order: 13
+topic: python
+
+title:
+  ru: "Множества (set)"
+  en: "Sets (set)"
+
+description:
+  ru: "Уникальные неупорядоченные коллекции"
+  en: "Unique unordered collections"
+
+theory:
+  - content:
+      ru: |
+        # Множества (set)
+        
+        **Множество** — неупорядоченная коллекция уникальных элементов.
+        
+        **Создание множеств:**
+        ```python
+        # Фигурные скобки
+        numbers = {1, 2, 3, 4, 5}
+        
+        # Функция set()
+        letters = set(['a', 'b', 'c'])
+        
+        # Из строки
+        unique_chars = set("hello")  # {'h', 'e', 'l', 'o'}
+        
+        # Пустое множество (только set()!)
+        empty = set()  # ✅
+        not_set = {}   # ❌ Это словарь!
+        ```
+        
+        **Уникальность элементов:**
+        ```python
+        numbers = {1, 2, 2, 3, 3, 3}
+        print(numbers)  # {1, 2, 3}
+        
+        # Удаление дубликатов из списка
+        items = [1, 2, 2, 3, 1, 4]
+        unique = list(set(items))  # [1, 2, 3, 4]
+        ```
+      en: |
+        # Sets (set)
+        
+        **Set** — unordered collection of unique elements.
+        
+        **Create sets:**
+        ```python
+        # Curly braces
+        numbers = {1, 2, 3, 4, 5}
+        
+        # Function set()
+        letters = set(['a', 'b', 'c'])
+        
+        # From string
+        unique_chars = set("hello")  # {'h', 'e', 'l', 'o'}
+        
+        # Empty set (only set()!)
+        empty = set()  # ✅
+        not_set = {}   # ❌ This is dict!
+        ```
+        
+        **Element uniqueness:**
+        ```python
+        numbers = {1, 2, 2, 3, 3, 3}
+        print(numbers)  # {1, 2, 3}
+        
+        # Remove duplicates from list
+        items = [1, 2, 2, 3, 1, 4]
+        unique = list(set(items))  # [1, 2, 3, 4]
+        ```
+
+  - content:
+      ru: |
+        ## Операции с множествами
+        
+        **Добавление и удаление:**
+        ```python
+        numbers = {1, 2, 3}
+        
+        # Добавить элемент
+        numbers.add(4)       # {1, 2, 3, 4}
+        numbers.add(2)       # {1, 2, 3, 4} (дубликат игнорируется)
+        
+        # Удалить элемент
+        numbers.remove(2)    # {1, 3, 4} (ошибка если нет)
+        numbers.discard(99)  # OK (нет ошибки)
+        
+        # Удалить случайный
+        num = numbers.pop()
+        
+        # Очистить
+        numbers.clear()      # set()
+        ```
+        
+        **Проверка наличия:**
+        ```python
+        fruits = {"apple", "banana", "orange"}
+        
+        "apple" in fruits      # True
+        "grape" not in fruits  # True
+        ```
+        
+        **Длина:**
+        ```python
+        len({1, 2, 3})  # 3
+        ```
+      en: |
+        ## Set operations
+        
+        **Add and remove:**
+        ```python
+        numbers = {1, 2, 3}
+        
+        # Add element
+        numbers.add(4)       # {1, 2, 3, 4}
+        numbers.add(2)       # {1, 2, 3, 4} (duplicate ignored)
+        
+        # Remove element
+        numbers.remove(2)    # {1, 3, 4} (error if not exists)
+        numbers.discard(99)  # OK (no error)
+        
+        # Remove random
+        num = numbers.pop()
+        
+        # Clear
+        numbers.clear()      # set()
+        ```
+        
+        **Check membership:**
+        ```python
+        fruits = {"apple", "banana", "orange"}
+        
+        "apple" in fruits      # True
+        "grape" not in fruits  # True
+        ```
+        
+        **Length:**
+        ```python
+        len({1, 2, 3})  # 3
+        ```
+
+  - content:
+      ru: |
+        ## Математические операции
+        
+        **Объединение (union) — все элементы:**
+        ```python
+        a = {1, 2, 3}
+        b = {3, 4, 5}
+        
+        a | b              # {1, 2, 3, 4, 5}
+        a.union(b)         # {1, 2, 3, 4, 5}
+        ```
+        
+        **Пересечение (intersection) — общие элементы:**
+        ```python
+        a & b              # {3}
+        a.intersection(b)  # {3}
+        ```
+        
+        **Разность (difference) — только в первом:**
+        ```python
+        a - b              # {1, 2}
+        a.difference(b)    # {1, 2}
+        
+        b - a              # {4, 5}
+        ```
+        
+        **Симметричная разность — не общие:**
+        ```python
+        a ^ b                         # {1, 2, 4, 5}
+        a.symmetric_difference(b)     # {1, 2, 4, 5}
+        ```
+        
+        **Подмножество и надмножество:**
+        ```python
+        a = {1, 2}
+        b = {1, 2, 3, 4}
+        
+        a.issubset(b)     # True (a ⊆ b)
+        b.issuperset(a)   # True (b ⊇ a)
+        ```
+      en: |
+        ## Mathematical operations
+        
+        **Union — all elements:**
+        ```python
+        a = {1, 2, 3}
+        b = {3, 4, 5}
+        
+        a | b              # {1, 2, 3, 4, 5}
+        a.union(b)         # {1, 2, 3, 4, 5}
+        ```
+        
+        **Intersection — common elements:**
+        ```python
+        a & b              # {3}
+        a.intersection(b)  # {3}
+        ```
+        
+        **Difference — only in first:**
+        ```python
+        a - b              # {1, 2}
+        a.difference(b)    # {1, 2}
+        
+        b - a              # {4, 5}
+        ```
+        
+        **Symmetric difference — not common:**
+        ```python
+        a ^ b                         # {1, 2, 4, 5}
+        a.symmetric_difference(b)     # {1, 2, 4, 5}
+        ```
+        
+        **Subset and superset:**
+        ```python
+        a = {1, 2}
+        b = {1, 2, 3, 4}
+        
+        a.issubset(b)     # True (a ⊆ b)
+        b.issuperset(a)   # True (b ⊇ a)
+        ```
+
+  - content:
+      ru: |
+        ## Применения множеств
+        
+        **Удаление дубликатов:**
+        ```python
+        items = [1, 2, 2, 3, 1, 4, 3]
+        unique = list(set(items))
+        # [1, 2, 3, 4]
+        ```
+        
+        **Проверка уникальности:**
+        ```python
+        def has_duplicates(items):
+            return len(items) != len(set(items))
+        
+        has_duplicates([1, 2, 3])     # False
+        has_duplicates([1, 2, 2, 3])  # True
+        ```
+        
+        **Быстрый поиск:**
+        ```python
+        # Список медленнее
+        items_list = list(range(10000))
+        1000 in items_list  # O(n)
+        
+        # Множество быстрее
+        items_set = set(range(10000))
+        1000 in items_set   # O(1)
+        ```
+        
+        **Фильтрация:**
+        ```python
+        allowed = {"alice", "bob", "charlie"}
+        users = ["alice", "dave", "bob", "eve"]
+        
+        valid = [u for u in users if u in allowed]
+        # ['alice', 'bob']
+        ```
+      en: |
+        ## Set applications
+        
+        **Remove duplicates:**
+        ```python
+        items = [1, 2, 2, 3, 1, 4, 3]
+        unique = list(set(items))
+        # [1, 2, 3, 4]
+        ```
+        
+        **Check uniqueness:**
+        ```python
+        def has_duplicates(items):
+            return len(items) != len(set(items))
+        
+        has_duplicates([1, 2, 3])     # False
+        has_duplicates([1, 2, 2, 3])  # True
+        ```
+        
+        **Fast lookup:**
+        ```python
+        # List slower
+        items_list = list(range(10000))
+        1000 in items_list  # O(n)
+        
+        # Set faster
+        items_set = set(range(10000))
+        1000 in items_set   # O(1)
+        ```
+        
+        **Filtering:**
+        ```python
+        allowed = {"alice", "bob", "charlie"}
+        users = ["alice", "dave", "bob", "eve"]
+        
+        valid = [u for u in users if u in allowed]
+        # ['alice', 'bob']
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте множество {1, 2, 3, 4, 5}"
+      en: "Create set {1, 2, 3, 4, 5}"
+    solution:
+      - "{1, 2, 3, 4, 5}"
+      - "set([1, 2, 3, 4, 5])"
+      - "s = {1, 2, 3, 4, 5}\nprint(s)"
+    mock_output: |
+      {1, 2, 3, 4, 5}
+    hints:
+      - ru: "Используйте фигурные скобки {}"
+        en: "Use curly braces {}"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Удалите дубликаты из списка [1, 2, 2, 3, 1]"
+      en: "Remove duplicates from list [1, 2, 2, 3, 1]"
+    solution:
+      - "list(set([1, 2, 2, 3, 1]))"
+      - "print(list(set([1, 2, 2, 3, 1])))"
+    mock_output: |
+      [1, 2, 3]
+    hints:
+      - ru: "set() удаляет дубликаты, list() преобразует обратно"
+        en: "set() removes duplicates, list() converts back"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите объединение множеств {1, 2, 3} и {3, 4, 5}"
+      en: "Find union of sets {1, 2, 3} and {3, 4, 5}"
+    solution:
+      - "{1, 2, 3} | {3, 4, 5}"
+      - "{1, 2, 3}.union({3, 4, 5})"
+      - "print({1, 2, 3} | {3, 4, 5})"
+    mock_output: |
+      {1, 2, 3, 4, 5}
+    hints:
+      - ru: "Используйте оператор |"
+        en: "Use operator |"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите пересечение множеств {1, 2, 3} и {2, 3, 4}"
+      en: "Find intersection of sets {1, 2, 3} and {2, 3, 4}"
+    solution:
+      - "{1, 2, 3} & {2, 3, 4}"
+      - "{1, 2, 3}.intersection({2, 3, 4})"
+      - "print({1, 2, 3} & {2, 3, 4})"
+    mock_output: |
+      {2, 3}
+    hints:
+      - ru: "Используйте оператор &"
+        en: "Use operator &"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте, что {1, 2} является подмножеством {1, 2, 3, 4}"
+      en: "Check that {1, 2} is subset of {1, 2, 3, 4}"
+    solution:
+      - "{1, 2}.issubset({1, 2, 3, 4})"
+      - "print({1, 2}.issubset({1, 2, 3, 4}))"
+    mock_output: |
+      True
+    hints:
+      - ru: "Используйте метод .issubset()"
+        en: "Use method .issubset()"
+    multiline: true

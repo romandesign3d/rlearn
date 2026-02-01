@@ -1,0 +1,154 @@
+id: 70
+order: 70
+topic: python
+
+title:
+  ru: "merge / join"
+  en: "merge / join"
+
+description:
+  ru: "Объединение DataFrame"
+  en: "Joining DataFrames"
+
+theory:
+  - content:
+      ru: |
+        # merge
+        
+        **Объединение по ключу:**
+        ```python
+        import pandas as pd
+        
+        df1 = pd.DataFrame({
+            'ID': [1, 2, 3],
+            'Name': ['Alice', 'Bob', 'Charlie']
+        })
+        
+        df2 = pd.DataFrame({
+            'ID': [1, 2, 4],
+            'Score': [85, 90, 95]
+        })
+        
+        # Inner join (по умолчанию)
+        result = pd.merge(df1, df2, on='ID')
+        #    ID   Name  Score
+        # 0   1  Alice     85
+        # 1   2    Bob     90
+        
+        # Left join
+        result = pd.merge(df1, df2, on='ID', how='left')
+        
+        # Right join
+        result = pd.merge(df1, df2, on='ID', how='right')
+        
+        # Outer join
+        result = pd.merge(df1, df2, on='ID', how='outer')
+        ```
+      en: |
+        # merge
+        
+        **Joining by key:**
+        ```python
+        import pandas as pd
+        
+        df1 = pd.DataFrame({
+            'ID': [1, 2, 3],
+            'Name': ['Alice', 'Bob', 'Charlie']
+        })
+        
+        df2 = pd.DataFrame({
+            'ID': [1, 2, 4],
+            'Score': [85, 90, 95]
+        })
+        
+        # Inner join (default)
+        result = pd.merge(df1, df2, on='ID')
+        #    ID   Name  Score
+        # 0   1  Alice     85
+        # 1   2    Bob     90
+        
+        # Left join
+        result = pd.merge(df1, df2, on='ID', how='left')
+        
+        # Right join
+        result = pd.merge(df1, df2, on='ID', how='right')
+        
+        # Outer join
+        result = pd.merge(df1, df2, on='ID', how='outer')
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Объедините два DataFrame по ID (inner)"
+      en: "Merge two DataFrames by ID (inner)"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'ID': [1, 2], 'Name': ['A', 'B']})\ndf2 = pd.DataFrame({'ID': [1, 2], 'Score': [85, 90]})\nresult = pd.merge(df1, df2, on='ID')\nprint(result)"
+    mock_output: |
+         ID Name  Score
+      0   1    A     85
+      1   2    B     90
+    hints:
+      - ru: "pd.merge(df1, df2, on='ID')"
+        en: "pd.merge(df1, df2, on='ID')"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Left join по ключу"
+      en: "Left join by key"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'ID': [1, 2, 3], 'Name': ['A', 'B', 'C']})\ndf2 = pd.DataFrame({'ID': [1, 2], 'Score': [85, 90]})\nresult = pd.merge(df1, df2, on='ID', how='left')\nprint(result)"
+    mock_output: |
+         ID Name  Score
+      0   1    A   85.0
+      1   2    B   90.0
+      2   3    C    NaN
+    hints:
+      - ru: "pd.merge(..., how='left')"
+        en: "pd.merge(..., how='left')"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Outer join"
+      en: "Outer join"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'ID': [1, 2], 'Name': ['A', 'B']})\ndf2 = pd.DataFrame({'ID': [2, 3], 'Score': [90, 95]})\nresult = pd.merge(df1, df2, on='ID', how='outer')\nprint(result)"
+    mock_output: |
+         ID Name  Score
+      0   1    A    NaN
+      1   2    B   90.0
+      2   3  NaN   95.0
+    hints:
+      - ru: "how='outer'"
+        en: "how='outer'"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Объедините по разным именам колонок"
+      en: "Merge by different column names"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'ID1': [1, 2], 'Name': ['A', 'B']})\ndf2 = pd.DataFrame({'ID2': [1, 2], 'Score': [85, 90]})\nresult = pd.merge(df1, df2, left_on='ID1', right_on='ID2')\nprint(result)"
+    mock_output: |
+         ID1 Name  ID2  Score
+      0    1    A    1     85
+      1    2    B    2     90
+    hints:
+      - ru: "left_on='ID1', right_on='ID2'"
+        en: "left_on='ID1', right_on='ID2'"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте размер после merge"
+      en: "Check size after merge"
+    solution:
+      - "import pandas as pd\ndf1 = pd.DataFrame({'ID': [1, 2], 'A': [1, 2]})\ndf2 = pd.DataFrame({'ID': [1, 2], 'B': [3, 4]})\nresult = pd.merge(df1, df2, on='ID')\nprint(result.shape)"
+    mock_output: |
+      (2, 3)
+    hints:
+      - ru: "result.shape"
+        en: "result.shape"
+    multiline: true

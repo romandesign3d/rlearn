@@ -1,0 +1,430 @@
+id: 64
+order: 64
+topic: sql
+
+title:
+  ru: "PL/pgSQL: Основы"
+  en: "PL/pgSQL: Basics"
+
+description:
+  ru: "Процедурный язык PostgreSQL"
+  en: "PostgreSQL procedural language"
+
+theory:
+  - content:
+      ru: |
+        # PL/pgSQL — процедурный язык PostgreSQL
+        
+        **PL/pgSQL (Procedural Language/PostgreSQL)** — язык программирования для PostgreSQL.
+        
+        **Зачем нужен:**
+        - Хранимые функции
+        - Хранимые процедуры
+        - Триггеры
+        - Сложная бизнес-логика
+        - Циклы, условия, переменные
+        
+        **SQL vs PL/pgSQL:**
+        
+        **SQL (декларативный):**
+        ```sql
+        SELECT * FROM users WHERE status = 'active';
+        -- Что получить
+        ```
+        
+        **PL/pgSQL (процедурный):**
+        ```sql
+        DO $$
+        DECLARE
+          user_count INT;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users WHERE status = 'active';
+          RAISE NOTICE 'Active users: %', user_count;
+        END $$;
+        -- Как это сделать
+        ```
+      en: |
+        # PL/pgSQL — PostgreSQL procedural language
+        
+        **PL/pgSQL (Procedural Language/PostgreSQL)** — programming language for PostgreSQL.
+        
+        **Why needed:**
+        - Stored functions
+        - Stored procedures
+        - Triggers
+        - Complex business logic
+        - Loops, conditions, variables
+        
+        **SQL vs PL/pgSQL:**
+        
+        **SQL (declarative):**
+        ```sql
+        SELECT * FROM users WHERE status = 'active';
+        -- What to get
+        ```
+        
+        **PL/pgSQL (procedural):**
+        ```sql
+        DO $$
+        DECLARE
+          user_count INT;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users WHERE status = 'active';
+          RAISE NOTICE 'Active users: %', user_count;
+        END $$;
+        -- How to do it
+        ```
+
+  - content:
+      ru: |
+        ## Структура PL/pgSQL блока
+        
+        **Базовая структура:**
+        ```sql
+        DO $$
+        DECLARE
+          -- Объявление переменных
+          variable_name type;
+        BEGIN
+          -- Код
+          -- SQL команды
+          -- Логика
+        END $$;
+        ```
+        
+        **Пример:**
+        ```sql
+        DO $$
+        DECLARE
+          user_count INT;
+          message TEXT;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users;
+          message := 'Total users: ' || user_count;
+          RAISE NOTICE '%', message;
+        END $$;
+        ```
+        
+        **Компоненты:**
+        - `DO $$` — начало анонимного блока
+        - `DECLARE` — объявление переменных (необязательно)
+        - `BEGIN` — начало кода
+        - `END $$` — конец блока
+        - `$$` — долларовые кавычки (вместо одинарных)
+      en: |
+        ## PL/pgSQL block structure
+        
+        **Basic structure:**
+        ```sql
+        DO $$
+        DECLARE
+          -- Variable declaration
+          variable_name type;
+        BEGIN
+          -- Code
+          -- SQL commands
+          -- Logic
+        END $$;
+        ```
+        
+        **Example:**
+        ```sql
+        DO $$
+        DECLARE
+          user_count INT;
+          message TEXT;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users;
+          message := 'Total users: ' || user_count;
+          RAISE NOTICE '%', message;
+        END $$;
+        ```
+        
+        **Components:**
+        - `DO $$` — start of anonymous block
+        - `DECLARE` — variable declaration (optional)
+        - `BEGIN` — code start
+        - `END $$` — block end
+        - `$$` — dollar quotes (instead of single quotes)
+
+  - content:
+      ru: |
+        ## RAISE — вывод сообщений
+        
+        **Уровни сообщений:**
+        
+        **NOTICE (информация):**
+        ```sql
+        RAISE NOTICE 'User count: %', user_count;
+        -- Выводится в консоль
+        ```
+        
+        **WARNING (предупреждение):**
+        ```sql
+        RAISE WARNING 'Low balance: %', balance;
+        -- Предупреждение, но код продолжает работу
+        ```
+        
+        **EXCEPTION (ошибка):**
+        ```sql
+        RAISE EXCEPTION 'Invalid user ID: %', user_id;
+        -- Прерывает выполнение, откатывает транзакцию
+        ```
+        
+        **Форматирование:**
+        ```sql
+        RAISE NOTICE 'User: %, Age: %', username, age;
+        -- % заменяется значениями по порядку
+        ```
+        
+        **Пример:**
+        ```sql
+        DO $$
+        DECLARE
+          balance NUMERIC;
+        BEGIN
+          SELECT account_balance INTO balance FROM users WHERE id = 1;
+          
+          IF balance < 0 THEN
+            RAISE EXCEPTION 'Negative balance: %', balance;
+          ELSIF balance < 100 THEN
+            RAISE WARNING 'Low balance: %', balance;
+          ELSE
+            RAISE NOTICE 'Balance OK: %', balance;
+          END IF;
+        END $$;
+        ```
+      en: |
+        ## RAISE — output messages
+        
+        **Message levels:**
+        
+        **NOTICE (information):**
+        ```sql
+        RAISE NOTICE 'User count: %', user_count;
+        -- Output to console
+        ```
+        
+        **WARNING (warning):**
+        ```sql
+        RAISE WARNING 'Low balance: %', balance;
+        -- Warning, but code continues
+        ```
+        
+        **EXCEPTION (error):**
+        ```sql
+        RAISE EXCEPTION 'Invalid user ID: %', user_id;
+        -- Stops execution, rolls back transaction
+        ```
+        
+        **Formatting:**
+        ```sql
+        RAISE NOTICE 'User: %, Age: %', username, age;
+        -- % replaced with values in order
+        ```
+        
+        **Example:**
+        ```sql
+        DO $$
+        DECLARE
+          balance NUMERIC;
+        BEGIN
+          SELECT account_balance INTO balance FROM users WHERE id = 1;
+          
+          IF balance < 0 THEN
+            RAISE EXCEPTION 'Negative balance: %', balance;
+          ELSIF balance < 100 THEN
+            RAISE WARNING 'Low balance: %', balance;
+          ELSE
+            RAISE NOTICE 'Balance OK: %', balance;
+          END IF;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## SELECT INTO — присвоение результата
+        
+        **Базовый синтаксис:**
+        ```sql
+        SELECT column INTO variable FROM table WHERE condition;
+        ```
+        
+        **Одно значение:**
+        ```sql
+        DO $$
+        DECLARE
+          username TEXT;
+        BEGIN
+          SELECT name INTO username FROM users WHERE id = 1;
+          RAISE NOTICE 'Username: %', username;
+        END $$;
+        ```
+        
+        **Несколько значений:**
+        ```sql
+        DO $$
+        DECLARE
+          username TEXT;
+          user_email TEXT;
+          user_age INT;
+        BEGIN
+          SELECT name, email, age 
+          INTO username, user_email, user_age 
+          FROM users WHERE id = 1;
+          
+          RAISE NOTICE 'User: %, Email: %, Age: %', username, user_email, user_age;
+        END $$;
+        ```
+        
+        **Агрегаты:**
+        ```sql
+        DO $$
+        DECLARE
+          total_users INT;
+          avg_age NUMERIC;
+        BEGIN
+          SELECT COUNT(*), AVG(age) INTO total_users, avg_age FROM users;
+          RAISE NOTICE 'Users: %, Average age: %', total_users, avg_age;
+        END $$;
+        ```
+        
+        **⚠️ Если строк 0 или > 1:**
+        - 0 строк: переменная = NULL
+        - > 1 строки: ошибка (используйте LIMIT 1 или цикл)
+      en: |
+        ## SELECT INTO — result assignment
+        
+        **Basic syntax:**
+        ```sql
+        SELECT column INTO variable FROM table WHERE condition;
+        ```
+        
+        **Single value:**
+        ```sql
+        DO $$
+        DECLARE
+          username TEXT;
+        BEGIN
+          SELECT name INTO username FROM users WHERE id = 1;
+          RAISE NOTICE 'Username: %', username;
+        END $$;
+        ```
+        
+        **Multiple values:**
+        ```sql
+        DO $$
+        DECLARE
+          username TEXT;
+          user_email TEXT;
+          user_age INT;
+        BEGIN
+          SELECT name, email, age 
+          INTO username, user_email, user_age 
+          FROM users WHERE id = 1;
+          
+          RAISE NOTICE 'User: %, Email: %, Age: %', username, user_email, user_age;
+        END $$;
+        ```
+        
+        **Aggregates:**
+        ```sql
+        DO $$
+        DECLARE
+          total_users INT;
+          avg_age NUMERIC;
+        BEGIN
+          SELECT COUNT(*), AVG(age) INTO total_users, avg_age FROM users;
+          RAISE NOTICE 'Users: %, Average age: %', total_users, avg_age;
+        END $$;
+        ```
+        
+        **⚠️ If 0 or > 1 rows:**
+        - 0 rows: variable = NULL
+        - > 1 rows: error (use LIMIT 1 or loop)
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте анонимный блок, который выводит 'Hello, PL/pgSQL!'"
+      en: "Create anonymous block that outputs 'Hello, PL/pgSQL!'"
+    solution:
+      - "DO $$ BEGIN RAISE NOTICE 'Hello, PL/pgSQL!'; END $$;"
+      - "DO $$ BEGIN RAISE NOTICE 'Hello, PL/pgSQL!'; END $$"
+      - "do $$ begin raise notice 'Hello, PL/pgSQL!'; end $$;"
+    mock_output: |
+      NOTICE: Hello, PL/pgSQL!
+      DO
+    hints:
+      - ru: "DO $$ BEGIN ... END $$"
+        en: "DO $$ BEGIN ... END $$"
+      - ru: "RAISE NOTICE для вывода"
+        en: "RAISE NOTICE for output"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите количество пользователей в переменную и выведите его"
+      en: "Get user count into variable and output it"
+    solution:
+      - "DO $$ DECLARE user_count INT; BEGIN SELECT COUNT(*) INTO user_count FROM users; RAISE NOTICE 'Users: %', user_count; END $$;"
+      - "DO $$ DECLARE user_count INT; BEGIN SELECT COUNT(*) INTO user_count FROM users; RAISE NOTICE 'Users: %', user_count; END $$"
+    mock_output: |
+      NOTICE: Users: 1000
+      DO
+    hints:
+      - ru: "DECLARE переменная тип"
+        en: "DECLARE variable type"
+      - ru: "SELECT ... INTO переменная"
+        en: "SELECT ... INTO variable"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите имя и email пользователя с id=1 и выведите их"
+      en: "Get name and email of user with id=1 and output them"
+    solution:
+      - "DO $$ DECLARE username TEXT; user_email TEXT; BEGIN SELECT name, email INTO username, user_email FROM users WHERE id = 1; RAISE NOTICE 'Name: %, Email: %', username, user_email; END $$;"
+      - "DO $$ DECLARE username TEXT; user_email TEXT; BEGIN SELECT name, email INTO username, user_email FROM users WHERE id = 1; RAISE NOTICE 'Name: %, Email: %', username, user_email; END $$"
+    mock_output: |
+      NOTICE: Name: Alice, Email: alice@example.com
+      DO
+    hints:
+      - ru: "SELECT col1, col2 INTO var1, var2"
+        en: "SELECT col1, col2 INTO var1, var2"
+      - ru: "Порядок переменных важен"
+        en: "Variable order matters"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выведите предупреждение WARNING, если в таблице orders меньше 10 записей"
+      en: "Output WARNING if orders table has less than 10 records"
+    solution:
+      - "DO $$ DECLARE order_count INT; BEGIN SELECT COUNT(*) INTO order_count FROM orders; IF order_count < 10 THEN RAISE WARNING 'Low order count: %', order_count; END IF; END $$;"
+      - "DO $$ DECLARE order_count INT; BEGIN SELECT COUNT(*) INTO order_count FROM orders; IF order_count < 10 THEN RAISE WARNING 'Low order count: %', order_count; END IF; END $$"
+    mock_output: |
+      WARNING: Low order count: 5
+      DO
+    hints:
+      - ru: "RAISE WARNING для предупреждений"
+        en: "RAISE WARNING for warnings"
+      - ru: "IF condition THEN ... END IF"
+        en: "IF condition THEN ... END IF"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выбросите исключение EXCEPTION, если пользователь с id=999 не существует"
+      en: "Raise EXCEPTION if user with id=999 doesn't exist"
+    solution:
+      - "DO $$ DECLARE user_exists BOOLEAN; BEGIN SELECT EXISTS(SELECT 1 FROM users WHERE id = 999) INTO user_exists; IF NOT user_exists THEN RAISE EXCEPTION 'User not found: %', 999; END IF; END $$;"
+      - "DO $$ DECLARE user_exists BOOLEAN; BEGIN SELECT EXISTS(SELECT 1 FROM users WHERE id = 999) INTO user_exists; IF NOT user_exists THEN RAISE EXCEPTION 'User not found: %', 999; END IF; END $$"
+    mock_output: |
+      ERROR: User not found: 999
+    hints:
+      - ru: "EXISTS() для проверки существования"
+        en: "EXISTS() to check existence"
+      - ru: "RAISE EXCEPTION прерывает выполнение"
+        en: "RAISE EXCEPTION stops execution"
+    multiline: true

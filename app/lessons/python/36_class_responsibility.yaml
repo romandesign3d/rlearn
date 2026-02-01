@@ -1,0 +1,573 @@
+id: 36
+order: 36
+topic: python
+
+title:
+  ru: "Ответственность класса"
+  en: "Class Responsibility"
+
+description:
+  ru: "Принцип единственной ответственности"
+  en: "Single Responsibility Principle"
+
+theory:
+  - content:
+      ru: |
+        # Ответственность класса
+        
+        **Принцип единственной ответственности (SRP):**
+        Класс должен иметь только одну причину для изменения.
+        
+        **Плохой пример:**
+        ```python
+        class User:
+            def __init__(self, name, email):
+                self.name = name
+                self.email = email
+            
+            def save_to_database(self):
+                # Сохранение в БД
+                pass
+            
+            def send_email(self, message):
+                # Отправка email
+                pass
+            
+            def generate_report(self):
+                # Генерация отчёта
+                pass
+        
+        # Класс делает слишком много!
+        ```
+        
+        **Хороший пример:**
+        ```python
+        class User:
+            def __init__(self, name, email):
+                self.name = name
+                self.email = email
+        
+        class UserRepository:
+            def save(self, user):
+                # Сохранение в БД
+                pass
+        
+        class EmailService:
+            def send(self, email, message):
+                # Отправка email
+                pass
+        
+        class ReportGenerator:
+            def generate(self, user):
+                # Генерация отчёта
+                pass
+        ```
+      en: |
+        # Class Responsibility
+        
+        **Single Responsibility Principle (SRP):**
+        A class should have only one reason to change.
+        
+        **Bad example:**
+        ```python
+        class User:
+            def __init__(self, name, email):
+                self.name = name
+                self.email = email
+            
+            def save_to_database(self):
+                # Save to DB
+                pass
+            
+            def send_email(self, message):
+                # Send email
+                pass
+            
+            def generate_report(self):
+                # Generate report
+                pass
+        
+        # Class does too much!
+        ```
+        
+        **Good example:**
+        ```python
+        class User:
+            def __init__(self, name, email):
+                self.name = name
+                self.email = email
+        
+        class UserRepository:
+            def save(self, user):
+                # Save to DB
+                pass
+        
+        class EmailService:
+            def send(self, email, message):
+                # Send email
+                pass
+        
+        class ReportGenerator:
+            def generate(self, user):
+                # Generate report
+                pass
+        ```
+
+  - content:
+      ru: |
+        ## Признаки плохой ответственности
+        
+        **1. Класс делает слишком много:**
+        ```python
+        # Плохо
+        class Product:
+            def calculate_price(self):
+                pass
+            
+            def save_to_db(self):
+                pass
+            
+            def send_notification(self):
+                pass
+            
+            def generate_pdf(self):
+                pass
+        ```
+        
+        **2. Класс знает слишком много:**
+        ```python
+        # Плохо
+        class Order:
+            def process(self):
+                # Знает о БД
+                db.save(self)
+                # Знает о платежах
+                payment_api.charge()
+                # Знает о почте
+                email_service.send()
+                # Знает о логистике
+                shipping.create_label()
+        ```
+        
+        **3. Методы не связаны между собой:**
+        ```python
+        # Плохо
+        class Utils:
+            def format_date(self):
+                pass
+            
+            def calculate_tax(self):
+                pass
+            
+            def send_sms(self):
+                pass
+            
+            def validate_email(self):
+                pass
+        ```
+      en: |
+        ## Signs of bad responsibility
+        
+        **1. Class does too much:**
+        ```python
+        # Bad
+        class Product:
+            def calculate_price(self):
+                pass
+            
+            def save_to_db(self):
+                pass
+            
+            def send_notification(self):
+                pass
+            
+            def generate_pdf(self):
+                pass
+        ```
+        
+        **2. Class knows too much:**
+        ```python
+        # Bad
+        class Order:
+            def process(self):
+                # Knows about DB
+                db.save(self)
+                # Knows about payments
+                payment_api.charge()
+                # Knows about email
+                email_service.send()
+                # Knows about shipping
+                shipping.create_label()
+        ```
+        
+        **3. Methods not related:**
+        ```python
+        # Bad
+        class Utils:
+            def format_date(self):
+                pass
+            
+            def calculate_tax(self):
+                pass
+            
+            def send_sms(self):
+                pass
+            
+            def validate_email(self):
+                pass
+        ```
+
+  - content:
+      ru: |
+        ## Правильное разделение
+        
+        **Модель данных:**
+        ```python
+        class Product:
+            def __init__(self, name, price):
+                self.name = name
+                self.price = price
+            
+            def calculate_total(self, quantity):
+                return self.price * quantity
+        ```
+        
+        **Работа с БД:**
+        ```python
+        class ProductRepository:
+            def save(self, product):
+                # Сохранение в БД
+                pass
+            
+            def find_by_id(self, product_id):
+                # Поиск в БД
+                pass
+        ```
+        
+        **Бизнес-логика:**
+        ```python
+        class PriceCalculator:
+            def calculate_with_discount(self, product, discount):
+                base_price = product.price
+                return base_price * (1 - discount)
+            
+            def calculate_with_tax(self, price, tax_rate):
+                return price * (1 + tax_rate)
+        ```
+        
+        **Валидация:**
+        ```python
+        class ProductValidator:
+            def validate(self, product):
+                if not product.name:
+                    return False, "Name is required"
+                if product.price <= 0:
+                    return False, "Price must be positive"
+                return True, None
+        ```
+      en: |
+        ## Proper separation
+        
+        **Data model:**
+        ```python
+        class Product:
+            def __init__(self, name, price):
+                self.name = name
+                self.price = price
+            
+            def calculate_total(self, quantity):
+                return self.price * quantity
+        ```
+        
+        **Database work:**
+        ```python
+        class ProductRepository:
+            def save(self, product):
+                # Save to DB
+                pass
+            
+            def find_by_id(self, product_id):
+                # Find in DB
+                pass
+        ```
+        
+        **Business logic:**
+        ```python
+        class PriceCalculator:
+            def calculate_with_discount(self, product, discount):
+                base_price = product.price
+                return base_price * (1 - discount)
+            
+            def calculate_with_tax(self, price, tax_rate):
+                return price * (1 + tax_rate)
+        ```
+        
+        **Validation:**
+        ```python
+        class ProductValidator:
+            def validate(self, product):
+                if not product.name:
+                    return False, "Name is required"
+                if product.price <= 0:
+                    return False, "Price must be positive"
+                return True, None
+        ```
+
+  - content:
+      ru: |
+        ## Практический пример
+        
+        **До рефакторинга:**
+        ```python
+        class BlogPost:
+            def __init__(self, title, content):
+                self.title = title
+                self.content = content
+            
+            def save(self):
+                # Сохранение в файл
+                with open(f"{self.title}.txt", "w") as f:
+                    f.write(self.content)
+            
+            def publish_to_twitter(self):
+                # Публикация в Twitter
+                pass
+            
+            def send_to_subscribers(self):
+                # Отправка подписчикам
+                pass
+            
+            def generate_html(self):
+                return f"<h1>{self.title}</h1><p>{self.content}</p>"
+        ```
+        
+        **После рефакторинга:**
+        ```python
+        # Модель данных
+        class BlogPost:
+            def __init__(self, title, content):
+                self.title = title
+                self.content = content
+        
+        # Хранение
+        class PostStorage:
+            def save(self, post):
+                with open(f"{post.title}.txt", "w") as f:
+                    f.write(post.content)
+        
+        # Публикация
+        class SocialMediaPublisher:
+            def publish_to_twitter(self, post):
+                pass
+        
+        # Уведомления
+        class NotificationService:
+            def send_to_subscribers(self, post):
+                pass
+        
+        # Форматирование
+        class HTMLFormatter:
+            def format(self, post):
+                return f"<h1>{post.title}</h1><p>{post.content}</p>"
+        ```
+      en: |
+        ## Practical example
+        
+        **Before refactoring:**
+        ```python
+        class BlogPost:
+            def __init__(self, title, content):
+                self.title = title
+                self.content = content
+            
+            def save(self):
+                # Save to file
+                with open(f"{self.title}.txt", "w") as f:
+                    f.write(self.content)
+            
+            def publish_to_twitter(self):
+                # Publish to Twitter
+                pass
+            
+            def send_to_subscribers(self):
+                # Send to subscribers
+                pass
+            
+            def generate_html(self):
+                return f"<h1>{self.title}</h1><p>{self.content}</p>"
+        ```
+        
+        **After refactoring:**
+        ```python
+        # Data model
+        class BlogPost:
+            def __init__(self, title, content):
+                self.title = title
+                self.content = content
+        
+        # Storage
+        class PostStorage:
+            def save(self, post):
+                with open(f"{post.title}.txt", "w") as f:
+                    f.write(post.content)
+        
+        # Publishing
+        class SocialMediaPublisher:
+            def publish_to_twitter(self, post):
+                pass
+        
+        # Notifications
+        class NotificationService:
+            def send_to_subscribers(self, post):
+                pass
+        
+        # Formatting
+        class HTMLFormatter:
+            def format(self, post):
+                return f"<h1>{post.title}</h1><p>{post.content}</p>"
+        ```
+
+  - content:
+      ru: |
+        ## Преимущества SRP
+        
+        **1. Легче тестировать:**
+        ```python
+        # Можно тестировать отдельно
+        def test_price_calculator():
+            calc = PriceCalculator()
+            assert calc.calculate_with_discount(100, 0.1) == 90
+        ```
+        
+        **2. Легче изменять:**
+        ```python
+        # Изменение способа хранения не влияет на бизнес-логику
+        class ProductRepository:
+            def save(self, product):
+                # Было: сохранение в файл
+                # Стало: сохранение в PostgreSQL
+                pass
+        ```
+        
+        **3. Легче переиспользовать:**
+        ```python
+        # EmailService можно использовать везде
+        email_service = EmailService()
+        email_service.send("user@example.com", "Welcome!")
+        email_service.send("admin@example.com", "New user registered")
+        ```
+        
+        **4. Легче понять:**
+        ```python
+        # Название класса говорит о его назначении
+        validator = UserValidator()
+        repository = UserRepository()
+        service = EmailService()
+        ```
+      en: |
+        ## SRP advantages
+        
+        **1. Easier to test:**
+        ```python
+        # Can test separately
+        def test_price_calculator():
+            calc = PriceCalculator()
+            assert calc.calculate_with_discount(100, 0.1) == 90
+        ```
+        
+        **2. Easier to change:**
+        ```python
+        # Changing storage doesn't affect business logic
+        class ProductRepository:
+            def save(self, product):
+                # Was: save to file
+                # Now: save to PostgreSQL
+                pass
+        ```
+        
+        **3. Easier to reuse:**
+        ```python
+        # EmailService can be used everywhere
+        email_service = EmailService()
+        email_service.send("user@example.com", "Welcome!")
+        email_service.send("admin@example.com", "New user registered")
+        ```
+        
+        **4. Easier to understand:**
+        ```python
+        # Class name tells its purpose
+        validator = UserValidator()
+        repository = UserRepository()
+        service = EmailService()
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте класс User только с данными (name, email)"
+      en: "Create class User with only data (name, email)"
+    solution:
+      - "class User:\n    def __init__(self, name, email):\n        self.name = name\n        self.email = email\n\nuser = User('Alice', 'alice@example.com')\nprint(user.name)"
+      - "class User:\n    def __init__(self, name, email):\n        self.name = name\n        self.email = email\n\nu = User('Bob', 'bob@example.com')\nprint(u.email)"
+    mock_output: |
+      Alice
+    hints:
+      - ru: "Только __init__ с атрибутами"
+        en: "Only __init__ with attributes"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте класс Calculator с методом add(a, b)"
+      en: "Create class Calculator with method add(a, b)"
+    solution:
+      - "class Calculator:\n    def add(self, a, b):\n        return a + b\n\ncalc = Calculator()\nprint(calc.add(5, 3))"
+      - "class Calculator:\n    def add(self, a, b):\n        return a + b\n\nc = Calculator()\nresult = c.add(10, 20)\nprint(result)"
+    mock_output: |
+      8
+    hints:
+      - ru: "Одна ответственность - вычисления"
+        en: "One responsibility - calculations"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте класс Validator с методом validate_email(email)"
+      en: "Create class Validator with method validate_email(email)"
+    solution:
+      - "class Validator:\n    def validate_email(self, email):\n        return '@' in email\n\nv = Validator()\nprint(v.validate_email('test@example.com'))"
+      - "class Validator:\n    def validate_email(self, email):\n        return '@' in email and '.' in email\n\nvalidator = Validator()\nprint(validator.validate_email('user@mail.com'))"
+    mock_output: |
+      True
+    hints:
+      - ru: "Проверьте наличие @"
+        en: "Check for @ presence"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте класс Product с __init__(name, price)"
+      en: "Create class Product with __init__(name, price)"
+    solution:
+      - "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\np = Product('Laptop', 1000)\nprint(p.name)"
+      - "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nproduct = Product('Phone', 500)\nprint(product.price)"
+    mock_output: |
+      Laptop
+    hints:
+      - ru: "Только данные продукта"
+        en: "Only product data"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте класс Formatter с методом to_uppercase(text)"
+      en: "Create class Formatter with method to_uppercase(text)"
+    solution:
+      - "class Formatter:\n    def to_uppercase(self, text):\n        return text.upper()\n\nf = Formatter()\nprint(f.to_uppercase('hello'))"
+      - "class Formatter:\n    def to_uppercase(self, text):\n        return text.upper()\n\nformatter = Formatter()\nresult = formatter.to_uppercase('world')\nprint(result)"
+    mock_output: |
+      HELLO
+    hints:
+      - ru: "text.upper()"
+        en: "text.upper()"
+    multiline: true

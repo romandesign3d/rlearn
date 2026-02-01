@@ -1,0 +1,401 @@
+id: 43
+order: 43
+topic: python
+
+title:
+  ru: "CSV как формат данных"
+  en: "CSV as Data Format"
+
+description:
+  ru: "Структура и проблемы CSV"
+  en: "Structure and problems of CSV"
+
+theory:
+  - content:
+      ru: |
+        # CSV (Comma-Separated Values)
+        
+        **CSV** — текстовый формат для представления табличных данных.
+        
+        **Структура:**
+        ```csv
+        Name,Age,City
+        Alice,30,NYC
+        Bob,25,LA
+        Charlie,35,Chicago
+        ```
+        
+        **Характеристики:**
+        - Первая строка — заголовки (header)
+        - Остальные строки — данные
+        - Значения разделены запятой
+        - Простой текстовый формат
+        
+        **Зачем CSV:**
+        - Универсальный формат
+        - Малый размер файлов
+        - Читается человеком
+        - Поддерживается всеми инструментами
+        - Excel может экспортировать в CSV
+      en: |
+        # CSV (Comma-Separated Values)
+        
+        **CSV** — text format for tabular data.
+        
+        **Structure:**
+        ```csv
+        Name,Age,City
+        Alice,30,NYC
+        Bob,25,LA
+        Charlie,35,Chicago
+        ```
+        
+        **Characteristics:**
+        - First line — headers
+        - Other lines — data
+        - Values separated by comma
+        - Simple text format
+        
+        **Why CSV:**
+        - Universal format
+        - Small file size
+        - Human readable
+        - Supported by all tools
+        - Excel can export to CSV
+
+  - content:
+      ru: |
+        ## Проблемы CSV
+        
+        **1. Запятые в данных:**
+        ```csv
+        Name,Description,Price
+        Product A,"Contains: eggs, milk, sugar",10.99
+        ```
+        Решение: кавычки для значений с запятыми.
+        
+        **2. Разные разделители:**
+        ```csv
+        # Точка с запятой (в Excel с русской локалью)
+        Name;Age;City
+        Alice;30;NYC
+        
+        # Табуляция (TSV)
+        Name    Age    City
+        Alice    30    NYC
+        ```
+        
+        **3. Кодировки:**
+        ```
+        UTF-8:      Привет
+        Windows-1251: Ïðèâåò (неправильно)
+        ```
+        
+        **4. Переносы строк в данных:**
+        ```csv
+        Name,Bio
+        "Alice","Software engineer
+        Python developer"
+        ```
+        Решение: многострочные значения в кавычках.
+        
+        **5. Нет типов данных:**
+        ```csv
+        Name,Age,Active
+        Alice,30,True
+        ```
+        Всё хранится как текст, нужна конвертация!
+      en: |
+        ## CSV problems
+        
+        **1. Commas in data:**
+        ```csv
+        Name,Description,Price
+        Product A,"Contains: eggs, milk, sugar",10.99
+        ```
+        Solution: quotes for values with commas.
+        
+        **2. Different delimiters:**
+        ```csv
+        # Semicolon (in Excel with Russian locale)
+        Name;Age;City
+        Alice;30;NYC
+        
+        # Tab (TSV)
+        Name    Age    City
+        Alice    30    NYC
+        ```
+        
+        **3. Encodings:**
+        ```
+        UTF-8:      Hello
+        Windows-1251: Garbage (wrong)
+        ```
+        
+        **4. Line breaks in data:**
+        ```csv
+        Name,Bio
+        "Alice","Software engineer
+        Python developer"
+        ```
+        Solution: multi-line values in quotes.
+        
+        **5. No data types:**
+        ```csv
+        Name,Age,Active
+        Alice,30,True
+        ```
+        Everything stored as text, conversion needed!
+
+  - content:
+      ru: |
+        ## Формат CSV детально
+        
+        **Базовый формат (RFC 4180):**
+        ```
+        1. Каждая запись на новой строке
+        2. Разделитель — запятая
+        3. Первая строка — заголовки (опционально)
+        4. Пробелы важны
+        5. Кавычки для специальных символов
+        ```
+        
+        **Правила кавычек:**
+        ```csv
+        # Обычные значения
+        Alice,30,NYC
+        
+        # Запятые в значении
+        "Smith, John",30,NYC
+        
+        # Кавычки в значении (удваиваются)
+        "He said ""Hello""",30,NYC
+        
+        # Переносы строк
+        "First line
+        Second line",30,NYC
+        ```
+        
+        **Примеры файлов:**
+        ```csv
+        # users.csv
+        id,name,email,age
+        1,Alice,alice@example.com,30
+        2,Bob,bob@example.com,25
+        3,Charlie,charlie@example.com,35
+        ```
+        
+        ```csv
+        # products.csv
+        SKU,Name,Price,Stock
+        P001,Laptop,999.99,15
+        P002,"Monitor, 27-inch",299.99,8
+        P003,Keyboard,49.99,50
+        ```
+      en: |
+        ## CSV format details
+        
+        **Basic format (RFC 4180):**
+        ```
+        1. Each record on new line
+        2. Delimiter — comma
+        3. First line — headers (optional)
+        4. Spaces matter
+        5. Quotes for special characters
+        ```
+        
+        **Quote rules:**
+        ```csv
+        # Regular values
+        Alice,30,NYC
+        
+        # Commas in value
+        "Smith, John",30,NYC
+        
+        # Quotes in value (doubled)
+        "He said ""Hello""",30,NYC
+        
+        # Line breaks
+        "First line
+        Second line",30,NYC
+        ```
+        
+        **File examples:**
+        ```csv
+        # users.csv
+        id,name,email,age
+        1,Alice,alice@example.com,30
+        2,Bob,bob@example.com,25
+        3,Charlie,charlie@example.com,35
+        ```
+        
+        ```csv
+        # products.csv
+        SKU,Name,Price,Stock
+        P001,Laptop,999.99,15
+        P002,"Monitor, 27-inch",299.99,8
+        P003,Keyboard,49.99,50
+        ```
+
+  - content:
+      ru: |
+        ## CSV vs JSON vs Excel
+        
+        **CSV:**
+        ```
+        ✓ Простой формат
+        ✓ Малый размер
+        ✓ Быстрое чтение/запись
+        ✗ Только плоские таблицы
+        ✗ Нет типов данных
+        ✗ Проблемы с кодировками
+        ```
+        
+        **JSON:**
+        ```
+        ✓ Иерархические данные
+        ✓ Типы данных
+        ✓ Вложенные структуры
+        ✗ Больший размер
+        ✗ Медленнее для больших таблиц
+        ```
+        
+        **Excel:**
+        ```
+        ✓ Форматирование
+        ✓ Формулы
+        ✓ Несколько листов
+        ✗ Большой размер
+        ✗ Проприетарный формат
+        ✗ Сложнее программная обработка
+        ```
+        
+        **Когда использовать CSV:**
+        - Экспорт/импорт данных
+        - Обмен данными между системами
+        - Большие табличные данные
+        - Совместимость с Excel
+        - Простая обработка
+        
+        **Когда НЕ использовать CSV:**
+        - Нужны вложенные структуры
+        - Важны типы данных
+        - Нужны формулы или форматирование
+        - Много специальных символов
+      en: |
+        ## CSV vs JSON vs Excel
+        
+        **CSV:**
+        ```
+        ✓ Simple format
+        ✓ Small size
+        ✓ Fast read/write
+        ✗ Only flat tables
+        ✗ No data types
+        ✗ Encoding issues
+        ```
+        
+        **JSON:**
+        ```
+        ✓ Hierarchical data
+        ✓ Data types
+        ✓ Nested structures
+        ✗ Larger size
+        ✗ Slower for large tables
+        ```
+        
+        **Excel:**
+        ```
+        ✓ Formatting
+        ✓ Formulas
+        ✓ Multiple sheets
+        ✗ Large size
+        ✗ Proprietary format
+        ✗ Complex programmatic processing
+        ```
+        
+        **When to use CSV:**
+        - Data export/import
+        - Data exchange between systems
+        - Large tabular data
+        - Excel compatibility
+        - Simple processing
+        
+        **When NOT to use CSV:**
+        - Need nested structures
+        - Data types important
+        - Need formulas or formatting
+        - Many special characters
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите строку CSV: 'Alice,30,NYC'"
+      en: "Print CSV string: 'Alice,30,NYC'"
+    solution:
+      - "print('Alice,30,NYC')"
+      - "csv_line = 'Alice,30,NYC'\nprint(csv_line)"
+    mock_output: |
+      Alice,30,NYC
+    hints:
+      - ru: "Просто выведите строку"
+        en: "Just print string"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте список из трёх строк CSV с заголовком"
+      en: "Create list of three CSV strings with header"
+    solution:
+      - "csv_data = [\n    'Name,Age,City',\n    'Alice,30,NYC',\n    'Bob,25,LA'\n]\nfor line in csv_data:\n    print(line)"
+      - "data = ['Name,Age', 'Alice,30', 'Bob,25']\nprint('\\n'.join(data))"
+    mock_output: |
+      Name,Age,City
+      Alice,30,NYC
+      Bob,25,LA
+    hints:
+      - ru: "Список строк"
+        en: "List of strings"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Разделите CSV строку 'Alice,30,NYC' на список"
+      en: "Split CSV string 'Alice,30,NYC' into list"
+    solution:
+      - "csv_line = 'Alice,30,NYC'\nfields = csv_line.split(',')\nprint(fields)"
+      - "line = 'Alice,30,NYC'\ndata = line.split(',')\nprint(data)"
+    mock_output: |
+      ['Alice', '30', 'NYC']
+    hints:
+      - ru: "str.split(',')"
+        en: "str.split(',')"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Соедините список ['Bob', '25', 'LA'] в CSV строку"
+      en: "Join list ['Bob', '25', 'LA'] into CSV string"
+    solution:
+      - "fields = ['Bob', '25', 'LA']\ncsv_line = ','.join(fields)\nprint(csv_line)"
+      - "data = ['Bob', '25', 'LA']\nline = ','.join(data)\nprint(line)"
+    mock_output: |
+      Bob,25,LA
+    hints:
+      - ru: "','.join(list)"
+        en: "','.join(list)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте CSV строку со значением, содержащим запятую (в кавычках)"
+      en: "Create CSV string with value containing comma (in quotes)"
+    solution:
+      - "csv_line = 'Name,Description\\nProduct,\"Contains: eggs, milk\"'\nprint(csv_line)"
+      - "line = '\"Smith, John\",30,NYC'\nprint(line)"
+    mock_output: |
+      "Smith, John",30,NYC
+    hints:
+      - ru: "Используйте кавычки вокруг значения"
+        en: "Use quotes around value"
+    multiline: true

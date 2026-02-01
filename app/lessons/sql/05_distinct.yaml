@@ -1,0 +1,328 @@
+id: 5
+order: 5
+topic: sql
+
+title:
+  ru: "DISTINCT: Уникальные значения"
+  en: "DISTINCT: Unique values"
+
+description:
+  ru: "Получение уникальных значений и типичные ошибки"
+  en: "Getting unique values and common mistakes"
+
+theory:
+  - content:
+      ru: |
+        # DISTINCT — только уникальные значения
+        
+        `DISTINCT` убирает дубликаты из результата.
+        
+        **Без DISTINCT:**
+        ```sql
+        SELECT city FROM users;
+        -- Moscow, Moscow, SPB, Moscow, SPB
+        ```
+        
+        **С DISTINCT:**
+        ```sql
+        SELECT DISTINCT city FROM users;
+        -- Moscow, SPB
+        ```
+        
+        Каждое значение появится **только один раз**.
+      en: |
+        # DISTINCT — only unique values
+        
+        `DISTINCT` removes duplicates from results.
+        
+        **Without DISTINCT:**
+        ```sql
+        SELECT city FROM users;
+        -- Moscow, Moscow, SPB, Moscow, SPB
+        ```
+        
+        **With DISTINCT:**
+        ```sql
+        SELECT DISTINCT city FROM users;
+        -- Moscow, SPB
+        ```
+        
+        Each value appears **only once**.
+    examples:
+      - command: "SELECT DISTINCT city FROM users;"
+        output: |
+          city
+          --------
+          Moscow
+          SPB
+          Kazan
+        description:
+          ru: "Все уникальные города"
+          en: "All unique cities"
+
+  - content:
+      ru: |
+        ## DISTINCT с несколькими столбцами
+        
+        `DISTINCT` применяется ко **всей комбинации** столбцов:
+        
+        ```sql
+        SELECT DISTINCT city, age FROM users;
+        ```
+        
+        Это уберёт дубликаты **пар** (city, age).
+        
+        Например:
+        - (Moscow, 30) и (Moscow, 30) — дубликат
+        - (Moscow, 30) и (Moscow, 25) — НЕ дубликат
+        - (Moscow, 30) и (SPB, 30) — НЕ дубликат
+      en: |
+        ## DISTINCT with multiple columns
+        
+        `DISTINCT` applies to the **entire combination** of columns:
+        
+        ```sql
+        SELECT DISTINCT city, age FROM users;
+        ```
+        
+        This removes duplicate **pairs** (city, age).
+        
+        For example:
+        - (Moscow, 30) and (Moscow, 30) — duplicate
+        - (Moscow, 30) and (Moscow, 25) — NOT duplicate
+        - (Moscow, 30) and (SPB, 30) — NOT duplicate
+    examples:
+      - command: "SELECT DISTINCT city, age FROM users;"
+        output: |
+          city   | age
+          -------|-----
+          Moscow | 25
+          Moscow | 30
+          SPB    | 28
+          SPB    | 30
+        description:
+          ru: "Уникальные комбинации города и возраста"
+          en: "Unique combinations of city and age"
+
+  - content:
+      ru: |
+        ## Типичные ошибки с DISTINCT
+        
+        **Ошибка 1: DISTINCT только для одного столбца**
+        
+        ```sql
+        -- НЕПРАВИЛЬНО! Так не работает:
+        SELECT name, DISTINCT city FROM users;
+        ```
+        
+        DISTINCT применяется ко **всему SELECT**, не к отдельному столбцу!
+        
+        **Правильно:**
+        ```sql
+        SELECT DISTINCT city, name FROM users;
+        -- или
+        SELECT DISTINCT city FROM users;
+        ```
+      en: |
+        ## Common mistakes with DISTINCT
+        
+        **Mistake 1: DISTINCT for one column only**
+        
+        ```sql
+        -- WRONG! This doesn't work:
+        SELECT name, DISTINCT city FROM users;
+        ```
+        
+        DISTINCT applies to the **entire SELECT**, not individual columns!
+        
+        **Correct:**
+        ```sql
+        SELECT DISTINCT city, name FROM users;
+        -- or
+        SELECT DISTINCT city FROM users;
+        ```
+
+  - content:
+      ru: |
+        ## DISTINCT и NULL
+        
+        PostgreSQL считает все `NULL` **одинаковыми** для DISTINCT.
+        
+        ```sql
+        SELECT DISTINCT email FROM users;
+        -- Если есть 3 строки с NULL, вернётся только один NULL
+        ```
+        
+        Это может быть неожиданно, но логично:
+        - NULL означает "неизвестно"
+        - Все неизвестные значения считаются одинаковыми
+      en: |
+        ## DISTINCT and NULL
+        
+        PostgreSQL treats all `NULL` as **the same** for DISTINCT.
+        
+        ```sql
+        SELECT DISTINCT email FROM users;
+        -- If there are 3 rows with NULL, only one NULL will be returned
+        ```
+        
+        This may be unexpected, but logical:
+        - NULL means "unknown"
+        - All unknown values are considered the same
+    examples:
+      - command: "SELECT DISTINCT email FROM users;"
+        output: |
+          email
+          ------------------
+          alice@example.com
+          bob@example.com
+          NULL
+        description:
+          ru: "Все NULL объединены в один"
+          en: "All NULLs combined into one"
+
+  - content:
+      ru: |
+        ## DISTINCT vs GROUP BY
+        
+        Для получения уникальных значений можно использовать:
+        
+        ```sql
+        -- Вариант 1: DISTINCT
+        SELECT DISTINCT city FROM users;
+        
+        -- Вариант 2: GROUP BY (об этом позже)
+        SELECT city FROM users GROUP BY city;
+        ```
+        
+        **DISTINCT проще**, но `GROUP BY` мощнее (позволяет считать агрегаты).
+        
+        **Для простого получения уникальных значений используйте DISTINCT.**
+      en: |
+        ## DISTINCT vs GROUP BY
+        
+        To get unique values you can use:
+        
+        ```sql
+        -- Option 1: DISTINCT
+        SELECT DISTINCT city FROM users;
+        
+        -- Option 2: GROUP BY (more on this later)
+        SELECT city FROM users GROUP BY city;
+        ```
+        
+        **DISTINCT is simpler**, but `GROUP BY` is more powerful (allows aggregates).
+        
+        **For simple unique values use DISTINCT.**
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите все уникальные города из таблицы users"
+      en: "Get all unique cities from users table"
+    solution:
+      - "SELECT DISTINCT city FROM users;"
+      - "SELECT DISTINCT city FROM users"
+      - "select distinct city from users;"
+      - "select distinct city from users"
+    mock_output: |
+      city
+      --------
+      Moscow
+      SPB
+      Kazan
+    hints:
+      - ru: "Используйте DISTINCT перед названием столбца"
+        en: "Use DISTINCT before column name"
+      - ru: "SELECT DISTINCT city FROM ..."
+        en: "SELECT DISTINCT city FROM ..."
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите все уникальные возраста пользователей"
+      en: "Get all unique user ages"
+    solution:
+      - "SELECT DISTINCT age FROM users;"
+      - "SELECT DISTINCT age FROM users"
+      - "select distinct age from users;"
+      - "select distinct age from users"
+    mock_output: |
+      age
+      -----
+      25
+      28
+      30
+      35
+    hints:
+      - ru: "SELECT DISTINCT age FROM users"
+        en: "SELECT DISTINCT age FROM users"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите уникальные комбинации города и возраста"
+      en: "Get unique combinations of city and age"
+    solution:
+      - "SELECT DISTINCT city, age FROM users;"
+      - "SELECT DISTINCT city, age FROM users"
+      - "select distinct city, age from users;"
+      - "select distinct city, age from users"
+    mock_output: |
+      city   | age
+      -------|-----
+      Moscow | 25
+      Moscow | 30
+      SPB    | 28
+      SPB    | 30
+      Kazan  | 35
+    hints:
+      - ru: "DISTINCT применяется ко всей комбинации столбцов"
+        en: "DISTINCT applies to entire combination of columns"
+      - ru: "SELECT DISTINCT city, age FROM ..."
+        en: "SELECT DISTINCT city, age FROM ..."
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите уникальные названия категорий товаров"
+      en: "Get unique product category names"
+    solution:
+      - "SELECT DISTINCT category FROM products;"
+      - "SELECT DISTINCT category FROM products"
+      - "select distinct category from products;"
+      - "select distinct category from products"
+    mock_output: |
+      category
+      ------------
+      Electronics
+      Accessories
+      Furniture
+    hints:
+      - ru: "SELECT DISTINCT category FROM products"
+        en: "SELECT DISTINCT category FROM products"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Получите уникальные города, отсортированные по алфавиту"
+      en: "Get unique cities sorted alphabetically"
+    solution:
+      - "SELECT DISTINCT city FROM users ORDER BY city;"
+      - "SELECT DISTINCT city FROM users ORDER BY city"
+      - "select distinct city from users order by city;"
+      - "select distinct city from users order by city"
+      - "SELECT DISTINCT city FROM users ORDER BY city ASC;"
+      - "SELECT DISTINCT city FROM users ORDER BY city ASC"
+    mock_output: |
+      city
+      --------
+      Kazan
+      Moscow
+      SPB
+    hints:
+      - ru: "Сначала DISTINCT, потом ORDER BY"
+        en: "First DISTINCT, then ORDER BY"
+      - ru: "SELECT DISTINCT city ... ORDER BY city"
+        en: "SELECT DISTINCT city ... ORDER BY city"
+    multiline: true

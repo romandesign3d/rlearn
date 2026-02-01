@@ -1,0 +1,327 @@
+id: 24
+order: 24
+topic: sql
+
+title:
+  ru: "NOT EXISTS: Анти-подзапросы"
+  en: "NOT EXISTS: Anti-joins"
+
+description:
+  ru: "Поиск записей, для которых НЕ существует связанных данных"
+  en: "Finding records that DON'T have related data"
+
+theory:
+  - content:
+      ru: |
+        # NOT EXISTS — отрицание существования
+        
+        `NOT EXISTS` возвращает TRUE, если подзапрос **НЕ нашёл ни одной строки**.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT * FROM table1
+        WHERE NOT EXISTS (subquery);
+        ```
+        
+        **Пример:**
+        ```sql
+        -- Пользователи БЕЗ заказов
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o
+          WHERE o.user_id = u.id
+        );
+        ```
+        
+        **Как работает:**
+        - Для каждого пользователя ищет его заказы
+        - Если заказов НЕТ — возвращает этого пользователя
+        - Если заказы ЕСТЬ — пропускает
+      en: |
+        # NOT EXISTS — existence negation
+        
+        `NOT EXISTS` returns TRUE if subquery **found no rows**.
+        
+        **Syntax:**
+        ```sql
+        SELECT * FROM table1
+        WHERE NOT EXISTS (subquery);
+        ```
+        
+        **Example:**
+        ```sql
+        -- Users WITHOUT orders
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o
+          WHERE o.user_id = u.id
+        );
+        ```
+        
+        **How it works:**
+        - For each user searches for their orders
+        - If NO orders — returns this user
+        - If orders exist — skips
+    examples:
+      - command: |
+          SELECT u.name
+          FROM users u
+          WHERE NOT EXISTS (
+            SELECT 1 FROM orders o
+            WHERE o.user_id = u.id
+          );
+        output: |
+          name
+          ---------
+          Charlie
+          Diana
+        description:
+          ru: "Пользователи без заказов"
+          en: "Users without orders"
+
+  - content:
+      ru: |
+        ## NOT IN vs NOT EXISTS
+        
+        **NOT IN:**
+        ```sql
+        SELECT * FROM users
+        WHERE id NOT IN (SELECT user_id FROM orders);
+        ```
+        
+        **NOT EXISTS:**
+        ```sql
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o WHERE o.user_id = u.id
+        );
+        ```
+        
+        **Оба делают одно и то же, НО:**
+        
+        **Проблема NOT IN с NULL:**
+        ```sql
+        WHERE id NOT IN (1, 2, NULL)
+        -- Вернёт 0 строк! (NULL ломает логику)
+        ```
+        
+        **NOT EXISTS работает корректно с NULL!**
+        
+        **Рекомендация:** Используйте NOT EXISTS вместо NOT IN.
+      en: |
+        ## NOT IN vs NOT EXISTS
+        
+        **NOT IN:**
+        ```sql
+        SELECT * FROM users
+        WHERE id NOT IN (SELECT user_id FROM orders);
+        ```
+        
+        **NOT EXISTS:**
+        ```sql
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o WHERE o.user_id = u.id
+        );
+        ```
+        
+        **Both do the same, BUT:**
+        
+        **NOT IN problem with NULL:**
+        ```sql
+        WHERE id NOT IN (1, 2, NULL)
+        -- Returns 0 rows! (NULL breaks logic)
+        ```
+        
+        **NOT EXISTS works correctly with NULL!**
+        
+        **Recommendation:** Use NOT EXISTS instead of NOT IN.
+
+  - content:
+      ru: |
+        ## Анти-подзапросы — практика
+        
+        **1. Пользователи без заказов:**
+        ```sql
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o WHERE o.user_id = u.id
+        );
+        ```
+        
+        **2. Товары, которые никогда не заказывали:**
+        ```sql
+        SELECT * FROM products p
+        WHERE NOT EXISTS (
+          SELECT 1 FROM order_items oi WHERE oi.product_id = p.id
+        );
+        ```
+        
+        **3. Категории без активных товаров:**
+        ```sql
+        SELECT DISTINCT c.category
+        FROM products c
+        WHERE NOT EXISTS (
+          SELECT 1 FROM products p
+          WHERE p.category = c.category AND p.in_stock = true
+        );
+        ```
+      en: |
+        ## Anti-joins — practice
+        
+        **1. Users without orders:**
+        ```sql
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o WHERE o.user_id = u.id
+        );
+        ```
+        
+        **2. Products never ordered:**
+        ```sql
+        SELECT * FROM products p
+        WHERE NOT EXISTS (
+          SELECT 1 FROM order_items oi WHERE oi.product_id = p.id
+        );
+        ```
+        
+        **3. Categories without active products:**
+        ```sql
+        SELECT DISTINCT c.category
+        FROM products c
+        WHERE NOT EXISTS (
+          SELECT 1 FROM products p
+          WHERE p.category = c.category AND p.in_stock = true
+        );
+        ```
+
+  - content:
+      ru: |
+        ## NOT EXISTS с дополнительными условиями
+        
+        **Можно добавлять условия в подзапрос:**
+        
+        ```sql
+        -- Пользователи без ОПЛАЧЕННЫХ заказов
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o
+          WHERE o.user_id = u.id
+            AND o.status = 'paid'
+        );
+        ```
+        
+        ```sql
+        -- Товары, которые не продавались в январе
+        SELECT * FROM products p
+        WHERE NOT EXISTS (
+          SELECT 1 FROM order_items oi
+          JOIN orders o ON oi.order_id = o.id
+          WHERE oi.product_id = p.id
+            AND EXTRACT(MONTH FROM o.order_date) = 1
+        );
+        ```
+      en: |
+        ## NOT EXISTS with additional conditions
+        
+        **Can add conditions to subquery:**
+        
+        ```sql
+        -- Users without PAID orders
+        SELECT * FROM users u
+        WHERE NOT EXISTS (
+          SELECT 1 FROM orders o
+          WHERE o.user_id = u.id
+            AND o.status = 'paid'
+        );
+        ```
+        
+        ```sql
+        -- Products not sold in January
+        SELECT * FROM products p
+        WHERE NOT EXISTS (
+          SELECT 1 FROM order_items oi
+          JOIN orders o ON oi.order_id = o.id
+          WHERE oi.product_id = p.id
+            AND EXTRACT(MONTH FROM o.order_date) = 1
+        );
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите пользователей, у которых НЕТ заказов (используйте NOT EXISTS)"
+      en: "Find users who DON'T have orders (use NOT EXISTS)"
+    solution:
+      - "SELECT * FROM users u WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);"
+      - "SELECT * FROM users u WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)"
+      - "select * from users u where not exists (select 1 from orders o where o.user_id = u.id);"
+      - "select * from users u where not exists (select 1 from orders o where o.user_id = u.id)"
+    mock_output: |
+      id | name    | age
+      ---|---------|-----
+       3 | Charlie | 35
+       4 | Diana   | 28
+    hints:
+      - ru: "WHERE NOT EXISTS (SELECT 1 FROM orders WHERE user_id = u.id)"
+        en: "WHERE NOT EXISTS (SELECT 1 FROM orders WHERE user_id = u.id)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите товары, которые никогда не заказывали (используйте NOT EXISTS)"
+      en: "Find products that were never ordered (use NOT EXISTS)"
+    solution:
+      - "SELECT * FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id);"
+      - "SELECT * FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)"
+      - "select * from products p where not exists (select 1 from order_items oi where oi.product_id = p.id);"
+      - "select * from products p where not exists (select 1 from order_items oi where oi.product_id = p.id)"
+    mock_output: |
+      id | name     | price
+      ---|----------|--------
+       7 | Tablet   | 299.99
+       9 | Speaker  | 49.99
+    hints:
+      - ru: "WHERE NOT EXISTS (SELECT 1 FROM order_items WHERE product_id = p.id)"
+        en: "WHERE NOT EXISTS (SELECT 1 FROM order_items WHERE product_id = p.id)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите города, в которых НЕТ пользователей старше 40"
+      en: "Find cities that DON'T have users older than 40"
+    solution:
+      - "SELECT DISTINCT u1.city FROM users u1 WHERE NOT EXISTS (SELECT 1 FROM users u2 WHERE u2.city = u1.city AND u2.age > 40);"
+      - "SELECT DISTINCT u1.city FROM users u1 WHERE NOT EXISTS (SELECT 1 FROM users u2 WHERE u2.city = u1.city AND u2.age > 40)"
+      - "select distinct u1.city from users u1 where not exists (select 1 from users u2 where u2.city = u1.city and u2.age > 40);"
+      - "select distinct u1.city from users u1 where not exists (select 1 from users u2 where u2.city = u1.city and u2.age > 40)"
+    mock_output: |
+      city
+      --------
+      Moscow
+      Kazan
+    hints:
+      - ru: "WHERE NOT EXISTS (... WHERE u2.city = u1.city AND u2.age > 40)"
+        en: "WHERE NOT EXISTS (... WHERE u2.city = u1.city AND u2.age > 40)"
+      - ru: "DISTINCT для уникальных городов"
+        en: "DISTINCT for unique cities"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите категории товаров, в которых НЕТ товаров в наличии (используйте NOT EXISTS)"
+      en: "Find product categories that DON'T have in-stock products (use NOT EXISTS)"
+    solution:
+      - "SELECT DISTINCT p1.category FROM products p1 WHERE NOT EXISTS (SELECT 1 FROM products p2 WHERE p2.category = p1.category AND p2.in_stock = true);"
+      - "SELECT DISTINCT p1.category FROM products p1 WHERE NOT EXISTS (SELECT 1 FROM products p2 WHERE p2.category = p1.category AND p2.in_stock = true)"
+      - "select distinct p1.category from products p1 where not exists (select 1 from products p2 where p2.category = p1.category and p2.in_stock = true);"
+      - "select distinct p1.category from products p1 where not exists (select 1 from products p2 where p2.category = p1.category and p2.in_stock = true)"
+    mock_output: |
+      category
+      -----------
+      Books
+      Furniture
+    hints:
+      - ru: "WHERE NOT EXISTS (... WHERE p2.category = p1.category AND p2.in_stock = true)"
+        en: "WHERE NOT EXISTS (... WHERE p2.category = p1.category AND p2.in_stock = true)"
+    multiline: true

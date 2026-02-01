@@ -1,0 +1,483 @@
+id: 34
+order: 34
+topic: python
+
+title:
+  ru: "Классы и объекты"
+  en: "Classes and Objects"
+
+description:
+  ru: "Основы ООП"
+  en: "OOP basics"
+
+theory:
+  - content:
+      ru: |
+        # Классы и объекты
+        
+        **Класс** — шаблон для создания объектов.
+        **Объект** — экземпляр класса.
+        
+        **Зачем классы:**
+        - Организация кода
+        - Группировка данных и поведения
+        - Повторное использование
+        - Моделирование реальных сущностей
+        
+        **Синтаксис:**
+        ```python
+        class ClassName:
+            # Тело класса
+            pass
+        ```
+        
+        **Простой пример:**
+        ```python
+        class Dog:
+            pass
+        
+        # Создание объекта (экземпляра)
+        my_dog = Dog()
+        print(type(my_dog))  # <class '__main__.Dog'>
+        ```
+      en: |
+        # Classes and Objects
+        
+        **Class** — template for creating objects.
+        **Object** — instance of class.
+        
+        **Why classes:**
+        - Code organization
+        - Grouping data and behavior
+        - Code reuse
+        - Model real entities
+        
+        **Syntax:**
+        ```python
+        class ClassName:
+            # Class body
+            pass
+        ```
+        
+        **Simple example:**
+        ```python
+        class Dog:
+            pass
+        
+        # Create object (instance)
+        my_dog = Dog()
+        print(type(my_dog))  # <class '__main__.Dog'>
+        ```
+
+  - content:
+      ru: |
+        ## Атрибуты класса
+        
+        **Атрибуты** — переменные, принадлежащие классу или объекту.
+        
+        **Атрибуты класса (общие для всех объектов):**
+        ```python
+        class Dog:
+            species = "Canis familiaris"  # Атрибут класса
+        
+        dog1 = Dog()
+        dog2 = Dog()
+        
+        print(dog1.species)  # Canis familiaris
+        print(dog2.species)  # Canis familiaris
+        print(Dog.species)   # Canis familiaris
+        ```
+        
+        **Атрибуты экземпляра (уникальные для каждого объекта):**
+        ```python
+        class Dog:
+            pass
+        
+        dog1 = Dog()
+        dog1.name = "Buddy"
+        dog1.age = 3
+        
+        dog2 = Dog()
+        dog2.name = "Max"
+        dog2.age = 5
+        
+        print(dog1.name)  # Buddy
+        print(dog2.name)  # Max
+        ```
+        
+        **Доступ к атрибутам:**
+        ```python
+        class Person:
+            species = "Homo sapiens"
+        
+        person = Person()
+        person.name = "Alice"
+        
+        # Чтение
+        print(person.name)     # Alice
+        print(person.species)  # Homo sapiens
+        
+        # Изменение
+        person.name = "Bob"
+        
+        # Проверка наличия
+        hasattr(person, 'name')    # True
+        hasattr(person, 'age')     # False
+        
+        # Получение с default
+        getattr(person, 'age', 0)  # 0
+        ```
+      en: |
+        ## Class attributes
+        
+        **Attributes** — variables belonging to class or object.
+        
+        **Class attributes (shared by all objects):**
+        ```python
+        class Dog:
+            species = "Canis familiaris"  # Class attribute
+        
+        dog1 = Dog()
+        dog2 = Dog()
+        
+        print(dog1.species)  # Canis familiaris
+        print(dog2.species)  # Canis familiaris
+        print(Dog.species)   # Canis familiaris
+        ```
+        
+        **Instance attributes (unique to each object):**
+        ```python
+        class Dog:
+            pass
+        
+        dog1 = Dog()
+        dog1.name = "Buddy"
+        dog1.age = 3
+        
+        dog2 = Dog()
+        dog2.name = "Max"
+        dog2.age = 5
+        
+        print(dog1.name)  # Buddy
+        print(dog2.name)  # Max
+        ```
+        
+        **Access attributes:**
+        ```python
+        class Person:
+            species = "Homo sapiens"
+        
+        person = Person()
+        person.name = "Alice"
+        
+        # Read
+        print(person.name)     # Alice
+        print(person.species)  # Homo sapiens
+        
+        # Modify
+        person.name = "Bob"
+        
+        # Check existence
+        hasattr(person, 'name')    # True
+        hasattr(person, 'age')     # False
+        
+        # Get with default
+        getattr(person, 'age', 0)  # 0
+        ```
+
+  - content:
+      ru: |
+        ## Методы
+        
+        **Метод** — функция, определённая внутри класса.
+        
+        **Методы экземпляра:**
+        ```python
+        class Dog:
+            def bark(self):
+                print("Woof!")
+        
+        my_dog = Dog()
+        my_dog.bark()  # Woof!
+        ```
+        
+        **self — ссылка на экземпляр:**
+        ```python
+        class Person:
+            def set_name(self, name):
+                self.name = name
+            
+            def greet(self):
+                print(f"Hello, I'm {self.name}")
+        
+        person = Person()
+        person.set_name("Alice")
+        person.greet()  # Hello, I'm Alice
+        ```
+        
+        **Методы с параметрами:**
+        ```python
+        class Calculator:
+            def add(self, a, b):
+                return a + b
+            
+            def multiply(self, a, b):
+                return a * b
+        
+        calc = Calculator()
+        print(calc.add(5, 3))       # 8
+        print(calc.multiply(4, 2))  # 8
+        ```
+        
+        **Методы могут вызывать другие методы:**
+        ```python
+        class Counter:
+            def __init__(self):
+                self.count = 0
+            
+            def increment(self):
+                self.count += 1
+            
+            def increment_by(self, n):
+                for _ in range(n):
+                    self.increment()  # Вызов другого метода
+            
+            def get_count(self):
+                return self.count
+        
+        counter = Counter()
+        counter.increment_by(5)
+        print(counter.get_count())  # 5
+        ```
+      en: |
+        ## Methods
+        
+        **Method** — function defined inside class.
+        
+        **Instance methods:**
+        ```python
+        class Dog:
+            def bark(self):
+                print("Woof!")
+        
+        my_dog = Dog()
+        my_dog.bark()  # Woof!
+        ```
+        
+        **self — reference to instance:**
+        ```python
+        class Person:
+            def set_name(self, name):
+                self.name = name
+            
+            def greet(self):
+                print(f"Hello, I'm {self.name}")
+        
+        person = Person()
+        person.set_name("Alice")
+        person.greet()  # Hello, I'm Alice
+        ```
+        
+        **Methods with parameters:**
+        ```python
+        class Calculator:
+            def add(self, a, b):
+                return a + b
+            
+            def multiply(self, a, b):
+                return a * b
+        
+        calc = Calculator()
+        print(calc.add(5, 3))       # 8
+        print(calc.multiply(4, 2))  # 8
+        ```
+        
+        **Methods can call other methods:**
+        ```python
+        class Counter:
+            def __init__(self):
+                self.count = 0
+            
+            def increment(self):
+                self.count += 1
+            
+            def increment_by(self, n):
+                for _ in range(n):
+                    self.increment()  # Call another method
+            
+            def get_count(self):
+                return self.count
+        
+        counter = Counter()
+        counter.increment_by(5)
+        print(counter.get_count())  # 5
+        ```
+
+  - content:
+      ru: |
+        ## Зачем использовать классы
+        
+        **Без классов:**
+        ```python
+        # Данные о пользователе
+        user1_name = "Alice"
+        user1_email = "alice@example.com"
+        user1_age = 30
+        
+        user2_name = "Bob"
+        user2_email = "bob@example.com"
+        user2_age = 25
+        
+        # Функции для работы с пользователями
+        def greet_user(name):
+            print(f"Hello, {name}!")
+        
+        def is_adult(age):
+            return age >= 18
+        ```
+        
+        **С классами:**
+        ```python
+        class User:
+            def __init__(self, name, email, age):
+                self.name = name
+                self.email = email
+                self.age = age
+            
+            def greet(self):
+                print(f"Hello, {self.name}!")
+            
+            def is_adult(self):
+                return self.age >= 18
+        
+        user1 = User("Alice", "alice@example.com", 30)
+        user2 = User("Bob", "bob@example.com", 25)
+        
+        user1.greet()  # Hello, Alice!
+        print(user2.is_adult())  # True
+        ```
+        
+        **Преимущества:**
+        - Данные и поведение вместе
+        - Легко создавать много объектов
+        - Код более организован
+        - Проще поддерживать
+      en: |
+        ## Why use classes
+        
+        **Without classes:**
+        ```python
+        # User data
+        user1_name = "Alice"
+        user1_email = "alice@example.com"
+        user1_age = 30
+        
+        user2_name = "Bob"
+        user2_email = "bob@example.com"
+        user2_age = 25
+        
+        # Functions for users
+        def greet_user(name):
+            print(f"Hello, {name}!")
+        
+        def is_adult(age):
+            return age >= 18
+        ```
+        
+        **With classes:**
+        ```python
+        class User:
+            def __init__(self, name, email, age):
+                self.name = name
+                self.email = email
+                self.age = age
+            
+            def greet(self):
+                print(f"Hello, {self.name}!")
+            
+            def is_adult(self):
+                return self.age >= 18
+        
+        user1 = User("Alice", "alice@example.com", 30)
+        user2 = User("Bob", "bob@example.com", 25)
+        
+        user1.greet()  # Hello, Alice!
+        print(user2.is_adult())  # True
+        ```
+        
+        **Advantages:**
+        - Data and behavior together
+        - Easy to create many objects
+        - Code more organized
+        - Easier to maintain
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте класс Car с атрибутом класса wheels = 4"
+      en: "Create class Car with class attribute wheels = 4"
+    solution:
+      - "class Car:\n    wheels = 4\n\ncar = Car()\nprint(car.wheels)"
+      - "class Car:\n    wheels = 4\n\nprint(Car.wheels)"
+    mock_output: |
+      4
+    hints:
+      - ru: "Атрибут класса определяется внутри class, но вне методов"
+        en: "Class attribute defined inside class, outside methods"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте объект класса Dog и добавьте ему атрибут name = 'Buddy'"
+      en: "Create Dog object and add attribute name = 'Buddy'"
+    solution:
+      - "class Dog:\n    pass\n\ndog = Dog()\ndog.name = 'Buddy'\nprint(dog.name)"
+      - "class Dog:\n    pass\n\nmy_dog = Dog()\nmy_dog.name = 'Buddy'\nprint(my_dog.name)"
+    mock_output: |
+      Buddy
+    hints:
+      - ru: "dog.name = 'Buddy'"
+        en: "dog.name = 'Buddy'"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте класс Person с методом say_hello"
+      en: "Create class Person with method say_hello"
+    solution:
+      - "class Person:\n    def say_hello(self):\n        print('Hello!')\n\nperson = Person()\nperson.say_hello()"
+      - "class Person:\n    def say_hello(self):\n        return 'Hello!'\n\np = Person()\nprint(p.say_hello())"
+    mock_output: |
+      Hello!
+    hints:
+      - ru: "def say_hello(self):"
+        en: "def say_hello(self):"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте класс Calculator с методом add(a, b)"
+      en: "Create class Calculator with method add(a, b)"
+    solution:
+      - "class Calculator:\n    def add(self, a, b):\n        return a + b\n\ncalc = Calculator()\nprint(calc.add(5, 3))"
+      - "class Calculator:\n    def add(self, a, b):\n        return a + b\n\nc = Calculator()\nresult = c.add(10, 20)\nprint(result)"
+    mock_output: |
+      8
+    hints:
+      - ru: "def add(self, a, b): return a + b"
+        en: "def add(self, a, b): return a + b"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте класс User с атрибутом экземпляра name"
+      en: "Create class User with instance attribute name"
+    solution:
+      - "class User:\n    pass\n\nuser = User()\nuser.name = 'Alice'\nprint(user.name)"
+      - "class User:\n    def set_name(self, name):\n        self.name = name\n\nu = User()\nu.set_name('Bob')\nprint(u.name)"
+    mock_output: |
+      Alice
+    hints:
+      - ru: "Создайте объект и присвойте user.name"
+        en: "Create object and assign user.name"
+    multiline: true

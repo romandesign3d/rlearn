@@ -1,0 +1,382 @@
+id: 45
+order: 45
+topic: sql
+
+title:
+  ru: "Оконные функции vs GROUP BY"
+  en: "Window Functions vs GROUP BY"
+
+description:
+  ru: "Когда использовать GROUP BY, а когда оконные функции"
+  en: "When to use GROUP BY vs window functions"
+
+theory:
+  - content:
+      ru: |
+        # GROUP BY vs Оконные функции
+        
+        **Главное отличие:**
+        
+        **GROUP BY** — сворачивает строки в группы:
+        ```sql
+        SELECT user_id, SUM(amount)
+        FROM orders
+        GROUP BY user_id;
+        -- 10 пользователей → 10 строк
+        ```
+        
+        **Оконные функции** — сохраняют все строки:
+        ```sql
+        SELECT user_id, amount,
+               SUM(amount) OVER (PARTITION BY user_id)
+        FROM orders;
+        -- 100 заказов → 100 строк
+        ```
+        
+        **Визуально:**
+        - GROUP BY: 📦 → 📦 (группировка)
+        - Window: 📦 → 📦📦📦 (добавление столбца)
+      en: |
+        # GROUP BY vs Window Functions
+        
+        **Main difference:**
+        
+        **GROUP BY** — collapses rows into groups:
+        ```sql
+        SELECT user_id, SUM(amount)
+        FROM orders
+        GROUP BY user_id;
+        -- 10 users → 10 rows
+        ```
+        
+        **Window functions** — preserve all rows:
+        ```sql
+        SELECT user_id, amount,
+               SUM(amount) OVER (PARTITION BY user_id)
+        FROM orders;
+        -- 100 orders → 100 rows
+        ```
+        
+        **Visually:**
+        - GROUP BY: 📦 → 📦 (grouping)
+        - Window: 📦 → 📦📦📦 (adding column)
+
+  - content:
+      ru: |
+        ## Когда использовать GROUP BY
+        
+        **✅ GROUP BY лучше когда:**
+        
+        **1. Нужен только итог по группам:**
+        ```sql
+        -- Общая сумма по пользователям
+        SELECT user_id, SUM(amount) AS total
+        FROM orders
+        GROUP BY user_id;
+        
+        -- Результат: 1 строка на пользователя
+        ```
+        
+        **2. Нужна агрегация без деталей:**
+        ```sql
+        -- Количество заказов по категориям
+        SELECT category, COUNT(*) AS count
+        FROM products
+        GROUP BY category;
+        ```
+        
+        **3. Фильтр по агрегату (HAVING):**
+        ```sql
+        -- Пользователи с суммой > 1000
+        SELECT user_id, SUM(amount) AS total
+        FROM orders
+        GROUP BY user_id
+        HAVING SUM(amount) > 1000;
+        ```
+      en: |
+        ## When to use GROUP BY
+        
+        **✅ GROUP BY better when:**
+        
+        **1. Need only group totals:**
+        ```sql
+        -- Total amount per user
+        SELECT user_id, SUM(amount) AS total
+        FROM orders
+        GROUP BY user_id;
+        
+        -- Result: 1 row per user
+        ```
+        
+        **2. Need aggregation without details:**
+        ```sql
+        -- Order count per category
+        SELECT category, COUNT(*) AS count
+        FROM products
+        GROUP BY category;
+        ```
+        
+        **3. Filter by aggregate (HAVING):**
+        ```sql
+        -- Users with total > 1000
+        SELECT user_id, SUM(amount) AS total
+        FROM orders
+        GROUP BY user_id
+        HAVING SUM(amount) > 1000;
+        ```
+    examples:
+      - command: "SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id;"
+        output: |
+          user_id | total
+          --------|-------
+          1       | 300
+          2       | 150
+        description:
+          ru: "Итоги по пользователям (2 строки)"
+          en: "Totals per user (2 rows)"
+
+  - content:
+      ru: |
+        ## Когда использовать оконные функции
+        
+        **✅ Оконные функции лучше когда:**
+        
+        **1. Нужны И детали, И итоги:**
+        ```sql
+        -- Каждый заказ + общая сумма пользователя
+        SELECT
+          user_id,
+          order_id,
+          amount,
+          SUM(amount) OVER (PARTITION BY user_id) AS user_total
+        FROM orders;
+        
+        -- Результат: все строки сохранены
+        ```
+        
+        **2. Ранжирование:**
+        ```sql
+        -- Ранг товара в категории
+        SELECT
+          category,
+          name,
+          price,
+          RANK() OVER (PARTITION BY category ORDER BY price DESC) AS rank
+        FROM products;
+        ```
+        
+        **3. Накопительные итоги:**
+        ```sql
+        -- Running total по датам
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+        
+        **4. Сравнение с предыдущими/следующими:**
+        ```sql
+        -- Сравнение с предыдущим днём
+        SELECT
+          date,
+          amount,
+          LAG(amount) OVER (ORDER BY date) AS prev_day
+        FROM sales;
+        ```
+      en: |
+        ## When to use window functions
+        
+        **✅ Window functions better when:**
+        
+        **1. Need both details AND totals:**
+        ```sql
+        -- Each order + user total
+        SELECT
+          user_id,
+          order_id,
+          amount,
+          SUM(amount) OVER (PARTITION BY user_id) AS user_total
+        FROM orders;
+        
+        -- Result: all rows preserved
+        ```
+        
+        **2. Ranking:**
+        ```sql
+        -- Product rank in category
+        SELECT
+          category,
+          name,
+          price,
+          RANK() OVER (PARTITION BY category ORDER BY price DESC) AS rank
+        FROM products;
+        ```
+        
+        **3. Running totals:**
+        ```sql
+        -- Running total by date
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+        
+        **4. Compare with previous/next:**
+        ```sql
+        -- Compare with previous day
+        SELECT
+          date,
+          amount,
+          LAG(amount) OVER (ORDER BY date) AS prev_day
+        FROM sales;
+        ```
+    examples:
+      - command: "SELECT user_id, order_id, amount, SUM(amount) OVER (PARTITION BY user_id) AS total FROM orders;"
+        output: |
+          user_id | order_id | amount | total
+          --------|----------|--------|-------
+          1       | 1        | 100    | 300
+          1       | 2        | 200    | 300
+          2       | 3        | 150    | 150
+        description:
+          ru: "Детали + итоги (3 строки)"
+          en: "Details + totals (3 rows)"
+
+  - content:
+      ru: |
+        ## Комбинирование: GROUP BY + Window
+        
+        **Можно использовать вместе:**
+        
+        ```sql
+        -- Шаг 1: Агрегация с GROUP BY
+        WITH user_totals AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+        )
+        -- Шаг 2: Оконная функция поверх агрегата
+        SELECT
+          user_id,
+          total,
+          AVG(total) OVER () AS avg_user_total,
+          RANK() OVER (ORDER BY total DESC) AS rank
+        FROM user_totals;
+        ```
+        
+        **Результат:** Для каждого пользователя:
+        - Его сумма заказов (GROUP BY)
+        - Средняя сумма всех пользователей (Window AVG)
+        - Ранг по сумме (Window RANK)
+      en: |
+        ## Combining: GROUP BY + Window
+        
+        **Can use together:**
+        
+        ```sql
+        -- Step 1: Aggregation with GROUP BY
+        WITH user_totals AS (
+          SELECT user_id, SUM(amount) AS total
+          FROM orders
+          GROUP BY user_id
+        )
+        -- Step 2: Window function over aggregate
+        SELECT
+          user_id,
+          total,
+          AVG(total) OVER () AS avg_user_total,
+          RANK() OVER (ORDER BY total DESC) AS rank
+        FROM user_totals;
+        ```
+        
+        **Result:** For each user:
+        - Their order sum (GROUP BY)
+        - Average sum of all users (Window AVG)
+        - Rank by sum (Window RANK)
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите сумму заказов по пользователям (используйте GROUP BY)"
+      en: "Get order sum per user (use GROUP BY)"
+    solution:
+      - "SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id;"
+      - "SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id"
+      - "SELECT user_id, SUM(amount) FROM orders GROUP BY user_id;"
+      - "SELECT user_id, SUM(amount) FROM orders GROUP BY user_id"
+    mock_output: |
+      user_id | total
+      --------|-------
+      1       | 300
+      2       | 150
+    hints:
+      - ru: "SELECT user_id, SUM(amount) FROM orders GROUP BY user_id"
+        en: "SELECT user_id, SUM(amount) FROM orders GROUP BY user_id"
+      - ru: "GROUP BY сворачивает в группы"
+        en: "GROUP BY collapses into groups"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите все заказы + сумму заказов пользователя (используйте оконную функцию)"
+      en: "Get all orders + user order sum (use window function)"
+    solution:
+      - "SELECT user_id, order_id, amount, SUM(amount) OVER (PARTITION BY user_id) AS user_total FROM orders;"
+      - "SELECT user_id, order_id, amount, SUM(amount) OVER (PARTITION BY user_id) AS user_total FROM orders"
+      - "SELECT *, SUM(amount) OVER (PARTITION BY user_id) AS user_total FROM orders;"
+      - "SELECT *, SUM(amount) OVER (PARTITION BY user_id) AS user_total FROM orders"
+    mock_output: |
+      user_id | order_id | amount | user_total
+      --------|----------|--------|------------
+      1       | 1        | 100    | 300
+      1       | 2        | 200    | 300
+      2       | 3        | 150    | 150
+    hints:
+      - ru: "SUM(amount) OVER (PARTITION BY user_id)"
+        en: "SUM(amount) OVER (PARTITION BY user_id)"
+      - ru: "Оконная функция сохраняет все строки"
+        en: "Window function preserves all rows"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите пользователей с суммой заказов > 200 (используйте GROUP BY и HAVING)"
+      en: "Find users with order sum > 200 (use GROUP BY and HAVING)"
+    solution:
+      - "SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id HAVING SUM(amount) > 200;"
+      - "SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id HAVING SUM(amount) > 200"
+      - "SELECT user_id, SUM(amount) FROM orders GROUP BY user_id HAVING SUM(amount) > 200;"
+      - "SELECT user_id, SUM(amount) FROM orders GROUP BY user_id HAVING SUM(amount) > 200"
+    mock_output: |
+      user_id | total
+      --------|-------
+      1       | 300
+      3       | 250
+    hints:
+      - ru: "HAVING SUM(amount) > 200 для фильтра по агрегату"
+        en: "HAVING SUM(amount) > 200 to filter by aggregate"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите ранг заказа по сумме внутри каждого пользователя (оконная функция)"
+      en: "Get order rank by amount within each user (window function)"
+    solution:
+      - "SELECT user_id, order_id, amount, RANK() OVER (PARTITION BY user_id ORDER BY amount DESC) AS rank FROM orders;"
+      - "SELECT user_id, order_id, amount, RANK() OVER (PARTITION BY user_id ORDER BY amount DESC) AS rank FROM orders"
+      - "SELECT *, RANK() OVER (PARTITION BY user_id ORDER BY amount DESC) AS rank FROM orders;"
+      - "SELECT *, RANK() OVER (PARTITION BY user_id ORDER BY amount DESC) AS rank FROM orders"
+    mock_output: |
+      user_id | order_id | amount | rank
+      --------|----------|--------|------
+      1       | 2        | 200    | 1
+      1       | 1        | 100    | 2
+      2       | 3        | 150    | 1
+    hints:
+      - ru: "RANK() OVER (PARTITION BY user_id ORDER BY amount DESC)"
+        en: "RANK() OVER (PARTITION BY user_id ORDER BY amount DESC)"
+      - ru: "Ранжирование — только для оконных функций"
+        en: "Ranking — only for window functions"
+    multiline: true

@@ -1,0 +1,531 @@
+id: 54
+order: 54
+topic: python
+
+title:
+  ru: "Индексация и slicing"
+  en: "Indexing and Slicing"
+
+description:
+  ru: "Доступ к элементам массивов"
+  en: "Accessing array elements"
+
+theory:
+  - content:
+      ru: |
+        # Индексация одномерных массивов
+        
+        **Работает как списки Python:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([10, 20, 30, 40, 50])
+        
+        # Первый элемент
+        print(arr[0])  # 10
+        
+        # Последний элемент
+        print(arr[-1])  # 50
+        
+        # Второй элемент
+        print(arr[1])  # 20
+        
+        # Третий с конца
+        print(arr[-3])  # 30
+        ```
+        
+        **Изменение элементов:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Изменить первый элемент
+        arr[0] = 99
+        print(arr)  # [99 2 3 4 5]
+        
+        # Изменить последний
+        arr[-1] = 100
+        print(arr)  # [99 2 3 4 100]
+        ```
+        
+        **Slicing — срезы:**
+        ```python
+        arr = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        
+        # С 2 по 5 (не включая)
+        print(arr[2:5])  # [2 3 4]
+        
+        # С начала до 5
+        print(arr[:5])  # [0 1 2 3 4]
+        
+        # С 5 до конца
+        print(arr[5:])  # [5 6 7 8 9]
+        
+        # Весь массив
+        print(arr[:])  # [0 1 2 3 4 5 6 7 8 9]
+        
+        # С шагом 2
+        print(arr[::2])  # [0 2 4 6 8]
+        
+        # В обратном порядке
+        print(arr[::-1])  # [9 8 7 6 5 4 3 2 1 0]
+        ```
+      en: |
+        # One-dimensional array indexing
+        
+        **Works like Python lists:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([10, 20, 30, 40, 50])
+        
+        # First element
+        print(arr[0])  # 10
+        
+        # Last element
+        print(arr[-1])  # 50
+        
+        # Second element
+        print(arr[1])  # 20
+        
+        # Third from end
+        print(arr[-3])  # 30
+        ```
+        
+        **Modifying elements:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Change first element
+        arr[0] = 99
+        print(arr)  # [99 2 3 4 5]
+        
+        # Change last
+        arr[-1] = 100
+        print(arr)  # [99 2 3 4 100]
+        ```
+        
+        **Slicing:**
+        ```python
+        arr = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+        
+        # From 2 to 5 (excluding)
+        print(arr[2:5])  # [2 3 4]
+        
+        # From start to 5
+        print(arr[:5])  # [0 1 2 3 4]
+        
+        # From 5 to end
+        print(arr[5:])  # [5 6 7 8 9]
+        
+        # Entire array
+        print(arr[:])  # [0 1 2 3 4 5 6 7 8 9]
+        
+        # With step 2
+        print(arr[::2])  # [0 2 4 6 8]
+        
+        # Reversed
+        print(arr[::-1])  # [9 8 7 6 5 4 3 2 1 0]
+        ```
+
+  - content:
+      ru: |
+        ## Индексация многомерных массивов
+        
+        **Двумерные массивы (матрицы):**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9]])
+        
+        # Элемент [строка, колонка]
+        print(matrix[0, 0])  # 1 - первая строка, первая колонка
+        print(matrix[0, 2])  # 3 - первая строка, третья колонка
+        print(matrix[2, 1])  # 8 - третья строка, вторая колонка
+        
+        # Последний элемент
+        print(matrix[-1, -1])  # 9
+        
+        # Изменить элемент
+        matrix[1, 1] = 99
+        print(matrix)
+        # [[1  2  3]
+        #  [4 99  6]
+        #  [7  8  9]]
+        ```
+        
+        **Целые строки и колонки:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9]])
+        
+        # Первая строка
+        print(matrix[0])  # [1 2 3]
+        
+        # Вторая строка
+        print(matrix[1])  # [4 5 6]
+        
+        # Все строки, первая колонка
+        print(matrix[:, 0])  # [1 4 7]
+        
+        # Все строки, вторая колонка
+        print(matrix[:, 1])  # [2 5 8]
+        
+        # Все строки, последняя колонка
+        print(matrix[:, -1])  # [3 6 9]
+        ```
+      en: |
+        ## Multi-dimensional array indexing
+        
+        **Two-dimensional arrays (matrices):**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9]])
+        
+        # Element [row, column]
+        print(matrix[0, 0])  # 1 - first row, first column
+        print(matrix[0, 2])  # 3 - first row, third column
+        print(matrix[2, 1])  # 8 - third row, second column
+        
+        # Last element
+        print(matrix[-1, -1])  # 9
+        
+        # Modify element
+        matrix[1, 1] = 99
+        print(matrix)
+        # [[1  2  3]
+        #  [4 99  6]
+        #  [7  8  9]]
+        ```
+        
+        **Entire rows and columns:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6],
+                          [7, 8, 9]])
+        
+        # First row
+        print(matrix[0])  # [1 2 3]
+        
+        # Second row
+        print(matrix[1])  # [4 5 6]
+        
+        # All rows, first column
+        print(matrix[:, 0])  # [1 4 7]
+        
+        # All rows, second column
+        print(matrix[:, 1])  # [2 5 8]
+        
+        # All rows, last column
+        print(matrix[:, -1])  # [3 6 9]
+        ```
+
+  - content:
+      ru: |
+        ## Slicing многомерных массивов
+        
+        **Срезы по строкам и колонкам:**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1,  2,  3,  4],
+                          [5,  6,  7,  8],
+                          [9, 10, 11, 12]])
+        
+        # Первые 2 строки
+        print(matrix[:2])
+        # [[1 2 3 4]
+        #  [5 6 7 8]]
+        
+        # Последние 2 строки
+        print(matrix[-2:])
+        # [[ 5  6  7  8]
+        #  [ 9 10 11 12]]
+        
+        # Первые 2 колонки
+        print(matrix[:, :2])
+        # [[1 2]
+        #  [5 6]
+        #  [9 10]]
+        
+        # Последние 2 колонки
+        print(matrix[:, -2:])
+        # [[ 3  4]
+        #  [ 7  8]
+        #  [11 12]]
+        ```
+        
+        **Комбинированные срезы:**
+        ```python
+        matrix = np.array([[1,  2,  3,  4],
+                          [5,  6,  7,  8],
+                          [9, 10, 11, 12]])
+        
+        # Первые 2 строки, первые 2 колонки
+        print(matrix[:2, :2])
+        # [[1 2]
+        #  [5 6]]
+        
+        # Вторая и третья строки, вторая и третья колонки
+        print(matrix[1:3, 1:3])
+        # [[ 6  7]
+        #  [10 11]]
+        
+        # Каждая вторая строка
+        print(matrix[::2])
+        # [[1 2 3 4]
+        #  [9 10 11 12]]
+        
+        # Каждая вторая колонка
+        print(matrix[:, ::2])
+        # [[1 3]
+        #  [5 7]
+        #  [9 11]]
+        ```
+      en: |
+        ## Multi-dimensional array slicing
+        
+        **Row and column slices:**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1,  2,  3,  4],
+                          [5,  6,  7,  8],
+                          [9, 10, 11, 12]])
+        
+        # First 2 rows
+        print(matrix[:2])
+        # [[1 2 3 4]
+        #  [5 6 7 8]]
+        
+        # Last 2 rows
+        print(matrix[-2:])
+        # [[ 5  6  7  8]
+        #  [ 9 10 11 12]]
+        
+        # First 2 columns
+        print(matrix[:, :2])
+        # [[1 2]
+        #  [5 6]
+        #  [9 10]]
+        
+        # Last 2 columns
+        print(matrix[:, -2:])
+        # [[ 3  4]
+        #  [ 7  8]
+        #  [11 12]]
+        ```
+        
+        **Combined slices:**
+        ```python
+        matrix = np.array([[1,  2,  3,  4],
+                          [5,  6,  7,  8],
+                          [9, 10, 11, 12]])
+        
+        # First 2 rows, first 2 columns
+        print(matrix[:2, :2])
+        # [[1 2]
+        #  [5 6]]
+        
+        # Second and third rows, second and third columns
+        print(matrix[1:3, 1:3])
+        # [[ 6  7]
+        #  [10 11]]
+        
+        # Every second row
+        print(matrix[::2])
+        # [[1 2 3 4]
+        #  [9 10 11 12]]
+        
+        # Every second column
+        print(matrix[:, ::2])
+        # [[1 3]
+        #  [5 7]
+        #  [9 11]]
+        ```
+
+  - content:
+      ru: |
+        ## Булева индексация
+        
+        **Фильтрация по условию:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        
+        # Создать булеву маску
+        mask = arr > 5
+        print(mask)
+        # [False False False False False True True True True True]
+        
+        # Применить маску
+        result = arr[mask]
+        print(result)  # [6 7 8 9 10]
+        
+        # Или в одну строку
+        result = arr[arr > 5]
+        print(result)  # [6 7 8 9 10]
+        ```
+        
+        **Разные условия:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        
+        # Чётные числа
+        even = arr[arr % 2 == 0]
+        print(even)  # [2 4 6 8 10]
+        
+        # Числа от 3 до 7
+        between = arr[(arr >= 3) & (arr <= 7)]
+        print(between)  # [3 4 5 6 7]
+        
+        # Меньше 3 или больше 8
+        outside = arr[(arr < 3) | (arr > 8)]
+        print(outside)  # [1 2 9 10]
+        
+        # Не равно 5
+        not_five = arr[arr != 5]
+        print(not_five)  # [1 2 3 4 6 7 8 9 10]
+        ```
+        
+        **Важно: & и | вместо and и or:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # ✓ Правильно: &
+        result = arr[(arr > 2) & (arr < 5)]
+        
+        # ✗ Неправильно: and
+        # result = arr[(arr > 2) and (arr < 5)]  # Ошибка!
+        ```
+      en: |
+        ## Boolean indexing
+        
+        **Filtering by condition:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        
+        # Create boolean mask
+        mask = arr > 5
+        print(mask)
+        # [False False False False False True True True True True]
+        
+        # Apply mask
+        result = arr[mask]
+        print(result)  # [6 7 8 9 10]
+        
+        # Or in one line
+        result = arr[arr > 5]
+        print(result)  # [6 7 8 9 10]
+        ```
+        
+        **Different conditions:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        
+        # Even numbers
+        even = arr[arr % 2 == 0]
+        print(even)  # [2 4 6 8 10]
+        
+        # Numbers from 3 to 7
+        between = arr[(arr >= 3) & (arr <= 7)]
+        print(between)  # [3 4 5 6 7]
+        
+        # Less than 3 or greater than 8
+        outside = arr[(arr < 3) | (arr > 8)]
+        print(outside)  # [1 2 9 10]
+        
+        # Not equal to 5
+        not_five = arr[arr != 5]
+        print(not_five)  # [1 2 3 4 6 7 8 9 10]
+        ```
+        
+        **Important: & and | instead of and and or:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # ✓ Correct: &
+        result = arr[(arr > 2) & (arr < 5)]
+        
+        # ✗ Wrong: and
+        # result = arr[(arr > 2) and (arr < 5)]  # Error!
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите третий элемент массива"
+      en: "Get third element of array"
+    solution:
+      - "import numpy as np\narr = np.array([10, 20, 30, 40, 50])\nprint(arr[2])"
+      - "import numpy as np\ndata = np.array([1, 2, 3, 4, 5])\nprint(data[2])"
+    mock_output: |
+      30
+    hints:
+      - ru: "arr[индекс] (с 0)"
+        en: "arr[index] (from 0)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите элементы с индекса 2 по 5 (не включая)"
+      en: "Get elements from index 2 to 5 (excluding)"
+    solution:
+      - "import numpy as np\narr = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])\nprint(arr[2:5])"
+      - "import numpy as np\ndata = np.arange(10)\nprint(data[2:5])"
+    mock_output: |
+      [2 3 4]
+    hints:
+      - ru: "arr[начало:конец]"
+        en: "arr[start:end]"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите элемент из матрицы: вторая строка, третья колонка"
+      en: "Get element from matrix: second row, third column"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\nprint(matrix[1, 2])"
+      - "import numpy as np\nm = np.array([[1, 2, 3], [4, 5, 6]])\nprint(m[1, 2])"
+    mock_output: |
+      6
+    hints:
+      - ru: "matrix[строка, колонка]"
+        en: "matrix[row, column]"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите первую колонку матрицы"
+      en: "Get first column of matrix"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\nprint(matrix[:, 0])"
+      - "import numpy as np\nm = np.array([[1, 2], [3, 4], [5, 6]])\nprint(m[:, 0])"
+    mock_output: |
+      [1 4 7]
+    hints:
+      - ru: "matrix[:, индекс_колонки]"
+        en: "matrix[:, column_index]"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Отфильтруйте массив: только числа больше 5"
+      en: "Filter array: only numbers greater than 5"
+    solution:
+      - "import numpy as np\narr = np.array([1, 3, 5, 7, 9, 2, 4, 6, 8])\nresult = arr[arr > 5]\nprint(result)"
+      - "import numpy as np\ndata = np.array([1, 2, 3, 6, 7, 8])\nprint(data[data > 5])"
+    mock_output: |
+      [7 9 6 8]
+    hints:
+      - ru: "arr[arr > значение]"
+        en: "arr[arr > value]"
+    multiline: true

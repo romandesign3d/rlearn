@@ -1,0 +1,394 @@
+id: 24
+order: 24
+topic: bash
+title:
+  ru: "Команда awk - обработка и анализ данных"
+  en: "awk command - data processing and analysis"
+
+description:
+  ru: "Изучаем язык обработки текста и генерации отчётов"
+  en: "Learning text processing and report generation language"
+
+theory:
+  - content:
+      ru: |
+        # Команда awk
+        
+        `awk` - язык программирования для обработки текста, особенно структурированных данных.
+        
+        **Базовое использование:**
+        ```bash
+        awk '{print}' file.txt           # вывести все строки
+        awk '{print $1}' file.txt        # вывести первую колонку
+        ```
+        
+        `$1, $2, $3` - колонки (поля)
+        `$0` - вся строка
+      en: |
+        # The awk command
+        
+        `awk` - programming language for text processing, especially structured data.
+        
+        **Basic usage:**
+        ```bash
+        awk '{print}' file.txt           # print all lines
+        awk '{print $1}' file.txt        # print first column
+        ```
+        
+        `$1, $2, $3` - columns (fields)
+        `$0` - entire line
+    examples:
+      - command: "awk '{print $1}' data.txt"
+        output: |
+          $ awk '{print $1}' data.txt
+          Alice
+          Bob
+          Charlie
+        description:
+          ru: "Вывели первую колонку"
+          en: "Printed first column"
+
+  - content:
+      ru: |
+        ## Разделитель полей -F
+        
+        Флаг `-F` устанавливает разделитель полей (Field Separator).
+        
+        **Использование:**
+        ```bash
+        awk -F',' '{print $1}' file.csv      # CSV
+        awk -F':' '{print $1}' /etc/passwd   # двоеточие
+        awk -F' ' '{print $2}' file.txt      # пробел
+        ```
+      en: |
+        ## Field separator -F
+        
+        The `-F` flag sets field separator.
+        
+        **Usage:**
+        ```bash
+        awk -F',' '{print $1}' file.csv      # CSV
+        awk -F':' '{print $1}' /etc/passwd   # colon
+        awk -F' ' '{print $2}' file.txt      # space
+        ```
+    examples:
+      - command: "awk -F',' '{print $1, $3}' data.csv"
+        output: |
+          $ awk -F',' '{print $1, $3}' data.csv
+          Alice London
+          Bob Paris
+          Charlie Berlin
+        description:
+          ru: "Вывели 1-ю и 3-ю колонки из CSV"
+          en: "Printed 1st and 3rd columns from CSV"
+
+  - content:
+      ru: |
+        ## Паттерны и условия
+        
+        `awk` может фильтровать строки по условиям.
+        
+        **Использование:**
+        ```bash
+        awk '$3 > 100' file.txt                      # 3-я колонка > 100
+        awk '/pattern/' file.txt                     # строки с pattern
+        awk '$1 == "Alice"' file.txt                 # где 1-я колонка = Alice
+        awk '$2 ~ /^[0-9]+$/' file.txt               # 2-я колонка - число
+        ```
+      en: |
+        ## Patterns and conditions
+        
+        `awk` can filter lines by conditions.
+        
+        **Usage:**
+        ```bash
+        awk '$3 > 100' file.txt                      # 3rd column > 100
+        awk '/pattern/' file.txt                     # lines with pattern
+        awk '$1 == "Alice"' file.txt                 # where 1st column = Alice
+        awk '$2 ~ /^[0-9]+$/' file.txt               # 2nd column is number
+        ```
+    examples:
+      - command: "awk '$3 > 25' data.txt"
+        output: |
+          $ awk '$3 > 25' data.txt
+          Bob 30 Engineer
+          Charlie 28 Designer
+        description:
+          ru: "Вывели строки где 3-я колонка > 25"
+          en: "Printed lines where 3rd column > 25"
+
+  - content:
+      ru: |
+        ## Встроенные переменные
+        
+        **Полезные переменные:**
+        - `NR` - номер текущей записи (строки)
+        - `NF` - количество полей в строке
+        - `FS` - разделитель полей (Field Separator)
+        - `OFS` - выходной разделитель (Output Field Separator)
+        - `FILENAME` - имя файла
+        
+        **Примеры:**
+        ```bash
+        awk '{print NR, $0}' file.txt                # пронумеровать строки
+        awk '{print NF}' file.txt                    # количество полей
+        awk '{print $NF}' file.txt                   # последнее поле
+        ```
+      en: |
+        ## Built-in variables
+        
+        **Useful variables:**
+        - `NR` - current record (line) number
+        - `NF` - number of fields in line
+        - `FS` - Field Separator
+        - `OFS` - Output Field Separator
+        - `FILENAME` - filename
+        
+        **Examples:**
+        ```bash
+        awk '{print NR, $0}' file.txt                # number lines
+        awk '{print NF}' file.txt                    # field count
+        awk '{print $NF}' file.txt                   # last field
+        ```
+    examples:
+      - command: "awk '{print NR, $0}' file.txt"
+        output: |
+          $ awk '{print NR, $0}' file.txt
+          1 Alice 25 London
+          2 Bob 30 Paris
+          3 Charlie 28 Berlin
+        description:
+          ru: "Пронумеровали строки"
+          en: "Numbered lines"
+
+  - content:
+      ru: |
+        ## BEGIN и END блоки
+        
+        **BEGIN** - выполняется до обработки файла
+        **END** - выполняется после обработки файла
+        
+        **Использование:**
+        ```bash
+        awk 'BEGIN {print "Start"} {print} END {print "End"}' file.txt
+        awk 'BEGIN {sum=0} {sum+=$1} END {print sum}' file.txt
+        ```
+      en: |
+        ## BEGIN and END blocks
+        
+        **BEGIN** - executes before processing file
+        **END** - executes after processing file
+        
+        **Usage:**
+        ```bash
+        awk 'BEGIN {print "Start"} {print} END {print "End"}' file.txt
+        awk 'BEGIN {sum=0} {sum+=$1} END {print sum}' file.txt
+        ```
+    examples:
+      - command: "awk 'BEGIN {sum=0} {sum+=$2} END {print sum}' data.txt"
+        output: |
+          $ awk 'BEGIN {sum=0} {sum+=$2} END {print sum}' data.txt
+          83
+        description:
+          ru: "Подсчитали сумму 2-й колонки"
+          en: "Calculated sum of 2nd column"
+
+  - content:
+      ru: |
+        ## Операторы и функции
+        
+        **Арифметические:** `+, -, *, /, %, ^`
+        **Сравнение:** `==, !=, <, >, <=, >=`
+        **Логические:** `&&, ||, !`
+        **Строковые функции:**
+        - `length(s)` - длина строки
+        - `substr(s, pos, len)` - подстрока
+        - `tolower(s)` - в нижний регистр
+        - `toupper(s)` - в верхний регистр
+        - `split(s, arr, sep)` - разбить строку
+        
+        **Примеры:**
+        ```bash
+        awk '{print $1, length($1)}' file.txt
+        awk '{print toupper($1)}' file.txt
+        ```
+      en: |
+        ## Operators and functions
+        
+        **Arithmetic:** `+, -, *, /, %, ^`
+        **Comparison:** `==, !=, <, >, <=, >=`
+        **Logical:** `&&, ||, !`
+        **String functions:**
+        - `length(s)` - string length
+        - `substr(s, pos, len)` - substring
+        - `tolower(s)` - to lowercase
+        - `toupper(s)` - to uppercase
+        - `split(s, arr, sep)` - split string
+        
+        **Examples:**
+        ```bash
+        awk '{print $1, length($1)}' file.txt
+        awk '{print toupper($1)}' file.txt
+        ```
+
+  - content:
+      ru: |
+        # Практические примеры
+        
+        **Вычисление среднего:**
+        ```bash
+        awk '{sum+=$1; n++} END {print sum/n}' numbers.txt
+        ```
+        
+        **Подсчёт уникальных значений:**
+        ```bash
+        awk '{count[$1]++} END {for (i in count) print i, count[i]}' file.txt
+        ```
+        
+        **Форматированный вывод:**
+        ```bash
+        awk '{printf "%-10s %5d\n", $1, $2}' file.txt
+        ```
+        
+        **Фильтрация и преобразование:**
+        ```bash
+        awk '$3 > 100 {print $1, $2*1.1}' file.txt
+        ```
+        
+        **Обработка логов:**
+        ```bash
+        awk -F' ' '$9 == 404 {print $1}' access.log | sort | uniq -c
+        ```
+        
+        **CSV в таблицу:**
+        ```bash
+        awk -F',' '{printf "| %-10s | %-10s | %-10s |\n", $1, $2, $3}' data.csv
+        ```
+      en: |
+        # Practical examples
+        
+        **Calculate average:**
+        ```bash
+        awk '{sum+=$1; n++} END {print sum/n}' numbers.txt
+        ```
+        
+        **Count unique values:**
+        ```bash
+        awk '{count[$1]++} END {for (i in count) print i, count[i]}' file.txt
+        ```
+        
+        **Formatted output:**
+        ```bash
+        awk '{printf "%-10s %5d\n", $1, $2}' file.txt
+        ```
+        
+        **Filter and transform:**
+        ```bash
+        awk '$3 > 100 {print $1, $2*1.1}' file.txt
+        ```
+        
+        **Process logs:**
+        ```bash
+        awk -F' ' '$9 == 404 {print $1}' access.log | sort | uniq -c
+        ```
+        
+        **CSV to table:**
+        ```bash
+        awk -F',' '{printf "| %-10s | %-10s | %-10s |\n", $1, $2, $3}' data.csv
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите первую колонку из файла data.txt"
+      en: "Print first column from file data.txt"
+    solution: "awk '{print $1}' data.txt"
+    mock_output: |
+      $ awk '{print $1}' data.txt
+      Alice
+      Bob
+      Charlie
+    hints:
+      - ru: "Используйте $1 для первой колонки"
+        en: "Use $1 for first column"
+
+  - id: 2
+    description:
+      ru: "Выведите первую колонку из CSV файла (разделитель запятая)"
+      en: "Print first column from CSV file (comma delimiter)"
+    solution: "awk -F',' '{print $1}' data.csv"
+    mock_output: |
+      $ awk -F',' '{print $1}' data.csv
+      Name
+      Alice
+      Bob
+    hints:
+      - ru: "Используйте -F',' для задания разделителя"
+        en: "Use -F',' to set delimiter"
+
+  - id: 3
+    description:
+      ru: "Пронумеруйте строки файла (выведите номер и содержимое)"
+      en: "Number file lines (print number and content)"
+    solution: "awk '{print NR, $0}' file.txt"
+    mock_output: |
+      $ awk '{print NR, $0}' file.txt
+      1 First line
+      2 Second line
+      3 Third line
+    hints:
+      - ru: "Используйте NR для номера строки и $0 для всей строки"
+        en: "Use NR for line number and $0 for entire line"
+
+  - id: 4
+    description:
+      ru: "Выведите строки, где третья колонка больше 25"
+      en: "Print lines where third column is greater than 25"
+    solution: "awk '$3 > 25' data.txt"
+    mock_output: |
+      $ awk '$3 > 25' data.txt
+      Bob 30 Engineer
+      Charlie 28 Designer
+    hints:
+      - ru: "Используйте условие $3 > 25 перед блоком действий"
+        en: "Use condition $3 > 25 before action block"
+
+  - id: 5
+    description:
+      ru: "Подсчитайте сумму всех чисел во второй колонке"
+      en: "Calculate sum of all numbers in second column"
+    solution: "awk '{sum+=$2} END {print sum}' data.txt"
+    mock_output: |
+      $ awk '{sum+=$2} END {print sum}' data.txt
+      83
+    hints:
+      - ru: "Используйте переменную sum и блок END"
+        en: "Use sum variable and END block"
+
+  - id: 6
+    description:
+      ru: "Выведите последнее поле каждой строки"
+      en: "Print last field of each line"
+    solution: "awk '{print $NF}' file.txt"
+    mock_output: |
+      $ awk '{print $NF}' file.txt
+      London
+      Paris
+      Berlin
+    hints:
+      - ru: "Используйте $NF для последнего поля"
+        en: "Use $NF for last field"
+
+  - id: 7
+    description:
+      ru: "Преобразуйте первую колонку в верхний регистр"
+      en: "Convert first column to uppercase"
+    solution: "awk '{print toupper($1)}' file.txt"
+    mock_output: |
+      $ awk '{print toupper($1)}' file.txt
+      ALICE
+      BOB
+      CHARLIE
+    hints:
+      - ru: "Используйте функцию toupper()"
+        en: "Use toupper() function"

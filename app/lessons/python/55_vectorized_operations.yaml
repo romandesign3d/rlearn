@@ -1,0 +1,513 @@
+id: 55
+order: 55
+topic: python
+
+title:
+  ru: "Векторные операции"
+  en: "Vectorized Operations"
+
+description:
+  ru: "Операции над массивами без циклов"
+  en: "Array operations without loops"
+
+theory:
+  - content:
+      ru: |
+        # Векторизация
+        
+        **Векторизация** — операции над массивами без явных циклов.
+        
+        **Списки Python (нужны циклы):**
+        ```python
+        # Удвоить каждый элемент
+        python_list = [1, 2, 3, 4, 5]
+        result = [x * 2 for x in python_list]
+        print(result)  # [2, 4, 6, 8, 10]
+        ```
+        
+        **NumPy (векторные операции):**
+        ```python
+        import numpy as np
+        
+        # Удвоить каждый элемент — БЕЗ цикла!
+        arr = np.array([1, 2, 3, 4, 5])
+        result = arr * 2
+        print(result)  # [2 4 6 8 10]
+        ```
+        
+        **Преимущества:**
+        - Быстрее в 10-100 раз
+        - Короче код
+        - Меньше ошибок
+        - Читаемее
+        
+        **Арифметические операции:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Сложение
+        print(arr + 10)  # [11 12 13 14 15]
+        
+        # Вычитание
+        print(arr - 2)  # [-1  0  1  2  3]
+        
+        # Умножение
+        print(arr * 3)  # [ 3  6  9 12 15]
+        
+        # Деление
+        print(arr / 2)  # [0.5 1.  1.5 2.  2.5]
+        
+        # Возведение в степень
+        print(arr ** 2)  # [ 1  4  9 16 25]
+        ```
+      en: |
+        # Vectorization
+        
+        **Vectorization** — array operations without explicit loops.
+        
+        **Python lists (need loops):**
+        ```python
+        # Double each element
+        python_list = [1, 2, 3, 4, 5]
+        result = [x * 2 for x in python_list]
+        print(result)  # [2, 4, 6, 8, 10]
+        ```
+        
+        **NumPy (vectorized operations):**
+        ```python
+        import numpy as np
+        
+        # Double each element — WITHOUT loop!
+        arr = np.array([1, 2, 3, 4, 5])
+        result = arr * 2
+        print(result)  # [2 4 6 8 10]
+        ```
+        
+        **Advantages:**
+        - 10-100x faster
+        - Shorter code
+        - Fewer errors
+        - More readable
+        
+        **Arithmetic operations:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Addition
+        print(arr + 10)  # [11 12 13 14 15]
+        
+        # Subtraction
+        print(arr - 2)  # [-1  0  1  2  3]
+        
+        # Multiplication
+        print(arr * 3)  # [ 3  6  9 12 15]
+        
+        # Division
+        print(arr / 2)  # [0.5 1.  1.5 2.  2.5]
+        
+        # Power
+        print(arr ** 2)  # [ 1  4  9 16 25]
+        ```
+
+  - content:
+      ru: |
+        ## Операции между массивами
+        
+        **Поэлементные операции:**
+        ```python
+        import numpy as np
+        
+        arr1 = np.array([1, 2, 3, 4, 5])
+        arr2 = np.array([10, 20, 30, 40, 50])
+        
+        # Сложение
+        print(arr1 + arr2)  # [11 22 33 44 55]
+        
+        # Вычитание
+        print(arr2 - arr1)  # [9 18 27 36 45]
+        
+        # Умножение
+        print(arr1 * arr2)  # [ 10  40  90 160 250]
+        
+        # Деление
+        print(arr2 / arr1)  # [10. 10. 10. 10. 10.]
+        ```
+        
+        **С матрицами:**
+        ```python
+        matrix1 = np.array([[1, 2],
+                           [3, 4]])
+        
+        matrix2 = np.array([[10, 20],
+                           [30, 40]])
+        
+        # Поэлементное сложение
+        result = matrix1 + matrix2
+        print(result)
+        # [[11 22]
+        #  [33 44]]
+        
+        # Поэлементное умножение
+        result = matrix1 * matrix2
+        print(result)
+        # [[ 10  40]
+        #  [ 90 160]]
+        ```
+        
+        **Важно:**
+        ```python
+        # Это НЕ матричное умножение!
+        # matrix1 * matrix2 — поэлементное умножение
+        
+        # Для матричного умножения используйте:
+        result = matrix1 @ matrix2  # или np.dot(matrix1, matrix2)
+        ```
+      en: |
+        ## Operations between arrays
+        
+        **Element-wise operations:**
+        ```python
+        import numpy as np
+        
+        arr1 = np.array([1, 2, 3, 4, 5])
+        arr2 = np.array([10, 20, 30, 40, 50])
+        
+        # Addition
+        print(arr1 + arr2)  # [11 22 33 44 55]
+        
+        # Subtraction
+        print(arr2 - arr1)  # [9 18 27 36 45]
+        
+        # Multiplication
+        print(arr1 * arr2)  # [ 10  40  90 160 250]
+        
+        # Division
+        print(arr2 / arr1)  # [10. 10. 10. 10. 10.]
+        ```
+        
+        **With matrices:**
+        ```python
+        matrix1 = np.array([[1, 2],
+                           [3, 4]])
+        
+        matrix2 = np.array([[10, 20],
+                           [30, 40]])
+        
+        # Element-wise addition
+        result = matrix1 + matrix2
+        print(result)
+        # [[11 22]
+        #  [33 44]]
+        
+        # Element-wise multiplication
+        result = matrix1 * matrix2
+        print(result)
+        # [[ 10  40]
+        #  [ 90 160]]
+        ```
+        
+        **Important:**
+        ```python
+        # This is NOT matrix multiplication!
+        # matrix1 * matrix2 — element-wise multiplication
+        
+        # For matrix multiplication use:
+        result = matrix1 @ matrix2  # or np.dot(matrix1, matrix2)
+        ```
+
+  - content:
+      ru: |
+        ## Универсальные функции (ufunc)
+        
+        **Математические функции:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([1, 4, 9, 16, 25])
+        
+        # Квадратный корень
+        print(np.sqrt(arr))  # [1. 2. 3. 4. 5.]
+        
+        # Экспонента
+        print(np.exp(arr))  # [2.718... 54.598... ...]
+        
+        # Логарифм
+        print(np.log(arr))  # [0. 1.386 2.197 2.772 3.218]
+        
+        # Синус, косинус
+        angles = np.array([0, np.pi/2, np.pi])
+        print(np.sin(angles))  # [0. 1. 0.]
+        print(np.cos(angles))  # [1. 0. -1.]
+        
+        # Абсолютное значение
+        arr = np.array([-1, -2, 3, -4, 5])
+        print(np.abs(arr))  # [1 2 3 4 5]
+        ```
+        
+        **Округление:**
+        ```python
+        arr = np.array([1.2, 2.7, 3.5, 4.1])
+        
+        # Округление
+        print(np.round(arr))  # [1. 3. 4. 4.]
+        
+        # Округление вниз
+        print(np.floor(arr))  # [1. 2. 3. 4.]
+        
+        # Округление вверх
+        print(np.ceil(arr))  # [2. 3. 4. 5.]
+        ```
+        
+        **Сравнения:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Больше
+        print(arr > 3)
+        # [False False False True True]
+        
+        # Равно
+        print(arr == 3)
+        # [False False True False False]
+        
+        # Минимум/максимум двух массивов
+        arr1 = np.array([1, 5, 3])
+        arr2 = np.array([2, 3, 4])
+        print(np.maximum(arr1, arr2))  # [2 5 4]
+        print(np.minimum(arr1, arr2))  # [1 3 3]
+        ```
+      en: |
+        ## Universal functions (ufunc)
+        
+        **Mathematical functions:**
+        ```python
+        import numpy as np
+        
+        arr = np.array([1, 4, 9, 16, 25])
+        
+        # Square root
+        print(np.sqrt(arr))  # [1. 2. 3. 4. 5.]
+        
+        # Exponential
+        print(np.exp(arr))  # [2.718... 54.598... ...]
+        
+        # Logarithm
+        print(np.log(arr))  # [0. 1.386 2.197 2.772 3.218]
+        
+        # Sine, cosine
+        angles = np.array([0, np.pi/2, np.pi])
+        print(np.sin(angles))  # [0. 1. 0.]
+        print(np.cos(angles))  # [1. 0. -1.]
+        
+        # Absolute value
+        arr = np.array([-1, -2, 3, -4, 5])
+        print(np.abs(arr))  # [1 2 3 4 5]
+        ```
+        
+        **Rounding:**
+        ```python
+        arr = np.array([1.2, 2.7, 3.5, 4.1])
+        
+        # Rounding
+        print(np.round(arr))  # [1. 3. 4. 4.]
+        
+        # Floor
+        print(np.floor(arr))  # [1. 2. 3. 4.]
+        
+        # Ceiling
+        print(np.ceil(arr))  # [2. 3. 4. 5.]
+        ```
+        
+        **Comparisons:**
+        ```python
+        arr = np.array([1, 2, 3, 4, 5])
+        
+        # Greater than
+        print(arr > 3)
+        # [False False False True True]
+        
+        # Equal
+        print(arr == 3)
+        # [False False True False False]
+        
+        # Minimum/maximum of two arrays
+        arr1 = np.array([1, 5, 3])
+        arr2 = np.array([2, 3, 4])
+        print(np.maximum(arr1, arr2))  # [2 5 4]
+        print(np.minimum(arr1, arr2))  # [1 3 3]
+        ```
+
+  - content:
+      ru: |
+        ## Примеры применения
+        
+        **Нормализация данных:**
+        ```python
+        import numpy as np
+        
+        # Данные
+        data = np.array([10, 20, 30, 40, 50])
+        
+        # Нормализация (0-1)
+        normalized = (data - data.min()) / (data.max() - data.min())
+        print(normalized)
+        # [0.   0.25 0.5  0.75 1.  ]
+        ```
+        
+        **Преобразование температур:**
+        ```python
+        # Цельсий в Фаренгейт: F = C * 9/5 + 32
+        celsius = np.array([0, 10, 20, 30, 40])
+        fahrenheit = celsius * 9/5 + 32
+        print(fahrenheit)
+        # [32. 50. 68. 86. 104.]
+        ```
+        
+        **Фильтрация выбросов:**
+        ```python
+        data = np.array([1, 2, 100, 3, 4, 200, 5])
+        
+        # Удалить значения > 50
+        clean_data = data[data <= 50]
+        print(clean_data)  # [1 2 3 4 5]
+        ```
+        
+        **Применение скидки:**
+        ```python
+        prices = np.array([100, 200, 300, 400])
+        discount = 0.2  # 20%
+        
+        # Цена со скидкой
+        discounted = prices * (1 - discount)
+        print(discounted)  # [ 80. 160. 240. 320.]
+        ```
+        
+        **Почему векторизация быстрее:**
+        ```python
+        # Операции выполняются в C/Fortran коде
+        # Не нужен интерпретатор Python для каждого элемента
+        # Используются SIMD инструкции процессора
+        # Меньше вызовов функций
+        ```
+      en: |
+        ## Application examples
+        
+        **Data normalization:**
+        ```python
+        import numpy as np
+        
+        # Data
+        data = np.array([10, 20, 30, 40, 50])
+        
+        # Normalization (0-1)
+        normalized = (data - data.min()) / (data.max() - data.min())
+        print(normalized)
+        # [0.   0.25 0.5  0.75 1.  ]
+        ```
+        
+        **Temperature conversion:**
+        ```python
+        # Celsius to Fahrenheit: F = C * 9/5 + 32
+        celsius = np.array([0, 10, 20, 30, 40])
+        fahrenheit = celsius * 9/5 + 32
+        print(fahrenheit)
+        # [32. 50. 68. 86. 104.]
+        ```
+        
+        **Outlier filtering:**
+        ```python
+        data = np.array([1, 2, 100, 3, 4, 200, 5])
+        
+        # Remove values > 50
+        clean_data = data[data <= 50]
+        print(clean_data)  # [1 2 3 4 5]
+        ```
+        
+        **Apply discount:**
+        ```python
+        prices = np.array([100, 200, 300, 400])
+        discount = 0.2  # 20%
+        
+        # Discounted price
+        discounted = prices * (1 - discount)
+        print(discounted)  # [ 80. 160. 240. 320.]
+        ```
+        
+        **Why vectorization is faster:**
+        ```python
+        # Operations executed in C/Fortran code
+        # No Python interpreter for each element
+        # Use CPU SIMD instructions
+        # Fewer function calls
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Умножьте массив на 10"
+      en: "Multiply array by 10"
+    solution:
+      - "import numpy as np\narr = np.array([1, 2, 3, 4, 5])\nresult = arr * 10\nprint(result)"
+      - "import numpy as np\ndata = np.array([1, 2, 3])\nprint(data * 10)"
+    mock_output: |
+      [10 20 30 40 50]
+    hints:
+      - ru: "arr * число"
+        en: "arr * number"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Сложите два массива поэлементно"
+      en: "Add two arrays element-wise"
+    solution:
+      - "import numpy as np\narr1 = np.array([1, 2, 3])\narr2 = np.array([4, 5, 6])\nresult = arr1 + arr2\nprint(result)"
+      - "import numpy as np\na = np.array([1, 2, 3])\nb = np.array([10, 20, 30])\nprint(a + b)"
+    mock_output: |
+      [5 7 9]
+    hints:
+      - ru: "arr1 + arr2"
+        en: "arr1 + arr2"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Возведите массив в квадрат"
+      en: "Square the array"
+    solution:
+      - "import numpy as np\narr = np.array([1, 2, 3, 4, 5])\nresult = arr ** 2\nprint(result)"
+      - "import numpy as np\ndata = np.array([2, 3, 4])\nprint(data ** 2)"
+    mock_output: |
+      [ 1  4  9 16 25]
+    hints:
+      - ru: "arr ** 2"
+        en: "arr ** 2"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Примените np.sqrt к массиву"
+      en: "Apply np.sqrt to array"
+    solution:
+      - "import numpy as np\narr = np.array([1, 4, 9, 16, 25])\nresult = np.sqrt(arr)\nprint(result)"
+      - "import numpy as np\ndata = np.array([4, 9, 16])\nprint(np.sqrt(data))"
+    mock_output: |
+      [1. 2. 3. 4. 5.]
+    hints:
+      - ru: "np.sqrt(arr)"
+        en: "np.sqrt(arr)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Нормализуйте массив (0-1)"
+      en: "Normalize array (0-1)"
+    solution:
+      - "import numpy as np\narr = np.array([10, 20, 30, 40, 50])\nnormalized = (arr - arr.min()) / (arr.max() - arr.min())\nprint(normalized)"
+      - "import numpy as np\ndata = np.array([5, 10, 15])\nnorm = (data - data.min()) / (data.max() - data.min())\nprint(norm)"
+    mock_output: |
+      [0.   0.25 0.5  0.75 1.  ]
+    hints:
+      - ru: "(arr - min) / (max - min)"
+        en: "(arr - min) / (max - min)"
+    multiline: true

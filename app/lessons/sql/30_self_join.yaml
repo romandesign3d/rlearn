@@ -1,0 +1,257 @@
+id: 30
+order: 30
+topic: sql
+
+title:
+  ru: "Self JOIN: Связь таблицы с собой"
+  en: "Self JOIN: Joining Table with Itself"
+
+description:
+  ru: "Объединение таблицы с самой собой"
+  en: "Joining a table with itself"
+
+theory:
+  - content:
+      ru: |
+        # Self JOIN — что это?
+        
+        **Self JOIN** — объединение таблицы с собой.
+        
+        **Зачем:**
+        - Иерархические данные (сотрудник → менеджер)
+        - Сравнение строк внутри одной таблицы
+        - Поиск дубликатов
+        
+        **Пример таблицы employees:**
+        ```
+        id | name    | manager_id
+        ---|---------|------------
+         1 | Alice   | NULL
+         2 | Bob     | 1
+         3 | Charlie | 1
+         4 | Diana   | 2
+        ```
+        
+        Alice — CEO (нет менеджера)
+        Bob и Charlie — подчиняются Alice
+        Diana — подчиняется Bob
+      en: |
+        # Self JOIN — what is it?
+        
+        **Self JOIN** — joining table with itself.
+        
+        **Why:**
+        - Hierarchical data (employee → manager)
+        - Comparing rows within one table
+        - Finding duplicates
+        
+        **Example table employees:**
+        ```
+        id | name    | manager_id
+        ---|---------|------------
+         1 | Alice   | NULL
+         2 | Bob     | 1
+         3 | Charlie | 1
+         4 | Diana   | 2
+        ```
+        
+        Alice — CEO (no manager)
+        Bob and Charlie — report to Alice
+        Diana — reports to Bob
+
+  - content:
+      ru: |
+        ## Self JOIN — синтаксис
+        
+        **Получить сотрудников и их менеджеров:**
+        
+        ```sql
+        SELECT
+          e.name AS employee,
+          m.name AS manager
+        FROM employees e
+        LEFT JOIN employees m ON e.manager_id = m.id;
+        ```
+        
+        **Результат:**
+        ```
+        employee | manager
+        ---------|--------
+        Alice    | NULL
+        Bob      | Alice
+        Charlie  | Alice
+        Diana    | Bob
+        ```
+        
+        **Важно:**
+        - `e` (employee) — алиас для сотрудников
+        - `m` (manager) — алиас для менеджеров
+        - Это **одна и та же таблица**, но с разными алиасами!
+      en: |
+        ## Self JOIN — syntax
+        
+        **Get employees and their managers:**
+        
+        ```sql
+        SELECT
+          e.name AS employee,
+          m.name AS manager
+        FROM employees e
+        LEFT JOIN employees m ON e.manager_id = m.id;
+        ```
+        
+        **Result:**
+        ```
+        employee | manager
+        ---------|--------
+        Alice    | NULL
+        Bob      | Alice
+        Charlie  | Alice
+        Diana    | Bob
+        ```
+        
+        **Important:**
+        - `e` (employee) — alias for employees
+        - `m` (manager) — alias for managers
+        - It's **the same table**, but with different aliases!
+
+  - content:
+      ru: |
+        ## Примеры использования
+        
+        **1. Иерархия (кто кому подчиняется):**
+        ```sql
+        SELECT e.name, m.name AS manager
+        FROM employees e
+        LEFT JOIN employees m ON e.manager_id = m.id;
+        ```
+        
+        **2. Сравнение пар:**
+        ```sql
+        -- Пары пользователей из одного города
+        SELECT u1.name, u2.name, u1.city
+        FROM users u1
+        JOIN users u2 ON u1.city = u2.city
+                      AND u1.id < u2.id;  -- избегаем дублей
+        ```
+        
+        **3. Поиск дубликатов:**
+        ```sql
+        SELECT p1.name, p2.name
+        FROM products p1
+        JOIN products p2 ON p1.name = p2.name
+                         AND p1.id <> p2.id;
+        ```
+      en: |
+        ## Usage examples
+        
+        **1. Hierarchy (who reports to whom):**
+        ```sql
+        SELECT e.name, m.name AS manager
+        FROM employees e
+        LEFT JOIN employees m ON e.manager_id = m.id;
+        ```
+        
+        **2. Comparing pairs:**
+        ```sql
+        -- Pairs of users from same city
+        SELECT u1.name, u2.name, u1.city
+        FROM users u1
+        JOIN users u2 ON u1.city = u2.city
+                      AND u1.id < u2.id;  -- avoid duplicates
+        ```
+        
+        **3. Finding duplicates:**
+        ```sql
+        SELECT p1.name, p2.name
+        FROM products p1
+        JOIN products p2 ON p1.name = p2.name
+                         AND p1.id <> p2.id;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите сотрудников и их менеджеров (Self JOIN)"
+      en: "Get employees and their managers (Self JOIN)"
+    solution:
+      - "SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id = m.id;"
+      - "SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON e.manager_id = m.id"
+      - "SELECT e.name, m.name FROM employees e LEFT JOIN employees m ON e.manager_id = m.id;"
+      - "SELECT e.name, m.name FROM employees e LEFT JOIN employees m ON e.manager_id = m.id"
+    mock_output: |
+      employee | manager
+      ---------|--------
+      Alice    | NULL
+      Bob      | Alice
+      Charlie  | Alice
+      Diana    | Bob
+    hints:
+      - ru: "LEFT JOIN employees m ON e.manager_id = m.id"
+        en: "LEFT JOIN employees m ON e.manager_id = m.id"
+      - ru: "Используйте два алиаса: e и m"
+        en: "Use two aliases: e and m"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите пары пользователей из одного города (без дублей)"
+      en: "Find pairs of users from same city (no duplicates)"
+    solution:
+      - "SELECT u1.name, u2.name, u1.city FROM users u1 JOIN users u2 ON u1.city = u2.city AND u1.id < u2.id;"
+      - "SELECT u1.name, u2.name, u1.city FROM users u1 JOIN users u2 ON u1.city = u2.city AND u1.id < u2.id"
+      - "SELECT u1.name, u2.name FROM users u1 JOIN users u2 ON u1.city = u2.city AND u1.id < u2.id;"
+      - "SELECT u1.name, u2.name FROM users u1 JOIN users u2 ON u1.city = u2.city AND u1.id < u2.id"
+    mock_output: |
+      name  | name  | city
+      ------|-------|--------
+      Alice | Bob   | Moscow
+      Alice | Carol | Moscow
+      Bob   | Carol | Moscow
+    hints:
+      - ru: "ON u1.city = u2.city AND u1.id < u2.id"
+        en: "ON u1.city = u2.city AND u1.id < u2.id"
+      - ru: "u1.id < u2.id исключает дубли и самого себя"
+        en: "u1.id < u2.id excludes duplicates and self"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите товары с одинаковыми названиями (разные ID)"
+      en: "Find products with same name (different IDs)"
+    solution:
+      - "SELECT p1.id, p1.name, p2.id FROM products p1 JOIN products p2 ON p1.name = p2.name AND p1.id < p2.id;"
+      - "SELECT p1.id, p1.name, p2.id FROM products p1 JOIN products p2 ON p1.name = p2.name AND p1.id < p2.id"
+      - "SELECT p1.name FROM products p1 JOIN products p2 ON p1.name = p2.name AND p1.id <> p2.id;"
+      - "SELECT p1.name FROM products p1 JOIN products p2 ON p1.name = p2.name AND p1.id <> p2.id"
+    mock_output: |
+      id | name   | id
+      ---|--------|----
+       1 | Laptop | 5
+       2 | Mouse  | 8
+    hints:
+      - ru: "ON p1.name = p2.name AND p1.id <> p2.id"
+        en: "ON p1.name = p2.name AND p1.id <> p2.id"
+      - ru: "Или p1.id < p2.id для исключения дублей"
+        en: "Or p1.id < p2.id to exclude duplicates"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите сотрудников, у которых тот же менеджер, что у Bob"
+      en: "Find employees with same manager as Bob"
+    solution:
+      - "SELECT e2.name FROM employees e1 JOIN employees e2 ON e1.manager_id = e2.manager_id WHERE e1.name = 'Bob' AND e2.name <> 'Bob';"
+      - "SELECT e2.name FROM employees e1 JOIN employees e2 ON e1.manager_id = e2.manager_id WHERE e1.name = 'Bob' AND e2.name <> 'Bob'"
+      - "SELECT e2.name FROM employees e1 JOIN employees e2 ON e1.manager_id = e2.manager_id AND e2.name <> 'Bob' WHERE e1.name = 'Bob';"
+      - "SELECT e2.name FROM employees e1 JOIN employees e2 ON e1.manager_id = e2.manager_id AND e2.name <> 'Bob' WHERE e1.name = 'Bob'"
+    mock_output: |
+      name
+      ---------
+      Charlie
+    hints:
+      - ru: "WHERE e1.name = 'Bob' AND e2.name <> 'Bob'"
+        en: "WHERE e1.name = 'Bob' AND e2.name <> 'Bob'"
+      - ru: "ON e1.manager_id = e2.manager_id"
+        en: "ON e1.manager_id = e2.manager_id"
+    multiline: true

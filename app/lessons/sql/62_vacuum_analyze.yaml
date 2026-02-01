@@ -1,0 +1,483 @@
+id: 62
+order: 62
+topic: sql
+
+title:
+  ru: "VACUUM, ANALYZE, autovacuum"
+  en: "VACUUM, ANALYZE, autovacuum"
+
+description:
+  ru: "Обслуживание базы данных PostgreSQL"
+  en: "PostgreSQL database maintenance"
+
+theory:
+  - content:
+      ru: |
+        # Зачем нужны VACUUM и ANALYZE?
+        
+        **PostgreSQL использует MVCC (Multi-Version Concurrency Control):**
+        - При UPDATE/DELETE старые версии строк НЕ удаляются сразу
+        - Остаются "мёртвые" строки (dead tuples)
+        - Занимают место на диске
+        
+        **Пример:**
+        ```sql
+        -- Таблица users: 1000 строк, 10 MB
+        UPDATE users SET status = 'active';
+        
+        -- Теперь: 1000 старых + 1000 новых = 2000 строк, 20 MB!
+        -- Старые строки — мёртвые (dead tuples)
+        ```
+        
+        **VACUUM:**
+        - Удаляет мёртвые строки
+        - Освобождает место для переиспользования
+        - Обновляет visibility map
+        
+        **ANALYZE:**
+        - Собирает статистику о данных
+        - Планировщик использует для выбора плана
+        - Улучшает производительность запросов
+      en: |
+        # Why VACUUM and ANALYZE needed?
+        
+        **PostgreSQL uses MVCC (Multi-Version Concurrency Control):**
+        - On UPDATE/DELETE old row versions NOT deleted immediately
+        - "Dead" rows remain (dead tuples)
+        - Take disk space
+        
+        **Example:**
+        ```sql
+        -- Table users: 1000 rows, 10 MB
+        UPDATE users SET status = 'active';
+        
+        -- Now: 1000 old + 1000 new = 2000 rows, 20 MB!
+        -- Old rows — dead (dead tuples)
+        ```
+        
+        **VACUUM:**
+        - Removes dead rows
+        - Frees space for reuse
+        - Updates visibility map
+        
+        **ANALYZE:**
+        - Collects data statistics
+        - Planner uses for plan selection
+        - Improves query performance
+
+  - content:
+      ru: |
+        ## VACUUM — очистка мёртвых строк
+        
+        **Базовый VACUUM:**
+        ```sql
+        VACUUM users;
+        -- Очищает таблицу users
+        
+        VACUUM;
+        -- Очищает всю базу данных
+        ```
+        
+        **VACUUM FULL — агрессивная очистка:**
+        ```sql
+        VACUUM FULL users;
+        -- Полностью перестраивает таблицу
+        -- Возвращает место ОС
+        -- ⚠️ Блокирует таблицу!
+        ```
+        
+        **Разница:**
+        ```
+        VACUUM:
+        - Освобождает место для переиспользования
+        - Не возвращает место ОС
+        - Не блокирует чтение/запись
+        - Быстрый (секунды)
+        
+        VACUUM FULL:
+        - Возвращает место ОС
+        - Блокирует таблицу (exclusive lock)
+        - Медленный (минуты/часы)
+        - Использовать редко!
+        ```
+        
+        **Когда использовать VACUUM:**
+        - После массовых UPDATE/DELETE
+        - Если таблица "раздулась" (bloat)
+        - Перед важными операциями
+      en: |
+        ## VACUUM — dead row cleanup
+        
+        **Basic VACUUM:**
+        ```sql
+        VACUUM users;
+        -- Cleans users table
+        
+        VACUUM;
+        -- Cleans entire database
+        ```
+        
+        **VACUUM FULL — aggressive cleanup:**
+        ```sql
+        VACUUM FULL users;
+        -- Completely rebuilds table
+        -- Returns space to OS
+        -- ⚠️ Locks table!
+        ```
+        
+        **Difference:**
+        ```
+        VACUUM:
+        - Frees space for reuse
+        - Doesn't return space to OS
+        - Doesn't block read/write
+        - Fast (seconds)
+        
+        VACUUM FULL:
+        - Returns space to OS
+        - Locks table (exclusive lock)
+        - Slow (minutes/hours)
+        - Use rarely!
+        ```
+        
+        **When to use VACUUM:**
+        - After massive UPDATE/DELETE
+        - If table is "bloated"
+        - Before important operations
+
+  - content:
+      ru: |
+        ## ANALYZE — сбор статистики
+        
+        **Базовый ANALYZE:**
+        ```sql
+        ANALYZE users;
+        -- Собирает статистику для таблицы users
+        
+        ANALYZE;
+        -- Собирает статистику для всей БД
+        ```
+        
+        **Что собирает:**
+        - Количество строк
+        - Распределение значений
+        - Наиболее частые значения
+        - NULL значения
+        - Корреляция столбцов
+        
+        **Зачем нужна статистика:**
+        ```sql
+        -- Без статистики:
+        SELECT * FROM users WHERE status = 'active';
+        -- Планировщик не знает, сколько активных пользователей
+        -- Может выбрать неоптимальный план
+        
+        -- После ANALYZE:
+        ANALYZE users;
+        -- Планировщик знает: 90% пользователей активны
+        -- Выберет Seq Scan (быстрее для 90%)
+        ```
+        
+        **Когда использовать ANALYZE:**
+        - После массовых INSERT/UPDATE/DELETE
+        - После изменения данных (10%+ строк)
+        - Если EXPLAIN показывает плохие оценки
+        - Перед важными запросами
+      en: |
+        ## ANALYZE — statistics collection
+        
+        **Basic ANALYZE:**
+        ```sql
+        ANALYZE users;
+        -- Collects statistics for users table
+        
+        ANALYZE;
+        -- Collects statistics for entire DB
+        ```
+        
+        **What it collects:**
+        - Row count
+        - Value distribution
+        - Most frequent values
+        - NULL values
+        - Column correlation
+        
+        **Why statistics needed:**
+        ```sql
+        -- Without statistics:
+        SELECT * FROM users WHERE status = 'active';
+        -- Planner doesn't know how many active users
+        -- May choose suboptimal plan
+        
+        -- After ANALYZE:
+        ANALYZE users;
+        -- Planner knows: 90% users active
+        -- Will choose Seq Scan (faster for 90%)
+        ```
+        
+        **When to use ANALYZE:**
+        - After massive INSERT/UPDATE/DELETE
+        - After data changes (10%+ rows)
+        - If EXPLAIN shows bad estimates
+        - Before important queries
+
+  - content:
+      ru: |
+        ## VACUUM ANALYZE — всё вместе
+        
+        **Удобная команда:**
+        ```sql
+        VACUUM ANALYZE users;
+        -- VACUUM + ANALYZE за один раз
+        
+        VACUUM ANALYZE;
+        -- Для всей БД
+        ```
+        
+        **VACUUM с опциями:**
+        ```sql
+        VACUUM (VERBOSE) users;
+        -- С подробным выводом
+        
+        VACUUM (ANALYZE) users;
+        -- То же, что VACUUM ANALYZE
+        
+        VACUUM (FULL, ANALYZE) users;
+        -- VACUUM FULL + ANALYZE
+        ```
+        
+        **Просмотр прогресса:**
+        ```sql
+        SELECT 
+          pid,
+          datname,
+          relid::regclass AS table_name,
+          phase,
+          heap_blks_total,
+          heap_blks_scanned,
+          heap_blks_vacuumed
+        FROM pg_stat_progress_vacuum;
+        ```
+      en: |
+        ## VACUUM ANALYZE — all together
+        
+        **Convenient command:**
+        ```sql
+        VACUUM ANALYZE users;
+        -- VACUUM + ANALYZE at once
+        
+        VACUUM ANALYZE;
+        -- For entire DB
+        ```
+        
+        **VACUUM with options:**
+        ```sql
+        VACUUM (VERBOSE) users;
+        -- With detailed output
+        
+        VACUUM (ANALYZE) users;
+        -- Same as VACUUM ANALYZE
+        
+        VACUUM (FULL, ANALYZE) users;
+        -- VACUUM FULL + ANALYZE
+        ```
+        
+        **View progress:**
+        ```sql
+        SELECT 
+          pid,
+          datname,
+          relid::regclass AS table_name,
+          phase,
+          heap_blks_total,
+          heap_blks_scanned,
+          heap_blks_vacuumed
+        FROM pg_stat_progress_vacuum;
+        ```
+
+  - content:
+      ru: |
+        ## autovacuum — автоматическая очистка
+        
+        **autovacuum работает в фоне автоматически:**
+        - Запускается периодически
+        - Очищает таблицы с мёртвыми строками
+        - Собирает статистику
+        - Предотвращает transaction ID wraparound
+        
+        **Проверка состояния:**
+        ```sql
+        SHOW autovacuum;
+        -- on или off
+        ```
+        
+        **Настройки (postgresql.conf):**
+        ```
+        autovacuum = on
+        autovacuum_naptime = 60s  # проверка каждые 60 сек
+        autovacuum_vacuum_threshold = 50  # мин. мёртвых строк
+        autovacuum_vacuum_scale_factor = 0.2  # 20% таблицы
+        ```
+        
+        **Когда autovacuum запускается:**
+        ```
+        dead_tuples > autovacuum_vacuum_threshold + 
+                      (autovacuum_vacuum_scale_factor * total_tuples)
+        
+        Пример для таблицы 1000 строк:
+        dead_tuples > 50 + (0.2 * 1000) = 250
+        ```
+        
+        **Просмотр статистики autovacuum:**
+        ```sql
+        SELECT 
+          relname,
+          last_vacuum,
+          last_autovacuum,
+          last_analyze,
+          last_autoanalyze,
+          n_dead_tup,
+          n_live_tup
+        FROM pg_stat_user_tables
+        ORDER BY n_dead_tup DESC;
+        ```
+      en: |
+        ## autovacuum — automatic cleanup
+        
+        **autovacuum works in background automatically:**
+        - Runs periodically
+        - Cleans tables with dead rows
+        - Collects statistics
+        - Prevents transaction ID wraparound
+        
+        **Check status:**
+        ```sql
+        SHOW autovacuum;
+        -- on or off
+        ```
+        
+        **Settings (postgresql.conf):**
+        ```
+        autovacuum = on
+        autovacuum_naptime = 60s  # check every 60 sec
+        autovacuum_vacuum_threshold = 50  # min dead rows
+        autovacuum_vacuum_scale_factor = 0.2  # 20% of table
+        ```
+        
+        **When autovacuum triggers:**
+        ```
+        dead_tuples > autovacuum_vacuum_threshold + 
+                      (autovacuum_vacuum_scale_factor * total_tuples)
+        
+        Example for 1000 row table:
+        dead_tuples > 50 + (0.2 * 1000) = 250
+        ```
+        
+        **View autovacuum stats:**
+        ```sql
+        SELECT 
+          relname,
+          last_vacuum,
+          last_autovacuum,
+          last_analyze,
+          last_autoanalyze,
+          n_dead_tup,
+          n_live_tup
+        FROM pg_stat_user_tables
+        ORDER BY n_dead_tup DESC;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Запустите VACUUM для таблицы users"
+      en: "Run VACUUM for users table"
+    solution:
+      - "VACUUM users;"
+      - "VACUUM users"
+      - "vacuum users;"
+      - "vacuum users"
+    mock_output: |
+      VACUUM
+    hints:
+      - ru: "VACUUM table_name"
+        en: "VACUUM table_name"
+      - ru: "Очищает мёртвые строки"
+        en: "Cleans dead rows"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Соберите статистику для таблицы orders (используйте ANALYZE)"
+      en: "Collect statistics for orders table (use ANALYZE)"
+    solution:
+      - "ANALYZE orders;"
+      - "ANALYZE orders"
+      - "analyze orders;"
+      - "analyze orders"
+    mock_output: |
+      ANALYZE
+    hints:
+      - ru: "ANALYZE table_name"
+        en: "ANALYZE table_name"
+      - ru: "Собирает статистику для планировщика"
+        en: "Collects statistics for planner"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Запустите VACUUM ANALYZE для всей базы данных"
+      en: "Run VACUUM ANALYZE for entire database"
+    solution:
+      - "VACUUM ANALYZE;"
+      - "VACUUM ANALYZE"
+      - "vacuum analyze;"
+      - "vacuum analyze"
+    mock_output: |
+      VACUUM
+    hints:
+      - ru: "VACUUM ANALYZE без имени таблицы"
+        en: "VACUUM ANALYZE without table name"
+      - ru: "Обрабатывает все таблицы"
+        en: "Processes all tables"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Проверьте статус autovacuum"
+      en: "Check autovacuum status"
+    solution:
+      - "SHOW autovacuum;"
+      - "SHOW autovacuum"
+      - "show autovacuum;"
+      - "show autovacuum"
+    mock_output: |
+      autovacuum
+      -----------
+      on
+    hints:
+      - ru: "SHOW autovacuum"
+        en: "SHOW autovacuum"
+      - ru: "Должен быть 'on'"
+        en: "Should be 'on'"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Посмотрите статистику по мёртвым строкам в таблицах (используйте pg_stat_user_tables)"
+      en: "View dead row statistics in tables (use pg_stat_user_tables)"
+    solution:
+      - "SELECT relname, n_dead_tup, n_live_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;"
+      - "SELECT relname, n_dead_tup, n_live_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10"
+      - "select relname, n_dead_tup, n_live_tup from pg_stat_user_tables order by n_dead_tup desc limit 10;"
+    mock_output: |
+      relname | n_dead_tup | n_live_tup
+      --------|------------|------------
+      orders  | 15000      | 100000
+      users   | 5000       | 50000
+    hints:
+      - ru: "pg_stat_user_tables содержит статистику"
+        en: "pg_stat_user_tables contains statistics"
+      - ru: "n_dead_tup — мёртвые строки"
+        en: "n_dead_tup — dead rows"
+    multiline: true

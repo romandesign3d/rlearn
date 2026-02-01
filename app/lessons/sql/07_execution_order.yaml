@@ -1,0 +1,383 @@
+id: 7
+order: 7
+topic: sql
+
+title:
+  ru: "Логический порядок выполнения SQL"
+  en: "SQL Logical Execution Order"
+
+description:
+  ru: "Понимание того, как СУБД выполняет запросы"
+  en: "Understanding how DBMS executes queries"
+
+theory:
+  - content:
+      ru: |
+        # Как мы пишем SQL
+        
+        Когда мы пишем SQL запрос, мы используем такой **синтаксический** порядок:
+        
+        ```sql
+        SELECT columns
+        FROM table
+        WHERE condition
+        ORDER BY column
+        LIMIT number;
+        ```
+        
+        Но **база данных выполняет** запрос в другом порядке!
+      en: |
+        # How we write SQL
+        
+        When we write SQL query, we use this **syntactic** order:
+        
+        ```sql
+        SELECT columns
+        FROM table
+        WHERE condition
+        ORDER BY column
+        LIMIT number;
+        ```
+        
+        But **database executes** the query in different order!
+
+  - content:
+      ru: |
+        ## Логический порядок выполнения
+        
+        **Вот как СУБД на самом деле выполняет запрос:**
+        
+        1. **FROM** — выбирает таблицу
+        2. **WHERE** — фильтрует строки
+        3. **SELECT** — выбирает столбцы
+        4. **DISTINCT** — убирает дубликаты
+        5. **ORDER BY** — сортирует результат
+        6. **LIMIT/OFFSET** — ограничивает количество строк
+        
+        ```sql
+        -- Синтаксис (как пишем):
+        SELECT name, age
+        FROM users
+        WHERE age > 25
+        ORDER BY age
+        LIMIT 5;
+        
+        -- Логика (как выполняется):
+        -- 1. FROM users          (берём таблицу)
+        -- 2. WHERE age > 25      (фильтруем)
+        -- 3. SELECT name, age    (выбираем столбцы)
+        -- 4. ORDER BY age        (сортируем)
+        -- 5. LIMIT 5             (ограничиваем)
+        ```
+      en: |
+        ## Logical Execution Order
+        
+        **Here's how DBMS actually executes query:**
+        
+        1. **FROM** — selects table
+        2. **WHERE** — filters rows
+        3. **SELECT** — selects columns
+        4. **DISTINCT** — removes duplicates
+        5. **ORDER BY** — sorts result
+        6. **LIMIT/OFFSET** — limits rows
+        
+        ```sql
+        -- Syntax (how we write):
+        SELECT name, age
+        FROM users
+        WHERE age > 25
+        ORDER BY age
+        LIMIT 5;
+        
+        -- Logic (how it executes):
+        -- 1. FROM users          (get table)
+        -- 2. WHERE age > 25      (filter)
+        -- 3. SELECT name, age    (select columns)
+        -- 4. ORDER BY age        (sort)
+        -- 5. LIMIT 5             (limit)
+        ```
+
+  - content:
+      ru: |
+        ## Почему это важно?
+        
+        Понимание порядка выполнения объясняет многие ограничения:
+        
+        **1. Алиасы из SELECT нельзя использовать в WHERE:**
+        ```sql
+        -- НЕ РАБОТАЕТ:
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE discounted < 50;  -- ❌ discounted ещё не создан!
+        
+        -- РАБОТАЕТ:
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE price * 0.85 < 50;  -- ✅ используем price
+        ```
+        
+        **Почему?** WHERE выполняется **до** SELECT!
+      en: |
+        ## Why is this important?
+        
+        Understanding execution order explains many limitations:
+        
+        **1. SELECT aliases can't be used in WHERE:**
+        ```sql
+        -- DOESN'T WORK:
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE discounted < 50;  -- ❌ discounted not yet created!
+        
+        -- WORKS:
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE price * 0.85 < 50;  -- ✅ use price
+        ```
+        
+        **Why?** WHERE executes **before** SELECT!
+
+  - content:
+      ru: |
+        ## Алиасы в ORDER BY
+        
+        **Алиасы ИЗ SELECT можно использовать в ORDER BY:**
+        
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        ORDER BY discounted;  -- ✅ Работает!
+        ```
+        
+        **Почему работает?**
+        ORDER BY выполняется **после** SELECT, поэтому алиас уже создан.
+        
+        **Порядок:**
+        1. FROM products
+        2. SELECT ... AS discounted
+        3. ORDER BY discounted ← алиас уже существует!
+      en: |
+        ## Aliases in ORDER BY
+        
+        **Aliases FROM SELECT can be used in ORDER BY:**
+        
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        ORDER BY discounted;  -- ✅ Works!
+        ```
+        
+        **Why does it work?**
+        ORDER BY executes **after** SELECT, so alias already exists.
+        
+        **Order:**
+        1. FROM products
+        2. SELECT ... AS discounted
+        3. ORDER BY discounted ← alias already exists!
+    examples:
+      - command: "SELECT price, price * 1.2 AS with_tax FROM products ORDER BY with_tax DESC;"
+        output: |
+          price  | with_tax
+          -------|----------
+          999.99 | 1199.99
+          79.99  | 95.99
+          29.99  | 35.99
+        description:
+          ru: "Сортировка по алиасу работает"
+          en: "Sorting by alias works"
+
+  - content:
+      ru: |
+        ## DISTINCT и ORDER BY
+        
+        **DISTINCT выполняется до ORDER BY:**
+        
+        ```sql
+        SELECT DISTINCT city
+        FROM users
+        ORDER BY city;  -- ✅ Правильно
+        ```
+        
+        **Нельзя сортировать по столбцу, которого нет в DISTINCT:**
+        ```sql
+        -- НЕ РАБОТАЕТ:
+        SELECT DISTINCT city
+        FROM users
+        ORDER BY age;  -- ❌ age нет в результате!
+        ```
+        
+        **Порядок:**
+        1. FROM
+        2. SELECT DISTINCT city (теперь доступен только city!)
+        3. ORDER BY age ← age недоступен!
+      en: |
+        ## DISTINCT and ORDER BY
+        
+        **DISTINCT executes before ORDER BY:**
+        
+        ```sql
+        SELECT DISTINCT city
+        FROM users
+        ORDER BY city;  -- ✅ Correct
+        ```
+        
+        **Can't sort by column not in DISTINCT:**
+        ```sql
+        -- DOESN'T WORK:
+        SELECT DISTINCT city
+        FROM users
+        ORDER BY age;  -- ❌ age not in result!
+        ```
+        
+        **Order:**
+        1. FROM
+        2. SELECT DISTINCT city (now only city available!)
+        3. ORDER BY age ← age not available!
+
+  - content:
+      ru: |
+        ## Практическое применение
+        
+        **Правило 1:** WHERE видит только исходные столбцы таблицы
+        **Правило 2:** ORDER BY видит алиасы из SELECT
+        **Правило 3:** LIMIT/OFFSET работают с уже отсортированными данными
+        
+        ```sql
+        SELECT
+          name,
+          price * 0.85 AS sale_price
+        FROM products
+        WHERE price > 50          -- ✅ price из таблицы
+        ORDER BY sale_price DESC  -- ✅ sale_price из SELECT
+        LIMIT 5;                  -- ✅ после сортировки
+        ```
+      en: |
+        ## Practical Application
+        
+        **Rule 1:** WHERE sees only original table columns
+        **Rule 2:** ORDER BY sees aliases from SELECT
+        **Rule 3:** LIMIT/OFFSET work with already sorted data
+        
+        ```sql
+        SELECT
+          name,
+          price * 0.85 AS sale_price
+        FROM products
+        WHERE price > 50          -- ✅ price from table
+        ORDER BY sale_price DESC  -- ✅ sale_price from SELECT
+        LIMIT 5;                  -- ✅ after sorting
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите товары дороже 50, отсортируйте по цене по убыванию, ограничьте до 3"
+      en: "Select products over 50, sort by price descending, limit to 3"
+    solution:
+      - "SELECT * FROM products WHERE price > 50 ORDER BY price DESC LIMIT 3;"
+      - "SELECT * FROM products WHERE price > 50 ORDER BY price DESC LIMIT 3"
+      - "select * from products where price > 50 order by price desc limit 3;"
+      - "select * from products where price > 50 order by price desc limit 3"
+    mock_output: |
+      id | name     | price
+      ---|----------|--------
+       1 | Laptop   | 999.99
+       3 | Keyboard | 79.99
+    hints:
+      - ru: "WHERE price > 50 (фильтрация)"
+        en: "WHERE price > 50 (filtering)"
+      - ru: "ORDER BY price DESC (сортировка)"
+        en: "ORDER BY price DESC (sorting)"
+      - ru: "LIMIT 3 (ограничение)"
+        en: "LIMIT 3 (limiting)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите имя и возраст, где возраст > 20, отсортируйте по возрасту, ограничьте до 2"
+      en: "Select name and age where age > 20, sort by age, limit to 2"
+    solution:
+      - "SELECT name, age FROM users WHERE age > 20 ORDER BY age LIMIT 2;"
+      - "SELECT name, age FROM users WHERE age > 20 ORDER BY age LIMIT 2"
+      - "select name, age from users where age > 20 order by age limit 2;"
+      - "select name, age from users where age > 20 order by age limit 2"
+    mock_output: |
+      name  | age
+      ------|-----
+      Alice | 25
+      Bob   | 30
+    hints:
+      - ru: "FROM → WHERE → SELECT → ORDER BY → LIMIT"
+        en: "FROM → WHERE → SELECT → ORDER BY → LIMIT"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите имя и половину цены (назовите half), отсортируйте по half по убыванию"
+      en: "Select name and half price (call it half), sort by half descending"
+    solution:
+      - "SELECT name, price / 2 AS half FROM products ORDER BY half DESC;"
+      - "SELECT name, price / 2 AS half FROM products ORDER BY half DESC"
+      - "SELECT name, price / 2.0 AS half FROM products ORDER BY half DESC;"
+      - "SELECT name, price / 2.0 AS half FROM products ORDER BY half DESC"
+      - "select name, price / 2 as half from products order by half desc;"
+      - "select name, price / 2 as half from products order by half desc"
+    mock_output: |
+      name     | half
+      ---------|--------
+      Laptop   | 499.99
+      Keyboard | 39.99
+      Mouse    | 14.99
+    hints:
+      - ru: "ORDER BY может использовать алиас из SELECT"
+        en: "ORDER BY can use alias from SELECT"
+      - ru: "SELECT ..., price / 2 AS half ... ORDER BY half"
+        en: "SELECT ..., price / 2 AS half ... ORDER BY half"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите уникальные города, отсортируйте по алфавиту"
+      en: "Select unique cities, sort alphabetically"
+    solution:
+      - "SELECT DISTINCT city FROM users ORDER BY city;"
+      - "SELECT DISTINCT city FROM users ORDER BY city"
+      - "select distinct city from users order by city;"
+      - "select distinct city from users order by city"
+      - "SELECT DISTINCT city FROM users ORDER BY city ASC;"
+      - "SELECT DISTINCT city FROM users ORDER BY city ASC"
+    mock_output: |
+      city
+      --------
+      Kazan
+      Moscow
+      SPB
+    hints:
+      - ru: "DISTINCT выполняется до ORDER BY"
+        en: "DISTINCT executes before ORDER BY"
+      - ru: "SELECT DISTINCT city ... ORDER BY city"
+        en: "SELECT DISTINCT city ... ORDER BY city"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите имя товара и удвоенную цену (назовите double_price), где цена < 100, отсортируйте по double_price"
+      en: "Select product name and doubled price (call it double_price), where price < 100, sort by double_price"
+    solution:
+      - "SELECT name, price * 2 AS double_price FROM products WHERE price < 100 ORDER BY double_price;"
+      - "SELECT name, price * 2 AS double_price FROM products WHERE price < 100 ORDER BY double_price"
+      - "select name, price * 2 as double_price from products where price < 100 order by double_price;"
+      - "select name, price * 2 as double_price from products where price < 100 order by double_price"
+    mock_output: |
+      name     | double_price
+      ---------|---------------
+      Mouse    | 59.98
+      Keyboard | 159.98
+    hints:
+      - ru: "WHERE использует price (из таблицы)"
+        en: "WHERE uses price (from table)"
+      - ru: "ORDER BY использует double_price (из SELECT)"
+        en: "ORDER BY uses double_price (from SELECT)"
+      - ru: "Порядок: FROM → WHERE → SELECT → ORDER BY"
+        en: "Order: FROM → WHERE → SELECT → ORDER BY"
+    multiline: true

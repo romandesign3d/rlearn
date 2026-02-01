@@ -1,0 +1,449 @@
+id: 61
+order: 61
+topic: sql
+
+title:
+  ru: "Full-Text Search"
+  en: "Full-Text Search"
+
+description:
+  ru: "Полнотекстовый поиск в PostgreSQL"
+  en: "Full-text search in PostgreSQL"
+
+theory:
+  - content:
+      ru: |
+        # Full-Text Search — полнотекстовый поиск
+        
+        **Обычный LIKE — медленный:**
+        ```sql
+        SELECT * FROM articles WHERE content LIKE '%PostgreSQL%';
+        -- Seq Scan, не использует индекс, медленно
+        ```
+        
+        **Full-Text Search — быстрый и умный:**
+        ```sql
+        SELECT * FROM articles 
+        WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL');
+        -- Использует GIN индекс, быстро!
+        ```
+        
+        **Преимущества FTS:**
+        - Поиск по словам (не подстрокам)
+        - Игнорирует стоп-слова (the, is, and)
+        - Приводит к базовой форме (running → run)
+        - Ранжирование результатов
+        - Поддержка языков (русский, английский, и др.)
+        
+        **Основные типы:**
+        - `tsvector` — документ (текст, разбитый на лексемы)
+        - `tsquery` — запрос (что искать)
+      en: |
+        # Full-Text Search
+        
+        **Regular LIKE — slow:**
+        ```sql
+        SELECT * FROM articles WHERE content LIKE '%PostgreSQL%';
+        -- Seq Scan, doesn't use index, slow
+        ```
+        
+        **Full-Text Search — fast and smart:**
+        ```sql
+        SELECT * FROM articles 
+        WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL');
+        -- Uses GIN index, fast!
+        ```
+        
+        **FTS advantages:**
+        - Search by words (not substrings)
+        - Ignores stop words (the, is, and)
+        - Reduces to base form (running → run)
+        - Result ranking
+        - Language support (Russian, English, etc.)
+        
+        **Main types:**
+        - `tsvector` — document (text split into lexemes)
+        - `tsquery` — query (what to search)
+
+  - content:
+      ru: |
+        ## tsvector — документ
+        
+        **tsvector** — текст, разбитый на лексемы (слова в базовой форме).
+        
+        **Создание:**
+        ```sql
+        SELECT to_tsvector('english', 'The quick brown foxes are running');
+        
+        -- Результат:
+        'brown':3 'fox':4 'quick':2 'run':6
+        
+        -- 'The' и 'are' удалены (стоп-слова)
+        -- 'foxes' → 'fox', 'running' → 'run' (нормализация)
+        -- Цифры — позиции слов
+        ```
+        
+        **Для русского:**
+        ```sql
+        SELECT to_tsvector('russian', 'Быстрые лисы бегут');
+        
+        -- Результат:
+        'бег':3 'быстр':1 'лис':2
+        ```
+        
+        **Язык важен:**
+        - `'english'` — для английского
+        - `'russian'` — для русского
+        - `'simple'` — без языковой обработки
+      en: |
+        ## tsvector — document
+        
+        **tsvector** — text split into lexemes (words in base form).
+        
+        **Creation:**
+        ```sql
+        SELECT to_tsvector('english', 'The quick brown foxes are running');
+        
+        -- Result:
+        'brown':3 'fox':4 'quick':2 'run':6
+        
+        -- 'The' and 'are' removed (stop words)
+        -- 'foxes' → 'fox', 'running' → 'run' (normalization)
+        -- Numbers — word positions
+        ```
+        
+        **For Russian:**
+        ```sql
+        SELECT to_tsvector('russian', 'Быстрые лисы бегут');
+        
+        -- Result:
+        'бег':3 'быстр':1 'лис':2
+        ```
+        
+        **Language matters:**
+        - `'english'` — for English
+        - `'russian'` — for Russian
+        - `'simple'` — no language processing
+
+  - content:
+      ru: |
+        ## tsquery — запрос
+        
+        **tsquery** — что искать.
+        
+        **Простой запрос:**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL');
+        -- 'postgresql'
+        ```
+        
+        **Операторы:**
+        
+        **AND (&):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL & database');
+        -- Оба слова должны быть
+        ```
+        
+        **OR (|):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL | MySQL');
+        -- Любое из слов
+        ```
+        
+        **NOT (!):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL & !MySQL');
+        -- PostgreSQL, но не MySQL
+        ```
+        
+        **Фраза (<->):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL <-> database');
+        -- Слова рядом
+        ```
+        
+        **Удобная функция plainto_tsquery:**
+        ```sql
+        SELECT plainto_tsquery('english', 'PostgreSQL database');
+        -- Автоматически добавляет AND
+        ```
+      en: |
+        ## tsquery — query
+        
+        **tsquery** — what to search.
+        
+        **Simple query:**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL');
+        -- 'postgresql'
+        ```
+        
+        **Operators:**
+        
+        **AND (&):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL & database');
+        -- Both words must be present
+        ```
+        
+        **OR (|):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL | MySQL');
+        -- Any of words
+        ```
+        
+        **NOT (!):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL & !MySQL');
+        -- PostgreSQL, but not MySQL
+        ```
+        
+        **Phrase (<->):**
+        ```sql
+        SELECT to_tsquery('english', 'PostgreSQL <-> database');
+        -- Words next to each other
+        ```
+        
+        **Convenient function plainto_tsquery:**
+        ```sql
+        SELECT plainto_tsquery('english', 'PostgreSQL database');
+        -- Automatically adds AND
+        ```
+
+  - content:
+      ru: |
+        ## Поиск с оператором @@
+        
+        **Оператор @@** — проверяет соответствие tsvector и tsquery.
+        
+        **Базовый поиск:**
+        ```sql
+        SELECT * FROM articles
+        WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL');
+        ```
+        
+        **С несколькими словами:**
+        ```sql
+        SELECT * FROM articles
+        WHERE to_tsvector('english', content) @@ plainto_tsquery('english', 'PostgreSQL database');
+        ```
+        
+        **С ранжированием:**
+        ```sql
+        SELECT 
+          title,
+          ts_rank(to_tsvector('english', content), query) AS rank
+        FROM articles, to_tsquery('english', 'PostgreSQL') query
+        WHERE to_tsvector('english', content) @@ query
+        ORDER BY rank DESC;
+        ```
+        
+        **GIN индекс для ускорения:**
+        ```sql
+        CREATE INDEX idx_articles_fts ON articles 
+        USING gin(to_tsvector('english', content));
+        
+        -- Теперь поиск быстрый!
+        ```
+      en: |
+        ## Search with @@ operator
+        
+        **Operator @@** — checks if tsvector matches tsquery.
+        
+        **Basic search:**
+        ```sql
+        SELECT * FROM articles
+        WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL');
+        ```
+        
+        **With multiple words:**
+        ```sql
+        SELECT * FROM articles
+        WHERE to_tsvector('english', content) @@ plainto_tsquery('english', 'PostgreSQL database');
+        ```
+        
+        **With ranking:**
+        ```sql
+        SELECT 
+          title,
+          ts_rank(to_tsvector('english', content), query) AS rank
+        FROM articles, to_tsquery('english', 'PostgreSQL') query
+        WHERE to_tsvector('english', content) @@ query
+        ORDER BY rank DESC;
+        ```
+        
+        **GIN index for speedup:**
+        ```sql
+        CREATE INDEX idx_articles_fts ON articles 
+        USING gin(to_tsvector('english', content));
+        
+        -- Now search is fast!
+        ```
+
+  - content:
+      ru: |
+        ## Хранение tsvector в столбце
+        
+        **Проблема:** `to_tsvector()` вызывается каждый раз.
+        
+        **Решение:** Хранить tsvector в отдельном столбце.
+        
+        **1. Добавить столбец:**
+        ```sql
+        ALTER TABLE articles ADD COLUMN content_tsv tsvector;
+        ```
+        
+        **2. Заполнить:**
+        ```sql
+        UPDATE articles SET content_tsv = to_tsvector('english', content);
+        ```
+        
+        **3. Автообновление (trigger):**
+        ```sql
+        CREATE TRIGGER articles_tsvector_update 
+        BEFORE INSERT OR UPDATE ON articles
+        FOR EACH ROW EXECUTE FUNCTION
+        tsvector_update_trigger(content_tsv, 'pg_catalog.english', content);
+        ```
+        
+        **4. Создать GIN индекс:**
+        ```sql
+        CREATE INDEX idx_articles_tsv ON articles USING gin(content_tsv);
+        ```
+        
+        **5. Поиск (без to_tsvector!):**
+        ```sql
+        SELECT * FROM articles
+        WHERE content_tsv @@ to_tsquery('english', 'PostgreSQL');
+        -- Очень быстро!
+        ```
+      en: |
+        ## Storing tsvector in column
+        
+        **Problem:** `to_tsvector()` called every time.
+        
+        **Solution:** Store tsvector in separate column.
+        
+        **1. Add column:**
+        ```sql
+        ALTER TABLE articles ADD COLUMN content_tsv tsvector;
+        ```
+        
+        **2. Fill:**
+        ```sql
+        UPDATE articles SET content_tsv = to_tsvector('english', content);
+        ```
+        
+        **3. Auto-update (trigger):**
+        ```sql
+        CREATE TRIGGER articles_tsvector_update 
+        BEFORE INSERT OR UPDATE ON articles
+        FOR EACH ROW EXECUTE FUNCTION
+        tsvector_update_trigger(content_tsv, 'pg_catalog.english', content);
+        ```
+        
+        **4. Create GIN index:**
+        ```sql
+        CREATE INDEX idx_articles_tsv ON articles USING gin(content_tsv);
+        ```
+        
+        **5. Search (without to_tsvector!):**
+        ```sql
+        SELECT * FROM articles
+        WHERE content_tsv @@ to_tsquery('english', 'PostgreSQL');
+        -- Very fast!
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Преобразуйте текст 'The quick brown fox' в tsvector для английского языка"
+      en: "Convert text 'The quick brown fox' to tsvector for English"
+    solution:
+      - "SELECT to_tsvector('english', 'The quick brown fox');"
+      - "SELECT to_tsvector('english', 'The quick brown fox')"
+      - "select to_tsvector('english', 'The quick brown fox');"
+      - "select to_tsvector('english', 'The quick brown fox')"
+    mock_output: |
+      to_tsvector
+      -----------------------
+      'brown':3 'fox':4 'quick':2
+    hints:
+      - ru: "to_tsvector('language', 'text')"
+        en: "to_tsvector('language', 'text')"
+      - ru: "Стоп-слова удаляются автоматически"
+        en: "Stop words removed automatically"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите статьи, содержащие слово 'PostgreSQL' (используйте to_tsvector и @@)"
+      en: "Find articles containing word 'PostgreSQL' (use to_tsvector and @@)"
+    solution:
+      - "SELECT * FROM articles WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL');"
+      - "SELECT * FROM articles WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL')"
+      - "select * from articles where to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL');"
+    mock_output: |
+      id | title | content
+      ---|-------|--------
+      ... matching articles ...
+    hints:
+      - ru: "to_tsvector(content) @@ to_tsquery('word')"
+        en: "to_tsvector(content) @@ to_tsquery('word')"
+      - ru: "Оператор @@ для проверки соответствия"
+        en: "Operator @@ to check match"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите статьи с 'PostgreSQL' И 'database' (используйте plainto_tsquery)"
+      en: "Find articles with 'PostgreSQL' AND 'database' (use plainto_tsquery)"
+    solution:
+      - "SELECT * FROM articles WHERE to_tsvector('english', content) @@ plainto_tsquery('english', 'PostgreSQL database');"
+      - "SELECT * FROM articles WHERE to_tsvector('english', content) @@ plainto_tsquery('english', 'PostgreSQL database')"
+      - "select * from articles where to_tsvector('english', content) @@ plainto_tsquery('english', 'PostgreSQL database');"
+    mock_output: |
+      id | title | content
+      ---|-------|--------
+      ... articles with both words ...
+    hints:
+      - ru: "plainto_tsquery автоматически добавляет AND"
+        en: "plainto_tsquery automatically adds AND"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте GIN индекс на to_tsvector('english', content) в таблице articles"
+      en: "Create GIN index on to_tsvector('english', content) in articles table"
+    solution:
+      - "CREATE INDEX idx_articles_fts ON articles USING gin(to_tsvector('english', content));"
+      - "CREATE INDEX idx_articles_fts ON articles USING gin(to_tsvector('english', content))"
+      - "CREATE INDEX ON articles USING gin(to_tsvector('english', content));"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "USING gin для полнотекстового поиска"
+        en: "USING gin for full-text search"
+      - ru: "Индекс на выражение to_tsvector"
+        en: "Index on expression to_tsvector"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите статьи с ранжированием по релевантности (используйте ts_rank)"
+      en: "Find articles with relevance ranking (use ts_rank)"
+    solution:
+      - "SELECT title, ts_rank(to_tsvector('english', content), to_tsquery('english', 'PostgreSQL')) AS rank FROM articles WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL') ORDER BY rank DESC;"
+      - "SELECT title, ts_rank(to_tsvector('english', content), to_tsquery('english', 'PostgreSQL')) AS rank FROM articles WHERE to_tsvector('english', content) @@ to_tsquery('english', 'PostgreSQL') ORDER BY rank DESC"
+    mock_output: |
+      title                    | rank
+      -------------------------|------
+      PostgreSQL Guide         | 0.85
+      Database Tutorial        | 0.42
+    hints:
+      - ru: "ts_rank(tsvector, tsquery) для ранжирования"
+        en: "ts_rank(tsvector, tsquery) for ranking"
+      - ru: "ORDER BY rank DESC для сортировки"
+        en: "ORDER BY rank DESC for sorting"
+    multiline: true

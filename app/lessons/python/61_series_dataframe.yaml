@@ -1,0 +1,515 @@
+id: 61
+order: 61
+topic: python
+
+title:
+  ru: "Series и DataFrame"
+  en: "Series and DataFrame"
+
+description:
+  ru: "Основные структуры pandas"
+  en: "Main pandas structures"
+
+theory:
+  - content:
+      ru: |
+        # Pandas
+        
+        **Pandas** — библиотека для работы с табличными данными.
+        
+        **Установка:**
+        ```bash
+        pip install pandas
+        ```
+        
+        **Импорт:**
+        ```python
+        import pandas as pd  # Стандартное сокращение
+        
+        # Проверить версию
+        print(pd.__version__)
+        ```
+        
+        **Зачем pandas:**
+        - Работа с табличными данными (как Excel)
+        - Чтение/запись CSV, Excel, SQL
+        - Фильтрация, группировка, агрегация
+        - Обработка пропущенных значений
+        - Работа с датами и временем
+        - Основа для анализа данных
+        
+        **Две основные структуры:**
+        - **Series** — одномерная (как столбец)
+        - **DataFrame** — двумерная (таблица)
+      en: |
+        # Pandas
+        
+        **Pandas** — library for working with tabular data.
+        
+        **Installation:**
+        ```bash
+        pip install pandas
+        ```
+        
+        **Import:**
+        ```python
+        import pandas as pd  # Standard abbreviation
+        
+        # Check version
+        print(pd.__version__)
+        ```
+        
+        **Why pandas:**
+        - Working with tabular data (like Excel)
+        - Read/write CSV, Excel, SQL
+        - Filtering, grouping, aggregation
+        - Handling missing values
+        - Working with dates and time
+        - Foundation for data analysis
+        
+        **Two main structures:**
+        - **Series** — one-dimensional (like column)
+        - **DataFrame** — two-dimensional (table)
+
+  - content:
+      ru: |
+        ## Series
+        
+        **Series — одномерный массив с индексами:**
+        ```python
+        import pandas as pd
+        
+        # Создать Series из списка
+        s = pd.Series([10, 20, 30, 40, 50])
+        print(s)
+        # 0    10
+        # 1    20
+        # 2    30
+        # 3    40
+        # 4    50
+        # dtype: int64
+        
+        # Доступ по индексу
+        print(s[0])  # 10
+        print(s[2])  # 30
+        ```
+        
+        **Series с именованными индексами:**
+        ```python
+        # Свои индексы
+        s = pd.Series([10, 20, 30], index=['a', 'b', 'c'])
+        print(s)
+        # a    10
+        # b    20
+        # c    30
+        
+        # Доступ по имени
+        print(s['a'])  # 10
+        print(s['c'])  # 30
+        ```
+        
+        **Series из словаря:**
+        ```python
+        data = {'a': 10, 'b': 20, 'c': 30}
+        s = pd.Series(data)
+        print(s)
+        # a    10
+        # b    20
+        # c    30
+        ```
+        
+        **Операции с Series:**
+        ```python
+        s = pd.Series([1, 2, 3, 4, 5])
+        
+        # Арифметика
+        print(s * 2)  # [2, 4, 6, 8, 10]
+        
+        # Статистика
+        print(s.sum())    # 15
+        print(s.mean())   # 3.0
+        print(s.max())    # 5
+        ```
+      en: |
+        ## Series
+        
+        **Series — one-dimensional array with indices:**
+        ```python
+        import pandas as pd
+        
+        # Create Series from list
+        s = pd.Series([10, 20, 30, 40, 50])
+        print(s)
+        # 0    10
+        # 1    20
+        # 2    30
+        # 3    40
+        # 4    50
+        # dtype: int64
+        
+        # Access by index
+        print(s[0])  # 10
+        print(s[2])  # 30
+        ```
+        
+        **Series with named indices:**
+        ```python
+        # Custom indices
+        s = pd.Series([10, 20, 30], index=['a', 'b', 'c'])
+        print(s)
+        # a    10
+        # b    20
+        # c    30
+        
+        # Access by name
+        print(s['a'])  # 10
+        print(s['c'])  # 30
+        ```
+        
+        **Series from dictionary:**
+        ```python
+        data = {'a': 10, 'b': 20, 'c': 30}
+        s = pd.Series(data)
+        print(s)
+        # a    10
+        # b    20
+        # c    30
+        ```
+        
+        **Operations with Series:**
+        ```python
+        s = pd.Series([1, 2, 3, 4, 5])
+        
+        # Arithmetic
+        print(s * 2)  # [2, 4, 6, 8, 10]
+        
+        # Statistics
+        print(s.sum())    # 15
+        print(s.mean())   # 3.0
+        print(s.max())    # 5
+        ```
+
+  - content:
+      ru: |
+        ## DataFrame
+        
+        **DataFrame — таблица (как Excel):**
+        ```python
+        import pandas as pd
+        
+        # Из словаря
+        data = {
+            'Name': ['Alice', 'Bob', 'Charlie'],
+            'Age': [25, 30, 35],
+            'City': ['NYC', 'LA', 'Chicago']
+        }
+        
+        df = pd.DataFrame(data)
+        print(df)
+        #       Name  Age     City
+        # 0    Alice   25      NYC
+        # 1      Bob   30       LA
+        # 2  Charlie   35  Chicago
+        ```
+        
+        **Из списка словарей:**
+        ```python
+        data = [
+            {'Name': 'Alice', 'Age': 25, 'City': 'NYC'},
+            {'Name': 'Bob', 'Age': 30, 'City': 'LA'}
+        ]
+        
+        df = pd.DataFrame(data)
+        print(df)
+        ```
+        
+        **Из списка списков:**
+        ```python
+        data = [
+            ['Alice', 25, 'NYC'],
+            ['Bob', 30, 'LA'],
+            ['Charlie', 35, 'Chicago']
+        ]
+        
+        df = pd.DataFrame(data, columns=['Name', 'Age', 'City'])
+        print(df)
+        ```
+        
+        **Основные атрибуты:**
+        ```python
+        # Форма (строки, колонки)
+        print(df.shape)  # (3, 3)
+        
+        # Колонки
+        print(df.columns)  # Index(['Name', 'Age', 'City'])
+        
+        # Индексы
+        print(df.index)  # RangeIndex(start=0, stop=3, step=1)
+        
+        # Типы данных
+        print(df.dtypes)
+        # Name    object
+        # Age      int64
+        # City    object
+        ```
+      en: |
+        ## DataFrame
+        
+        **DataFrame — table (like Excel):**
+        ```python
+        import pandas as pd
+        
+        # From dictionary
+        data = {
+            'Name': ['Alice', 'Bob', 'Charlie'],
+            'Age': [25, 30, 35],
+            'City': ['NYC', 'LA', 'Chicago']
+        }
+        
+        df = pd.DataFrame(data)
+        print(df)
+        #       Name  Age     City
+        # 0    Alice   25      NYC
+        # 1      Bob   30       LA
+        # 2  Charlie   35  Chicago
+        ```
+        
+        **From list of dictionaries:**
+        ```python
+        data = [
+            {'Name': 'Alice', 'Age': 25, 'City': 'NYC'},
+            {'Name': 'Bob', 'Age': 30, 'City': 'LA'}
+        ]
+        
+        df = pd.DataFrame(data)
+        print(df)
+        ```
+        
+        **From list of lists:**
+        ```python
+        data = [
+            ['Alice', 25, 'NYC'],
+            ['Bob', 30, 'LA'],
+            ['Charlie', 35, 'Chicago']
+        ]
+        
+        df = pd.DataFrame(data, columns=['Name', 'Age', 'City'])
+        print(df)
+        ```
+        
+        **Main attributes:**
+        ```python
+        # Shape (rows, columns)
+        print(df.shape)  # (3, 3)
+        
+        # Columns
+        print(df.columns)  # Index(['Name', 'Age', 'City'])
+        
+        # Indices
+        print(df.index)  # RangeIndex(start=0, stop=3, step=1)
+        
+        # Data types
+        print(df.dtypes)
+        # Name    object
+        # Age      int64
+        # City    object
+        ```
+
+  - content:
+      ru: |
+        ## Доступ к данным
+        
+        **Выбор колонки (возвращает Series):**
+        ```python
+        # Как атрибут
+        print(df.Age)
+        
+        # Как словарь
+        print(df['Age'])
+        
+        # 0    25
+        # 1    30
+        # 2    35
+        ```
+        
+        **Выбор нескольких колонок:**
+        ```python
+        # Возвращает DataFrame
+        print(df[['Name', 'City']])
+        #       Name     City
+        # 0    Alice      NYC
+        # 1      Bob       LA
+        # 2  Charlie  Chicago
+        ```
+        
+        **Выбор строк по индексу:**
+        ```python
+        # По позиции (iloc)
+        print(df.iloc[0])  # Первая строка
+        
+        # По индексу (loc)
+        print(df.loc[0])   # Строка с индексом 0
+        
+        # Диапазон строк
+        print(df.iloc[0:2])  # Первые 2 строки
+        ```
+        
+        **Выбор по условию:**
+        ```python
+        # Фильтрация
+        adults = df[df['Age'] > 25]
+        print(adults)
+        #       Name  Age     City
+        # 1      Bob   30       LA
+        # 2  Charlie   35  Chicago
+        ```
+        
+        **Добавление колонки:**
+        ```python
+        # Новая колонка
+        df['Country'] = 'USA'
+        
+        # Вычисляемая колонка
+        df['Age_doubled'] = df['Age'] * 2
+        
+        print(df)
+        ```
+      en: |
+        ## Data access
+        
+        **Select column (returns Series):**
+        ```python
+        # As attribute
+        print(df.Age)
+        
+        # As dictionary
+        print(df['Age'])
+        
+        # 0    25
+        # 1    30
+        # 2    35
+        ```
+        
+        **Select multiple columns:**
+        ```python
+        # Returns DataFrame
+        print(df[['Name', 'City']])
+        #       Name     City
+        # 0    Alice      NYC
+        # 1      Bob       LA
+        # 2  Charlie  Chicago
+        ```
+        
+        **Select rows by index:**
+        ```python
+        # By position (iloc)
+        print(df.iloc[0])  # First row
+        
+        # By index (loc)
+        print(df.loc[0])   # Row with index 0
+        
+        # Range of rows
+        print(df.iloc[0:2])  # First 2 rows
+        ```
+        
+        **Select by condition:**
+        ```python
+        # Filtering
+        adults = df[df['Age'] > 25]
+        print(adults)
+        #       Name  Age     City
+        # 1      Bob   30       LA
+        # 2  Charlie   35  Chicago
+        ```
+        
+        **Add column:**
+        ```python
+        # New column
+        df['Country'] = 'USA'
+        
+        # Calculated column
+        df['Age_doubled'] = df['Age'] * 2
+        
+        print(df)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Импортируйте pandas как pd и выведите версию"
+      en: "Import pandas as pd and print version"
+    solution:
+      - "import pandas as pd\nprint(pd.__version__)"
+      - "import pandas as pd\nprint(f'Pandas: {pd.__version__}')"
+    mock_output: |
+      2.0.3
+    hints:
+      - ru: "import pandas as pd"
+        en: "import pandas as pd"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте Series из списка [10, 20, 30, 40, 50]"
+      en: "Create Series from list [10, 20, 30, 40, 50]"
+    solution:
+      - "import pandas as pd\ns = pd.Series([10, 20, 30, 40, 50])\nprint(s)"
+      - "import pandas as pd\ndata = [10, 20, 30, 40, 50]\ns = pd.Series(data)\nprint(s)"
+    mock_output: |
+      0    10
+      1    20
+      2    30
+      3    40
+      4    50
+      dtype: int64
+    hints:
+      - ru: "pd.Series(список)"
+        en: "pd.Series(list)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте DataFrame из словаря с Name и Age"
+      en: "Create DataFrame from dictionary with Name and Age"
+    solution:
+      - "import pandas as pd\ndata = {'Name': ['Alice', 'Bob'], 'Age': [25, 30]}\ndf = pd.DataFrame(data)\nprint(df)"
+      - "import pandas as pd\ndf = pd.DataFrame({'Name': ['Alice', 'Bob'], 'Age': [25, 30]})\nprint(df)"
+    mock_output: |
+          Name  Age
+      0  Alice   25
+      1    Bob   30
+    hints:
+      - ru: "pd.DataFrame(словарь)"
+        en: "pd.DataFrame(dictionary)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выведите shape и columns DataFrame"
+      en: "Print shape and columns of DataFrame"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Name': ['Alice', 'Bob'], 'Age': [25, 30]})\nprint(f'shape: {df.shape}')\nprint(f'columns: {df.columns.tolist()}')"
+      - "import pandas as pd\ndf = pd.DataFrame({'A': [1, 2], 'B': [3, 4]})\nprint(df.shape)\nprint(df.columns)"
+    mock_output: |
+      shape: (2, 2)
+      columns: ['Name', 'Age']
+    hints:
+      - ru: "df.shape и df.columns"
+        en: "df.shape and df.columns"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите колонку Age из DataFrame"
+      en: "Select Age column from DataFrame"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'Name': ['Alice', 'Bob'], 'Age': [25, 30]})\nprint(df['Age'])"
+      - "import pandas as pd\ndf = pd.DataFrame({'Name': ['Alice'], 'Age': [25]})\nprint(df.Age)"
+    mock_output: |
+      0    25
+      1    30
+      Name: Age, dtype: int64
+    hints:
+      - ru: "df['колонка'] или df.колонка"
+        en: "df['column'] or df.column"
+    multiline: true

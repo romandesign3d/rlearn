@@ -1,0 +1,316 @@
+id: 21
+order: 21
+topic: sql
+
+title:
+  ru: "Подзапросы: Scalar и Table"
+  en: "Subqueries: Scalar and Table"
+
+description:
+  ru: "Использование вложенных запросов в SQL"
+  en: "Using nested queries in SQL"
+
+theory:
+  - content:
+      ru: |
+        # Что такое подзапрос?
+        
+        **Подзапрос (subquery)** — это запрос внутри другого запроса.
+        
+        ```sql
+        SELECT name, price
+        FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        ```
+        
+        Здесь `(SELECT AVG(price) FROM products)` — это подзапрос.
+        
+        **Подзапросы используются для:**
+        - Вычисления промежуточных значений
+        - Фильтрации по агрегатам
+        - Сравнения с результатами других запросов
+      en: |
+        # What is a subquery?
+        
+        **Subquery** — a query inside another query.
+        
+        ```sql
+        SELECT name, price
+        FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        ```
+        
+        Here `(SELECT AVG(price) FROM products)` is a subquery.
+        
+        **Subqueries are used for:**
+        - Calculating intermediate values
+        - Filtering by aggregates
+        - Comparing with other query results
+
+  - content:
+      ru: |
+        ## Scalar подзапрос
+        
+        **Scalar subquery** возвращает **одно значение** (1 строка, 1 столбец).
+        
+        ```sql
+        -- Средняя цена (одно число)
+        SELECT AVG(price) FROM products;  -- 369.99
+        
+        -- Использование в WHERE
+        SELECT name, price
+        FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        ```
+        
+        **Scalar подзапрос можно использовать:**
+        - В WHERE: `WHERE price > (subquery)`
+        - В SELECT: `SELECT name, (subquery) AS avg_price`
+        - В HAVING: `HAVING COUNT(*) > (subquery)`
+        
+        **Важно:** Подзапрос должен вернуть ровно одно значение!
+      en: |
+        ## Scalar subquery
+        
+        **Scalar subquery** returns **one value** (1 row, 1 column).
+        
+        ```sql
+        -- Average price (one number)
+        SELECT AVG(price) FROM products;  -- 369.99
+        
+        -- Using in WHERE
+        SELECT name, price
+        FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        ```
+        
+        **Scalar subquery can be used:**
+        - In WHERE: `WHERE price > (subquery)`
+        - In SELECT: `SELECT name, (subquery) AS avg_price`
+        - In HAVING: `HAVING COUNT(*) > (subquery)`
+        
+        **Important:** Subquery must return exactly one value!
+    examples:
+      - command: "SELECT name, price FROM products WHERE price > (SELECT AVG(price) FROM products);"
+        output: |
+          name   | price
+          -------|--------
+          Laptop | 999.99
+        description:
+          ru: "Товары дороже средней цены"
+          en: "Products above average price"
+
+  - content:
+      ru: |
+        ## Table подзапрос
+        
+        **Table subquery** возвращает **несколько строк** (таблицу).
+        
+        Используется с `IN`, `EXISTS`, `ANY`, `ALL`:
+        
+        ```sql
+        -- Города с пользователями старше 30
+        SELECT * FROM orders
+        WHERE city IN (
+          SELECT city FROM users WHERE age > 30
+        );
+        ```
+        
+        **В FROM (виртуальная таблица):**
+        ```sql
+        SELECT *
+        FROM (
+          SELECT name, price * 0.85 AS sale_price
+          FROM products
+        ) AS discounted
+        WHERE sale_price < 50;
+        ```
+        
+        Здесь подзапрос создаёт временную таблицу `discounted`.
+      en: |
+        ## Table subquery
+        
+        **Table subquery** returns **multiple rows** (table).
+        
+        Used with `IN`, `EXISTS`, `ANY`, `ALL`:
+        
+        ```sql
+        -- Cities with users older than 30
+        SELECT * FROM orders
+        WHERE city IN (
+          SELECT city FROM users WHERE age > 30
+        );
+        ```
+        
+        **In FROM (virtual table):**
+        ```sql
+        SELECT *
+        FROM (
+          SELECT name, price * 0.85 AS sale_price
+          FROM products
+        ) AS discounted
+        WHERE sale_price < 50;
+        ```
+        
+        Here subquery creates temporary table `discounted`.
+    examples:
+      - command: "SELECT * FROM products WHERE category IN (SELECT DISTINCT category FROM popular_products);"
+        output: |
+          id | name   | category
+          ---|--------|-------------
+           1 | Laptop | Electronics
+           2 | Mouse  | Electronics
+        description:
+          ru: "Фильтрация по списку из подзапроса"
+          en: "Filtering by list from subquery"
+
+  - content:
+      ru: |
+        ## Подзапрос в SELECT
+        
+        **Можно использовать scalar подзапрос в SELECT:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          (SELECT AVG(price) FROM products) AS avg_price,
+          price - (SELECT AVG(price) FROM products) AS diff
+        FROM products;
+        ```
+        
+        **Или для связанных данных:**
+        ```sql
+        SELECT
+          city,
+          (SELECT COUNT(*) FROM users WHERE users.city = cities.name) AS user_count
+        FROM cities;
+        ```
+        
+        **Каждый подзапрос выполняется для каждой строки!**
+      en: |
+        ## Subquery in SELECT
+        
+        **Can use scalar subquery in SELECT:**
+        
+        ```sql
+        SELECT
+          name,
+          price,
+          (SELECT AVG(price) FROM products) AS avg_price,
+          price - (SELECT AVG(price) FROM products) AS diff
+        FROM products;
+        ```
+        
+        **Or for related data:**
+        ```sql
+        SELECT
+          city,
+          (SELECT COUNT(*) FROM users WHERE users.city = cities.name) AS user_count
+        FROM cities;
+        ```
+        
+        **Each subquery executes for each row!**
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите товары дороже средней цены (используйте подзапрос)"
+      en: "Find products above average price (use subquery)"
+    solution:
+      - "SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products);"
+      - "SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products)"
+      - "select * from products where price > (select avg(price) from products);"
+      - "select * from products where price > (select avg(price) from products)"
+    mock_output: |
+      id | name   | price
+      ---|--------|--------
+       1 | Laptop | 999.99
+    hints:
+      - ru: "WHERE price > (SELECT AVG(price) FROM products)"
+        en: "WHERE price > (SELECT AVG(price) FROM products)"
+      - ru: "Подзапрос возвращает одно число"
+        en: "Subquery returns one number"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите пользователей старше самого молодого из Moscow (используйте MIN в подзапросе)"
+      en: "Find users older than youngest from Moscow (use MIN in subquery)"
+    solution:
+      - "SELECT * FROM users WHERE age > (SELECT MIN(age) FROM users WHERE city = 'Moscow');"
+      - "SELECT * FROM users WHERE age > (SELECT MIN(age) FROM users WHERE city = 'Moscow')"
+      - "select * from users where age > (select min(age) from users where city = 'Moscow');"
+      - "select * from users where age > (select min(age) from users where city = 'Moscow')"
+    mock_output: |
+      id | name    | age
+      ---|---------|-----
+       2 | Bob     | 30
+       3 | Charlie | 35
+    hints:
+      - ru: "SELECT MIN(age) FROM users WHERE city = 'Moscow'"
+        en: "SELECT MIN(age) FROM users WHERE city = 'Moscow'"
+      - ru: "Используйте как подзапрос в WHERE"
+        en: "Use as subquery in WHERE"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите товары из категорий, где есть товары дороже 500 (используйте IN с подзапросом)"
+      en: "Find products from categories that have products over 500 (use IN with subquery)"
+    solution:
+      - "SELECT * FROM products WHERE category IN (SELECT category FROM products WHERE price > 500);"
+      - "SELECT * FROM products WHERE category IN (SELECT category FROM products WHERE price > 500)"
+      - "select * from products where category in (select category from products where price > 500);"
+      - "select * from products where category in (select category from products where price > 500)"
+    mock_output: |
+      id | name     | category
+      ---|----------|-------------
+       1 | Laptop   | Electronics
+       2 | Mouse    | Electronics
+       5 | Monitor  | Electronics
+    hints:
+      - ru: "WHERE category IN (SELECT category FROM products WHERE price > 500)"
+        en: "WHERE category IN (SELECT category FROM products WHERE price > 500)"
+      - ru: "Подзапрос возвращает список категорий"
+        en: "Subquery returns list of categories"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите name, price и среднюю цену (из подзапроса в SELECT)"
+      en: "Select name, price and average price (from subquery in SELECT)"
+    solution:
+      - "SELECT name, price, (SELECT AVG(price) FROM products) AS avg_price FROM products;"
+      - "SELECT name, price, (SELECT AVG(price) FROM products) AS avg_price FROM products"
+      - "select name, price, (select avg(price) from products) as avg_price from products;"
+      - "select name, (select avg(price) from products) as avg_price from products"
+    mock_output: |
+      name   | price  | avg_price
+      -------|--------|----------
+      Laptop | 999.99 | 369.99
+      Mouse  | 29.99  | 369.99
+    hints:
+      - ru: "SELECT name, price, (SELECT AVG(price) FROM products) AS avg_price"
+        en: "SELECT name, price, (SELECT AVG(price) FROM products) AS avg_price"
+      - ru: "Подзапрос в SELECT должен быть scalar"
+        en: "Subquery in SELECT must be scalar"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите товары с максимальной ценой (используйте подзапрос с MAX)"
+      en: "Find products with maximum price (use subquery with MAX)"
+    solution:
+      - "SELECT * FROM products WHERE price = (SELECT MAX(price) FROM products);"
+      - "SELECT * FROM products WHERE price = (SELECT MAX(price) FROM products)"
+      - "select * from products where price = (select max(price) from products);"
+      - "select * from products where price = (select max(price) from products)"
+    mock_output: |
+      id | name   | price
+      ---|--------|--------
+       1 | Laptop | 999.99
+    hints:
+      - ru: "WHERE price = (SELECT MAX(price) FROM products)"
+        en: "WHERE price = (SELECT MAX(price) FROM products)"
+    multiline: true

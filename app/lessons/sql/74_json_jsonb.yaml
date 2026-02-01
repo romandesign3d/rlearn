@@ -1,0 +1,516 @@
+id: 74
+order: 74
+topic: sql
+
+title:
+  ru: "JSON / JSONB: запросы и индексы"
+  en: "JSON / JSONB: queries and indexes"
+
+description:
+  ru: "Работа с JSON данными в PostgreSQL"
+  en: "Working with JSON data in PostgreSQL"
+
+theory:
+  - content:
+      ru: |
+        # JSON и JSONB в PostgreSQL
+        
+        **JSON** — текстовый формат (хранится как есть)
+        **JSONB** — бинарный формат (рекомендуется)
+        
+        **Отличия:**
+        ```
+        JSON:
+        - Быстрая вставка
+        - Медленные запросы
+        - Сохраняет порядок ключей
+        - Сохраняет дубликаты ключей
+        
+        JSONB:
+        - Медленная вставка (конвертация)
+        - Быстрые запросы ✅
+        - Поддержка индексов ✅
+        - Удаляет дубликаты ключей
+        ```
+        
+        **Создание таблицы:**
+        ```sql
+        CREATE TABLE products (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          attributes JSONB
+        );
+        
+        INSERT INTO products (name, attributes) VALUES
+          ('Laptop', '{"brand": "Apple", "ram": 16, "ssd": 512}'),
+          ('Mouse', '{"brand": "Logitech", "wireless": true}');
+        ```
+      en: |
+        # JSON and JSONB in PostgreSQL
+        
+        **JSON** — text format (stored as is)
+        **JSONB** — binary format (recommended)
+        
+        **Differences:**
+        ```
+        JSON:
+        - Fast insert
+        - Slow queries
+        - Preserves key order
+        - Preserves duplicate keys
+        
+        JSONB:
+        - Slow insert (conversion)
+        - Fast queries ✅
+        - Index support ✅
+        - Removes duplicate keys
+        ```
+        
+        **Create table:**
+        ```sql
+        CREATE TABLE products (
+          id SERIAL PRIMARY KEY,
+          name TEXT,
+          attributes JSONB
+        );
+        
+        INSERT INTO products (name, attributes) VALUES
+          ('Laptop', '{"brand": "Apple", "ram": 16, "ssd": 512}'),
+          ('Mouse', '{"brand": "Logitech", "wireless": true}');
+        ```
+
+  - content:
+      ru: |
+        ## Операторы доступа к JSON
+        
+        **-> получить значение (JSON):**
+        ```sql
+        SELECT attributes -> 'brand' FROM products;
+        -- Результат: "Apple" (JSON)
+        ```
+        
+        **->> получить значение (TEXT):**
+        ```sql
+        SELECT attributes ->> 'brand' FROM products;
+        -- Результат: Apple (текст)
+        ```
+        
+        **Вложенные поля:**
+        ```sql
+        -- JSON: {"specs": {"cpu": "M1", "cores": 8}}
+        SELECT attributes -> 'specs' -> 'cpu' FROM products;
+        -- или
+        SELECT attributes #> '{specs, cpu}' FROM products;
+        ```
+        
+        **Массивы:**
+        ```sql
+        -- JSON: {"tags": ["laptop", "portable"]}
+        SELECT attributes -> 'tags' -> 0 FROM products;
+        -- Первый элемент массива
+        
+        SELECT attributes #>> '{tags, 0}' FROM products;
+        -- Результат: laptop (текст)
+        ```
+        
+        **Проверка существования:**
+        ```sql
+        SELECT * FROM products WHERE attributes ? 'brand';
+        -- Есть ключ 'brand'
+        
+        SELECT * FROM products WHERE attributes ?| ARRAY['brand', 'color'];
+        -- Есть хотя бы один ключ
+        
+        SELECT * FROM products WHERE attributes ?& ARRAY['brand', 'ram'];
+        -- Есть все ключи
+        ```
+      en: |
+        ## JSON access operators
+        
+        **-> get value (JSON):**
+        ```sql
+        SELECT attributes -> 'brand' FROM products;
+        -- Result: "Apple" (JSON)
+        ```
+        
+        **->> get value (TEXT):**
+        ```sql
+        SELECT attributes ->> 'brand' FROM products;
+        -- Result: Apple (text)
+        ```
+        
+        **Nested fields:**
+        ```sql
+        -- JSON: {"specs": {"cpu": "M1", "cores": 8}}
+        SELECT attributes -> 'specs' -> 'cpu' FROM products;
+        -- or
+        SELECT attributes #> '{specs, cpu}' FROM products;
+        ```
+        
+        **Arrays:**
+        ```sql
+        -- JSON: {"tags": ["laptop", "portable"]}
+        SELECT attributes -> 'tags' -> 0 FROM products;
+        -- First array element
+        
+        SELECT attributes #>> '{tags, 0}' FROM products;
+        -- Result: laptop (text)
+        ```
+        
+        **Existence check:**
+        ```sql
+        SELECT * FROM products WHERE attributes ? 'brand';
+        -- Has key 'brand'
+        
+        SELECT * FROM products WHERE attributes ?| ARRAY['brand', 'color'];
+        -- Has at least one key
+        
+        SELECT * FROM products WHERE attributes ?& ARRAY['brand', 'ram'];
+        -- Has all keys
+        ```
+
+  - content:
+      ru: |
+        ## Операторы @> и <@
+        
+        **@> (contains) — содержит:**
+        ```sql
+        SELECT * FROM products 
+        WHERE attributes @> '{"brand": "Apple"}';
+        -- Товары с brand = Apple
+        
+        SELECT * FROM products 
+        WHERE attributes @> '{"brand": "Apple", "ram": 16}';
+        -- И brand = Apple, И ram = 16
+        ```
+        
+        **<@ (contained by) — содержится в:**
+        ```sql
+        SELECT * FROM products 
+        WHERE '{"brand": "Apple"}' <@ attributes;
+        -- То же, что @>
+        ```
+        
+        **Поиск в массивах:**
+        ```sql
+        -- JSON: {"tags": ["laptop", "portable"]}
+        SELECT * FROM products 
+        WHERE attributes @> '{"tags": ["laptop"]}';
+        -- Товары с тегом "laptop"
+        ```
+        
+        **Сравнение:**
+        ```sql
+        -- Точное совпадение
+        SELECT * FROM products 
+        WHERE attributes = '{"brand": "Apple"}';
+        
+        -- Содержит (может быть больше полей)
+        SELECT * FROM products 
+        WHERE attributes @> '{"brand": "Apple"}';
+        ```
+      en: |
+        ## Operators @> and <@
+        
+        **@> (contains):**
+        ```sql
+        SELECT * FROM products 
+        WHERE attributes @> '{"brand": "Apple"}';
+        -- Products with brand = Apple
+        
+        SELECT * FROM products 
+        WHERE attributes @> '{"brand": "Apple", "ram": 16}';
+        -- Both brand = Apple AND ram = 16
+        ```
+        
+        **<@ (contained by):**
+        ```sql
+        SELECT * FROM products 
+        WHERE '{"brand": "Apple"}' <@ attributes;
+        -- Same as @>
+        ```
+        
+        **Search in arrays:**
+        ```sql
+        -- JSON: {"tags": ["laptop", "portable"]}
+        SELECT * FROM products 
+        WHERE attributes @> '{"tags": ["laptop"]}';
+        -- Products with tag "laptop"
+        ```
+        
+        **Comparison:**
+        ```sql
+        -- Exact match
+        SELECT * FROM products 
+        WHERE attributes = '{"brand": "Apple"}';
+        
+        -- Contains (may have more fields)
+        SELECT * FROM products 
+        WHERE attributes @> '{"brand": "Apple"}';
+        ```
+
+  - content:
+      ru: |
+        ## Функции для работы с JSON
+        
+        **jsonb_set — изменить значение:**
+        ```sql
+        UPDATE products 
+        SET attributes = jsonb_set(attributes, '{brand}', '"Dell"')
+        WHERE id = 1;
+        ```
+        
+        **jsonb_insert — вставить значение:**
+        ```sql
+        UPDATE products 
+        SET attributes = jsonb_insert(attributes, '{color}', '"silver"')
+        WHERE id = 1;
+        ```
+        
+        **|| (конкатенация) — объединить:**
+        ```sql
+        UPDATE products 
+        SET attributes = attributes || '{"color": "silver"}'
+        WHERE id = 1;
+        ```
+        
+        **- удалить ключ:**
+        ```sql
+        UPDATE products 
+        SET attributes = attributes - 'old_field'
+        WHERE id = 1;
+        ```
+        
+        **jsonb_each — разложить на строки:**
+        ```sql
+        SELECT key, value 
+        FROM products, jsonb_each(attributes)
+        WHERE id = 1;
+        ```
+        
+        **jsonb_array_elements — элементы массива:**
+        ```sql
+        -- JSON: {"tags": ["laptop", "portable"]}
+        SELECT jsonb_array_elements(attributes -> 'tags') AS tag
+        FROM products;
+        ```
+      en: |
+        ## JSON functions
+        
+        **jsonb_set — change value:**
+        ```sql
+        UPDATE products 
+        SET attributes = jsonb_set(attributes, '{brand}', '"Dell"')
+        WHERE id = 1;
+        ```
+        
+        **jsonb_insert — insert value:**
+        ```sql
+        UPDATE products 
+        SET attributes = jsonb_insert(attributes, '{color}', '"silver"')
+        WHERE id = 1;
+        ```
+        
+        **|| (concatenation) — merge:**
+        ```sql
+        UPDATE products 
+        SET attributes = attributes || '{"color": "silver"}'
+        WHERE id = 1;
+        ```
+        
+        **- remove key:**
+        ```sql
+        UPDATE products 
+        SET attributes = attributes - 'old_field'
+        WHERE id = 1;
+        ```
+        
+        **jsonb_each — expand to rows:**
+        ```sql
+        SELECT key, value 
+        FROM products, jsonb_each(attributes)
+        WHERE id = 1;
+        ```
+        
+        **jsonb_array_elements — array elements:**
+        ```sql
+        -- JSON: {"tags": ["laptop", "portable"]}
+        SELECT jsonb_array_elements(attributes -> 'tags') AS tag
+        FROM products;
+        ```
+
+  - content:
+      ru: |
+        ## Индексы на JSONB
+        
+        **GIN индекс — основной:**
+        ```sql
+        CREATE INDEX idx_attributes ON products USING gin(attributes);
+        
+        -- Ускоряет:
+        -- @>, ?, ?|, ?&
+        SELECT * FROM products WHERE attributes @> '{"brand": "Apple"}';
+        -- Index Scan!
+        ```
+        
+        **Индекс на конкретное поле:**
+        ```sql
+        CREATE INDEX idx_brand ON products ((attributes ->> 'brand'));
+        
+        SELECT * FROM products WHERE attributes ->> 'brand' = 'Apple';
+        -- Index Scan!
+        ```
+        
+        **Индекс на путь:**
+        ```sql
+        CREATE INDEX idx_specs_cpu ON products 
+        ((attributes #>> '{specs, cpu}'));
+        
+        SELECT * FROM products 
+        WHERE attributes #>> '{specs, cpu}' = 'M1';
+        ```
+        
+        **B-tree для числовых полей:**
+        ```sql
+        CREATE INDEX idx_ram ON products 
+        (((attributes ->> 'ram')::INT));
+        
+        SELECT * FROM products 
+        WHERE (attributes ->> 'ram')::INT > 8;
+        -- Диапазонные запросы
+        ```
+        
+        **jsonb_path_ops — компактный GIN:**
+        ```sql
+        CREATE INDEX idx_attributes_path ON products 
+        USING gin(attributes jsonb_path_ops);
+        -- Меньше размер, только для @>
+        ```
+      en: |
+        ## JSONB indexes
+        
+        **GIN index — main:**
+        ```sql
+        CREATE INDEX idx_attributes ON products USING gin(attributes);
+        
+        -- Speeds up:
+        -- @>, ?, ?|, ?&
+        SELECT * FROM products WHERE attributes @> '{"brand": "Apple"}';
+        -- Index Scan!
+        ```
+        
+        **Index on specific field:**
+        ```sql
+        CREATE INDEX idx_brand ON products ((attributes ->> 'brand'));
+        
+        SELECT * FROM products WHERE attributes ->> 'brand' = 'Apple';
+        -- Index Scan!
+        ```
+        
+        **Index on path:**
+        ```sql
+        CREATE INDEX idx_specs_cpu ON products 
+        ((attributes #>> '{specs, cpu}'));
+        
+        SELECT * FROM products 
+        WHERE attributes #>> '{specs, cpu}' = 'M1';
+        ```
+        
+        **B-tree for numeric fields:**
+        ```sql
+        CREATE INDEX idx_ram ON products 
+        (((attributes ->> 'ram')::INT));
+        
+        SELECT * FROM products 
+        WHERE (attributes ->> 'ram')::INT > 8;
+        -- Range queries
+        ```
+        
+        **jsonb_path_ops — compact GIN:**
+        ```sql
+        CREATE INDEX idx_attributes_path ON products 
+        USING gin(attributes jsonb_path_ops);
+        -- Smaller size, only for @>
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте таблицу users с JSONB столбцом metadata"
+      en: "Create table users with JSONB column metadata"
+    solution:
+      - "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, metadata JSONB);"
+      - "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, metadata JSONB)"
+      - "create table users (id serial primary key, name text, metadata jsonb);"
+    mock_output: |
+      CREATE TABLE
+    hints:
+      - ru: "column_name JSONB для JSON столбца"
+        en: "column_name JSONB for JSON column"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите товары с brand = 'Apple' (используйте @>)"
+      en: "Find products with brand = 'Apple' (use @>)"
+    solution:
+      - "SELECT * FROM products WHERE attributes @> '{\"brand\": \"Apple\"}';"
+      - "SELECT * FROM products WHERE attributes @> '{\"brand\": \"Apple\"}'"
+      - "select * from products where attributes @> '{\"brand\": \"Apple\"}';"
+    mock_output: |
+      id | name   | attributes
+      ---|--------|------------
+      1  | Laptop | {"brand": "Apple", ...}
+    hints:
+      - ru: "@> оператор для 'содержит'"
+        en: "@> operator for 'contains'"
+      - ru: "Экранируйте кавычки: \\\"
+        en: "Escape quotes: \\\""
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите значение brand как текст (используйте ->>)"
+      en: "Get brand value as text (use ->>)"
+    solution:
+      - "SELECT name, attributes ->> 'brand' AS brand FROM products;"
+      - "SELECT name, attributes ->> 'brand' AS brand FROM products"
+      - "select name, attributes ->> 'brand' as brand from products;"
+    mock_output: |
+      name   | brand
+      -------|--------
+      Laptop | Apple
+      Mouse  | Logitech
+    hints:
+      - ru: "->> для получения текстового значения"
+        en: "->> to get text value"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте GIN индекс на attributes"
+      en: "Create GIN index on attributes"
+    solution:
+      - "CREATE INDEX idx_products_attributes ON products USING gin(attributes);"
+      - "CREATE INDEX idx_products_attributes ON products USING gin(attributes)"
+      - "create index idx_products_attributes on products using gin(attributes);"
+    mock_output: |
+      CREATE INDEX
+    hints:
+      - ru: "USING gin для JSONB индекса"
+        en: "USING gin for JSONB index"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Обновите attributes, добавив поле color = 'silver' (используйте ||)"
+      en: "Update attributes, adding field color = 'silver' (use ||)"
+    solution:
+      - "UPDATE products SET attributes = attributes || '{\"color\": \"silver\"}' WHERE id = 1;"
+      - "UPDATE products SET attributes = attributes || '{\"color\": \"silver\"}' WHERE id = 1"
+    mock_output: |
+      UPDATE 1
+    hints:
+      - ru: "|| для объединения JSONB объектов"
+        en: "|| to merge JSONB objects"
+    multiline: true

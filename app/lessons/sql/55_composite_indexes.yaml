@@ -1,0 +1,356 @@
+id: 55
+order: 55
+topic: sql
+
+title:
+  ru: "Составные индексы"
+  en: "Composite Indexes"
+
+description:
+  ru: "Индексы по нескольким столбцам"
+  en: "Indexes on multiple columns"
+
+theory:
+  - content:
+      ru: |
+        # Составные индексы (Composite Index)
+        
+        **Составной индекс** — индекс по нескольким столбцам.
+        
+        **Синтаксис:**
+        ```sql
+        CREATE INDEX index_name ON table(column1, column2, column3);
+        ```
+        
+        **Пример:**
+        ```sql
+        CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);
+        ```
+        
+        **Структура индекса:**
+        ```
+        ┌─────────┬────────────┬─────────┐
+        │user_id  │order_date  │pointer  │
+        ├─────────┼────────────┼─────────┤
+        │1        │2024-01-01  │→ row 1  │
+        │1        │2024-01-05  │→ row 5  │
+        │1        │2024-02-10  │→ row 8  │
+        │2        │2024-01-02  │→ row 2  │
+        │2        │2024-01-15  │→ row 6  │
+        └─────────┴────────────┴─────────┘
+        Сортировка: сначала по user_id, потом по order_date
+        ```
+        
+        **⚠️ Порядок столбцов ВАЖЕН!**
+      en: |
+        # Composite Indexes
+        
+        **Composite index** — index on multiple columns.
+        
+        **Syntax:**
+        ```sql
+        CREATE INDEX index_name ON table(column1, column2, column3);
+        ```
+        
+        **Example:**
+        ```sql
+        CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);
+        ```
+        
+        **Index structure:**
+        ```
+        ┌─────────┬────────────┬─────────┐
+        │user_id  │order_date  │pointer  │
+        ├─────────┼────────────┼─────────┤
+        │1        │2024-01-01  │→ row 1  │
+        │1        │2024-01-05  │→ row 5  │
+        │1        │2024-02-10  │→ row 8  │
+        │2        │2024-01-02  │→ row 2  │
+        │2        │2024-01-15  │→ row 6  │
+        └─────────┴────────────┴─────────┘
+        Sorting: first by user_id, then by order_date
+        ```
+        
+        **⚠️ Column order MATTERS!**
+
+  - content:
+      ru: |
+        ## Правило левого префикса
+        
+        **Индекс используется слева направо.**
+        
+        **Пример:**
+        ```sql
+        CREATE INDEX idx ON orders(user_id, order_date, status);
+        ```
+        
+        **✅ Индекс работает для:**
+        ```sql
+        WHERE user_id = 1
+        WHERE user_id = 1 AND order_date > '2024-01-01'
+        WHERE user_id = 1 AND order_date > '2024-01-01' AND status = 'paid'
+        WHERE user_id = 1 AND status = 'paid'  -- частично (только user_id)
+        ```
+        
+        **❌ Индекс НЕ работает для:**
+        ```sql
+        WHERE order_date > '2024-01-01'  -- пропущен user_id
+        WHERE status = 'paid'             -- пропущены user_id и order_date
+        WHERE order_date > '2024-01-01' AND status = 'paid'  -- пропущен user_id
+        ```
+        
+        **Правило:** Можно пропустить правые столбцы, но не левые!
+        
+        **Аналогия — телефонная книга:**
+        - Отсортирована: Фамилия → Имя → Отчество
+        - Можно найти по фамилии ✅
+        - Можно найти по фамилии + имени ✅
+        - Нельзя найти только по имени ❌
+      en: |
+        ## Left-prefix rule
+        
+        **Index used left to right.**
+        
+        **Example:**
+        ```sql
+        CREATE INDEX idx ON orders(user_id, order_date, status);
+        ```
+        
+        **✅ Index works for:**
+        ```sql
+        WHERE user_id = 1
+        WHERE user_id = 1 AND order_date > '2024-01-01'
+        WHERE user_id = 1 AND order_date > '2024-01-01' AND status = 'paid'
+        WHERE user_id = 1 AND status = 'paid'  -- partially (only user_id)
+        ```
+        
+        **❌ Index DOESN'T work for:**
+        ```sql
+        WHERE order_date > '2024-01-01'  -- skipped user_id
+        WHERE status = 'paid'             -- skipped user_id and order_date
+        WHERE order_date > '2024-01-01' AND status = 'paid'  -- skipped user_id
+        ```
+        
+        **Rule:** Can skip right columns, but not left!
+        
+        **Analogy — phone book:**
+        - Sorted: LastName → FirstName → MiddleName
+        - Can find by lastname ✅
+        - Can find by lastname + firstname ✅
+        - Can't find only by firstname ❌
+
+  - content:
+      ru: |
+        ## Порядок столбцов: как выбрать?
+        
+        **Принцип:** От более селективных к менее селективным.
+        
+        **Селективность** — процент уникальных значений.
+        
+        **Пример:**
+        ```sql
+        orders:
+        - user_id: 1000 уникальных значений (из 100 000 строк) → 1% селективность
+        - status: 5 значений (pending, paid, cancelled, ...) → 0.005% селективность
+        ```
+        
+        **✅ Правильный порядок:**
+        ```sql
+        CREATE INDEX idx_orders ON orders(user_id, status);
+        -- user_id более селективен
+        ```
+        
+        **❌ Неправильный:**
+        ```sql
+        CREATE INDEX idx_orders ON orders(status, user_id);
+        -- status менее селективен
+        ```
+        
+        **Исключение:** Если запросы чаще используют status без user_id.
+        
+        **Рекомендация по порядку:**
+        1. Столбцы с `=` (точное равенство)
+        2. Столбцы с диапазонами (`>`, `<`, `BETWEEN`)
+        3. От высокой селективности к низкой
+      en: |
+        ## Column order: how to choose?
+        
+        **Principle:** From more selective to less selective.
+        
+        **Selectivity** — percentage of unique values.
+        
+        **Example:**
+        ```sql
+        orders:
+        - user_id: 1000 unique values (of 100,000 rows) → 1% selectivity
+        - status: 5 values (pending, paid, cancelled, ...) → 0.005% selectivity
+        ```
+        
+        **✅ Correct order:**
+        ```sql
+        CREATE INDEX idx_orders ON orders(user_id, status);
+        -- user_id more selective
+        ```
+        
+        **❌ Incorrect:**
+        ```sql
+        CREATE INDEX idx_orders ON orders(status, user_id);
+        -- status less selective
+        ```
+        
+        **Exception:** If queries more often use status without user_id.
+        
+        **Order recommendations:**
+        1. Columns with `=` (exact equality)
+        2. Columns with ranges (`>`, `<`, `BETWEEN`)
+        3. From high selectivity to low
+
+  - content:
+      ru: |
+        ## Составной индекс vs несколько индексов
+        
+        **Вариант 1: Составной индекс**
+        ```sql
+        CREATE INDEX idx_user_date ON orders(user_id, order_date);
+        ```
+        **Плюсы:** Эффективен для запросов с обоими столбцами
+        **Минусы:** Не работает для order_date без user_id
+        
+        **Вариант 2: Два отдельных индекса**
+        ```sql
+        CREATE INDEX idx_user ON orders(user_id);
+        CREATE INDEX idx_date ON orders(order_date);
+        ```
+        **Плюсы:** Работают независимо
+        **Минусы:**
+        - Больше места на диске
+        - Медленнее для запросов с обоими столбцами
+        - Bitmap Scan вместо Index Scan
+        
+        **Когда использовать составной:**
+        - Запросы часто используют оба столбца
+        - Нужна высокая производительность
+        
+        **Когда использовать отдельные:**
+        - Запросы используют столбцы по отдельности
+        - Нужна гибкость
+      en: |
+        ## Composite index vs multiple indexes
+        
+        **Option 1: Composite index**
+        ```sql
+        CREATE INDEX idx_user_date ON orders(user_id, order_date);
+        ```
+        **Pros:** Efficient for queries with both columns
+        **Cons:** Doesn't work for order_date without user_id
+        
+        **Option 2: Two separate indexes**
+        ```sql
+        CREATE INDEX idx_user ON orders(user_id);
+        CREATE INDEX idx_date ON orders(order_date);
+        ```
+        **Pros:** Work independently
+        **Cons:**
+        - More disk space
+        - Slower for queries with both columns
+        - Bitmap Scan instead of Index Scan
+        
+        **When to use composite:**
+        - Queries often use both columns
+        - Need high performance
+        
+        **When to use separate:**
+        - Queries use columns separately
+        - Need flexibility
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте составной индекс на (user_id, order_date) в таблице orders"
+      en: "Create composite index on (user_id, order_date) in orders table"
+    solution:
+      - "CREATE INDEX idx_orders_user_date ON orders(user_id, order_date);"
+      - "CREATE INDEX idx_orders_user_date ON orders(user_id, order_date)"
+      - "CREATE INDEX ON orders(user_id, order_date);"
+      - "CREATE INDEX ON orders(user_id, order_date)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(column1, column2)"
+        en: "CREATE INDEX ON table(column1, column2)"
+      - ru: "Порядок столбцов важен!"
+        en: "Column order matters!"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Проверьте, используется ли индекс для WHERE user_id = 1 AND order_date > '2024-01-01'"
+      en: "Check if index used for WHERE user_id = 1 AND order_date > '2024-01-01'"
+    solution:
+      - "EXPLAIN SELECT * FROM orders WHERE user_id = 1 AND order_date > '2024-01-01';"
+      - "EXPLAIN SELECT * FROM orders WHERE user_id = 1 AND order_date > '2024-01-01'"
+      - "explain select * from orders where user_id = 1 and order_date > '2024-01-01';"
+      - "explain select * from orders where user_id = 1 and order_date > '2024-01-01'"
+    mock_output: |
+      Index Scan using idx_orders_user_date on orders
+        Index Cond: ((user_id = 1) AND (order_date > '2024-01-01'))
+    hints:
+      - ru: "Индекс работает для обоих столбцов"
+        en: "Index works for both columns"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Проверьте, используется ли индекс для WHERE order_date > '2024-01-01' (без user_id)"
+      en: "Check if index used for WHERE order_date > '2024-01-01' (without user_id)"
+    solution:
+      - "EXPLAIN SELECT * FROM orders WHERE order_date > '2024-01-01';"
+      - "EXPLAIN SELECT * FROM orders WHERE order_date > '2024-01-01'"
+      - "explain select * from orders where order_date > '2024-01-01';"
+      - "explain select * from orders where order_date > '2024-01-01'"
+    mock_output: |
+      Seq Scan on orders (cost=0.00..155.00 rows=5000)
+        Filter: (order_date > '2024-01-01')
+    hints:
+      - ru: "Seq Scan — индекс НЕ используется"
+        en: "Seq Scan — index NOT used"
+      - ru: "Пропущен левый столбец (user_id)"
+        en: "Skipped left column (user_id)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте составной индекс на (category, price, name) для покрывающего запроса"
+      en: "Create composite index on (category, price, name) for covering query"
+    solution:
+      - "CREATE INDEX idx_products_cat_price_name ON products(category, price, name);"
+      - "CREATE INDEX idx_products_cat_price_name ON products(category, price, name)"
+      - "CREATE INDEX ON products(category, price, name);"
+      - "CREATE INDEX ON products(category, price, name)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "Покрывающий индекс → Index Only Scan"
+        en: "Covering index → Index Only Scan"
+      - ru: "Все столбцы SELECT в индексе"
+        en: "All SELECT columns in index"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте EXPLAIN для запроса WHERE user_id = 1 (используется ли составной индекс частично?)"
+      en: "Check EXPLAIN for query WHERE user_id = 1 (is composite index used partially?)"
+    solution:
+      - "EXPLAIN SELECT * FROM orders WHERE user_id = 1;"
+      - "EXPLAIN SELECT * FROM orders WHERE user_id = 1"
+      - "explain select * from orders where user_id = 1;"
+      - "explain select * from orders where user_id = 1"
+    mock_output: |
+      Index Scan using idx_orders_user_date on orders
+        Index Cond: (user_id = 1)
+    hints:
+      - ru: "Индекс используется частично (только user_id)"
+        en: "Index used partially (only user_id)"
+      - ru: "Левый префикс работает!"
+        en: "Left prefix works!"
+    multiline: true

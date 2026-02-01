@@ -1,0 +1,577 @@
+id: 40
+order: 40
+topic: python
+
+title:
+  ru: "typing: List, Dict, Optional"
+  en: "typing: List, Dict, Optional"
+
+description:
+  ru: "Продвинутая типизация"
+  en: "Advanced typing"
+
+theory:
+  - content:
+      ru: |
+        # typing модуль
+        
+        **typing** — модуль для расширенных аннотаций типов.
+        
+        **Основные типы:**
+        ```python
+        from typing import List, Dict, Set, Tuple, Optional
+        
+        # Список
+        names: List[str] = ["Alice", "Bob"]
+        
+        # Словарь
+        ages: Dict[str, int] = {"Alice": 30, "Bob": 25}
+        
+        # Множество
+        tags: Set[str] = {"python", "coding"}
+        
+        # Кортеж
+        point: Tuple[int, int] = (10, 20)
+        
+        # Опциональное значение
+        result: Optional[str] = None
+        ```
+        
+        **Python 3.9+ vs старые версии:**
+        ```python
+        # Python 3.9+
+        numbers: list[int] = [1, 2, 3]
+        data: dict[str, int] = {"a": 1}
+        
+        # Python 3.8 и ниже
+        from typing import List, Dict
+        numbers: List[int] = [1, 2, 3]
+        data: Dict[str, int] = {"a": 1}
+        ```
+      en: |
+        # typing module
+        
+        **typing** — module for extended type annotations.
+        
+        **Main types:**
+        ```python
+        from typing import List, Dict, Set, Tuple, Optional
+        
+        # List
+        names: List[str] = ["Alice", "Bob"]
+        
+        # Dict
+        ages: Dict[str, int] = {"Alice": 30, "Bob": 25}
+        
+        # Set
+        tags: Set[str] = {"python", "coding"}
+        
+        # Tuple
+        point: Tuple[int, int] = (10, 20)
+        
+        # Optional value
+        result: Optional[str] = None
+        ```
+        
+        **Python 3.9+ vs older versions:**
+        ```python
+        # Python 3.9+
+        numbers: list[int] = [1, 2, 3]
+        data: dict[str, int] = {"a": 1}
+        
+        # Python 3.8 and below
+        from typing import List, Dict
+        numbers: List[int] = [1, 2, 3]
+        data: Dict[str, int] = {"a": 1}
+        ```
+
+  - content:
+      ru: |
+        ## Optional и Union
+        
+        **Optional — значение или None:**
+        ```python
+        from typing import Optional
+        
+        def find_user(user_id: int) -> Optional[str]:
+            users = {1: "Alice", 2: "Bob"}
+            return users.get(user_id)
+        
+        # Эквивалентно:
+        def find_user(user_id: int) -> str | None:
+            users = {1: "Alice", 2: "Bob"}
+            return users.get(user_id)
+        ```
+        
+        **Union — один из нескольких типов:**
+        ```python
+        from typing import Union
+        
+        def parse_value(value: Union[int, str, float]) -> float:
+            return float(value)
+        
+        # Python 3.10+
+        def parse_value(value: int | str | float) -> float:
+            return float(value)
+        ```
+        
+        **Практические примеры:**
+        ```python
+        from typing import Optional, Union
+        
+        # Функция может вернуть результат или None
+        def divide(a: float, b: float) -> Optional[float]:
+            if b == 0:
+                return None
+            return a / b
+        
+        # Параметр может быть разных типов
+        def format_value(value: Union[int, float, str]) -> str:
+            if isinstance(value, (int, float)):
+                return f"Number: {value}"
+            return f"Text: {value}"
+        
+        # ID может быть числом или строкой
+        UserId = Union[int, str]
+        
+        def get_user(user_id: UserId) -> dict:
+            return {"id": user_id}
+        ```
+      en: |
+        ## Optional and Union
+        
+        **Optional — value or None:**
+        ```python
+        from typing import Optional
+        
+        def find_user(user_id: int) -> Optional[str]:
+            users = {1: "Alice", 2: "Bob"}
+            return users.get(user_id)
+        
+        # Equivalent:
+        def find_user(user_id: int) -> str | None:
+            users = {1: "Alice", 2: "Bob"}
+            return users.get(user_id)
+        ```
+        
+        **Union — one of several types:**
+        ```python
+        from typing import Union
+        
+        def parse_value(value: Union[int, str, float]) -> float:
+            return float(value)
+        
+        # Python 3.10+
+        def parse_value(value: int | str | float) -> float:
+            return float(value)
+        ```
+        
+        **Practical examples:**
+        ```python
+        from typing import Optional, Union
+        
+        # Function may return result or None
+        def divide(a: float, b: float) -> Optional[float]:
+            if b == 0:
+                return None
+            return a / b
+        
+        # Parameter can be different types
+        def format_value(value: Union[int, float, str]) -> str:
+            if isinstance(value, (int, float)):
+                return f"Number: {value}"
+            return f"Text: {value}"
+        
+        # ID can be number or string
+        UserId = Union[int, str]
+        
+        def get_user(user_id: UserId) -> dict:
+            return {"id": user_id}
+        ```
+
+  - content:
+      ru: |
+        ## Вложенные типы
+        
+        **Списки списков:**
+        ```python
+        from typing import List
+        
+        # Матрица целых чисел
+        matrix: List[List[int]] = [
+            [1, 2, 3],
+            [4, 5, 6],
+            [7, 8, 9]
+        ]
+        
+        # Список словарей
+        users: List[Dict[str, Union[str, int]]] = [
+            {"name": "Alice", "age": 30},
+            {"name": "Bob", "age": 25}
+        ]
+        ```
+        
+        **Словари со сложными значениями:**
+        ```python
+        from typing import Dict, List, Optional
+        
+        # Словарь: имя -> список оценок
+        grades: Dict[str, List[int]] = {
+            "Alice": [85, 90, 88],
+            "Bob": [92, 87, 95]
+        }
+        
+        # Конфигурация
+        Config = Dict[str, Union[str, int, bool, List[str]]]
+        
+        config: Config = {
+            "host": "localhost",
+            "port": 8000,
+            "debug": True,
+            "allowed_hosts": ["example.com", "localhost"]
+        }
+        ```
+        
+        **Функции с вложенными типами:**
+        ```python
+        from typing import List, Dict, Optional
+        
+        def get_user_scores(
+            users: List[Dict[str, Union[str, int]]]
+        ) -> Dict[str, int]:
+            result = {}
+            for user in users:
+                name = str(user["name"])
+                score = int(user.get("score", 0))
+                result[name] = score
+            return result
+        ```
+      en: |
+        ## Nested types
+        
+        **Lists of lists:**
+        ```python
+        from typing import List
+        
+        # Matrix of integers
+        matrix: List[List[int]] = [
+            [1, 2, 3],
+            [4, 5, 6],
+            [7, 8, 9]
+        ]
+        
+        # List of dicts
+        users: List[Dict[str, Union[str, int]]] = [
+            {"name": "Alice", "age": 30},
+            {"name": "Bob", "age": 25}
+        ]
+        ```
+        
+        **Dicts with complex values:**
+        ```python
+        from typing import Dict, List, Optional
+        
+        # Dict: name -> list of grades
+        grades: Dict[str, List[int]] = {
+            "Alice": [85, 90, 88],
+            "Bob": [92, 87, 95]
+        }
+        
+        # Configuration
+        Config = Dict[str, Union[str, int, bool, List[str]]]
+        
+        config: Config = {
+            "host": "localhost",
+            "port": 8000,
+            "debug": True,
+            "allowed_hosts": ["example.com", "localhost"]
+        }
+        ```
+        
+        **Functions with nested types:**
+        ```python
+        from typing import List, Dict, Optional
+        
+        def get_user_scores(
+            users: List[Dict[str, Union[str, int]]]
+        ) -> Dict[str, int]:
+            result = {}
+            for user in users:
+                name = str(user["name"])
+                score = int(user.get("score", 0))
+                result[name] = score
+            return result
+        ```
+
+  - content:
+      ru: |
+        ## TypedDict и NamedTuple
+        
+        **TypedDict — словарь с типизированными ключами:**
+        ```python
+        from typing import TypedDict
+        
+        class User(TypedDict):
+            name: str
+            age: int
+            email: str
+        
+        def create_user(name: str, age: int, email: str) -> User:
+            return {"name": name, "age": age, "email": email}
+        
+        user: User = create_user("Alice", 30, "alice@example.com")
+        print(user["name"])  # Alice
+        ```
+        
+        **NamedTuple — кортеж с именованными полями:**
+        ```python
+        from typing import NamedTuple
+        
+        class Point(NamedTuple):
+            x: int
+            y: int
+        
+        point = Point(10, 20)
+        print(point.x)  # 10
+        print(point.y)  # 20
+        
+        # Можно распаковывать
+        x, y = point
+        ```
+        
+        **Сравнение:**
+        ```python
+        # TypedDict — изменяемый словарь
+        user: User = {"name": "Alice", "age": 30, "email": "test@test.com"}
+        user["age"] = 31  # OK
+        
+        # NamedTuple — неизменяемый кортеж
+        point = Point(10, 20)
+        # point.x = 15  # Ошибка!
+        ```
+      en: |
+        ## TypedDict and NamedTuple
+        
+        **TypedDict — dict with typed keys:**
+        ```python
+        from typing import TypedDict
+        
+        class User(TypedDict):
+            name: str
+            age: int
+            email: str
+        
+        def create_user(name: str, age: int, email: str) -> User:
+            return {"name": name, "age": age, "email": email}
+        
+        user: User = create_user("Alice", 30, "alice@example.com")
+        print(user["name"])  # Alice
+        ```
+        
+        **NamedTuple — tuple with named fields:**
+        ```python
+        from typing import NamedTuple
+        
+        class Point(NamedTuple):
+            x: int
+            y: int
+        
+        point = Point(10, 20)
+        print(point.x)  # 10
+        print(point.y)  # 20
+        
+        # Can unpack
+        x, y = point
+        ```
+        
+        **Comparison:**
+        ```python
+        # TypedDict — mutable dict
+        user: User = {"name": "Alice", "age": 30, "email": "test@test.com"}
+        user["age"] = 31  # OK
+        
+        # NamedTuple — immutable tuple
+        point = Point(10, 20)
+        # point.x = 15  # Error!
+        ```
+
+  - content:
+      ru: |
+        ## Практические паттерны
+        
+        **API ответы:**
+        ```python
+        from typing import TypedDict, List, Optional
+        
+        class APIResponse(TypedDict):
+            status: str
+            data: Optional[dict]
+            errors: List[str]
+        
+        def fetch_user(user_id: int) -> APIResponse:
+            if user_id > 0:
+                return {
+                    "status": "success",
+                    "data": {"id": user_id, "name": "Alice"},
+                    "errors": []
+                }
+            return {
+                "status": "error",
+                "data": None,
+                "errors": ["Invalid user_id"]
+            }
+        ```
+        
+        **Конфигурация приложения:**
+        ```python
+        from typing import TypedDict
+        
+        class DatabaseConfig(TypedDict):
+            host: str
+            port: int
+            database: str
+            user: str
+            password: str
+        
+        class AppConfig(TypedDict):
+            debug: bool
+            database: DatabaseConfig
+            allowed_hosts: List[str]
+        
+        config: AppConfig = {
+            "debug": True,
+            "database": {
+                "host": "localhost",
+                "port": 5432,
+                "database": "mydb",
+                "user": "admin",
+                "password": "secret"
+            },
+            "allowed_hosts": ["localhost", "example.com"]
+        }
+        ```
+      en: |
+        ## Practical patterns
+        
+        **API responses:**
+        ```python
+        from typing import TypedDict, List, Optional
+        
+        class APIResponse(TypedDict):
+            status: str
+            data: Optional[dict]
+            errors: List[str]
+        
+        def fetch_user(user_id: int) -> APIResponse:
+            if user_id > 0:
+                return {
+                    "status": "success",
+                    "data": {"id": user_id, "name": "Alice"},
+                    "errors": []
+                }
+            return {
+                "status": "error",
+                "data": None,
+                "errors": ["Invalid user_id"]
+            }
+        ```
+        
+        **Application config:**
+        ```python
+        from typing import TypedDict
+        
+        class DatabaseConfig(TypedDict):
+            host: str
+            port: int
+            database: str
+            user: str
+            password: str
+        
+        class AppConfig(TypedDict):
+            debug: bool
+            database: DatabaseConfig
+            allowed_hosts: List[str]
+        
+        config: AppConfig = {
+            "debug": True,
+            "database": {
+                "host": "localhost",
+                "port": 5432,
+                "database": "mydb",
+                "user": "admin",
+                "password": "secret"
+            },
+            "allowed_hosts": ["localhost", "example.com"]
+        }
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте переменную scores: Dict[str, int]"
+      en: "Create variable scores: Dict[str, int]"
+    solution:
+      - "from typing import Dict\n\nscores: Dict[str, int] = {'Alice': 95, 'Bob': 87}\nprint(scores)"
+      - "from typing import Dict\n\nscores: Dict[str, int] = {'Alice': 100}\nprint(scores['Alice'])"
+    mock_output: |
+      {'Alice': 95, 'Bob': 87}
+    hints:
+      - ru: "from typing import Dict"
+        en: "from typing import Dict"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию find(id: int) -> Optional[str]"
+      en: "Create function find(id: int) -> Optional[str]"
+    solution:
+      - "from typing import Optional\n\ndef find(id: int) -> Optional[str]:\n    if id == 1:\n        return 'Found'\n    return None\n\nprint(find(1))"
+      - "from typing import Optional\n\ndef find(user_id: int) -> Optional[str]:\n    users = {1: 'Alice'}\n    return users.get(user_id)\n\nprint(find(2))"
+    mock_output: |
+      Found
+    hints:
+      - ru: "Optional[str] = str | None"
+        en: "Optional[str] = str | None"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте matrix: List[List[int]]"
+      en: "Create matrix: List[List[int]]"
+    solution:
+      - "from typing import List\n\nmatrix: List[List[int]] = [[1, 2], [3, 4]]\nprint(matrix)"
+      - "from typing import List\n\nmatrix: List[List[int]] = [[1, 2, 3], [4, 5, 6]]\nprint(matrix[0])"
+    mock_output: |
+      [[1, 2], [3, 4]]
+    hints:
+      - ru: "List[List[int]] - список списков"
+        en: "List[List[int]] - list of lists"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию с Union: process(val: Union[int, str]) -> str"
+      en: "Create function with Union: process(val: Union[int, str]) -> str"
+    solution:
+      - "from typing import Union\n\ndef process(val: Union[int, str]) -> str:\n    return str(val)\n\nprint(process(42))"
+      - "from typing import Union\n\ndef process(value: Union[int, str]) -> str:\n    return f'Value: {value}'\n\nprint(process('test'))"
+    mock_output: |
+      42
+    hints:
+      - ru: "Union[int, str] - int или str"
+        en: "Union[int, str] - int or str"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте TypedDict User с полями name: str и age: int"
+      en: "Create TypedDict User with fields name: str and age: int"
+    solution:
+      - "from typing import TypedDict\n\nclass User(TypedDict):\n    name: str\n    age: int\n\nuser: User = {'name': 'Alice', 'age': 30}\nprint(user['name'])"
+      - "from typing import TypedDict\n\nclass User(TypedDict):\n    name: str\n    age: int\n\nu: User = {'name': 'Bob', 'age': 25}\nprint(u)"
+    mock_output: |
+      Alice
+    hints:
+      - ru: "class User(TypedDict):"
+        en: "class User(TypedDict):"
+    multiline: true

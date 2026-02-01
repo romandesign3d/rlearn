@@ -1,0 +1,358 @@
+id: 25
+order: 25
+topic: sql
+
+title:
+  ru: "INNER JOIN: Объединение таблиц"
+  en: "INNER JOIN: Combining Tables"
+
+description:
+  ru: "Связывание данных из нескольких таблиц"
+  en: "Linking data from multiple tables"
+
+theory:
+  - content:
+      ru: |
+        # Что такое JOIN?
+        
+        **JOIN** объединяет строки из двух или более таблиц на основе связанных столбцов.
+        
+        **Пример:** Есть две таблицы:
+        
+        **users:**
+        ```
+        id | name
+        ---|-------
+         1 | Alice
+         2 | Bob
+        ```
+        
+        **orders:**
+        ```
+        id | user_id | amount
+        ---|---------|--------
+         1 | 1       | 100
+         2 | 1       | 200
+         3 | 2       | 150
+        ```
+        
+        **Задача:** Получить имена пользователей и их заказы.
+      en: |
+        # What is JOIN?
+        
+        **JOIN** combines rows from two or more tables based on related columns.
+        
+        **Example:** We have two tables:
+        
+        **users:**
+        ```
+        id | name
+        ---|-------
+         1 | Alice
+         2 | Bob
+        ```
+        
+        **orders:**
+        ```
+        id | user_id | amount
+        ---|---------|--------
+         1 | 1       | 100
+         2 | 1       | 200
+         3 | 2       | 150
+        ```
+        
+        **Task:** Get user names with their orders.
+
+  - content:
+      ru: |
+        ## INNER JOIN — синтаксис
+        
+        ```sql
+        SELECT columns
+        FROM table1
+        INNER JOIN table2 ON table1.column = table2.column;
+        ```
+        
+        **Пример:**
+        ```sql
+        SELECT users.name, orders.amount
+        FROM users
+        INNER JOIN orders ON users.id = orders.user_id;
+        ```
+        
+        **Результат:**
+        ```
+        name  | amount
+        ------|--------
+        Alice | 100
+        Alice | 200
+        Bob   | 150
+        ```
+        
+        **INNER JOIN возвращает только совпадающие строки** из обеих таблиц.
+      en: |
+        ## INNER JOIN — syntax
+        
+        ```sql
+        SELECT columns
+        FROM table1
+        INNER JOIN table2 ON table1.column = table2.column;
+        ```
+        
+        **Example:**
+        ```sql
+        SELECT users.name, orders.amount
+        FROM users
+        INNER JOIN orders ON users.id = orders.user_id;
+        ```
+        
+        **Result:**
+        ```
+        name  | amount
+        ------|--------
+        Alice | 100
+        Alice | 200
+        Bob   | 150
+        ```
+        
+        **INNER JOIN returns only matching rows** from both tables.
+    examples:
+      - command: "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id;"
+        output: |
+          name  | amount
+          ------|--------
+          Alice | 100
+          Alice | 200
+          Bob   | 150
+        description:
+          ru: "Базовый INNER JOIN"
+          en: "Basic INNER JOIN"
+
+  - content:
+      ru: |
+        ## Алиасы таблиц
+        
+        **Для краткости используют алиасы:**
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **u** — алиас для `users`  
+        **o** — алиас для `orders`
+        
+        **Это удобнее, чем:**
+        ```sql
+        SELECT users.name, orders.amount
+        FROM users
+        INNER JOIN orders ON users.id = orders.user_id;
+        ```
+      en: |
+        ## Table aliases
+        
+        **Use aliases for brevity:**
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id;
+        ```
+        
+        **u** — alias for `users`  
+        **o** — alias for `orders`
+        
+        **This is shorter than:**
+        ```sql
+        SELECT users.name, orders.amount
+        FROM users
+        INNER JOIN orders ON users.id = orders.user_id;
+        ```
+
+  - content:
+      ru: |
+        ## JOIN нескольких таблиц
+        
+        **Можно объединить больше двух таблиц:**
+        
+        ```sql
+        SELECT u.name, o.amount, p.product_name
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        INNER JOIN products p ON o.product_id = p.id;
+        ```
+        
+        **Порядок:**
+        1. users ⟷ orders (по user_id)
+        2. orders ⟷ products (по product_id)
+        
+        **Результат:** имя пользователя, сумма заказа, название товара.
+      en: |
+        ## Joining multiple tables
+        
+        **Can join more than two tables:**
+        
+        ```sql
+        SELECT u.name, o.amount, p.product_name
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        INNER JOIN products p ON o.product_id = p.id;
+        ```
+        
+        **Order:**
+        1. users ⟷ orders (by user_id)
+        2. orders ⟷ products (by product_id)
+        
+        **Result:** user name, order amount, product name.
+
+  - content:
+      ru: |
+        ## Фильтрация и сортировка с JOIN
+        
+        **WHERE, ORDER BY, LIMIT работают с JOIN:**
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        WHERE o.amount > 100
+        ORDER BY o.amount DESC;
+        ```
+        
+        **Агрегация с JOIN:**
+        ```sql
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        ```
+        
+        Результат: количество заказов и общая сумма по каждому пользователю.
+      en: |
+        ## Filtering and sorting with JOIN
+        
+        **WHERE, ORDER BY, LIMIT work with JOIN:**
+        
+        ```sql
+        SELECT u.name, o.amount
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        WHERE o.amount > 100
+        ORDER BY o.amount DESC;
+        ```
+        
+        **Aggregation with JOIN:**
+        ```sql
+        SELECT u.name, COUNT(o.id) AS order_count, SUM(o.amount) AS total
+        FROM users u
+        INNER JOIN orders o ON u.id = o.user_id
+        GROUP BY u.id, u.name;
+        ```
+        
+        Result: order count and total amount per user.
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите имена пользователей и суммы их заказов (users + orders)"
+      en: "Get user names and their order amounts (users + orders)"
+    solution:
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id;"
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id"
+      - "select users.name, orders.amount from users inner join orders on users.id = orders.user_id;"
+      - "select users.name, orders.amount from users inner join orders on users.id = orders.user_id"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id;"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id"
+    mock_output: |
+      name  | amount
+      ------|--------
+      Alice | 100
+      Alice | 200
+      Bob   | 150
+    hints:
+      - ru: "INNER JOIN orders ON users.id = orders.user_id"
+        en: "INNER JOIN orders ON users.id = orders.user_id"
+      - ru: "Можно использовать алиасы: users u, orders o"
+        en: "Can use aliases: users u, orders o"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите имена пользователей и названия товаров из их заказов (users + orders + products)"
+      en: "Get user names and product names from their orders (users + orders + products)"
+    solution:
+      - "SELECT users.name, products.name FROM users INNER JOIN orders ON users.id = orders.user_id INNER JOIN products ON orders.product_id = products.id;"
+      - "SELECT users.name, products.name FROM users INNER JOIN orders ON users.id = orders.user_id INNER JOIN products ON orders.product_id = products.id"
+      - "SELECT u.name, p.name FROM users u INNER JOIN orders o ON u.id = o.user_id INNER JOIN products p ON o.product_id = p.id;"
+      - "SELECT u.name, p.name FROM users u INNER JOIN orders o ON u.id = o.user_id INNER JOIN products p ON o.product_id = p.id"
+    mock_output: |
+      name  | name
+      ------|--------
+      Alice | Laptop
+      Alice | Mouse
+      Bob   | Keyboard
+    hints:
+      - ru: "Два JOIN: users → orders → products"
+        en: "Two JOINs: users → orders → products"
+      - ru: "ON users.id = orders.user_id и ON orders.product_id = products.id"
+        en: "ON users.id = orders.user_id and ON orders.product_id = products.id"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Подсчитайте количество заказов для каждого пользователя (GROUP BY с JOIN)"
+      en: "Count number of orders per user (GROUP BY with JOIN)"
+    solution:
+      - "SELECT users.name, COUNT(orders.id) AS order_count FROM users INNER JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name;"
+      - "SELECT users.name, COUNT(orders.id) AS order_count FROM users INNER JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name"
+      - "SELECT u.name, COUNT(o.id) AS order_count FROM users u INNER JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name;"
+      - "SELECT u.name, COUNT(o.id) AS order_count FROM users u INNER JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name"
+    mock_output: |
+      name  | order_count
+      ------|-------------
+      Alice | 2
+      Bob   | 1
+    hints:
+      - ru: "COUNT(orders.id) с GROUP BY users.id, users.name"
+        en: "COUNT(orders.id) with GROUP BY users.id, users.name"
+      - ru: "Не забудьте группировать по id И name"
+        en: "Don't forget to group by id AND name"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите пользователей с заказами больше 150 (используйте WHERE с JOIN)"
+      en: "Find users with orders over 150 (use WHERE with JOIN)"
+    solution:
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id WHERE orders.amount > 150;"
+      - "SELECT users.name, orders.amount FROM users INNER JOIN orders ON users.id = orders.user_id WHERE orders.amount > 150"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id WHERE o.amount > 150;"
+      - "SELECT u.name, o.amount FROM users u INNER JOIN orders o ON u.id = o.user_id WHERE o.amount > 150"
+    mock_output: |
+      name  | amount
+      ------|--------
+      Alice | 200
+    hints:
+      - ru: "WHERE orders.amount > 150 после JOIN"
+        en: "WHERE orders.amount > 150 after JOIN"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите общую сумму заказов для каждого пользователя (SUM с JOIN и GROUP BY)"
+      en: "Find total order amount per user (SUM with JOIN and GROUP BY)"
+    solution:
+      - "SELECT users.name, SUM(orders.amount) AS total FROM users INNER JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name;"
+      - "SELECT users.name, SUM(orders.amount) AS total FROM users INNER JOIN orders ON users.id = orders.user_id GROUP BY users.id, users.name"
+      - "SELECT u.name, SUM(o.amount) AS total FROM users u INNER JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name;"
+      - "SELECT u.name, SUM(o.amount) AS total FROM users u INNER JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name"
+    mock_output: |
+      name  | total
+      ------|-------
+      Alice | 300
+      Bob   | 150
+    hints:
+      - ru: "SUM(orders.amount) GROUP BY users.id, users.name"
+        en: "SUM(orders.amount) GROUP BY users.id, users.name"
+    multiline: true

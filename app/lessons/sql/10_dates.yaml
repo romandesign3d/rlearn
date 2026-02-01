@@ -1,0 +1,457 @@
+id: 10
+order: 10
+topic: sql
+
+title:
+  ru: "Работа с датами и временем"
+  en: "Working with dates and time"
+
+description:
+  ru: "Типы данных для дат, операции и функции"
+  en: "Date data types, operations and functions"
+
+theory:
+  - content:
+      ru: |
+        # Типы дат в PostgreSQL
+        
+        PostgreSQL предоставляет несколько типов для работы с датами и временем:
+        
+        **DATE** — только дата (год, месяц, день)
+        - Формат: `'2024-01-31'`
+        - Пример: `'2024-12-25'`
+        
+        **TIME** — только время (часы, минуты, секунды)
+        - Формат: `'14:30:00'`
+        - Пример: `'09:15:30'`
+        
+        **TIMESTAMP** — дата и время вместе
+        - Формат: `'2024-01-31 14:30:00'`
+        - Пример: `'2024-12-25 09:15:30'`
+        
+        **TIMESTAMPTZ** — timestamp с часовым поясом
+        - Формат: `'2024-01-31 14:30:00+03'`
+      en: |
+        # Date types in PostgreSQL
+        
+        PostgreSQL provides several types for working with dates and time:
+        
+        **DATE** — only date (year, month, day)
+        - Format: `'2024-01-31'`
+        - Example: `'2024-12-25'`
+        
+        **TIME** — only time (hours, minutes, seconds)
+        - Format: `'14:30:00'`
+        - Example: `'09:15:30'`
+        
+        **TIMESTAMP** — date and time together
+        - Format: `'2024-01-31 14:30:00'`
+        - Example: `'2024-12-25 09:15:30'`
+        
+        **TIMESTAMPTZ** — timestamp with timezone
+        - Format: `'2024-01-31 14:30:00+03'`
+    examples:
+      - command: "SELECT '2024-01-31'::DATE;"
+        output: |
+          date
+          ------------
+          2024-01-31
+        description:
+          ru: "Преобразование строки в дату"
+          en: "Convert string to date"
+
+  - content:
+      ru: |
+        ## Текущие дата и время
+        
+        **CURRENT_DATE** — текущая дата
+        ```sql
+        SELECT CURRENT_DATE;
+        -- 2024-01-31
+        ```
+        
+        **CURRENT_TIME** — текущее время
+        ```sql
+        SELECT CURRENT_TIME;
+        -- 14:30:25.123456+03
+        ```
+        
+        **CURRENT_TIMESTAMP** или **NOW()** — текущие дата и время
+        ```sql
+        SELECT CURRENT_TIMESTAMP;
+        SELECT NOW();
+        -- 2024-01-31 14:30:25.123456
+        ```
+        
+        **Эти функции полезны для:**
+        - Фильтрации по дате создания
+        - Расчёта возраста
+        - Нахождения "свежих" записей
+      en: |
+        ## Current date and time
+        
+        **CURRENT_DATE** — current date
+        ```sql
+        SELECT CURRENT_DATE;
+        -- 2024-01-31
+        ```
+        
+        **CURRENT_TIME** — current time
+        ```sql
+        SELECT CURRENT_TIME;
+        -- 14:30:25.123456+03
+        ```
+        
+        **CURRENT_TIMESTAMP** or **NOW()** — current date and time
+        ```sql
+        SELECT CURRENT_TIMESTAMP;
+        SELECT NOW();
+        -- 2024-01-31 14:30:25.123456
+        ```
+        
+        **These functions are useful for:**
+        - Filtering by creation date
+        - Calculating age
+        - Finding "fresh" records
+    examples:
+      - command: "SELECT name, created_at FROM orders WHERE created_at > CURRENT_DATE - 7;"
+        output: |
+          name       | created_at
+          -----------|-------------
+          Order #123 | 2024-01-30
+          Order #124 | 2024-01-31
+        description:
+          ru: "Заказы за последние 7 дней"
+          en: "Orders from last 7 days"
+
+  - content:
+      ru: |
+        ## Арифметика с датами
+        
+        **Можно добавлять/вычитать дни:**
+        ```sql
+        SELECT CURRENT_DATE + 7;  -- через 7 дней
+        SELECT CURRENT_DATE - 30; -- 30 дней назад
+        ```
+        
+        **Разница между датами:**
+        ```sql
+        SELECT '2024-12-31'::DATE - '2024-01-01'::DATE;
+        -- 365 (дней)
+        ```
+        
+        **INTERVAL для сложных периодов:**
+        ```sql
+        SELECT CURRENT_DATE + INTERVAL '1 month';  -- через месяц
+        SELECT CURRENT_DATE + INTERVAL '2 years';  -- через 2 года
+        SELECT NOW() + INTERVAL '3 hours';         -- через 3 часа
+        SELECT NOW() - INTERVAL '15 minutes';      -- 15 минут назад
+        ```
+      en: |
+        ## Date arithmetic
+        
+        **Can add/subtract days:**
+        ```sql
+        SELECT CURRENT_DATE + 7;  -- in 7 days
+        SELECT CURRENT_DATE - 30; -- 30 days ago
+        ```
+        
+        **Difference between dates:**
+        ```sql
+        SELECT '2024-12-31'::DATE - '2024-01-01'::DATE;
+        -- 365 (days)
+        ```
+        
+        **INTERVAL for complex periods:**
+        ```sql
+        SELECT CURRENT_DATE + INTERVAL '1 month';  -- in one month
+        SELECT CURRENT_DATE + INTERVAL '2 years';  -- in 2 years
+        SELECT NOW() + INTERVAL '3 hours';         -- in 3 hours
+        SELECT NOW() - INTERVAL '15 minutes';      -- 15 minutes ago
+        ```
+    examples:
+      - command: "SELECT name FROM users WHERE birth_date < CURRENT_DATE - INTERVAL '18 years';"
+        output: |
+          name
+          ---------
+          Alice
+          Bob
+          Charlie
+        description:
+          ru: "Пользователи старше 18 лет"
+          en: "Users older than 18"
+
+  - content:
+      ru: |
+        ## Извлечение частей даты
+        
+        **EXTRACT** — извлекает часть даты:
+        ```sql
+        SELECT EXTRACT(YEAR FROM '2024-01-31'::DATE);   -- 2024
+        SELECT EXTRACT(MONTH FROM '2024-01-31'::DATE);  -- 1
+        SELECT EXTRACT(DAY FROM '2024-01-31'::DATE);    -- 31
+        ```
+        
+        **DATE_PART** — то же самое (альтернативный синтаксис):
+        ```sql
+        SELECT DATE_PART('year', '2024-01-31'::DATE);   -- 2024
+        ```
+        
+        **Полезные части:**
+        - `YEAR`, `MONTH`, `DAY`
+        - `HOUR`, `MINUTE`, `SECOND`
+        - `DOW` — день недели (0 = воскресенье)
+        - `DOY` — день года (1-365/366)
+        - `WEEK` — номер недели
+      en: |
+        ## Extracting date parts
+        
+        **EXTRACT** — extracts date part:
+        ```sql
+        SELECT EXTRACT(YEAR FROM '2024-01-31'::DATE);   -- 2024
+        SELECT EXTRACT(MONTH FROM '2024-01-31'::DATE);  -- 1
+        SELECT EXTRACT(DAY FROM '2024-01-31'::DATE);    -- 31
+        ```
+        
+        **DATE_PART** — same thing (alternative syntax):
+        ```sql
+        SELECT DATE_PART('year', '2024-01-31'::DATE);   -- 2024
+        ```
+        
+        **Useful parts:**
+        - `YEAR`, `MONTH`, `DAY`
+        - `HOUR`, `MINUTE`, `SECOND`
+        - `DOW` — day of week (0 = Sunday)
+        - `DOY` — day of year (1-365/366)
+        - `WEEK` — week number
+    examples:
+      - command: "SELECT name FROM users WHERE EXTRACT(MONTH FROM birth_date) = 12;"
+        output: |
+          name
+          ---------
+          Alice
+          Diana
+        description:
+          ru: "Пользователи, родившиеся в декабре"
+          en: "Users born in December"
+
+  - content:
+      ru: |
+        ## Форматирование дат
+        
+        **TO_CHAR** — форматирует дату в строку:
+        ```sql
+        SELECT TO_CHAR(CURRENT_DATE, 'DD.MM.YYYY');
+        -- '31.01.2024'
+        
+        SELECT TO_CHAR(CURRENT_DATE, 'Month DD, YYYY');
+        -- 'January 31, 2024'
+        
+        SELECT TO_CHAR(NOW(), 'HH24:MI:SS');
+        -- '14:30:25'
+        ```
+        
+        **Основные коды:**
+        - `YYYY` — год (4 цифры)
+        - `MM` — месяц (01-12)
+        - `DD` — день (01-31)
+        - `HH24` — часы (00-23)
+        - `MI` — минуты
+        - `SS` — секунды
+        - `Month` — название месяца
+        - `Day` — название дня недели
+      en: |
+        ## Date formatting
+        
+        **TO_CHAR** — formats date to string:
+        ```sql
+        SELECT TO_CHAR(CURRENT_DATE, 'DD.MM.YYYY');
+        -- '31.01.2024'
+        
+        SELECT TO_CHAR(CURRENT_DATE, 'Month DD, YYYY');
+        -- 'January 31, 2024'
+        
+        SELECT TO_CHAR(NOW(), 'HH24:MI:SS');
+        -- '14:30:25'
+        ```
+        
+        **Main codes:**
+        - `YYYY` — year (4 digits)
+        - `MM` — month (01-12)
+        - `DD` — day (01-31)
+        - `HH24` — hours (00-23)
+        - `MI` — minutes
+        - `SS` — seconds
+        - `Month` — month name
+        - `Day` — day name
+
+  - content:
+      ru: |
+        ## Сравнение дат
+        
+        Даты можно сравнивать как обычные значения:
+        
+        ```sql
+        -- Заказы за сегодня
+        SELECT * FROM orders
+        WHERE order_date = CURRENT_DATE;
+        
+        -- Заказы за последнюю неделю
+        SELECT * FROM orders
+        WHERE order_date >= CURRENT_DATE - 7;
+        
+        -- Заказы между двумя датами
+        SELECT * FROM orders
+        WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31';
+        
+        -- Пользователи старше 30 лет
+        SELECT * FROM users
+        WHERE birth_date < CURRENT_DATE - INTERVAL '30 years';
+        ```
+      en: |
+        ## Date comparison
+        
+        Dates can be compared like normal values:
+        
+        ```sql
+        -- Orders for today
+        SELECT * FROM orders
+        WHERE order_date = CURRENT_DATE;
+        
+        -- Orders from last week
+        SELECT * FROM orders
+        WHERE order_date >= CURRENT_DATE - 7;
+        
+        -- Orders between two dates
+        SELECT * FROM orders
+        WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31';
+        
+        -- Users older than 30
+        SELECT * FROM users
+        WHERE birth_date < CURRENT_DATE - INTERVAL '30 years';
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите текущую дату"
+      en: "Get current date"
+    solution:
+      - "SELECT CURRENT_DATE;"
+      - "SELECT CURRENT_DATE"
+      - "select current_date;"
+      - "select current_date"
+    mock_output: |
+      date
+      ------------
+      2024-01-31
+    hints:
+      - ru: "Используйте CURRENT_DATE"
+        en: "Use CURRENT_DATE"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите заказы, созданные в последние 7 дней (created_at >= текущая дата - 7)"
+      en: "Select orders created in last 7 days (created_at >= current date - 7)"
+    solution:
+      - "SELECT * FROM orders WHERE created_at >= CURRENT_DATE - 7;"
+      - "SELECT * FROM orders WHERE created_at >= CURRENT_DATE - 7"
+      - "select * from orders where created_at >= current_date - 7;"
+      - "select * from orders where created_at >= current_date - 7"
+    mock_output: |
+      id | created_at
+      ---|-------------
+      10 | 2024-01-30
+      11 | 2024-01-31
+    hints:
+      - ru: "WHERE created_at >= CURRENT_DATE - 7"
+        en: "WHERE created_at >= CURRENT_DATE - 7"
+      - ru: "Можно вычитать число из даты"
+        en: "Can subtract number from date"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите пользователей, родившихся в 1990 году (используйте EXTRACT)"
+      en: "Select users born in 1990 (use EXTRACT)"
+    solution:
+      - "SELECT * FROM users WHERE EXTRACT(YEAR FROM birth_date) = 1990;"
+      - "SELECT * FROM users WHERE EXTRACT(YEAR FROM birth_date) = 1990"
+      - "select * from users where extract(year from birth_date) = 1990;"
+      - "select * from users where extract(year from birth_date) = 1990"
+    mock_output: |
+      id | name  | birth_date
+      ---|-------|------------
+       2 | Bob   | 1990-05-15
+       5 | Elena | 1990-11-20
+    hints:
+      - ru: "Используйте EXTRACT(YEAR FROM birth_date)"
+        en: "Use EXTRACT(YEAR FROM birth_date)"
+      - ru: "WHERE EXTRACT(YEAR FROM birth_date) = 1990"
+        en: "WHERE EXTRACT(YEAR FROM birth_date) = 1990"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите заказы между '2024-01-01' и '2024-01-31' (используйте BETWEEN)"
+      en: "Select orders between '2024-01-01' and '2024-01-31' (use BETWEEN)"
+    solution:
+      - "SELECT * FROM orders WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31';"
+      - "SELECT * FROM orders WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31'"
+      - "select * from orders where order_date between '2024-01-01' and '2024-01-31';"
+      - "select * from orders where order_date between '2024-01-01' and '2024-01-31'"
+    mock_output: |
+      id | order_date
+      ---|------------
+       1 | 2024-01-05
+       2 | 2024-01-15
+       3 | 2024-01-25
+    hints:
+      - ru: "WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31'"
+        en: "WHERE order_date BETWEEN '2024-01-01' AND '2024-01-31'"
+      - ru: "Даты в одинарных кавычках"
+        en: "Dates in single quotes"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите пользователей, родившихся более 25 лет назад (используйте INTERVAL)"
+      en: "Select users born more than 25 years ago (use INTERVAL)"
+    solution:
+      - "SELECT * FROM users WHERE birth_date < CURRENT_DATE - INTERVAL '25 years';"
+      - "SELECT * FROM users WHERE birth_date < CURRENT_DATE - INTERVAL '25 years'"
+      - "select * from users where birth_date < current_date - interval '25 years';"
+      - "select * from users where birth_date < current_date - interval '25 years'"
+    mock_output: |
+      id | name    | birth_date
+      ---|---------|------------
+       2 | Bob     | 1990-05-15
+       3 | Charlie | 1985-08-20
+    hints:
+      - ru: "Используйте INTERVAL '25 years'"
+        en: "Use INTERVAL '25 years'"
+      - ru: "WHERE birth_date < CURRENT_DATE - INTERVAL '25 years'"
+        en: "WHERE birth_date < CURRENT_DATE - INTERVAL '25 years'"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Выберите имена пользователей, родившихся в декабре (месяц 12)"
+      en: "Select user names born in December (month 12)"
+    solution:
+      - "SELECT name FROM users WHERE EXTRACT(MONTH FROM birth_date) = 12;"
+      - "SELECT name FROM users WHERE EXTRACT(MONTH FROM birth_date) = 12"
+      - "select name from users where extract(month from birth_date) = 12;"
+      - "select name from users where extract(month from birth_date) = 12"
+    mock_output: |
+      name
+      ---------
+      Alice
+      Diana
+    hints:
+      - ru: "EXTRACT(MONTH FROM birth_date) извлекает месяц"
+        en: "EXTRACT(MONTH FROM birth_date) extracts month"
+      - ru: "WHERE EXTRACT(MONTH FROM ...) = 12"
+        en: "WHERE EXTRACT(MONTH FROM ...) = 12"
+    multiline: true

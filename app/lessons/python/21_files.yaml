@@ -1,0 +1,355 @@
+id: 21
+order: 21
+topic: python
+
+title:
+  ru: "Работа с файлами"
+  en: "Working with Files"
+
+description:
+  ru: "open, read, write"
+  en: "open, read, write"
+
+theory:
+  - content:
+      ru: |
+        # Работа с файлами
+        
+        **Открытие файла:**
+        ```python
+        file = open("data.txt", "r")  # Чтение
+        content = file.read()
+        file.close()  # ⚠️ Важно закрыть!
+        ```
+        
+        **Режимы открытия:**
+        - `"r"` — чтение (read)
+        - `"w"` — запись (write), перезаписывает
+        - `"a"` — добавление (append)
+        - `"x"` — создание (error если существует)
+        - `"r+"` — чтение и запись
+        - `"b"` — бинарный режим (rb, wb)
+        
+        **Кодировки:**
+        ```python
+        file = open("data.txt", "r", encoding="utf-8")
+        ```
+      en: |
+        # Working with Files
+        
+        **Open file:**
+        ```python
+        file = open("data.txt", "r")  # Read
+        content = file.read()
+        file.close()  # ⚠️ Important to close!
+        ```
+        
+        **Open modes:**
+        - `"r"` — read
+        - `"w"` — write, overwrites
+        - `"a"` — append
+        - `"x"` — create (error if exists)
+        - `"r+"` — read and write
+        - `"b"` — binary mode (rb, wb)
+        
+        **Encodings:**
+        ```python
+        file = open("data.txt", "r", encoding="utf-8")
+        ```
+
+  - content:
+      ru: |
+        ## Чтение из файла
+        
+        **read() — весь файл:**
+        ```python
+        file = open("data.txt", "r")
+        content = file.read()
+        print(content)
+        file.close()
+        ```
+        
+        **readline() — одна строка:**
+        ```python
+        file = open("data.txt", "r")
+        line1 = file.readline()
+        line2 = file.readline()
+        file.close()
+        ```
+        
+        **readlines() — список строк:**
+        ```python
+        file = open("data.txt", "r")
+        lines = file.readlines()  # ['line1\n', 'line2\n', ...]
+        file.close()
+        ```
+        
+        **Итерация по строкам:**
+        ```python
+        file = open("data.txt", "r")
+        for line in file:
+            print(line.strip())  # Убрать \n
+        file.close()
+        ```
+      en: |
+        ## Reading from file
+        
+        **read() — entire file:**
+        ```python
+        file = open("data.txt", "r")
+        content = file.read()
+        print(content)
+        file.close()
+        ```
+        
+        **readline() — one line:**
+        ```python
+        file = open("data.txt", "r")
+        line1 = file.readline()
+        line2 = file.readline()
+        file.close()
+        ```
+        
+        **readlines() — list of lines:**
+        ```python
+        file = open("data.txt", "r")
+        lines = file.readlines()  # ['line1\n', 'line2\n', ...]
+        file.close()
+        ```
+        
+        **Iterate over lines:**
+        ```python
+        file = open("data.txt", "r")
+        for line in file:
+            print(line.strip())  # Remove \n
+        file.close()
+        ```
+
+  - content:
+      ru: |
+        ## Запись в файл
+        
+        **write() — запись строки:**
+        ```python
+        file = open("output.txt", "w")
+        file.write("Hello, World!\n")
+        file.write("Second line\n")
+        file.close()
+        ```
+        
+        **writelines() — запись списка:**
+        ```python
+        lines = ["line1\n", "line2\n", "line3\n"]
+        file = open("output.txt", "w")
+        file.writelines(lines)
+        file.close()
+        ```
+        
+        **Добавление (append):**
+        ```python
+        file = open("log.txt", "a")
+        file.write("New log entry\n")
+        file.close()
+        ```
+        
+        **⚠️ Режим "w" перезаписывает:**
+        ```python
+        # Файл будет перезаписан!
+        file = open("data.txt", "w")
+        file.write("New content")
+        file.close()
+        ```
+      en: |
+        ## Writing to file
+        
+        **write() — write string:**
+        ```python
+        file = open("output.txt", "w")
+        file.write("Hello, World!\n")
+        file.write("Second line\n")
+        file.close()
+        ```
+        
+        **writelines() — write list:**
+        ```python
+        lines = ["line1\n", "line2\n", "line3\n"]
+        file = open("output.txt", "w")
+        file.writelines(lines)
+        file.close()
+        ```
+        
+        **Append:**
+        ```python
+        file = open("log.txt", "a")
+        file.write("New log entry\n")
+        file.close()
+        ```
+        
+        **⚠️ Mode "w" overwrites:**
+        ```python
+        # File will be overwritten!
+        file = open("data.txt", "w")
+        file.write("New content")
+        file.close()
+        ```
+
+  - content:
+      ru: |
+        ## Проверка существования
+        
+        **Использование os.path:**
+        ```python
+        import os
+        
+        if os.path.exists("data.txt"):
+            print("File exists")
+        else:
+            print("File not found")
+        ```
+        
+        **Проверка типа:**
+        ```python
+        import os
+        
+        os.path.isfile("data.txt")   # True если файл
+        os.path.isdir("folder")      # True если папка
+        ```
+        
+        **Обработка ошибок:**
+        ```python
+        try:
+            file = open("data.txt", "r")
+            content = file.read()
+            file.close()
+        except FileNotFoundError:
+            print("File not found!")
+        except PermissionError:
+            print("No permission!")
+        ```
+        
+        **Создание файла если не существует:**
+        ```python
+        import os
+        
+        if not os.path.exists("data.txt"):
+            with open("data.txt", "w") as f:
+                f.write("Initial content")
+        ```
+      en: |
+        ## Check existence
+        
+        **Using os.path:**
+        ```python
+        import os
+        
+        if os.path.exists("data.txt"):
+            print("File exists")
+        else:
+            print("File not found")
+        ```
+        
+        **Check type:**
+        ```python
+        import os
+        
+        os.path.isfile("data.txt")   # True if file
+        os.path.isdir("folder")      # True if folder
+        ```
+        
+        **Error handling:**
+        ```python
+        try:
+            file = open("data.txt", "r")
+            content = file.read()
+            file.close()
+        except FileNotFoundError:
+            print("File not found!")
+        except PermissionError:
+            print("No permission!")
+        ```
+        
+        **Create file if not exists:**
+        ```python
+        import os
+        
+        if not os.path.exists("data.txt"):
+            with open("data.txt", "w") as f:
+                f.write("Initial content")
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Откройте файл 'test.txt' для чтения и прочитайте содержимое"
+      en: "Open file 'test.txt' for reading and read content"
+    solution:
+      - "file = open('test.txt', 'r')\ncontent = file.read()\nfile.close()\nprint(content)"
+      - "f = open('test.txt', 'r')\ndata = f.read()\nf.close()\nprint(data)"
+    mock_output: |
+      File content here
+    hints:
+      - ru: "open('file', 'r') для чтения"
+        en: "open('file', 'r') for reading"
+      - ru: "Не забудьте .close()"
+        en: "Don't forget .close()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте файл 'output.txt' и запишите 'Hello, File!'"
+      en: "Create file 'output.txt' and write 'Hello, File!'"
+    solution:
+      - "file = open('output.txt', 'w')\nfile.write('Hello, File!')\nfile.close()"
+      - "f = open('output.txt', 'w')\nf.write('Hello, File!\\n')\nf.close()"
+    mock_output: |
+      
+    hints:
+      - ru: "open('file', 'w') для записи"
+        en: "open('file', 'w') for writing"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Прочитайте файл построчно в цикле"
+      en: "Read file line by line in loop"
+    solution:
+      - "file = open('test.txt', 'r')\nfor line in file:\n    print(line.strip())\nfile.close()"
+      - "f = open('test.txt', 'r')\nfor l in f:\n    print(l)\nf.close()"
+    mock_output: |
+      line 1
+      line 2
+      line 3
+    hints:
+      - ru: "for line in file:"
+        en: "for line in file:"
+      - ru: ".strip() удаляет \\n"
+        en: ".strip() removes \\n"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Проверьте существование файла 'data.txt' с помощью os.path"
+      en: "Check if file 'data.txt' exists using os.path"
+    solution:
+      - "import os\nif os.path.exists('data.txt'):\n    print('Exists')\nelse:\n    print('Not found')"
+      - "import os\nprint(os.path.exists('data.txt'))"
+    mock_output: |
+      True
+    hints:
+      - ru: "import os, затем os.path.exists()"
+        en: "import os, then os.path.exists()"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Добавьте строку 'New line' в конец файла 'log.txt'"
+      en: "Append string 'New line' to end of file 'log.txt'"
+    solution:
+      - "file = open('log.txt', 'a')\nfile.write('New line\\n')\nfile.close()"
+      - "f = open('log.txt', 'a')\nf.write('New line')\nf.close()"
+    mock_output: |
+      
+    hints:
+      - ru: "Режим 'a' для добавления"
+        en: "Mode 'a' for append"
+    multiline: true

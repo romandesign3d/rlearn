@@ -1,0 +1,252 @@
+id: 22
+order: 22
+topic: sql
+
+title:
+  ru: "Коррелированные подзапросы"
+  en: "Correlated Subqueries"
+
+description:
+  ru: "Подзапросы, которые ссылаются на внешний запрос"
+  en: "Subqueries that reference outer query"
+
+theory:
+  - content:
+      ru: |
+        # Коррелированный подзапрос
+        
+        **Обычный подзапрос** выполняется один раз:
+        ```sql
+        SELECT * FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        -- Подзапрос выполнился 1 раз, получили среднюю цену
+        ```
+        
+        **Коррелированный подзапрос** выполняется **для каждой строки** внешнего запроса:
+        ```sql
+        SELECT p1.name, p1.price
+        FROM products p1
+        WHERE p1.price > (
+          SELECT AVG(p2.price)
+          FROM products p2
+          WHERE p2.category = p1.category  -- ссылка на внешний запрос!
+        );
+        ```
+        
+        Здесь подзапрос использует `p1.category` из внешнего запроса.
+      en: |
+        # Correlated subquery
+        
+        **Regular subquery** executes once:
+        ```sql
+        SELECT * FROM products
+        WHERE price > (SELECT AVG(price) FROM products);
+        -- Subquery executed 1 time, got average price
+        ```
+        
+        **Correlated subquery** executes **for each row** of outer query:
+        ```sql
+        SELECT p1.name, p1.price
+        FROM products p1
+        WHERE p1.price > (
+          SELECT AVG(p2.price)
+          FROM products p2
+          WHERE p2.category = p1.category  -- reference to outer query!
+        );
+        ```
+        
+        Here subquery uses `p1.category` from outer query.
+    examples:
+      - command: |
+          SELECT p1.name, p1.price, p1.category
+          FROM products p1
+          WHERE p1.price > (
+            SELECT AVG(p2.price)
+            FROM products p2
+            WHERE p2.category = p1.category
+          );
+        output: |
+          name   | price  | category
+          -------|--------|-------------
+          Laptop | 999.99 | Electronics
+        description:
+          ru: "Товары дороже средней в своей категории"
+          en: "Products above category average"
+
+  - content:
+      ru: |
+        ## Как работает коррелированный подзапрос
+        
+        **Для каждой строки внешнего запроса:**
+        1. Берётся значение из внешней строки (например, `p1.category`)
+        2. Выполняется подзапрос с этим значением
+        3. Результат используется для сравнения
+        
+        **Пример:**
+        ```sql
+        SELECT u1.name, u1.age, u1.city
+        FROM users u1
+        WHERE u1.age > (
+          SELECT AVG(u2.age)
+          FROM users u2
+          WHERE u2.city = u1.city
+        );
+        ```
+        
+        Для каждого пользователя:
+        - Берём его город (`u1.city`)
+        - Вычисляем среднюю по этому городу
+        - Сравниваем его возраст со средней
+        
+        **Результат:** пользователи старше средней в своём городе.
+      en: |
+        ## How correlated subquery works
+        
+        **For each row of outer query:**
+        1. Value from outer row is taken (e.g., `p1.category`)
+        2. Subquery executes with this value
+        3. Result is used for comparison
+        
+        **Example:**
+        ```sql
+        SELECT u1.name, u1.age, u1.city
+        FROM users u1
+        WHERE u1.age > (
+          SELECT AVG(u2.age)
+          FROM users u2
+          WHERE u2.city = u1.city
+        );
+        ```
+        
+        For each user:
+        - Take their city (`u1.city`)
+        - Calculate average for this city
+        - Compare their age with average
+        
+        **Result:** users older than city average.
+
+  - content:
+      ru: |
+        ## Коррелированный подзапрос в SELECT
+        
+        ```sql
+        SELECT
+          p1.name,
+          p1.price,
+          (SELECT AVG(p2.price)
+           FROM products p2
+           WHERE p2.category = p1.category) AS category_avg
+        FROM products p1;
+        ```
+        
+        **Для каждого товара** вычисляется средняя цена его категории.
+        
+        **Результат:**
+        ```
+        name     | price  | category_avg
+        ---------|--------|-------------
+        Laptop   | 999.99 | 450.00
+        Mouse    | 29.99  | 450.00
+        Book     | 25.00  | 22.50
+        ```
+      en: |
+        ## Correlated subquery in SELECT
+        
+        ```sql
+        SELECT
+          p1.name,
+          p1.price,
+          (SELECT AVG(p2.price)
+           FROM products p2
+           WHERE p2.category = p1.category) AS category_avg
+        FROM products p1;
+        ```
+        
+        **For each product** category average is calculated.
+        
+        **Result:**
+        ```
+        name     | price  | category_avg
+        ---------|--------|-------------
+        Laptop   | 999.99 | 450.00
+        Mouse    | 29.99  | 450.00
+        Book     | 25.00  | 22.50
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите пользователей старше средней по своему городу"
+      en: "Find users older than average in their city"
+    solution:
+      - "SELECT * FROM users u1 WHERE u1.age > (SELECT AVG(u2.age) FROM users u2 WHERE u2.city = u1.city);"
+      - "SELECT * FROM users u1 WHERE u1.age > (SELECT AVG(u2.age) FROM users u2 WHERE u2.city = u1.city)"
+      - "select * from users u1 where u1.age > (select avg(u2.age) from users u2 where u2.city = u1.city);"
+      - "select * from users u1 where u1.age > (select avg(u2.age) from users u2 where u2.city = u1.city)"
+    mock_output: |
+      id | name    | age | city
+      ---|---------|-----|--------
+       2 | Bob     | 35  | Moscow
+       5 | Elena   | 32  | SPB
+    hints:
+      - ru: "Используйте алиасы u1 и u2 для таблиц"
+        en: "Use aliases u1 and u2 for tables"
+      - ru: "WHERE u2.city = u1.city связывает подзапрос"
+        en: "WHERE u2.city = u1.city links subquery"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите товары дороже средней цены в своей категории"
+      en: "Find products above average price in their category"
+    solution:
+      - "SELECT * FROM products p1 WHERE p1.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p1.category);"
+      - "SELECT * FROM products p1 WHERE p1.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p1.category)"
+      - "select * from products p1 where p1.price > (select avg(p2.price) from products p2 where p2.category = p1.category);"
+      - "select * from products p1 where p1.price > (select avg(p2.price) from products p2 where p2.category = p1.category)"
+    mock_output: |
+      id | name   | price  | category
+      ---|--------|--------|-------------
+       1 | Laptop | 999.99 | Electronics
+    hints:
+      - ru: "WHERE p2.category = p1.category"
+        en: "WHERE p2.category = p1.category"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите name, price и среднюю цену категории (в SELECT используйте коррелированный подзапрос)"
+      en: "Select name, price and category average (use correlated subquery in SELECT)"
+    solution:
+      - "SELECT p1.name, p1.price, (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p1.category) AS cat_avg FROM products p1;"
+      - "SELECT p1.name, p1.price, (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p1.category) AS cat_avg FROM products p1"
+      - "select p1.name, p1.price, (select avg(p2.price) from products p2 where p2.category = p1.category) as cat_avg from products p1;"
+      - "select p1.name, p1.price, (select avg(p2.price) from products p2 where p2.category = p1.category) as cat_avg from products p1"
+    mock_output: |
+      name   | price  | cat_avg
+      -------|--------|--------
+      Laptop | 999.99 | 450.00
+      Mouse  | 29.99  | 450.00
+    hints:
+      - ru: "Подзапрос в SELECT: (SELECT AVG(...) WHERE p2.category = p1.category)"
+        en: "Subquery in SELECT: (SELECT AVG(...) WHERE p2.category = p1.category)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите пользователей младше самого старшего в своём городе"
+      en: "Find users younger than oldest in their city"
+    solution:
+      - "SELECT * FROM users u1 WHERE u1.age < (SELECT MAX(u2.age) FROM users u2 WHERE u2.city = u1.city);"
+      - "SELECT * FROM users u1 WHERE u1.age < (SELECT MAX(u2.age) FROM users u2 WHERE u2.city = u1.city)"
+      - "select * from users u1 where u1.age < (select max(u2.age) from users u2 where u2.city = u1.city);"
+      - "select * from users u1 where u1.age < (select max(u2.age) from users u2 where u2.city = u1.city)"
+    mock_output: |
+      id | name  | age | city
+      ---|-------|-----|--------
+       1 | Alice | 25  | Moscow
+       4 | Diana | 28  | SPB
+    hints:
+      - ru: "WHERE u1.age < (SELECT MAX(u2.age) ...)"
+        en: "WHERE u1.age < (SELECT MAX(u2.age) ...)"
+    multiline: true

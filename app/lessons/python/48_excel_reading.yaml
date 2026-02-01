@@ -1,0 +1,519 @@
+id: 48
+order: 48
+topic: python
+
+title:
+  ru: "Чтение Excel файлов"
+  en: "Reading Excel Files"
+
+description:
+  ru: "Чтение одного и нескольких листов"
+  en: "Reading single and multiple sheets"
+
+theory:
+  - content:
+      ru: |
+        # Чтение Excel с openpyxl
+        
+        **Открытие файла:**
+        ```python
+        import openpyxl
+        
+        # Открыть файл
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # Получить активный лист
+        sheet = wb.active
+        
+        # Или по имени
+        sheet = wb['Sheet1']
+        
+        # Закрыть файл
+        wb.close()
+        ```
+        
+        **Чтение ячеек:**
+        ```python
+        # По адресу
+        value = sheet['A1'].value
+        print(value)
+        
+        # По индексам (строка, колонка)
+        value = sheet.cell(row=1, column=1).value
+        print(value)
+        
+        # Индексы начинаются с 1, не с 0!
+        ```
+        
+        **Типы значений:**
+        ```python
+        # Текст
+        text = sheet['A1'].value  # str
+        
+        # Число
+        number = sheet['B1'].value  # int или float
+        
+        # Дата
+        date = sheet['C1'].value  # datetime
+        
+        # Пусто
+        empty = sheet['D1'].value  # None
+        ```
+      en: |
+        # Reading Excel with openpyxl
+        
+        **Opening file:**
+        ```python
+        import openpyxl
+        
+        # Open file
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # Get active sheet
+        sheet = wb.active
+        
+        # Or by name
+        sheet = wb['Sheet1']
+        
+        # Close file
+        wb.close()
+        ```
+        
+        **Reading cells:**
+        ```python
+        # By address
+        value = sheet['A1'].value
+        print(value)
+        
+        # By indices (row, column)
+        value = sheet.cell(row=1, column=1).value
+        print(value)
+        
+        # Indices start from 1, not 0!
+        ```
+        
+        **Value types:**
+        ```python
+        # Text
+        text = sheet['A1'].value  # str
+        
+        # Number
+        number = sheet['B1'].value  # int or float
+        
+        # Date
+        date = sheet['C1'].value  # datetime
+        
+        # Empty
+        empty = sheet['D1'].value  # None
+        ```
+
+  - content:
+      ru: |
+        ## Итерация по строкам и столбцам
+        
+        **Итерация по строкам:**
+        ```python
+        # Все строки
+        for row in sheet.iter_rows():
+            for cell in row:
+                print(cell.value, end='\t')
+            print()  # Новая строка
+        ```
+        
+        **С указанием диапазона:**
+        ```python
+        # Строки 2-5, колонки A-C
+        for row in sheet.iter_rows(
+            min_row=2,
+            max_row=5,
+            min_col=1,
+            max_col=3
+        ):
+            for cell in row:
+                print(cell.value, end='\t')
+            print()
+        ```
+        
+        **Только значения (без объектов Cell):**
+        ```python
+        # Быстрее, если нужны только значения
+        for row in sheet.iter_rows(
+            min_row=2,
+            max_row=5,
+            values_only=True
+        ):
+            print(row)  # Кортеж значений
+        ```
+        
+        **Итерация по столбцам:**
+        ```python
+        # Все столбцы
+        for col in sheet.iter_cols(
+            min_row=1,
+            max_row=10,
+            values_only=True
+        ):
+            print(col)  # Кортеж значений столбца
+        ```
+        
+        **Получить все строки как список:**
+        ```python
+        # Все данные как список списков
+        rows = list(sheet.iter_rows(values_only=True))
+        print(rows)
+        # [('Name', 'Age', 'City'),
+        #  ('Alice', 30, 'NYC'),
+        #  ('Bob', 25, 'LA')]
+        ```
+      en: |
+        ## Iterating rows and columns
+        
+        **Iterate rows:**
+        ```python
+        # All rows
+        for row in sheet.iter_rows():
+            for cell in row:
+                print(cell.value, end='\t')
+            print()  # New line
+        ```
+        
+        **With range:**
+        ```python
+        # Rows 2-5, columns A-C
+        for row in sheet.iter_rows(
+            min_row=2,
+            max_row=5,
+            min_col=1,
+            max_col=3
+        ):
+            for cell in row:
+                print(cell.value, end='\t')
+            print()
+        ```
+        
+        **Values only (without Cell objects):**
+        ```python
+        # Faster if only values needed
+        for row in sheet.iter_rows(
+            min_row=2,
+            max_row=5,
+            values_only=True
+        ):
+            print(row)  # Tuple of values
+        ```
+        
+        **Iterate columns:**
+        ```python
+        # All columns
+        for col in sheet.iter_cols(
+            min_row=1,
+            max_row=10,
+            values_only=True
+        ):
+            print(col)  # Tuple of column values
+        ```
+        
+        **Get all rows as list:**
+        ```python
+        # All data as list of lists
+        rows = list(sheet.iter_rows(values_only=True))
+        print(rows)
+        # [('Name', 'Age', 'City'),
+        #  ('Alice', 30, 'NYC'),
+        #  ('Bob', 25, 'LA')]
+        ```
+
+  - content:
+      ru: |
+        ## Работа с несколькими листами
+        
+        **Список всех листов:**
+        ```python
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # Названия листов
+        print(wb.sheetnames)
+        # ['Sheet1', 'Sheet2', 'Summary']
+        
+        # Количество листов
+        print(len(wb.sheetnames))
+        ```
+        
+        **Чтение всех листов:**
+        ```python
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        for sheet_name in wb.sheetnames:
+            sheet = wb[sheet_name]
+            print(f"Sheet: {sheet_name}")
+            
+            # Прочитать первую строку
+            first_row = list(sheet.iter_rows(
+                min_row=1,
+                max_row=1,
+                values_only=True
+            ))[0]
+            print(f"Headers: {first_row}")
+            print()
+        ```
+        
+        **Чтение конкретных листов:**
+        ```python
+        wb = openpyxl.load_workbook('sales.xlsx')
+        
+        # Лист с данными за 2023
+        sheet_2023 = wb['Sales_2023']
+        data_2023 = list(sheet_2023.iter_rows(values_only=True))
+        
+        # Лист с данными за 2024
+        sheet_2024 = wb['Sales_2024']
+        data_2024 = list(sheet_2024.iter_rows(values_only=True))
+        
+        # Сводный лист
+        summary = wb['Summary']
+        ```
+      en: |
+        ## Working with multiple sheets
+        
+        **List all sheets:**
+        ```python
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        # Sheet names
+        print(wb.sheetnames)
+        # ['Sheet1', 'Sheet2', 'Summary']
+        
+        # Number of sheets
+        print(len(wb.sheetnames))
+        ```
+        
+        **Read all sheets:**
+        ```python
+        wb = openpyxl.load_workbook('data.xlsx')
+        
+        for sheet_name in wb.sheetnames:
+            sheet = wb[sheet_name]
+            print(f"Sheet: {sheet_name}")
+            
+            # Read first row
+            first_row = list(sheet.iter_rows(
+                min_row=1,
+                max_row=1,
+                values_only=True
+            ))[0]
+            print(f"Headers: {first_row}")
+            print()
+        ```
+        
+        **Read specific sheets:**
+        ```python
+        wb = openpyxl.load_workbook('sales.xlsx')
+        
+        # 2023 data sheet
+        sheet_2023 = wb['Sales_2023']
+        data_2023 = list(sheet_2023.iter_rows(values_only=True))
+        
+        # 2024 data sheet
+        sheet_2024 = wb['Sales_2024']
+        data_2024 = list(sheet_2024.iter_rows(values_only=True))
+        
+        # Summary sheet
+        summary = wb['Summary']
+        ```
+
+  - content:
+      ru: |
+        ## Преобразование в словари
+        
+        **Чтение с заголовками:**
+        ```python
+        import openpyxl
+        
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        
+        # Получить все строки
+        rows = list(sheet.iter_rows(values_only=True))
+        
+        # Первая строка - заголовки
+        headers = rows[0]
+        
+        # Остальные строки - данные
+        data = []
+        for row in rows[1:]:
+            # Создать словарь для каждой строки
+            row_dict = dict(zip(headers, row))
+            data.append(row_dict)
+        
+        # Вывести данные
+        for item in data:
+            print(item)
+        # {'Name': 'Alice', 'Age': 30, 'City': 'NYC'}
+        # {'Name': 'Bob', 'Age': 25, 'City': 'LA'}
+        ```
+        
+        **Функция для чтения:**
+        ```python
+        def read_excel_as_dicts(filename, sheet_name=None):
+            """
+            Читает Excel файл и возвращает список словарей.
+            """
+            wb = openpyxl.load_workbook(filename)
+            
+            if sheet_name:
+                sheet = wb[sheet_name]
+            else:
+                sheet = wb.active
+            
+            rows = list(sheet.iter_rows(values_only=True))
+            
+            if not rows:
+                return []
+            
+            headers = rows[0]
+            data = [dict(zip(headers, row)) for row in rows[1:]]
+            
+            wb.close()
+            return data
+        
+        # Использование
+        users = read_excel_as_dicts('users.xlsx')
+        for user in users:
+            print(f"{user['Name']} - {user['Age']}")
+        ```
+      en: |
+        ## Convert to dictionaries
+        
+        **Reading with headers:**
+        ```python
+        import openpyxl
+        
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        
+        # Get all rows
+        rows = list(sheet.iter_rows(values_only=True))
+        
+        # First row - headers
+        headers = rows[0]
+        
+        # Other rows - data
+        data = []
+        for row in rows[1:]:
+            # Create dictionary for each row
+            row_dict = dict(zip(headers, row))
+            data.append(row_dict)
+        
+        # Print data
+        for item in data:
+            print(item)
+        # {'Name': 'Alice', 'Age': 30, 'City': 'NYC'}
+        # {'Name': 'Bob', 'Age': 25, 'City': 'LA'}
+        ```
+        
+        **Read function:**
+        ```python
+        def read_excel_as_dicts(filename, sheet_name=None):
+            """
+            Read Excel file and return list of dictionaries.
+            """
+            wb = openpyxl.load_workbook(filename)
+            
+            if sheet_name:
+                sheet = wb[sheet_name]
+            else:
+                sheet = wb.active
+            
+            rows = list(sheet.iter_rows(values_only=True))
+            
+            if not rows:
+                return []
+            
+            headers = rows[0]
+            data = [dict(zip(headers, row)) for row in rows[1:]]
+            
+            wb.close()
+            return data
+        
+        # Usage
+        users = read_excel_as_dicts('users.xlsx')
+        for user in users:
+            print(f"{user['Name']} - {user['Age']}")
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте mock данные: список кортежей с заголовками и данными"
+      en: "Create mock data: list of tuples with headers and data"
+    solution:
+      - "data = [\n    ('Name', 'Age', 'City'),\n    ('Alice', 30, 'NYC'),\n    ('Bob', 25, 'LA')\n]\nfor row in data:\n    print(row)"
+      - "rows = [('Name', 'Age'), ('Alice', 30), ('Bob', 25)]\nprint(rows)"
+    mock_output: |
+      ('Name', 'Age', 'City')
+      ('Alice', 30, 'NYC')
+      ('Bob', 25, 'LA')
+    hints:
+      - ru: "Список кортежей"
+        en: "List of tuples"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Преобразуйте список кортежей в список словарей"
+      en: "Convert list of tuples to list of dictionaries"
+    solution:
+      - "rows = [\n    ('Name', 'Age'),\n    ('Alice', 30),\n    ('Bob', 25)\n]\nheaders = rows[0]\ndata = [dict(zip(headers, row)) for row in rows[1:]]\nfor item in data:\n    print(item)"
+      - "r = [('Name', 'Age'), ('Alice', 30)]\nh = r[0]\nd = [dict(zip(h, row)) for row in r[1:]]\nprint(d)"
+    mock_output: |
+      {'Name': 'Alice', 'Age': 30}
+      {'Name': 'Bob', 'Age': 25}
+    hints:
+      - ru: "dict(zip(headers, row))"
+        en: "dict(zip(headers, row))"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выведите список имён листов Excel"
+      en: "Print list of Excel sheet names"
+    solution:
+      - "sheet_names = ['Sheet1', 'Sheet2', 'Summary']\nfor name in sheet_names:\n    print(name)"
+      - "sheets = ['Data', 'Report']\nprint(sheets)"
+    mock_output: |
+      Sheet1
+      Sheet2
+      Summary
+    hints:
+      - ru: "Список строк"
+        en: "List of strings"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Отфильтруйте данные: только записи где Age > 25"
+      en: "Filter data: only records where Age > 25"
+    solution:
+      - "data = [\n    {'Name': 'Alice', 'Age': 30},\n    {'Name': 'Bob', 'Age': 20},\n    {'Name': 'Charlie', 'Age': 35}\n]\nfiltered = [row for row in data if row['Age'] > 25]\nfor item in filtered:\n    print(item['Name'])"
+      - "d = [{'Name': 'Alice', 'Age': 30}, {'Name': 'Bob', 'Age': 20}]\nf = [r for r in d if r['Age'] > 25]\nprint(f)"
+    mock_output: |
+      Alice
+      Charlie
+    hints:
+      - ru: "List comprehension с if"
+        en: "List comprehension with if"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию для конвертации Excel данных в словари"
+      en: "Create function to convert Excel data to dictionaries"
+    solution:
+      - "def to_dicts(rows):\n    if not rows:\n        return []\n    headers = rows[0]\n    return [dict(zip(headers, row)) for row in rows[1:]]\n\ndata = [('Name', 'Age'), ('Alice', 30)]\nresult = to_dicts(data)\nprint(result)"
+      - "def convert(r):\n    h = r[0]\n    return [dict(zip(h, row)) for row in r[1:]]\n\nd = [('A', 'B'), ('1', '2')]\nprint(convert(d))"
+    mock_output: |
+      [{'Name': 'Alice', 'Age': 30}]
+    hints:
+      - ru: "Функция с параметром rows"
+        en: "Function with rows parameter"
+    multiline: true

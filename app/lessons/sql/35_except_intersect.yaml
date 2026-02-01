@@ -1,0 +1,348 @@
+id: 35
+order: 35
+topic: sql
+
+title:
+  ru: "EXCEPT и INTERSECT"
+  en: "EXCEPT and INTERSECT"
+
+description:
+  ru: "Разность и пересечение результатов запросов"
+  en: "Difference and intersection of query results"
+
+theory:
+  - content:
+      ru: |
+        # EXCEPT — разность множеств
+        
+        **EXCEPT** возвращает строки из первого запроса, которых НЕТ во втором.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT column FROM table1
+        EXCEPT
+        SELECT column FROM table2;
+        ```
+        
+        **Пример:**
+        ```sql
+        SELECT name FROM customers
+        EXCEPT
+        SELECT name FROM blacklist;
+        ```
+        
+        **Результат:** клиенты, которых нет в чёрном списке.
+        
+        **Визуально:** A - B (из A убрать всё, что есть в B)
+      en: |
+        # EXCEPT — set difference
+        
+        **EXCEPT** returns rows from first query that are NOT in second.
+        
+        **Syntax:**
+        ```sql
+        SELECT column FROM table1
+        EXCEPT
+        SELECT column FROM table2;
+        ```
+        
+        **Example:**
+        ```sql
+        SELECT name FROM customers
+        EXCEPT
+        SELECT name FROM blacklist;
+        ```
+        
+        **Result:** customers not in blacklist.
+        
+        **Visually:** A - B (from A remove everything in B)
+    examples:
+      - command: "SELECT city FROM customers EXCEPT SELECT city FROM suppliers;"
+        output: |
+          city
+          --------
+          Kazan
+          Voronezh
+        description:
+          ru: "Города из customers, которых нет в suppliers"
+          en: "Cities from customers not in suppliers"
+
+  - content:
+      ru: |
+        ## INTERSECT — пересечение множеств
+        
+        **INTERSECT** возвращает строки, которые есть В ОБОИХ запросах.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT column FROM table1
+        INTERSECT
+        SELECT column FROM table2;
+        ```
+        
+        **Пример:**
+        ```sql
+        SELECT email FROM customers
+        INTERSECT
+        SELECT email FROM newsletter_subscribers;
+        ```
+        
+        **Результат:** клиенты, которые также подписаны на рассылку.
+        
+        **Визуально:** A ∩ B (общие элементы A и B)
+      en: |
+        ## INTERSECT — set intersection
+        
+        **INTERSECT** returns rows present IN BOTH queries.
+        
+        **Syntax:**
+        ```sql
+        SELECT column FROM table1
+        INTERSECT
+        SELECT column FROM table2;
+        ```
+        
+        **Example:**
+        ```sql
+        SELECT email FROM customers
+        INTERSECT
+        SELECT email FROM newsletter_subscribers;
+        ```
+        
+        **Result:** customers also subscribed to newsletter.
+        
+        **Visually:** A ∩ B (common elements of A and B)
+    examples:
+      - command: "SELECT city FROM customers INTERSECT SELECT city FROM suppliers;"
+        output: |
+          city
+          --------
+          Moscow
+          SPB
+        description:
+          ru: "Города, которые есть и там, и там"
+          en: "Cities present in both"
+
+  - content:
+      ru: |
+        ## EXCEPT vs NOT IN / NOT EXISTS
+        
+        **EXCEPT:**
+        ```sql
+        SELECT name FROM customers
+        EXCEPT
+        SELECT name FROM blacklist;
+        ```
+        
+        **NOT IN (аналог):**
+        ```sql
+        SELECT name FROM customers
+        WHERE name NOT IN (SELECT name FROM blacklist);
+        ```
+        
+        **NOT EXISTS (аналог):**
+        ```sql
+        SELECT c.name FROM customers c
+        WHERE NOT EXISTS (
+          SELECT 1 FROM blacklist b WHERE b.name = c.name
+        );
+        ```
+        
+        **Отличия:**
+        - EXCEPT работает с результатами запросов целиком
+        - EXCEPT автоматически убирает дубли (как UNION)
+        - NOT IN/NOT EXISTS — более гибкие для сложных условий
+      en: |
+        ## EXCEPT vs NOT IN / NOT EXISTS
+        
+        **EXCEPT:**
+        ```sql
+        SELECT name FROM customers
+        EXCEPT
+        SELECT name FROM blacklist;
+        ```
+        
+        **NOT IN (equivalent):**
+        ```sql
+        SELECT name FROM customers
+        WHERE name NOT IN (SELECT name FROM blacklist);
+        ```
+        
+        **NOT EXISTS (equivalent):**
+        ```sql
+        SELECT c.name FROM customers c
+        WHERE NOT EXISTS (
+          SELECT 1 FROM blacklist b WHERE b.name = c.name
+        );
+        ```
+        
+        **Differences:**
+        - EXCEPT works with entire query results
+        - EXCEPT automatically removes duplicates (like UNION)
+        - NOT IN/NOT EXISTS — more flexible for complex conditions
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **1. Клиенты без заказов:**
+        ```sql
+        SELECT id FROM customers
+        EXCEPT
+        SELECT DISTINCT user_id FROM orders;
+        ```
+        
+        **2. Товары в обеих категориях:**
+        ```sql
+        SELECT product_id FROM category_electronics
+        INTERSECT
+        SELECT product_id FROM category_bestsellers;
+        ```
+        
+        **3. Города с клиентами, но без складов:**
+        ```sql
+        SELECT city FROM customers
+        EXCEPT
+        SELECT city FROM warehouses;
+        ```
+        
+        **4. Email, которые есть в базе и прошли верификацию:**
+        ```sql
+        SELECT email FROM all_users
+        INTERSECT
+        SELECT email FROM verified_emails;
+        ```
+      en: |
+        ## Practical examples
+        
+        **1. Customers without orders:**
+        ```sql
+        SELECT id FROM customers
+        EXCEPT
+        SELECT DISTINCT user_id FROM orders;
+        ```
+        
+        **2. Products in both categories:**
+        ```sql
+        SELECT product_id FROM category_electronics
+        INTERSECT
+        SELECT product_id FROM category_bestsellers;
+        ```
+        
+        **3. Cities with customers but no warehouses:**
+        ```sql
+        SELECT city FROM customers
+        EXCEPT
+        SELECT city FROM warehouses;
+        ```
+        
+        **4. Emails in database and verified:**
+        ```sql
+        SELECT email FROM all_users
+        INTERSECT
+        SELECT email FROM verified_emails;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите города из customers, которых НЕТ в suppliers (используйте EXCEPT)"
+      en: "Find cities from customers NOT in suppliers (use EXCEPT)"
+    solution:
+      - "SELECT city FROM customers EXCEPT SELECT city FROM suppliers;"
+      - "SELECT city FROM customers EXCEPT SELECT city FROM suppliers"
+      - "select city from customers except select city from suppliers;"
+      - "select city from customers except select city from suppliers"
+    mock_output: |
+      city
+      --------
+      Kazan
+      Voronezh
+    hints:
+      - ru: "EXCEPT убирает строки второго запроса"
+        en: "EXCEPT removes rows from second query"
+      - ru: "SELECT city FROM table1 EXCEPT SELECT city FROM table2"
+        en: "SELECT city FROM table1 EXCEPT SELECT city FROM table2"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите города, которые есть И в customers, И в suppliers (используйте INTERSECT)"
+      en: "Find cities present in BOTH customers AND suppliers (use INTERSECT)"
+    solution:
+      - "SELECT city FROM customers INTERSECT SELECT city FROM suppliers;"
+      - "SELECT city FROM customers INTERSECT SELECT city FROM suppliers"
+      - "select city from customers intersect select city from suppliers;"
+      - "select city from customers intersect select city from suppliers"
+    mock_output: |
+      city
+      --------
+      Moscow
+      SPB
+    hints:
+      - ru: "INTERSECT находит общие элементы"
+        en: "INTERSECT finds common elements"
+      - ru: "SELECT city FROM table1 INTERSECT SELECT city FROM table2"
+        en: "SELECT city FROM table1 INTERSECT SELECT city FROM table2"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите клиентов (id), у которых НЕТ заказов (customers EXCEPT orders.user_id)"
+      en: "Find customers (id) with NO orders (customers EXCEPT orders.user_id)"
+    solution:
+      - "SELECT id FROM customers EXCEPT SELECT user_id FROM orders;"
+      - "SELECT id FROM customers EXCEPT SELECT user_id FROM orders"
+      - "SELECT id FROM customers EXCEPT SELECT DISTINCT user_id FROM orders;"
+      - "SELECT id FROM customers EXCEPT SELECT DISTINCT user_id FROM orders"
+    mock_output: |
+      id
+      ----
+      3
+      5
+      7
+    hints:
+      - ru: "SELECT id FROM customers EXCEPT SELECT user_id FROM orders"
+        en: "SELECT id FROM customers EXCEPT SELECT user_id FROM orders"
+      - ru: "EXCEPT автоматически убирает дубли"
+        en: "EXCEPT automatically removes duplicates"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите email, которые есть в customers и в newsletter_subscribers"
+      en: "Find emails present in both customers and newsletter_subscribers"
+    solution:
+      - "SELECT email FROM customers INTERSECT SELECT email FROM newsletter_subscribers;"
+      - "SELECT email FROM customers INTERSECT SELECT email FROM newsletter_subscribers"
+      - "select email from customers intersect select email from newsletter_subscribers;"
+      - "select email from customers intersect select email from newsletter_subscribers"
+    mock_output: |
+      email
+      ------------------
+      alice@example.com
+      bob@example.com
+    hints:
+      - ru: "INTERSECT для пересечения"
+        en: "INTERSECT for intersection"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите товары (product_id) из категории electronics, но не из bestsellers"
+      en: "Find products (product_id) from electronics but not from bestsellers"
+    solution:
+      - "SELECT product_id FROM category_electronics EXCEPT SELECT product_id FROM category_bestsellers;"
+      - "SELECT product_id FROM category_electronics EXCEPT SELECT product_id FROM category_bestsellers"
+      - "select product_id from category_electronics except select product_id from category_bestsellers;"
+      - "select product_id from category_electronics except select product_id from category_bestsellers"
+    mock_output: |
+      product_id
+      -----------
+      5
+      7
+      12
+    hints:
+      - ru: "EXCEPT для разности множеств"
+        en: "EXCEPT for set difference"
+    multiline: true

@@ -1,0 +1,504 @@
+id: 70
+order: 70
+topic: sql
+
+title:
+  ru: "Исключения (EXCEPTION)"
+  en: "Exceptions (EXCEPTION)"
+
+description:
+  ru: "Обработка ошибок в PL/pgSQL"
+  en: "Error handling in PL/pgSQL"
+
+theory:
+  - content:
+      ru: |
+        # Исключения в PL/pgSQL
+        
+        **Исключение (Exception)** — ошибка, возникающая во время выполнения.
+        
+        **Без обработки:**
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (id, email) VALUES (1, 'test@example.com');
+          -- Если id уже существует → ОШИБКА, откат всего блока
+        END $$;
+        ```
+        
+        **С обработкой:**
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (id, email) VALUES (1, 'test@example.com');
+        EXCEPTION
+          WHEN unique_violation THEN
+            RAISE NOTICE 'User already exists';
+        END $$;
+        ```
+        
+        **Структура:**
+        ```sql
+        BEGIN
+          -- код, который может выдать ошибку
+        EXCEPTION
+          WHEN exception_name THEN
+            -- обработка ошибки
+        END;
+        ```
+      en: |
+        # Exceptions in PL/pgSQL
+        
+        **Exception** — error occurring during execution.
+        
+        **Without handling:**
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (id, email) VALUES (1, 'test@example.com');
+          -- If id already exists → ERROR, rollback entire block
+        END $$;
+        ```
+        
+        **With handling:**
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (id, email) VALUES (1, 'test@example.com');
+        EXCEPTION
+          WHEN unique_violation THEN
+            RAISE NOTICE 'User already exists';
+        END $$;
+        ```
+        
+        **Structure:**
+        ```sql
+        BEGIN
+          -- code that may raise error
+        EXCEPTION
+          WHEN exception_name THEN
+            -- error handling
+        END;
+        ```
+
+  - content:
+      ru: |
+        ## Типы исключений
+        
+        **Основные исключения PostgreSQL:**
+        
+        **unique_violation** — нарушение уникальности:
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (email) VALUES ('alice@example.com');
+        EXCEPTION
+          WHEN unique_violation THEN
+            RAISE NOTICE 'Email already exists';
+        END $$;
+        ```
+        
+        **foreign_key_violation** — нарушение внешнего ключа:
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO orders (user_id) VALUES (999);
+        EXCEPTION
+          WHEN foreign_key_violation THEN
+            RAISE NOTICE 'User not found';
+        END $$;
+        ```
+        
+        **division_by_zero** — деление на ноль:
+        ```sql
+        DO $$
+        DECLARE
+          result NUMERIC;
+        BEGIN
+          result := 10 / 0;
+        EXCEPTION
+          WHEN division_by_zero THEN
+            RAISE NOTICE 'Cannot divide by zero';
+            result := NULL;
+        END $$;
+        ```
+        
+        **not_null_violation** — нарушение NOT NULL:
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (email) VALUES (NULL);
+        EXCEPTION
+          WHEN not_null_violation THEN
+            RAISE NOTICE 'Email cannot be NULL';
+        END $$;
+        ```
+      en: |
+        ## Exception types
+        
+        **Main PostgreSQL exceptions:**
+        
+        **unique_violation** — uniqueness violation:
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (email) VALUES ('alice@example.com');
+        EXCEPTION
+          WHEN unique_violation THEN
+            RAISE NOTICE 'Email already exists';
+        END $$;
+        ```
+        
+        **foreign_key_violation** — foreign key violation:
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO orders (user_id) VALUES (999);
+        EXCEPTION
+          WHEN foreign_key_violation THEN
+            RAISE NOTICE 'User not found';
+        END $$;
+        ```
+        
+        **division_by_zero** — division by zero:
+        ```sql
+        DO $$
+        DECLARE
+          result NUMERIC;
+        BEGIN
+          result := 10 / 0;
+        EXCEPTION
+          WHEN division_by_zero THEN
+            RAISE NOTICE 'Cannot divide by zero';
+            result := NULL;
+        END $$;
+        ```
+        
+        **not_null_violation** — NOT NULL violation:
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO users (email) VALUES (NULL);
+        EXCEPTION
+          WHEN not_null_violation THEN
+            RAISE NOTICE 'Email cannot be NULL';
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## Несколько исключений
+        
+        **Обработка разных ошибок:**
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO orders (user_id, amount) VALUES (1, 100);
+        EXCEPTION
+          WHEN foreign_key_violation THEN
+            RAISE NOTICE 'User does not exist';
+          WHEN not_null_violation THEN
+            RAISE NOTICE 'Amount cannot be NULL';
+          WHEN check_violation THEN
+            RAISE NOTICE 'Amount must be positive';
+        END $$;
+        ```
+        
+        **OTHERS — любая ошибка:**
+        ```sql
+        DO $$
+        BEGIN
+          -- опасная операция
+          DELETE FROM users WHERE id = 1;
+        EXCEPTION
+          WHEN foreign_key_violation THEN
+            RAISE NOTICE 'Cannot delete: has related orders';
+          WHEN OTHERS THEN
+            RAISE NOTICE 'Unexpected error: %', SQLERRM;
+        END $$;
+        ```
+        
+        **SQLERRM и SQLSTATE:**
+        - `SQLERRM` — текст ошибки
+        - `SQLSTATE` — код ошибки
+        
+        ```sql
+        DO $$
+        BEGIN
+          -- код
+        EXCEPTION
+          WHEN OTHERS THEN
+            RAISE NOTICE 'Error: % (Code: %)', SQLERRM, SQLSTATE;
+        END $$;
+        ```
+      en: |
+        ## Multiple exceptions
+        
+        **Handle different errors:**
+        ```sql
+        DO $$
+        BEGIN
+          INSERT INTO orders (user_id, amount) VALUES (1, 100);
+        EXCEPTION
+          WHEN foreign_key_violation THEN
+            RAISE NOTICE 'User does not exist';
+          WHEN not_null_violation THEN
+            RAISE NOTICE 'Amount cannot be NULL';
+          WHEN check_violation THEN
+            RAISE NOTICE 'Amount must be positive';
+        END $$;
+        ```
+        
+        **OTHERS — any error:**
+        ```sql
+        DO $$
+        BEGIN
+          -- dangerous operation
+          DELETE FROM users WHERE id = 1;
+        EXCEPTION
+          WHEN foreign_key_violation THEN
+            RAISE NOTICE 'Cannot delete: has related orders';
+          WHEN OTHERS THEN
+            RAISE NOTICE 'Unexpected error: %', SQLERRM;
+        END $$;
+        ```
+        
+        **SQLERRM and SQLSTATE:**
+        - `SQLERRM` — error message
+        - `SQLSTATE` — error code
+        
+        ```sql
+        DO $$
+        BEGIN
+          -- code
+        EXCEPTION
+          WHEN OTHERS THEN
+            RAISE NOTICE 'Error: % (Code: %)', SQLERRM, SQLSTATE;
+        END $$;
+        ```
+
+  - content:
+      ru: |
+        ## RAISE EXCEPTION — создание исключения
+        
+        **Создать своё исключение:**
+        ```sql
+        CREATE FUNCTION check_balance(user_id INT, amount NUMERIC)
+        RETURNS VOID AS $$
+        DECLARE
+          current_balance NUMERIC;
+        BEGIN
+          SELECT balance INTO current_balance FROM accounts WHERE id = user_id;
+          
+          IF current_balance < amount THEN
+            RAISE EXCEPTION 'Insufficient balance: % < %', current_balance, amount;
+          END IF;
+          
+          -- Продолжаем, если баланс достаточен
+          UPDATE accounts SET balance = balance - amount WHERE id = user_id;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **С кодом ошибки:**
+        ```sql
+        RAISE EXCEPTION USING 
+          ERRCODE = 'P0001',
+          MESSAGE = 'Custom error message',
+          HINT = 'Check your input';
+        ```
+        
+        **Уровни RAISE:**
+        - `DEBUG` — только для отладки
+        - `LOG` — в лог сервера
+        - `INFO` — информация
+        - `NOTICE` — уведомление (по умолчанию)
+        - `WARNING` — предупреждение
+        - `EXCEPTION` — ошибка (откат транзакции)
+      en: |
+        ## RAISE EXCEPTION — create exception
+        
+        **Create custom exception:**
+        ```sql
+        CREATE FUNCTION check_balance(user_id INT, amount NUMERIC)
+        RETURNS VOID AS $$
+        DECLARE
+          current_balance NUMERIC;
+        BEGIN
+          SELECT balance INTO current_balance FROM accounts WHERE id = user_id;
+          
+          IF current_balance < amount THEN
+            RAISE EXCEPTION 'Insufficient balance: % < %', current_balance, amount;
+          END IF;
+          
+          -- Continue if balance sufficient
+          UPDATE accounts SET balance = balance - amount WHERE id = user_id;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **With error code:**
+        ```sql
+        RAISE EXCEPTION USING 
+          ERRCODE = 'P0001',
+          MESSAGE = 'Custom error message',
+          HINT = 'Check your input';
+        ```
+        
+        **RAISE levels:**
+        - `DEBUG` — debug only
+        - `LOG` — server log
+        - `INFO` — information
+        - `NOTICE` — notice (default)
+        - `WARNING` — warning
+        - `EXCEPTION` — error (rollback transaction)
+
+  - content:
+      ru: |
+        ## Вложенные блоки с исключениями
+        
+        **Внешний блок продолжается после ошибки во внутреннем:**
+        ```sql
+        DO $$
+        DECLARE
+          success_count INT := 0;
+        BEGIN
+          -- Попытка 1
+          BEGIN
+            INSERT INTO users (id, email) VALUES (1, 'user1@example.com');
+            success_count := success_count + 1;
+          EXCEPTION
+            WHEN unique_violation THEN
+              RAISE NOTICE 'User 1 already exists';
+          END;
+          
+          -- Попытка 2
+          BEGIN
+            INSERT INTO users (id, email) VALUES (2, 'user2@example.com');
+            success_count := success_count + 1;
+          EXCEPTION
+            WHEN unique_violation THEN
+              RAISE NOTICE 'User 2 already exists';
+          END;
+          
+          RAISE NOTICE 'Successfully inserted: % users', success_count;
+        END $$;
+        ```
+        
+        **⚠️ Важно:**
+        - EXCEPTION откатывает весь блок BEGIN...END
+        - Для частичного отката используйте вложенные блоки
+        - После EXCEPTION код в блоке не выполняется
+      en: |
+        ## Nested blocks with exceptions
+        
+        **Outer block continues after error in inner:**
+        ```sql
+        DO $$
+        DECLARE
+          success_count INT := 0;
+        BEGIN
+          -- Attempt 1
+          BEGIN
+            INSERT INTO users (id, email) VALUES (1, 'user1@example.com');
+            success_count := success_count + 1;
+          EXCEPTION
+            WHEN unique_violation THEN
+              RAISE NOTICE 'User 1 already exists';
+          END;
+          
+          -- Attempt 2
+          BEGIN
+            INSERT INTO users (id, email) VALUES (2, 'user2@example.com');
+            success_count := success_count + 1;
+          EXCEPTION
+            WHEN unique_violation THEN
+              RAISE NOTICE 'User 2 already exists';
+          END;
+          
+          RAISE NOTICE 'Successfully inserted: % users', success_count;
+        END $$;
+        ```
+        
+        **⚠️ Important:**
+        - EXCEPTION rolls back entire BEGIN...END block
+        - For partial rollback use nested blocks
+        - After EXCEPTION code in block doesn't execute
+
+tasks:
+  - id: 1
+    description:
+      ru: "Поймайте исключение division_by_zero при делении 10 на 0"
+      en: "Catch division_by_zero exception when dividing 10 by 0"
+    solution:
+      - "DO $$ DECLARE result NUMERIC; BEGIN result := 10 / 0; EXCEPTION WHEN division_by_zero THEN RAISE NOTICE 'Cannot divide by zero'; END $$;"
+      - "DO $$ DECLARE result NUMERIC; BEGIN result := 10 / 0; EXCEPTION WHEN division_by_zero THEN RAISE NOTICE 'Cannot divide by zero'; END $$"
+    mock_output: |
+      NOTICE: Cannot divide by zero
+      DO
+    hints:
+      - ru: "EXCEPTION WHEN division_by_zero THEN ..."
+        en: "EXCEPTION WHEN division_by_zero THEN ..."
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Поймайте unique_violation при вставке дублирующегося email"
+      en: "Catch unique_violation when inserting duplicate email"
+    solution:
+      - "DO $$ BEGIN INSERT INTO users (email) VALUES ('test@example.com'); EXCEPTION WHEN unique_violation THEN RAISE NOTICE 'Email already exists'; END $$;"
+      - "DO $$ BEGIN INSERT INTO users (email) VALUES ('test@example.com'); EXCEPTION WHEN unique_violation THEN RAISE NOTICE 'Email already exists'; END $$"
+    mock_output: |
+      NOTICE: Email already exists
+      DO
+    hints:
+      - ru: "WHEN unique_violation для дубликатов"
+        en: "WHEN unique_violation for duplicates"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Поймайте любую ошибку (OTHERS) и выведите SQLERRM"
+      en: "Catch any error (OTHERS) and output SQLERRM"
+    solution:
+      - "DO $$ BEGIN PERFORM 1/0; EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'Error: %', SQLERRM; END $$;"
+      - "DO $$ BEGIN PERFORM 1/0; EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'Error: %', SQLERRM; END $$"
+    mock_output: |
+      NOTICE: Error: division by zero
+      DO
+    hints:
+      - ru: "WHEN OTHERS для всех ошибок"
+        en: "WHEN OTHERS for all errors"
+      - ru: "SQLERRM содержит текст ошибки"
+        en: "SQLERRM contains error message"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию safe_divide(a, b), которая возвращает NULL при делении на ноль"
+      en: "Create function safe_divide(a, b) that returns NULL when dividing by zero"
+    solution:
+      - "CREATE FUNCTION safe_divide(a NUMERIC, b NUMERIC) RETURNS NUMERIC AS $$ DECLARE result NUMERIC; BEGIN result := a / b; RETURN result; EXCEPTION WHEN division_by_zero THEN RETURN NULL; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION safe_divide(a NUMERIC, b NUMERIC) RETURNS NUMERIC AS $$ DECLARE result NUMERIC; BEGIN result := a / b; RETURN result; EXCEPTION WHEN division_by_zero THEN RETURN NULL; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "RETURN NULL в EXCEPTION блоке"
+        en: "RETURN NULL in EXCEPTION block"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выбросите своё исключение с сообщением 'Invalid amount' если amount < 0"
+      en: "Raise custom exception with message 'Invalid amount' if amount < 0"
+    solution:
+      - "DO $$ DECLARE amount NUMERIC := -10; BEGIN IF amount < 0 THEN RAISE EXCEPTION 'Invalid amount: %', amount; END IF; END $$;"
+      - "DO $$ DECLARE amount NUMERIC := -10; BEGIN IF amount < 0 THEN RAISE EXCEPTION 'Invalid amount: %', amount; END IF; END $$"
+    mock_output: |
+      ERROR: Invalid amount: -10
+    hints:
+      - ru: "RAISE EXCEPTION 'message'"
+        en: "RAISE EXCEPTION 'message'"
+      - ru: "% для подстановки значений"
+        en: "% for value substitution"
+    multiline: true

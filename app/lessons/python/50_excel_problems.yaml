@@ -1,0 +1,606 @@
+id: 50
+order: 50
+topic: python
+
+title:
+  ru: "Проблемы Excel-данных"
+  en: "Excel Data Problems"
+
+description:
+  ru: "Даты, числа, пустоты"
+  en: "Dates, numbers, empty values"
+
+theory:
+  - content:
+      ru: |
+        # Типичные проблемы Excel
+        
+        **1. Даты:**
+        Excel хранит даты как числа (количество дней с 1900-01-01).
+        
+        ```python
+        import openpyxl
+        from datetime import datetime
+        
+        wb = openpyxl.load_workbook('dates.xlsx')
+        sheet = wb.active
+        
+        # Прочитать дату
+        date_cell = sheet['A1'].value
+        print(type(date_cell))  # <class 'datetime.datetime'>
+        print(date_cell)         # 2024-01-15 00:00:00
+        
+        # Форматировать дату
+        print(date_cell.strftime('%Y-%m-%d'))  # 2024-01-15
+        print(date_cell.strftime('%d.%m.%Y'))  # 15.01.2024
+        ```
+        
+        **Проблема:** Не все даты распознаются как даты.
+        ```python
+        # Может быть строкой
+        value = sheet['A1'].value
+        
+        if isinstance(value, datetime):
+            date = value
+        elif isinstance(value, str):
+            # Попробовать распарсить
+            try:
+                date = datetime.strptime(value, '%Y-%m-%d')
+            except ValueError:
+                date = None
+        ```
+      en: |
+        # Typical Excel problems
+        
+        **1. Dates:**
+        Excel stores dates as numbers (days since 1900-01-01).
+        
+        ```python
+        import openpyxl
+        from datetime import datetime
+        
+        wb = openpyxl.load_workbook('dates.xlsx')
+        sheet = wb.active
+        
+        # Read date
+        date_cell = sheet['A1'].value
+        print(type(date_cell))  # <class 'datetime.datetime'>
+        print(date_cell)         # 2024-01-15 00:00:00
+        
+        # Format date
+        print(date_cell.strftime('%Y-%m-%d'))  # 2024-01-15
+        print(date_cell.strftime('%d.%m.%Y'))  # 15.01.2024
+        ```
+        
+        **Problem:** Not all dates recognized as dates.
+        ```python
+        # Can be string
+        value = sheet['A1'].value
+        
+        if isinstance(value, datetime):
+            date = value
+        elif isinstance(value, str):
+            # Try to parse
+            try:
+                date = datetime.strptime(value, '%Y-%m-%d')
+            except ValueError:
+                date = None
+        ```
+
+  - content:
+      ru: |
+        ## Проблема 2: Числа как строки
+        
+        **Excel может хранить числа как текст:**
+        ```python
+        # Значение выглядит как число, но это строка
+        value = sheet['A1'].value
+        print(type(value))  # <class 'str'>
+        print(value)        # '123'
+        
+        # Ошибка при вычислениях!
+        # total = value + 100  # TypeError!
+        
+        # Решение: явное преобразование
+        if isinstance(value, str):
+            try:
+                number = float(value)
+            except ValueError:
+                number = 0
+        else:
+            number = value
+        
+        total = number + 100
+        ```
+        
+        **Универсальная функция:**
+        ```python
+        def safe_number(value, default=0):
+            """
+            Безопасное преобразование в число.
+            """
+            if value is None:
+                return default
+            
+            if isinstance(value, (int, float)):
+                return value
+            
+            if isinstance(value, str):
+                # Убрать пробелы
+                value = value.strip()
+                
+                # Заменить запятую на точку
+                value = value.replace(',', '.')
+                
+                try:
+                    return float(value)
+                except ValueError:
+                    return default
+            
+            return default
+        
+        # Использование
+        price = safe_number(sheet['B2'].value)
+        quantity = safe_number(sheet['C2'].value)
+        total = price * quantity
+        ```
+      en: |
+        ## Problem 2: Numbers as strings
+        
+        **Excel can store numbers as text:**
+        ```python
+        # Value looks like number but it's string
+        value = sheet['A1'].value
+        print(type(value))  # <class 'str'>
+        print(value)        # '123'
+        
+        # Error in calculations!
+        # total = value + 100  # TypeError!
+        
+        # Solution: explicit conversion
+        if isinstance(value, str):
+            try:
+                number = float(value)
+            except ValueError:
+                number = 0
+        else:
+            number = value
+        
+        total = number + 100
+        ```
+        
+        **Universal function:**
+        ```python
+        def safe_number(value, default=0):
+            """
+            Safe conversion to number.
+            """
+            if value is None:
+                return default
+            
+            if isinstance(value, (int, float)):
+                return value
+            
+            if isinstance(value, str):
+                # Remove spaces
+                value = value.strip()
+                
+                # Replace comma with dot
+                value = value.replace(',', '.')
+                
+                try:
+                    return float(value)
+                except ValueError:
+                    return default
+            
+            return default
+        
+        # Usage
+        price = safe_number(sheet['B2'].value)
+        quantity = safe_number(sheet['C2'].value)
+        total = price * quantity
+        ```
+
+  - content:
+      ru: |
+        ## Проблема 3: Пустые ячейки
+        
+        **Excel возвращает None для пустых ячеек:**
+        ```python
+        value = sheet['A1'].value
+        print(value)  # None
+        
+        # Проблема при обработке
+        # text = value.upper()  # AttributeError!
+        
+        # Решение: проверка на None
+        if value is not None:
+            text = value.upper()
+        else:
+            text = ''
+        
+        # Или с default
+        text = (value or '').upper()
+        ```
+        
+        **Пропуск пустых строк:**
+        ```python
+        for row in sheet.iter_rows(min_row=2, values_only=True):
+            # Пропустить полностью пустые строки
+            if all(cell is None for cell in row):
+                continue
+            
+            # Обработать строку
+            name = row[0] or ''
+            age = row[1] or 0
+            print(f"{name}: {age}")
+        ```
+        
+        **Проверка на пустоту:**
+        ```python
+        def is_empty_row(row):
+            """Проверяет, пуста ли строка."""
+            return all(
+                cell is None or 
+                (isinstance(cell, str) and not cell.strip())
+                for cell in row
+            )
+        
+        # Фильтрация пустых строк
+        for row in sheet.iter_rows(min_row=2, values_only=True):
+            if is_empty_row(row):
+                continue
+            
+            # Обработать непустую строку
+            print(row)
+        ```
+      en: |
+        ## Problem 3: Empty cells
+        
+        **Excel returns None for empty cells:**
+        ```python
+        value = sheet['A1'].value
+        print(value)  # None
+        
+        # Problem when processing
+        # text = value.upper()  # AttributeError!
+        
+        # Solution: check for None
+        if value is not None:
+            text = value.upper()
+        else:
+            text = ''
+        
+        # Or with default
+        text = (value or '').upper()
+        ```
+        
+        **Skip empty rows:**
+        ```python
+        for row in sheet.iter_rows(min_row=2, values_only=True):
+            # Skip completely empty rows
+            if all(cell is None for cell in row):
+                continue
+            
+            # Process row
+            name = row[0] or ''
+            age = row[1] or 0
+            print(f"{name}: {age}")
+        ```
+        
+        **Check for empty:**
+        ```python
+        def is_empty_row(row):
+            """Check if row is empty."""
+            return all(
+                cell is None or 
+                (isinstance(cell, str) and not cell.strip())
+                for cell in row
+            )
+        
+        # Filter empty rows
+        for row in sheet.iter_rows(min_row=2, values_only=True):
+            if is_empty_row(row):
+                continue
+            
+            # Process non-empty row
+            print(row)
+        ```
+
+  - content:
+      ru: |
+        ## Проблема 4: Формулы
+        
+        **Excel хранит формулы, не значения:**
+        ```python
+        # По умолчанию openpyxl НЕ вычисляет формулы
+        wb = openpyxl.load_workbook('calc.xlsx')
+        sheet = wb.active
+        
+        # Если A1 содержит =SUM(B1:B10)
+        value = sheet['A1'].value
+        print(value)  # '=SUM(B1:B10)' - формула, не результат!
+        ```
+        
+        **Решение 1: data_only=True**
+        ```python
+        # Читать только значения (без формул)
+        wb = openpyxl.load_workbook('calc.xlsx', data_only=True)
+        sheet = wb.active
+        
+        value = sheet['A1'].value
+        print(value)  # 150 - результат формулы
+        
+        # ⚠️ Работает только если файл был сохранён с вычисленными значениями
+        ```
+        
+        **Решение 2: Пересчитать в Excel**
+        ```python
+        # Открыть и сохранить файл в Excel перед чтением
+        # Или использовать специальные библиотеки для вычисления формул
+        ```
+        
+        **Безопасное чтение:**
+        ```python
+        def safe_read_cell(sheet, cell_address):
+            """
+            Безопасное чтение ячейки с формулой.
+            """
+            cell = sheet[cell_address]
+            
+            # Если это формула, вернуть None
+            if isinstance(cell.value, str) and cell.value.startswith('='):
+                return None
+            
+            return cell.value
+        ```
+      en: |
+        ## Problem 4: Formulas
+        
+        **Excel stores formulas, not values:**
+        ```python
+        # By default openpyxl does NOT calculate formulas
+        wb = openpyxl.load_workbook('calc.xlsx')
+        sheet = wb.active
+        
+        # If A1 contains =SUM(B1:B10)
+        value = sheet['A1'].value
+        print(value)  # '=SUM(B1:B10)' - formula, not result!
+        ```
+        
+        **Solution 1: data_only=True**
+        ```python
+        # Read only values (without formulas)
+        wb = openpyxl.load_workbook('calc.xlsx', data_only=True)
+        sheet = wb.active
+        
+        value = sheet['A1'].value
+        print(value)  # 150 - formula result
+        
+        # ⚠️ Works only if file was saved with calculated values
+        ```
+        
+        **Solution 2: Recalculate in Excel**
+        ```python
+        # Open and save file in Excel before reading
+        # Or use special libraries for formula calculation
+        ```
+        
+        **Safe reading:**
+        ```python
+        def safe_read_cell(sheet, cell_address):
+            """
+            Safe cell reading with formula.
+            """
+            cell = sheet[cell_address]
+            
+            # If it's formula, return None
+            if isinstance(cell.value, str) and cell.value.startswith('='):
+                return None
+            
+            return cell.value
+        ```
+
+  - content:
+      ru: |
+        ## Универсальная обработка
+        
+        **Функция для чистки данных:**
+        ```python
+        from datetime import datetime
+        
+        def clean_excel_value(value, value_type='auto'):
+            """
+            Очищает значение из Excel.
+            
+            value_type: 'auto', 'str', 'int', 'float', 'date'
+            """
+            # Пустое значение
+            if value is None:
+                return None
+            
+            # Формула
+            if isinstance(value, str) and value.startswith('='):
+                return None
+            
+            # Строка
+            if value_type == 'str' or value_type == 'auto':
+                if isinstance(value, str):
+                    return value.strip()
+                return str(value)
+            
+            # Число
+            if value_type in ('int', 'float'):
+                if isinstance(value, (int, float)):
+                    return int(value) if value_type == 'int' else float(value)
+                
+                if isinstance(value, str):
+                    value = value.strip().replace(',', '.')
+                    try:
+                        return int(float(value)) if value_type == 'int' else float(value)
+                    except ValueError:
+                        return None
+            
+            # Дата
+            if value_type == 'date':
+                if isinstance(value, datetime):
+                    return value
+                
+                if isinstance(value, str):
+                    for fmt in ['%Y-%m-%d', '%d.%m.%Y', '%d/%m/%Y']:
+                        try:
+                            return datetime.strptime(value.strip(), fmt)
+                        except ValueError:
+                            continue
+                
+                return None
+            
+            return value
+        
+        # Использование
+        name = clean_excel_value(sheet['A1'].value, 'str')
+        age = clean_excel_value(sheet['B1'].value, 'int')
+        price = clean_excel_value(sheet['C1'].value, 'float')
+        date = clean_excel_value(sheet['D1'].value, 'date')
+        ```
+      en: |
+        ## Universal processing
+        
+        **Data cleaning function:**
+        ```python
+        from datetime import datetime
+        
+        def clean_excel_value(value, value_type='auto'):
+            """
+            Clean value from Excel.
+            
+            value_type: 'auto', 'str', 'int', 'float', 'date'
+            """
+            # Empty value
+            if value is None:
+                return None
+            
+            # Formula
+            if isinstance(value, str) and value.startswith('='):
+                return None
+            
+            # String
+            if value_type == 'str' or value_type == 'auto':
+                if isinstance(value, str):
+                    return value.strip()
+                return str(value)
+            
+            # Number
+            if value_type in ('int', 'float'):
+                if isinstance(value, (int, float)):
+                    return int(value) if value_type == 'int' else float(value)
+                
+                if isinstance(value, str):
+                    value = value.strip().replace(',', '.')
+                    try:
+                        return int(float(value)) if value_type == 'int' else float(value)
+                    except ValueError:
+                        return None
+            
+            # Date
+            if value_type == 'date':
+                if isinstance(value, datetime):
+                    return value
+                
+                if isinstance(value, str):
+                    for fmt in ['%Y-%m-%d', '%d.%m.%Y', '%d/%m/%Y']:
+                        try:
+                            return datetime.strptime(value.strip(), fmt)
+                        except ValueError:
+                            continue
+                
+                return None
+            
+            return value
+        
+        # Usage
+        name = clean_excel_value(sheet['A1'].value, 'str')
+        age = clean_excel_value(sheet['B1'].value, 'int')
+        price = clean_excel_value(sheet['C1'].value, 'float')
+        date = clean_excel_value(sheet['D1'].value, 'date')
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте функцию safe_str для безопасного преобразования в строку"
+      en: "Create safe_str function for safe string conversion"
+    solution:
+      - "def safe_str(value):\n    if value is None:\n        return ''\n    return str(value).strip()\n\nprint(safe_str(None))\nprint(safe_str(123))\nprint(safe_str('  hello  '))"
+      - "def safe_str(v):\n    return '' if v is None else str(v).strip()\n\nprint(safe_str(None))\nprint(safe_str('test'))"
+    mock_output: |
+      
+      123
+      hello
+    hints:
+      - ru: "Проверить на None, вернуть '' или str(value).strip()"
+        en: "Check for None, return '' or str(value).strip()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию safe_int для преобразования в int"
+      en: "Create safe_int function for int conversion"
+    solution:
+      - "def safe_int(value, default=0):\n    if value is None:\n        return default\n    try:\n        return int(float(str(value).replace(',', '.')))\n    except:\n        return default\n\nprint(safe_int('123'))\nprint(safe_int(None))\nprint(safe_int('abc', -1))"
+      - "def safe_int(v, d=0):\n    try:\n        return int(v) if v else d\n    except:\n        return d\n\nprint(safe_int('10'))"
+    mock_output: |
+      123
+      0
+      -1
+    hints:
+      - ru: "try-except с default значением"
+        en: "try-except with default value"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Проверьте является ли строка пустой (None или пробелы)"
+      en: "Check if string is empty (None or whitespace)"
+    solution:
+      - "def is_empty(value):\n    return value is None or (isinstance(value, str) and not value.strip())\n\nprint(is_empty(None))\nprint(is_empty('   '))\nprint(is_empty('text'))"
+      - "def is_empty(v):\n    return not v or not str(v).strip()\n\nprint(is_empty(''))\nprint(is_empty('a'))"
+    mock_output: |
+      True
+      True
+      False
+    hints:
+      - ru: "value is None or not value.strip()"
+        en: "value is None or not value.strip()"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Отфильтруйте пустые строки из списка кортежей"
+      en: "Filter empty rows from list of tuples"
+    solution:
+      - "def filter_empty_rows(rows):\n    return [row for row in rows if not all(cell is None for cell in row)]\n\ndata = [(None, None), ('Alice', 30), (None, None), ('Bob', 25)]\nresult = filter_empty_rows(data)\nfor row in result:\n    print(row)"
+      - "rows = [(None,), ('A',), (None,)]\nfiltered = [r for r in rows if any(c is not None for c in r)]\nprint(filtered)"
+    mock_output: |
+      ('Alice', 30)
+      ('Bob', 25)
+    hints:
+      - ru: "all(cell is None for cell in row)"
+        en: "all(cell is None for cell in row)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Преобразуйте строковое число с запятой в float"
+      en: "Convert string number with comma to float"
+    solution:
+      - "def parse_number(value):\n    if isinstance(value, str):\n        value = value.strip().replace(',', '.')\n    try:\n        return float(value)\n    except:\n        return 0.0\n\nprint(parse_number('12,5'))\nprint(parse_number('100'))\nprint(parse_number('abc'))"
+      - "def parse_number(v):\n    try:\n        return float(str(v).replace(',', '.'))\n    except:\n        return 0.0\n\nprint(parse_number('10,5'))"
+    mock_output: |
+      12.5
+      100.0
+      0.0
+    hints:
+      - ru: "value.replace(',', '.') и float()"
+        en: "value.replace(',', '.') and float()"
+    multiline: true

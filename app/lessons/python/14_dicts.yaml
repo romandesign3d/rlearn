@@ -1,0 +1,375 @@
+id: 14
+order: 14
+topic: python
+
+title:
+  ru: "Словари (dict)"
+  en: "Dictionaries (dict)"
+
+description:
+  ru: "Пары ключ-значение"
+  en: "Key-value pairs"
+
+theory:
+  - content:
+      ru: |
+        # Словари (dict)
+        
+        **Словарь** — неупорядоченная коллекция пар ключ-значение.
+        
+        **Создание словарей:**
+        ```python
+        # Фигурные скобки
+        person = {"name": "Alice", "age": 30}
+        
+        # Функция dict()
+        point = dict(x=10, y=20)
+        
+        # Из пар
+        pairs = [("a", 1), ("b", 2)]
+        d = dict(pairs)
+        
+        # Пустой словарь
+        empty = {}
+        empty2 = dict()
+        ```
+        
+        **Доступ к значениям:**
+        ```python
+        person = {"name": "Alice", "age": 30}
+        
+        person["name"]     # 'Alice'
+        person.get("age")  # 30
+        person.get("city", "Unknown")  # 'Unknown' (по умолчанию)
+        ```
+      en: |
+        # Dictionaries (dict)
+        
+        **Dictionary** — unordered collection of key-value pairs.
+        
+        **Create dictionaries:**
+        ```python
+        # Curly braces
+        person = {"name": "Alice", "age": 30}
+        
+        # Function dict()
+        point = dict(x=10, y=20)
+        
+        # From pairs
+        pairs = [("a", 1), ("b", 2)]
+        d = dict(pairs)
+        
+        # Empty dictionary
+        empty = {}
+        empty2 = dict()
+        ```
+        
+        **Access values:**
+        ```python
+        person = {"name": "Alice", "age": 30}
+        
+        person["name"]     # 'Alice'
+        person.get("age")  # 30
+        person.get("city", "Unknown")  # 'Unknown' (default)
+        ```
+
+  - content:
+      ru: |
+        ## Изменение словарей
+        
+        **Добавление и изменение:**
+        ```python
+        person = {"name": "Alice"}
+        
+        # Добавить
+        person["age"] = 30
+        # {'name': 'Alice', 'age': 30}
+        
+        # Изменить
+        person["age"] = 31
+        # {'name': 'Alice', 'age': 31}
+        
+        # Несколько пар
+        person.update({"city": "NYC", "job": "Engineer"})
+        ```
+        
+        **Удаление:**
+        ```python
+        person = {"name": "Alice", "age": 30, "city": "NYC"}
+        
+        # del
+        del person["city"]
+        
+        # pop() с возвратом значения
+        age = person.pop("age")  # 30
+        
+        # popitem() удаляет последнюю пару
+        item = person.popitem()
+        
+        # clear()
+        person.clear()  # {}
+        ```
+      en: |
+        ## Modifying dictionaries
+        
+        **Add and change:**
+        ```python
+        person = {"name": "Alice"}
+        
+        # Add
+        person["age"] = 30
+        # {'name': 'Alice', 'age': 30}
+        
+        # Change
+        person["age"] = 31
+        # {'name': 'Alice', 'age': 31}
+        
+        # Multiple pairs
+        person.update({"city": "NYC", "job": "Engineer"})
+        ```
+        
+        **Remove:**
+        ```python
+        person = {"name": "Alice", "age": 30, "city": "NYC"}
+        
+        # del
+        del person["city"]
+        
+        # pop() with return value
+        age = person.pop("age")  # 30
+        
+        # popitem() removes last pair
+        item = person.popitem()
+        
+        # clear()
+        person.clear()  # {}
+        ```
+
+  - content:
+      ru: |
+        ## Методы словарей
+        
+        **keys(), values(), items():**
+        ```python
+        scores = {"Alice": 90, "Bob": 85, "Charlie": 95}
+        
+        # Ключи
+        scores.keys()    # dict_keys(['Alice', 'Bob', 'Charlie'])
+        list(scores.keys())  # ['Alice', 'Bob', 'Charlie']
+        
+        # Значения
+        scores.values()  # dict_values([90, 85, 95])
+        
+        # Пары
+        scores.items()   # dict_items([('Alice', 90), ...])
+        ```
+        
+        **Итерация:**
+        ```python
+        # По ключам (по умолчанию)
+        for name in scores:
+            print(name)
+        
+        # По парам
+        for name, score in scores.items():
+            print(f"{name}: {score}")
+        
+        # По значениям
+        for score in scores.values():
+            print(score)
+        ```
+        
+        **Проверка наличия:**
+        ```python
+        "Alice" in scores      # True
+        90 in scores.values()  # True
+        ```
+      en: |
+        ## Dictionary methods
+        
+        **keys(), values(), items():**
+        ```python
+        scores = {"Alice": 90, "Bob": 85, "Charlie": 95}
+        
+        # Keys
+        scores.keys()    # dict_keys(['Alice', 'Bob', 'Charlie'])
+        list(scores.keys())  # ['Alice', 'Bob', 'Charlie']
+        
+        # Values
+        scores.values()  # dict_values([90, 85, 95])
+        
+        # Pairs
+        scores.items()   # dict_items([('Alice', 90), ...])
+        ```
+        
+        **Iteration:**
+        ```python
+        # By keys (default)
+        for name in scores:
+            print(name)
+        
+        # By pairs
+        for name, score in scores.items():
+            print(f"{name}: {score}")
+        
+        # By values
+        for score in scores.values():
+            print(score)
+        ```
+        
+        **Check membership:**
+        ```python
+        "Alice" in scores      # True
+        90 in scores.values()  # True
+        ```
+
+  - content:
+      ru: |
+        ## Вложенные структуры
+        
+        **Словарь словарей:**
+        ```python
+        users = {
+            "alice": {"age": 30, "city": "NYC"},
+            "bob": {"age": 25, "city": "LA"}
+        }
+        
+        users["alice"]["age"]  # 30
+        ```
+        
+        **Список словарей:**
+        ```python
+        products = [
+            {"name": "Laptop", "price": 1000},
+            {"name": "Mouse", "price": 20}
+        ]
+        
+        products[0]["name"]  # 'Laptop'
+        ```
+        
+        **Словарь списков:**
+        ```python
+        groups = {
+            "students": ["Alice", "Bob"],
+            "teachers": ["Charlie", "Dave"]
+        }
+        
+        groups["students"][0]  # 'Alice'
+        ```
+        
+        **Применения:**
+        - Конфигурация: `config = {"host": "localhost", "port": 8000}`
+        - Счётчики: `counter = {"apple": 5, "banana": 3}`
+        - Кеш: `cache = {url: response}`
+        - JSON данные
+      en: |
+        ## Nested structures
+        
+        **Dictionary of dictionaries:**
+        ```python
+        users = {
+            "alice": {"age": 30, "city": "NYC"},
+            "bob": {"age": 25, "city": "LA"}
+        }
+        
+        users["alice"]["age"]  # 30
+        ```
+        
+        **List of dictionaries:**
+        ```python
+        products = [
+            {"name": "Laptop", "price": 1000},
+            {"name": "Mouse", "price": 20}
+        ]
+        
+        products[0]["name"]  # 'Laptop'
+        ```
+        
+        **Dictionary of lists:**
+        ```python
+        groups = {
+            "students": ["Alice", "Bob"],
+            "teachers": ["Charlie", "Dave"]
+        }
+        
+        groups["students"][0]  # 'Alice'
+        ```
+        
+        **Applications:**
+        - Configuration: `config = {"host": "localhost", "port": 8000}`
+        - Counters: `counter = {"apple": 5, "banana": 3}`
+        - Cache: `cache = {url: response}`
+        - JSON data
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте словарь {'name': 'Alice', 'age': 30}"
+      en: "Create dictionary {'name': 'Alice', 'age': 30}"
+    solution:
+      - "{'name': 'Alice', 'age': 30}"
+      - "dict(name='Alice', age=30)"
+      - "person = {'name': 'Alice', 'age': 30}\nprint(person)"
+    mock_output: |
+      {'name': 'Alice', 'age': 30}
+    hints:
+      - ru: "Используйте фигурные скобки {}"
+        en: "Use curly braces {}"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите значение ключа 'age' из {'name': 'Bob', 'age': 25}"
+      en: "Get value of key 'age' from {'name': 'Bob', 'age': 25}"
+    solution:
+      - "{'name': 'Bob', 'age': 25}['age']"
+      - "d = {'name': 'Bob', 'age': 25}\nprint(d['age'])"
+      - "d = {'name': 'Bob', 'age': 25}\nprint(d.get('age'))"
+    mock_output: |
+      25
+    hints:
+      - ru: "dict['key'] или dict.get('key')"
+        en: "dict['key'] or dict.get('key')"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Добавьте ключ 'city' со значением 'NYC' в словарь person"
+      en: "Add key 'city' with value 'NYC' to dictionary person"
+    solution:
+      - "person = {'name': 'Alice'}\nperson['city'] = 'NYC'\nprint(person)"
+      - "person = {'name': 'Alice'}\nperson.update({'city': 'NYC'})\nprint(person)"
+    mock_output: |
+      {'name': 'Alice', 'city': 'NYC'}
+    hints:
+      - ru: "dict['new_key'] = value"
+        en: "dict['new_key'] = value"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выведите все ключи словаря {'a': 1, 'b': 2, 'c': 3}"
+      en: "Print all keys of dictionary {'a': 1, 'b': 2, 'c': 3}"
+    solution:
+      - "list({'a': 1, 'b': 2, 'c': 3}.keys())"
+      - "d = {'a': 1, 'b': 2, 'c': 3}\nprint(list(d.keys()))"
+    mock_output: |
+      ['a', 'b', 'c']
+    hints:
+      - ru: ".keys() возвращает ключи"
+        en: ".keys() returns keys"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выведите пары ключ-значение из {'x': 10, 'y': 20}"
+      en: "Print key-value pairs from {'x': 10, 'y': 20}"
+    solution:
+      - "for k, v in {'x': 10, 'y': 20}.items():\n    print(f'{k}: {v}')"
+      - "d = {'x': 10, 'y': 20}\nfor key, val in d.items():\n    print(key, val)"
+    mock_output: |
+      x: 10
+      y: 20
+    hints:
+      - ru: ".items() возвращает пары"
+        en: ".items() returns pairs"
+    multiline: true

@@ -1,0 +1,549 @@
+id: 37
+order: 37
+topic: python
+
+title:
+  ru: "Наследование"
+  en: "Inheritance"
+
+description:
+  ru: "Повторное использование кода"
+  en: "Code reuse"
+
+theory:
+  - content:
+      ru: |
+        # Наследование
+        
+        **Наследование** — механизм создания нового класса на основе существующего.
+        
+        **Термины:**
+        - **Родительский класс (Parent/Base)** — класс, от которого наследуют
+        - **Дочерний класс (Child/Derived)** — класс, который наследует
+        
+        **Синтаксис:**
+        ```python
+        class Parent:
+            pass
+        
+        class Child(Parent):
+            pass
+        ```
+        
+        **Простой пример:**
+        ```python
+        class Animal:
+            def __init__(self, name):
+                self.name = name
+            
+            def speak(self):
+                print(f"{self.name} makes a sound")
+        
+        class Dog(Animal):
+            def bark(self):
+                print(f"{self.name} barks: Woof!")
+        
+        dog = Dog("Buddy")
+        dog.speak()  # Метод из Animal
+        dog.bark()   # Метод из Dog
+        ```
+      en: |
+        # Inheritance
+        
+        **Inheritance** — mechanism to create new class based on existing one.
+        
+        **Terms:**
+        - **Parent class (Parent/Base)** — class being inherited from
+        - **Child class (Child/Derived)** — class that inherits
+        
+        **Syntax:**
+        ```python
+        class Parent:
+            pass
+        
+        class Child(Parent):
+            pass
+        ```
+        
+        **Simple example:**
+        ```python
+        class Animal:
+            def __init__(self, name):
+                self.name = name
+            
+            def speak(self):
+                print(f"{self.name} makes a sound")
+        
+        class Dog(Animal):
+            def bark(self):
+                print(f"{self.name} barks: Woof!")
+        
+        dog = Dog("Buddy")
+        dog.speak()  # Method from Animal
+        dog.bark()   # Method from Dog
+        ```
+
+  - content:
+      ru: |
+        ## Переопределение методов
+        
+        **Дочерний класс может переопределить методы родителя:**
+        ```python
+        class Animal:
+            def speak(self):
+                print("Animal makes a sound")
+        
+        class Dog(Animal):
+            def speak(self):
+                print("Dog barks: Woof!")
+        
+        class Cat(Animal):
+            def speak(self):
+                print("Cat meows: Meow!")
+        
+        animal = Animal()
+        dog = Dog()
+        cat = Cat()
+        
+        animal.speak()  # Animal makes a sound
+        dog.speak()     # Dog barks: Woof!
+        cat.speak()     # Cat meows: Meow!
+        ```
+        
+        **super() — вызов метода родителя:**
+        ```python
+        class Animal:
+            def __init__(self, name):
+                self.name = name
+                print(f"Animal {name} created")
+        
+        class Dog(Animal):
+            def __init__(self, name, breed):
+                super().__init__(name)  # Вызов __init__ родителя
+                self.breed = breed
+                print(f"Dog breed: {breed}")
+        
+        dog = Dog("Buddy", "Golden Retriever")
+        # Animal Buddy created
+        # Dog breed: Golden Retriever
+        ```
+      en: |
+        ## Method overriding
+        
+        **Child class can override parent methods:**
+        ```python
+        class Animal:
+            def speak(self):
+                print("Animal makes a sound")
+        
+        class Dog(Animal):
+            def speak(self):
+                print("Dog barks: Woof!")
+        
+        class Cat(Animal):
+            def speak(self):
+                print("Cat meows: Meow!")
+        
+        animal = Animal()
+        dog = Dog()
+        cat = Cat()
+        
+        animal.speak()  # Animal makes a sound
+        dog.speak()     # Dog barks: Woof!
+        cat.speak()     # Cat meows: Meow!
+        ```
+        
+        **super() — call parent method:**
+        ```python
+        class Animal:
+            def __init__(self, name):
+                self.name = name
+                print(f"Animal {name} created")
+        
+        class Dog(Animal):
+            def __init__(self, name, breed):
+                super().__init__(name)  # Call parent __init__
+                self.breed = breed
+                print(f"Dog breed: {breed}")
+        
+        dog = Dog("Buddy", "Golden Retriever")
+        # Animal Buddy created
+        # Dog breed: Golden Retriever
+        ```
+
+  - content:
+      ru: |
+        ## Наследование атрибутов
+        
+        **Дочерний класс наследует все атрибуты:**
+        ```python
+        class Vehicle:
+            def __init__(self, brand, model):
+                self.brand = brand
+                self.model = model
+            
+            def info(self):
+                return f"{self.brand} {self.model}"
+        
+        class Car(Vehicle):
+            def __init__(self, brand, model, doors):
+                super().__init__(brand, model)
+                self.doors = doors
+            
+            def info(self):
+                base_info = super().info()
+                return f"{base_info}, {self.doors} doors"
+        
+        car = Car("Toyota", "Camry", 4)
+        print(car.brand)  # Toyota (из Vehicle)
+        print(car.doors)  # 4 (из Car)
+        print(car.info()) # Toyota Camry, 4 doors
+        ```
+        
+        **Проверка наследования:**
+        ```python
+        class Animal:
+            pass
+        
+        class Dog(Animal):
+            pass
+        
+        dog = Dog()
+        
+        # Проверка типа
+        print(isinstance(dog, Dog))     # True
+        print(isinstance(dog, Animal))  # True
+        print(isinstance(dog, object))  # True (все наследуют от object)
+        
+        # Проверка класса
+        print(issubclass(Dog, Animal))  # True
+        print(issubclass(Dog, object))  # True
+        ```
+      en: |
+        ## Attribute inheritance
+        
+        **Child class inherits all attributes:**
+        ```python
+        class Vehicle:
+            def __init__(self, brand, model):
+                self.brand = brand
+                self.model = model
+            
+            def info(self):
+                return f"{self.brand} {self.model}"
+        
+        class Car(Vehicle):
+            def __init__(self, brand, model, doors):
+                super().__init__(brand, model)
+                self.doors = doors
+            
+            def info(self):
+                base_info = super().info()
+                return f"{base_info}, {self.doors} doors"
+        
+        car = Car("Toyota", "Camry", 4)
+        print(car.brand)  # Toyota (from Vehicle)
+        print(car.doors)  # 4 (from Car)
+        print(car.info()) # Toyota Camry, 4 doors
+        ```
+        
+        **Check inheritance:**
+        ```python
+        class Animal:
+            pass
+        
+        class Dog(Animal):
+            pass
+        
+        dog = Dog()
+        
+        # Type check
+        print(isinstance(dog, Dog))     # True
+        print(isinstance(dog, Animal))  # True
+        print(isinstance(dog, object))  # True (all inherit from object)
+        
+        # Class check
+        print(issubclass(Dog, Animal))  # True
+        print(issubclass(Dog, object))  # True
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Иерархия фигур:**
+        ```python
+        class Shape:
+            def __init__(self, color):
+                self.color = color
+            
+            def area(self):
+                raise NotImplementedError("Subclass must implement")
+        
+        class Rectangle(Shape):
+            def __init__(self, color, width, height):
+                super().__init__(color)
+                self.width = width
+                self.height = height
+            
+            def area(self):
+                return self.width * self.height
+        
+        class Circle(Shape):
+            def __init__(self, color, radius):
+                super().__init__(color)
+                self.radius = radius
+            
+            def area(self):
+                return 3.14 * self.radius ** 2
+        
+        rect = Rectangle("red", 10, 5)
+        circle = Circle("blue", 7)
+        
+        print(rect.area())    # 50
+        print(circle.area())  # 153.86
+        ```
+        
+        **Иерархия пользователей:**
+        ```python
+        class User:
+            def __init__(self, name, email):
+                self.name = name
+                self.email = email
+            
+            def get_permissions(self):
+                return ["read"]
+        
+        class Admin(User):
+            def get_permissions(self):
+                return ["read", "write", "delete"]
+        
+        class Moderator(User):
+            def get_permissions(self):
+                return ["read", "write"]
+        
+        user = User("Alice", "alice@example.com")
+        admin = Admin("Bob", "bob@example.com")
+        
+        print(user.get_permissions())   # ['read']
+        print(admin.get_permissions())  # ['read', 'write', 'delete']
+        ```
+      en: |
+        ## Practical examples
+        
+        **Shape hierarchy:**
+        ```python
+        class Shape:
+            def __init__(self, color):
+                self.color = color
+            
+            def area(self):
+                raise NotImplementedError("Subclass must implement")
+        
+        class Rectangle(Shape):
+            def __init__(self, color, width, height):
+                super().__init__(color)
+                self.width = width
+                self.height = height
+            
+            def area(self):
+                return self.width * self.height
+        
+        class Circle(Shape):
+            def __init__(self, color, radius):
+                super().__init__(color)
+                self.radius = radius
+            
+            def area(self):
+                return 3.14 * self.radius ** 2
+        
+        rect = Rectangle("red", 10, 5)
+        circle = Circle("blue", 7)
+        
+        print(rect.area())    # 50
+        print(circle.area())  # 153.86
+        ```
+        
+        **User hierarchy:**
+        ```python
+        class User:
+            def __init__(self, name, email):
+                self.name = name
+                self.email = email
+            
+            def get_permissions(self):
+                return ["read"]
+        
+        class Admin(User):
+            def get_permissions(self):
+                return ["read", "write", "delete"]
+        
+        class Moderator(User):
+            def get_permissions(self):
+                return ["read", "write"]
+        
+        user = User("Alice", "alice@example.com")
+        admin = Admin("Bob", "bob@example.com")
+        
+        print(user.get_permissions())   # ['read']
+        print(admin.get_permissions())  # ['read', 'write', 'delete']
+        ```
+
+  - content:
+      ru: |
+        ## Когда использовать наследование
+        
+        **Используйте наследование когда:**
+        - Есть отношение "является" (is-a)
+        - Нужно повторно использовать код
+        - Нужна полиморфная иерархия
+        
+        **Примеры "является":**
+        ```python
+        # Dog является Animal ✓
+        class Dog(Animal):
+            pass
+        
+        # Car является Vehicle ✓
+        class Car(Vehicle):
+            pass
+        
+        # Square является Rectangle ✓
+        class Square(Rectangle):
+            pass
+        ```
+        
+        **Не используйте наследование когда:**
+        - Нет отношения "является"
+        - Нужна композиция (has-a)
+        
+        **Композиция вместо наследования:**
+        ```python
+        # Плохо: Car НЕ является Engine
+        class Car(Engine):
+            pass
+        
+        # Хорошо: Car имеет Engine
+        class Car:
+            def __init__(self):
+                self.engine = Engine()
+        ```
+        
+        **Рекомендации:**
+        - Наследование создаёт тесную связь
+        - Предпочитайте композицию наследованию
+        - Не делайте глубокие иерархии (2-3 уровня max)
+      en: |
+        ## When to use inheritance
+        
+        **Use inheritance when:**
+        - There is "is-a" relationship
+        - Need to reuse code
+        - Need polymorphic hierarchy
+        
+        **"Is-a" examples:**
+        ```python
+        # Dog is an Animal ✓
+        class Dog(Animal):
+            pass
+        
+        # Car is a Vehicle ✓
+        class Car(Vehicle):
+            pass
+        
+        # Square is a Rectangle ✓
+        class Square(Rectangle):
+            pass
+        ```
+        
+        **Don't use inheritance when:**
+        - No "is-a" relationship
+        - Need composition (has-a)
+        
+        **Composition instead of inheritance:**
+        ```python
+        # Bad: Car is NOT an Engine
+        class Car(Engine):
+            pass
+        
+        # Good: Car has an Engine
+        class Car:
+            def __init__(self):
+                self.engine = Engine()
+        ```
+        
+        **Recommendations:**
+        - Inheritance creates tight coupling
+        - Prefer composition over inheritance
+        - Don't make deep hierarchies (2-3 levels max)
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте класс Dog, наследующий от Animal"
+      en: "Create class Dog inheriting from Animal"
+    solution:
+      - "class Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Dog(Animal):\n    pass\n\ndog = Dog('Buddy')\nprint(dog.name)"
+      - "class Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Dog(Animal):\n    def bark(self):\n        print('Woof')\n\nd = Dog('Max')\nprint(d.name)"
+    mock_output: |
+      Buddy
+    hints:
+      - ru: "class Dog(Animal):"
+        en: "class Dog(Animal):"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Переопределите метод speak() в классе Dog"
+      en: "Override method speak() in class Dog"
+    solution:
+      - "class Animal:\n    def speak(self):\n        print('Sound')\n\nclass Dog(Animal):\n    def speak(self):\n        print('Woof')\n\ndog = Dog()\ndog.speak()"
+      - "class Animal:\n    def speak(self):\n        return 'Sound'\n\nclass Dog(Animal):\n    def speak(self):\n        return 'Woof'\n\nd = Dog()\nprint(d.speak())"
+    mock_output: |
+      Woof
+    hints:
+      - ru: "Определите speak() в Dog"
+        en: "Define speak() in Dog"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте super() для вызова __init__ родителя"
+      en: "Use super() to call parent __init__"
+    solution:
+      - "class Vehicle:\n    def __init__(self, brand):\n        self.brand = brand\n\nclass Car(Vehicle):\n    def __init__(self, brand, model):\n        super().__init__(brand)\n        self.model = model\n\ncar = Car('Toyota', 'Camry')\nprint(car.brand)"
+      - "class Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)\n        self.breed = breed\n\nd = Dog('Buddy', 'Labrador')\nprint(d.name)"
+    mock_output: |
+      Toyota
+    hints:
+      - ru: "super().__init__(...)"
+        en: "super().__init__(...)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте класс Rectangle, наследующий от Shape с методом area()"
+      en: "Create class Rectangle inheriting from Shape with method area()"
+    solution:
+      - "class Shape:\n    def __init__(self, color):\n        self.color = color\n\nclass Rectangle(Shape):\n    def __init__(self, color, width, height):\n        super().__init__(color)\n        self.width = width\n        self.height = height\n    \n    def area(self):\n        return self.width * self.height\n\nrect = Rectangle('red', 10, 5)\nprint(rect.area())"
+      - "class Shape:\n    pass\n\nclass Rectangle(Shape):\n    def __init__(self, w, h):\n        self.width = w\n        self.height = h\n    \n    def area(self):\n        return self.width * self.height\n\nr = Rectangle(4, 3)\nprint(r.area())"
+    mock_output: |
+      50
+    hints:
+      - ru: "return self.width * self.height"
+        en: "return self.width * self.height"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте isinstance для объекта Dog и Animal"
+      en: "Check isinstance for Dog and Animal object"
+    solution:
+      - "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\ndog = Dog()\nprint(isinstance(dog, Dog))\nprint(isinstance(dog, Animal))"
+      - "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\nd = Dog()\nresult = isinstance(d, Animal)\nprint(result)"
+    mock_output: |
+      True
+    hints:
+      - ru: "isinstance(obj, Class)"
+        en: "isinstance(obj, Class)"
+    multiline: true

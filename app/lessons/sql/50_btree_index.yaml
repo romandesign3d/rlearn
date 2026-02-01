@@ -1,0 +1,314 @@
+id: 50
+order: 50
+topic: sql
+
+title:
+  ru: "B-tree индексы"
+  en: "B-tree Indexes"
+
+description:
+  ru: "Структура и работа B-tree индексов"
+  en: "B-tree index structure and operation"
+
+theory:
+  - content:
+      ru: |
+        # B-tree — основной тип индекса
+        
+        **B-tree (Balanced Tree)** — самый распространённый тип индекса в PostgreSQL.
+        
+        **По умолчанию CREATE INDEX создаёт B-tree:**
+        ```sql
+        CREATE INDEX idx_users_id ON users(id);
+        -- Создан B-tree индекс
+        ```
+        
+        **B-tree — сбалансированное дерево:**
+        ```
+                    [50]
+                   /    \
+              [25]        [75]
+             /   \       /    \
+          [10] [40]   [60]  [90]
+        ```
+        
+        **Свойства:**
+        - Отсортированные данные
+        - Глубина дерева одинакова для всех листьев
+        - Быстрый поиск: O(log N)
+      en: |
+        # B-tree — main index type
+        
+        **B-tree (Balanced Tree)** — most common index type in PostgreSQL.
+        
+        **By default CREATE INDEX creates B-tree:**
+        ```sql
+        CREATE INDEX idx_users_id ON users(id);
+        -- Created B-tree index
+        ```
+        
+        **B-tree — balanced tree:**
+        ```
+                    [50]
+                   /    \
+              [25]        [75]
+             /   \       /    \
+          [10] [40]   [60]  [90]
+        ```
+        
+        **Properties:**
+        - Sorted data
+        - Equal depth for all leaves
+        - Fast search: O(log N)
+
+  - content:
+      ru: |
+        ## Операции, поддерживаемые B-tree
+        
+        **B-tree поддерживает:**
+        
+        **1. Точное равенство (=):**
+        ```sql
+        SELECT * FROM users WHERE id = 100;
+        -- Использует B-tree индекс
+        ```
+        
+        **2. Диапазоны (<, >, <=, >=, BETWEEN):**
+        ```sql
+        SELECT * FROM products WHERE price > 100;
+        SELECT * FROM orders WHERE order_date BETWEEN '2024-01-01' AND '2024-12-31';
+        -- Использует B-tree индекс
+        ```
+        
+        **3. Префиксный поиск (LIKE 'abc%'):**
+        ```sql
+        SELECT * FROM users WHERE email LIKE 'alice%';
+        -- Использует B-tree индекс
+        ```
+        
+        **4. Сортировка (ORDER BY):**
+        ```sql
+        SELECT * FROM users ORDER BY created_at;
+        -- Использует B-tree индекс
+        ```
+        
+        **5. MIN/MAX:**
+        ```sql
+        SELECT MIN(price), MAX(price) FROM products;
+        -- Использует B-tree индекс
+        ```
+      en: |
+        ## B-tree supported operations
+        
+        **B-tree supports:**
+        
+        **1. Exact equality (=):**
+        ```sql
+        SELECT * FROM users WHERE id = 100;
+        -- Uses B-tree index
+        ```
+        
+        **2. Ranges (<, >, <=, >=, BETWEEN):**
+        ```sql
+        SELECT * FROM products WHERE price > 100;
+        SELECT * FROM orders WHERE order_date BETWEEN '2024-01-01' AND '2024-12-31';
+        -- Uses B-tree index
+        ```
+        
+        **3. Prefix search (LIKE 'abc%'):**
+        ```sql
+        SELECT * FROM users WHERE email LIKE 'alice%';
+        -- Uses B-tree index
+        ```
+        
+        **4. Sorting (ORDER BY):**
+        ```sql
+        SELECT * FROM users ORDER BY created_at;
+        -- Uses B-tree index
+        ```
+        
+        **5. MIN/MAX:**
+        ```sql
+        SELECT MIN(price), MAX(price) FROM products;
+        -- Uses B-tree index
+        ```
+
+  - content:
+      ru: |
+        ## Другие типы индексов в PostgreSQL
+        
+        **1. Hash — для точного равенства:**
+        ```sql
+        CREATE INDEX idx_hash ON users USING hash(email);
+        -- Работает только для =
+        ```
+        
+        **2. GiST — геометрия, полнотекстовый поиск:**
+        ```sql
+        CREATE INDEX idx_gist ON points USING gist(location);
+        -- Для PostGIS (географические данные)
+        ```
+        
+        **3. GIN — массивы, JSONB, полнотекстовый поиск:**
+        ```sql
+        CREATE INDEX idx_gin ON products USING gin(tags);
+        -- Для поиска в массивах
+        ```
+        
+        **4. BRIN — большие последовательные данные:**
+        ```sql
+        CREATE INDEX idx_brin ON logs USING brin(timestamp);
+        -- Для time-series данных
+        ```
+        
+        **95% случаев — B-tree!**
+      en: |
+        ## Other index types in PostgreSQL
+        
+        **1. Hash — for exact equality:**
+        ```sql
+        CREATE INDEX idx_hash ON users USING hash(email);
+        -- Works only for =
+        ```
+        
+        **2. GiST — geometry, full-text search:**
+        ```sql
+        CREATE INDEX idx_gist ON points USING gist(location);
+        -- For PostGIS (geographic data)
+        ```
+        
+        **3. GIN — arrays, JSONB, full-text search:**
+        ```sql
+        CREATE INDEX idx_gin ON products USING gin(tags);
+        -- For array search
+        ```
+        
+        **4. BRIN — large sequential data:**
+        ```sql
+        CREATE INDEX idx_brin ON logs USING brin(timestamp);
+        -- For time-series data
+        ```
+        
+        **95% of cases — B-tree!**
+
+  - content:
+      ru: |
+        ## Составные B-tree индексы
+        
+        **Порядок столбцов важен:**
+        
+        ```sql
+        CREATE INDEX idx_orders ON orders(user_id, order_date);
+        ```
+        
+        **Работает для:**
+        - `WHERE user_id = 1`
+        - `WHERE user_id = 1 AND order_date > '2024-01-01'`
+        
+        **НЕ работает для:**
+        - `WHERE order_date > '2024-01-01'` (нет user_id!)
+        
+        **Правило:** Индекс используется слева направо.
+        
+        **Для обоих столбцов нужно 2 индекса:**
+        ```sql
+        CREATE INDEX idx_orders_user ON orders(user_id);
+        CREATE INDEX idx_orders_date ON orders(order_date);
+        ```
+      en: |
+        ## Composite B-tree indexes
+        
+        **Column order matters:**
+        
+        ```sql
+        CREATE INDEX idx_orders ON orders(user_id, order_date);
+        ```
+        
+        **Works for:**
+        - `WHERE user_id = 1`
+        - `WHERE user_id = 1 AND order_date > '2024-01-01'`
+        
+        **NOT for:**
+        - `WHERE order_date > '2024-01-01'` (no user_id!)
+        
+        **Rule:** Index used left to right.
+        
+        **For both columns need 2 indexes:**
+        ```sql
+        CREATE INDEX idx_orders_user ON orders(user_id);
+        CREATE INDEX idx_orders_date ON orders(order_date);
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте B-tree индекс на price в таблице products"
+      en: "Create B-tree index on price in products table"
+    solution:
+      - "CREATE INDEX idx_products_price ON products(price);"
+      - "CREATE INDEX idx_products_price ON products(price)"
+      - "CREATE INDEX ON products(price);"
+      - "CREATE INDEX ON products(price)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX без USING по умолчанию создаёт B-tree"
+        en: "CREATE INDEX without USING creates B-tree by default"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте явно B-tree индекс на email (используйте USING btree)"
+      en: "Create explicit B-tree index on email (use USING btree)"
+    solution:
+      - "CREATE INDEX idx_users_email ON users USING btree(email);"
+      - "CREATE INDEX idx_users_email ON users USING btree(email)"
+      - "CREATE INDEX ON users USING btree(email);"
+      - "CREATE INDEX ON users USING btree(email)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ... USING btree(column)"
+        en: "CREATE INDEX ... USING btree(column)"
+      - ru: "btree можно явно указать"
+        en: "btree can be explicitly specified"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте составной индекс на (category, price) для поддержки диапазонных запросов"
+      en: "Create composite index on (category, price) for range queries"
+    solution:
+      - "CREATE INDEX idx_products_cat_price ON products(category, price);"
+      - "CREATE INDEX idx_products_cat_price ON products(category, price)"
+      - "CREATE INDEX ON products(category, price);"
+      - "CREATE INDEX ON products(category, price)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(column1, column2)"
+        en: "CREATE INDEX ON table(column1, column2)"
+      - ru: "Порядок: category (=), price (диапазон)"
+        en: "Order: category (=), price (range)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте EXPLAIN для проверки использования индекса в запросе WHERE id = 100"
+      en: "Use EXPLAIN to check index usage in query WHERE id = 100"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE id = 100;"
+      - "EXPLAIN SELECT * FROM users WHERE id = 100"
+      - "EXPLAIN ANALYZE SELECT * FROM users WHERE id = 100;"
+      - "EXPLAIN ANALYZE SELECT * FROM users WHERE id = 100"
+    mock_output: |
+      QUERY PLAN
+      ------------------------------------------------
+      Index Scan using idx_users_id on users
+        Index Cond: (id = 100)
+    hints:
+      - ru: "EXPLAIN показывает Index Scan"
+        en: "EXPLAIN shows Index Scan"
+      - ru: "Ищите 'Index Scan using ...'"
+        en: "Look for 'Index Scan using ...'"
+    multiline: true

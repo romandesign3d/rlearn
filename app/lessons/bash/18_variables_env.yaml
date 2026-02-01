@@ -1,0 +1,177 @@
+id: 18
+order: 18
+topic: bash
+title:
+  ru: "Переменные и окружение - env, export, alias"
+  en: "Variables and Environment - env, export, alias"
+
+description:
+  ru: "Учимся работать с переменными и настраивать окружение"
+  en: "Learning to work with variables and configure environment"
+
+theory:
+  - content:
+      ru: |
+        # Переменные в Bash
+        
+        Переменные хранят данные.
+        
+        **Создание:** `NAME=value` (без пробелов!)
+        **Использование:** `$NAME`
+        
+        ```bash
+        MY_NAME="Roman"
+        echo "Hello, $MY_NAME"    # Hello, Roman
+        ```
+        
+        **Важно:** Переменные, созданные так, доступны только в текущей сессии.
+      en: |
+        # Bash Variables
+        
+        Variables store data.
+        
+        **Creation:** `NAME=value` (no spaces!)
+        **Usage:** `$NAME`
+        
+        ```bash
+        MY_NAME="Roman"
+        echo "Hello, $MY_NAME"    # Hello, Roman
+        ```
+        
+        **Important:** Variables created this way are available only in current session.
+    examples:
+      - command: "FRUIT=Apple && echo $FRUIT"
+        output: |
+          Apple
+        description:
+          ru: "Создали и вывели переменную"
+          en: "Created and printed a variable"
+
+  - content:
+      ru: |
+        # Переменные окружения (Environment Variables)
+        
+        Чтобы переменная была видна в запущенных программах, её нужно **экспортировать**.
+        
+        **Команда export:**
+        ```bash
+        export GLOBAL_VAR="I am global"
+        ```
+        
+        **Полезные переменные:**
+        - `HOME` - домашняя директория пользователя
+        - `USER` - имя текущего пользователя
+        - `PWD` - текущая директория
+        - `PATH` - список директорий, где система ищет программы
+        
+        **Команда env:** показывает все переменные окружения.
+      en: |
+        # Environment Variables
+        
+        To make a variable visible to started programs, it must be **exported**.
+        
+        **Export command:**
+        ```bash
+        export GLOBAL_VAR="I am global"
+        ```
+        
+        **Useful variables:**
+        - `HOME` - user home directory
+        - `USER` - current user name
+        - `PWD` - current directory
+        - `PATH` - list of directories where system looks for programs
+        
+        **Env command:** shows all environment variables.
+    examples:
+      - command: "echo $HOME"
+        output: |
+          /home/user
+        description:
+          ru: "Вывели домашнюю директорию"
+          en: "Printed home directory"
+
+  - content:
+      ru: |
+        # Алиасы (Aliases)
+        
+        Алиасы - это сокращения для длинных команд.
+        
+        **Создание:**
+        ```bash
+        alias ll='ls -la'
+        ```
+        
+        Теперь команда `ll` будет выполнять `ls -la`.
+        
+        **Просмотр:** просто `alias`
+        **Удаление:** `unalias ll`
+        
+        Чтобы сохранить навсегда, их добавляют в `.bashrc`.
+      en: |
+        # Aliases
+        
+        Aliases are shortcuts for long commands.
+        
+        **Creation:**
+        ```bash
+        alias ll='ls -la'
+        ```
+        
+        Now command `ll` will execute `ls -la`.
+        
+        **Viewing:** just `alias`
+        **Removing:** `unalias ll`
+        
+        To save permanently, add them to `.bashrc`.
+    examples:
+      - command: "alias gst='git status'"
+        output: |
+          (алиас создан)
+        description:
+          ru: "Теперь gst выполняет git status"
+          en: "Now gst executes git status"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте переменную NAME со значением Bash и выведите её"
+      en: "Create variable NAME with value Bash and print it"
+    solution: "NAME=Bash && echo $NAME"
+    mock_output: |
+      Bash
+    hints:
+      - ru: "Напишите NAME=Bash (без пробелов), затем echo $NAME"
+        en: "Type NAME=Bash (no spaces), then echo $NAME"
+
+  - id: 2
+    description:
+      ru: "Выведите значение переменной окружения USER"
+      en: "Print value of USER environment variable"
+    solution: "echo $USER"
+    mock_output: |
+      user
+    hints:
+      - ru: "Используйте echo и $USER"
+        en: "Use echo and $USER"
+
+  - id: 3
+    description:
+      ru: "Создайте алиас 'c' для команды 'clear'"
+      en: "Create alias 'c' for command 'clear'"
+    solution: "alias c='clear'"
+    mock_output: |
+      (алиас создан, теперь c очищает экран)
+    hints:
+      - ru: "Используйте alias name='command'"
+        en: "Use alias name='command'"
+
+  - id: 4
+    description:
+      ru: "Экспортируйте переменную EDITOR со значением vim"
+      en: "Export variable EDITOR with value vim"
+    solution: "export EDITOR=vim"
+    mock_output: |
+      (переменная экспортирована)
+    hints:
+      - ru: "Используйте export VAR=value"
+        en: "Use export VAR=value"

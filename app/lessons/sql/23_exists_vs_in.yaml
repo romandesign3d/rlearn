@@ -1,0 +1,300 @@
+id: 23
+order: 23
+topic: sql
+
+title:
+  ru: "EXISTS vs IN"
+  en: "EXISTS vs IN"
+
+description:
+  ru: "Сравнение двух подходов к проверке существования"
+  en: "Comparing two approaches to existence checking"
+
+theory:
+  - content:
+      ru: |
+        # EXISTS — проверка существования
+        
+        `EXISTS` проверяет, **возвращает ли подзапрос хотя бы одну строку**.
+        
+        **Синтаксис:**
+        ```sql
+        SELECT * FROM table1
+        WHERE EXISTS (subquery);
+        ```
+        
+        **Пример:**
+        ```sql
+        -- Пользователи, у которых есть заказы
+        SELECT * FROM users u
+        WHERE EXISTS (
+          SELECT 1 FROM orders o
+          WHERE o.user_id = u.id
+        );
+        ```
+        
+        **Как работает:**
+        - Для каждого пользователя проверяет, есть ли его заказы
+        - Возвращает TRUE, если подзапрос нашёл хотя бы 1 строку
+        - Останавливается на первой найденной строке (эффективно!)
+      en: |
+        # EXISTS — existence check
+        
+        `EXISTS` checks if **subquery returns at least one row**.
+        
+        **Syntax:**
+        ```sql
+        SELECT * FROM table1
+        WHERE EXISTS (subquery);
+        ```
+        
+        **Example:**
+        ```sql
+        -- Users who have orders
+        SELECT * FROM users u
+        WHERE EXISTS (
+          SELECT 1 FROM orders o
+          WHERE o.user_id = u.id
+        );
+        ```
+        
+        **How it works:**
+        - For each user checks if they have orders
+        - Returns TRUE if subquery found at least 1 row
+        - Stops at first found row (efficient!)
+    examples:
+      - command: |
+          SELECT u.name
+          FROM users u
+          WHERE EXISTS (
+            SELECT 1 FROM orders o
+            WHERE o.user_id = u.id
+          );
+        output: |
+          name
+          -------
+          Alice
+          Bob
+        description:
+          ru: "Пользователи с заказами"
+          en: "Users with orders"
+
+  - content:
+      ru: |
+        ## IN — список значений
+        
+        `IN` проверяет, **находится ли значение в списке** результатов подзапроса.
+        
+        ```sql
+        -- Пользователи, у которых есть заказы
+        SELECT * FROM users
+        WHERE id IN (
+          SELECT user_id FROM orders
+        );
+        ```
+        
+        **Как работает:**
+        - Подзапрос выполняется полностью
+        - Создаётся список всех user_id
+        - Проверяется наличие id в этом списке
+      en: |
+        ## IN — list of values
+        
+        `IN` checks if **value is in list** of subquery results.
+        
+        ```sql
+        -- Users who have orders
+        SELECT * FROM users
+        WHERE id IN (
+          SELECT user_id FROM orders
+        );
+        ```
+        
+        **How it works:**
+        - Subquery executes completely
+        - List of all user_id is created
+        - Checks if id is in this list
+
+  - content:
+      ru: |
+        ## EXISTS vs IN — производительность
+        
+        **EXISTS быстрее в большинстве случаев:**
+        
+        ```sql
+        -- EXISTS (рекомендуется)
+        SELECT * FROM users u
+        WHERE EXISTS (
+          SELECT 1 FROM orders o WHERE o.user_id = u.id
+        );
+        
+        -- IN
+        SELECT * FROM users
+        WHERE id IN (
+          SELECT user_id FROM orders
+        );
+        ```
+        
+        **Почему EXISTS быстрее:**
+        1. Останавливается на первой найденной строке
+        2. Не создаёт полный список результатов
+        3. Лучше работает с индексами
+        
+        **Когда использовать IN:**
+        - Подзапрос возвращает мало строк
+        - Нужно проверить на равенство конкретным значениям
+        
+        **Когда использовать EXISTS:**
+        - Подзапрос может вернуть много строк
+        - Нужна только проверка существования
+      en: |
+        ## EXISTS vs IN — performance
+        
+        **EXISTS is faster in most cases:**
+        
+        ```sql
+        -- EXISTS (recommended)
+        SELECT * FROM users u
+        WHERE EXISTS (
+          SELECT 1 FROM orders o WHERE o.user_id = u.id
+        );
+        
+        -- IN
+        SELECT * FROM users
+        WHERE id IN (
+          SELECT user_id FROM orders
+        );
+        ```
+        
+        **Why EXISTS is faster:**
+        1. Stops at first found row
+        2. Doesn't create full result list
+        3. Works better with indexes
+        
+        **When to use IN:**
+        - Subquery returns few rows
+        - Need to check against specific values
+        
+        **When to use EXISTS:**
+        - Subquery may return many rows
+        - Only need existence check
+
+  - content:
+      ru: |
+        ## SELECT 1 в EXISTS
+        
+        **В EXISTS не важно, ЧТО выбирается:**
+        
+        ```sql
+        -- Все варианты работают одинаково
+        WHERE EXISTS (SELECT 1 FROM orders WHERE ...)
+        WHERE EXISTS (SELECT * FROM orders WHERE ...)
+        WHERE EXISTS (SELECT order_id FROM orders WHERE ...)
+        ```
+        
+        **Традиция:** пишут `SELECT 1` для ясности.
+        
+        `SELECT 1` означает:
+        - "Нас интересует только факт существования"
+        - "Содержимое строк не важно"
+        
+        **PostgreSQL оптимизирует все варианты одинаково.**
+      en: |
+        ## SELECT 1 in EXISTS
+        
+        **In EXISTS it doesn't matter WHAT is selected:**
+        
+        ```sql
+        -- All variants work the same
+        WHERE EXISTS (SELECT 1 FROM orders WHERE ...)
+        WHERE EXISTS (SELECT * FROM orders WHERE ...)
+        WHERE EXISTS (SELECT order_id FROM orders WHERE ...)
+        ```
+        
+        **Tradition:** write `SELECT 1` for clarity.
+        
+        `SELECT 1` means:
+        - "We only care about existence"
+        - "Row contents don't matter"
+        
+        **PostgreSQL optimizes all variants equally.**
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите пользователей, у которых есть заказы (используйте EXISTS)"
+      en: "Find users who have orders (use EXISTS)"
+    solution:
+      - "SELECT * FROM users u WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);"
+      - "SELECT * FROM users u WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)"
+      - "select * from users u where exists (select 1 from orders o where o.user_id = u.id);"
+      - "select * from users u where exists (select 1 from orders o where o.user_id = u.id)"
+    mock_output: |
+      id | name  | age
+      ---|-------|-----
+       1 | Alice | 25
+       2 | Bob   | 30
+    hints:
+      - ru: "WHERE EXISTS (SELECT 1 FROM orders WHERE user_id = u.id)"
+        en: "WHERE EXISTS (SELECT 1 FROM orders WHERE user_id = u.id)"
+      - ru: "Не забудьте связать таблицы: o.user_id = u.id"
+        en: "Don't forget to link tables: o.user_id = u.id"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите пользователей из городов, где есть товары категории Electronics (используйте IN)"
+      en: "Find users from cities where Electronics products exist (use IN)"
+    solution:
+      - "SELECT * FROM users WHERE city IN (SELECT city FROM products WHERE category = 'Electronics');"
+      - "SELECT * FROM users WHERE city IN (SELECT city FROM products WHERE category = 'Electronics')"
+      - "select * from users where city in (select city from products where category = 'Electronics');"
+      - "select * from users where city in (select city from products where category = 'Electronics')"
+    mock_output: |
+      id | name  | city
+      ---|-------|--------
+       1 | Alice | Moscow
+       2 | Bob   | Moscow
+    hints:
+      - ru: "WHERE city IN (SELECT city FROM products WHERE ...)"
+        en: "WHERE city IN (SELECT city FROM products WHERE ...)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите категории, в которых есть товары дороже 500 (используйте EXISTS)"
+      en: "Find categories that have products over 500 (use EXISTS)"
+    solution:
+      - "SELECT DISTINCT c.category FROM products c WHERE EXISTS (SELECT 1 FROM products p WHERE p.category = c.category AND p.price > 500);"
+      - "SELECT DISTINCT c.category FROM products c WHERE EXISTS (SELECT 1 FROM products p WHERE p.category = c.category AND p.price > 500)"
+      - "select distinct c.category from products c where exists (select 1 from products p where p.category = c.category and p.price > 500);"
+      - "select distinct c.category from products c where exists (select 1 from products p where p.category = c.category and p.price > 500)"
+    mock_output: |
+      category
+      -------------
+      Electronics
+    hints:
+      - ru: "EXISTS (SELECT 1 ... WHERE p.category = c.category AND p.price > 500)"
+        en: "EXISTS (SELECT 1 ... WHERE p.category = c.category AND p.price > 500)"
+      - ru: "DISTINCT для уникальных категорий"
+        en: "DISTINCT for unique categories"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите товары, у которых цена выше минимальной в категории Books (используйте подзапрос)"
+      en: "Find products with price above minimum in Books category (use subquery)"
+    solution:
+      - "SELECT * FROM products WHERE price > (SELECT MIN(price) FROM products WHERE category = 'Books');"
+      - "SELECT * FROM products WHERE price > (SELECT MIN(price) FROM products WHERE category = 'Books')"
+      - "select * from products where price > (select min(price) from products where category = 'Books');"
+      - "select * from products where price > (select min(price) from products where category = 'Books')"
+    mock_output: |
+      id | name     | price
+      ---|----------|--------
+       1 | Laptop   | 999.99
+       3 | Keyboard | 79.99
+    hints:
+      - ru: "WHERE price > (SELECT MIN(price) FROM products WHERE category = 'Books')"
+        en: "WHERE price > (SELECT MIN(price) FROM products WHERE category = 'Books')"
+    multiline: true

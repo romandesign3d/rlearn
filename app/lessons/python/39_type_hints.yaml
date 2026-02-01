@@ -1,0 +1,527 @@
+id: 39
+order: 39
+topic: python
+
+title:
+  ru: "Типизация (type hints)"
+  en: "Type Hints"
+
+description:
+  ru: "Аннотации типов"
+  en: "Type annotations"
+
+theory:
+  - content:
+      ru: |
+        # Type Hints (Аннотации типов)
+        
+        **Type hints** — указание ожидаемых типов переменных и функций.
+        
+        **⚠️ Важно:** Python остаётся динамическим языком, type hints не проверяются во время выполнения!
+        
+        **Без type hints:**
+        ```python
+        def greet(name):
+            return f"Hello, {name}!"
+        ```
+        
+        **С type hints:**
+        ```python
+        def greet(name: str) -> str:
+            return f"Hello, {name}!"
+        ```
+        
+        **Зачем нужны:**
+        - Улучшает читаемость кода
+        - Помогает IDE (автодополнение, подсказки)
+        - Находит ошибки до запуска (с mypy, pyright)
+        - Служит документацией
+      en: |
+        # Type Hints
+        
+        **Type hints** — specifying expected types of variables and functions.
+        
+        **⚠️ Important:** Python remains dynamic, type hints are not checked at runtime!
+        
+        **Without type hints:**
+        ```python
+        def greet(name):
+            return f"Hello, {name}!"
+        ```
+        
+        **With type hints:**
+        ```python
+        def greet(name: str) -> str:
+            return f"Hello, {name}!"
+        ```
+        
+        **Why needed:**
+        - Improves code readability
+        - Helps IDE (autocomplete, hints)
+        - Finds errors before runtime (with mypy, pyright)
+        - Serves as documentation
+
+  - content:
+      ru: |
+        ## Базовые типы
+        
+        **Простые типы:**
+        ```python
+        # Переменные
+        name: str = "Alice"
+        age: int = 30
+        height: float = 1.75
+        is_active: bool = True
+        
+        # Параметры функций
+        def add(a: int, b: int) -> int:
+            return a + b
+        
+        def greet(name: str) -> str:
+            return f"Hello, {name}!"
+        
+        def is_adult(age: int) -> bool:
+            return age >= 18
+        ```
+        
+        **Множество типов:**
+        ```python
+        # Python 3.10+
+        def process(value: int | str) -> str:
+            return str(value)
+        
+        # Python 3.9-
+        from typing import Union
+        
+        def process(value: Union[int, str]) -> str:
+            return str(value)
+        ```
+        
+        **None:**
+        ```python
+        def find_user(user_id: int) -> str | None:
+            if user_id == 1:
+                return "Alice"
+            return None
+        
+        # Или с Optional
+        from typing import Optional
+        
+        def find_user(user_id: int) -> Optional[str]:
+            if user_id == 1:
+                return "Alice"
+            return None
+        ```
+      en: |
+        ## Basic types
+        
+        **Simple types:**
+        ```python
+        # Variables
+        name: str = "Alice"
+        age: int = 30
+        height: float = 1.75
+        is_active: bool = True
+        
+        # Function parameters
+        def add(a: int, b: int) -> int:
+            return a + b
+        
+        def greet(name: str) -> str:
+            return f"Hello, {name}!"
+        
+        def is_adult(age: int) -> bool:
+            return age >= 18
+        ```
+        
+        **Multiple types:**
+        ```python
+        # Python 3.10+
+        def process(value: int | str) -> str:
+            return str(value)
+        
+        # Python 3.9-
+        from typing import Union
+        
+        def process(value: Union[int, str]) -> str:
+            return str(value)
+        ```
+        
+        **None:**
+        ```python
+        def find_user(user_id: int) -> str | None:
+            if user_id == 1:
+                return "Alice"
+            return None
+        
+        # Or with Optional
+        from typing import Optional
+        
+        def find_user(user_id: int) -> Optional[str]:
+            if user_id == 1:
+                return "Alice"
+            return None
+        ```
+
+  - content:
+      ru: |
+        ## Коллекции
+        
+        **Списки, словари, множества:**
+        ```python
+        from typing import List, Dict, Set, Tuple
+        
+        # Список целых чисел
+        numbers: List[int] = [1, 2, 3, 4, 5]
+        
+        # Список строк
+        names: List[str] = ["Alice", "Bob", "Charlie"]
+        
+        # Словарь str -> int
+        scores: Dict[str, int] = {"Alice": 95, "Bob": 87}
+        
+        # Множество
+        tags: Set[str] = {"python", "programming", "tutorial"}
+        
+        # Кортеж (фиксированный размер)
+        point: Tuple[int, int] = (10, 20)
+        person: Tuple[str, int, bool] = ("Alice", 30, True)
+        ```
+        
+        **Python 3.9+ (встроенные типы):**
+        ```python
+        # Можно использовать без импорта
+        numbers: list[int] = [1, 2, 3]
+        scores: dict[str, int] = {"Alice": 95}
+        tags: set[str] = {"python"}
+        point: tuple[int, int] = (10, 20)
+        ```
+        
+        **Функции с коллекциями:**
+        ```python
+        def sum_numbers(numbers: List[int]) -> int:
+            return sum(numbers)
+        
+        def get_user_age(users: Dict[str, int], name: str) -> int | None:
+            return users.get(name)
+        
+        def unique_items(items: List[str]) -> Set[str]:
+            return set(items)
+        ```
+      en: |
+        ## Collections
+        
+        **Lists, dicts, sets:**
+        ```python
+        from typing import List, Dict, Set, Tuple
+        
+        # List of integers
+        numbers: List[int] = [1, 2, 3, 4, 5]
+        
+        # List of strings
+        names: List[str] = ["Alice", "Bob", "Charlie"]
+        
+        # Dict str -> int
+        scores: Dict[str, int] = {"Alice": 95, "Bob": 87}
+        
+        # Set
+        tags: Set[str] = {"python", "programming", "tutorial"}
+        
+        # Tuple (fixed size)
+        point: Tuple[int, int] = (10, 20)
+        person: Tuple[str, int, bool] = ("Alice", 30, True)
+        ```
+        
+        **Python 3.9+ (built-in types):**
+        ```python
+        # Can use without import
+        numbers: list[int] = [1, 2, 3]
+        scores: dict[str, int] = {"Alice": 95}
+        tags: set[str] = {"python"}
+        point: tuple[int, int] = (10, 20)
+        ```
+        
+        **Functions with collections:**
+        ```python
+        def sum_numbers(numbers: List[int]) -> int:
+            return sum(numbers)
+        
+        def get_user_age(users: Dict[str, int], name: str) -> int | None:
+            return users.get(name)
+        
+        def unique_items(items: List[str]) -> Set[str]:
+            return set(items)
+        ```
+
+  - content:
+      ru: |
+        ## Any и другие специальные типы
+        
+        **Any — любой тип:**
+        ```python
+        from typing import Any
+        
+        def process(value: Any) -> Any:
+            return value
+        
+        # Эквивалентно функции без type hints
+        ```
+        
+        **Callable — функция:**
+        ```python
+        from typing import Callable
+        
+        # Функция, принимающая int, int и возвращающая int
+        def apply_operation(
+            func: Callable[[int, int], int],
+            a: int,
+            b: int
+        ) -> int:
+            return func(a, b)
+        
+        def add(x: int, y: int) -> int:
+            return x + y
+        
+        result = apply_operation(add, 5, 3)  # 8
+        ```
+        
+        **TypeAlias — псевдоним типа:**
+        ```python
+        from typing import List, Dict
+        
+        # Создание псевдонима
+        UserId = int
+        UserData = Dict[str, Any]
+        UserList = List[UserData]
+        
+        def get_user(user_id: UserId) -> UserData:
+            return {"id": user_id, "name": "Alice"}
+        ```
+        
+        **Literal — точное значение:**
+        ```python
+        from typing import Literal
+        
+        def set_status(status: Literal["pending", "active", "done"]) -> None:
+            print(f"Status: {status}")
+        
+        set_status("active")  # OK
+        # set_status("invalid")  # Ошибка type checker
+        ```
+      en: |
+        ## Any and other special types
+        
+        **Any — any type:**
+        ```python
+        from typing import Any
+        
+        def process(value: Any) -> Any:
+            return value
+        
+        # Equivalent to function without type hints
+        ```
+        
+        **Callable — function:**
+        ```python
+        from typing import Callable
+        
+        # Function taking int, int and returning int
+        def apply_operation(
+            func: Callable[[int, int], int],
+            a: int,
+            b: int
+        ) -> int:
+            return func(a, b)
+        
+        def add(x: int, y: int) -> int:
+            return x + y
+        
+        result = apply_operation(add, 5, 3)  # 8
+        ```
+        
+        **TypeAlias — type alias:**
+        ```python
+        from typing import List, Dict
+        
+        # Create alias
+        UserId = int
+        UserData = Dict[str, Any]
+        UserList = List[UserData]
+        
+        def get_user(user_id: UserId) -> UserData:
+            return {"id": user_id, "name": "Alice"}
+        ```
+        
+        **Literal — exact value:**
+        ```python
+        from typing import Literal
+        
+        def set_status(status: Literal["pending", "active", "done"]) -> None:
+            print(f"Status: {status}")
+        
+        set_status("active")  # OK
+        # set_status("invalid")  # Type checker error
+        ```
+
+  - content:
+      ru: |
+        ## Практическое применение
+        
+        **Класс с type hints:**
+        ```python
+        from typing import List, Optional
+        
+        class User:
+            def __init__(self, name: str, age: int) -> None:
+                self.name: str = name
+                self.age: int = age
+                self.friends: List[str] = []
+            
+            def add_friend(self, friend: str) -> None:
+                self.friends.append(friend)
+            
+            def get_oldest_friend(self) -> Optional[str]:
+                if self.friends:
+                    return self.friends[0]
+                return None
+        ```
+        
+        **Проверка типов с mypy:**
+        ```bash
+        # Установка
+        pip install mypy
+        
+        # Проверка
+        mypy script.py
+        ```
+        
+        **Пример ошибки:**
+        ```python
+        def add(a: int, b: int) -> int:
+            return a + b
+        
+        result = add("5", 3)  # mypy найдёт ошибку!
+        # error: Argument 1 to "add" has incompatible type "str"; expected "int"
+        ```
+        
+        **Рекомендации:**
+        - Используйте type hints в публичных API
+        - Не обязательно везде, но полезно для сложных функций
+        - Type hints не заменяют тесты
+        - Используйте mypy или pyright для проверки
+      en: |
+        ## Practical usage
+        
+        **Class with type hints:**
+        ```python
+        from typing import List, Optional
+        
+        class User:
+            def __init__(self, name: str, age: int) -> None:
+                self.name: str = name
+                self.age: int = age
+                self.friends: List[str] = []
+            
+            def add_friend(self, friend: str) -> None:
+                self.friends.append(friend)
+            
+            def get_oldest_friend(self) -> Optional[str]:
+                if self.friends:
+                    return self.friends[0]
+                return None
+        ```
+        
+        **Type checking with mypy:**
+        ```bash
+        # Install
+        pip install mypy
+        
+        # Check
+        mypy script.py
+        ```
+        
+        **Error example:**
+        ```python
+        def add(a: int, b: int) -> int:
+            return a + b
+        
+        result = add("5", 3)  # mypy will find error!
+        # error: Argument 1 to "add" has incompatible type "str"; expected "int"
+        ```
+        
+        **Recommendations:**
+        - Use type hints in public APIs
+        - Not required everywhere, but useful for complex functions
+        - Type hints don't replace tests
+        - Use mypy or pyright for checking
+
+tasks:
+  - id: 1
+    description:
+      ru: "Добавьте type hints к функции add(a, b) -> int"
+      en: "Add type hints to function add(a, b) -> int"
+    solution:
+      - "def add(a: int, b: int) -> int:\n    return a + b\n\nresult = add(5, 3)\nprint(result)"
+      - "def add(a: int, b: int) -> int:\n    return a + b\n\nprint(add(10, 20))"
+    mock_output: |
+      8
+    hints:
+      - ru: "def add(a: int, b: int) -> int:"
+        en: "def add(a: int, b: int) -> int:"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию greet(name: str) -> str"
+      en: "Create function greet(name: str) -> str"
+    solution:
+      - "def greet(name: str) -> str:\n    return f'Hello, {name}!'\n\nprint(greet('Alice'))"
+      - "def greet(name: str) -> str:\n    return f'Hi, {name}'\n\nresult = greet('Bob')\nprint(result)"
+    mock_output: |
+      Hello, Alice!
+    hints:
+      - ru: "def greet(name: str) -> str:"
+        en: "def greet(name: str) -> str:"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте переменную numbers с типом list[int]"
+      en: "Create variable numbers with type list[int]"
+    solution:
+      - "numbers: list[int] = [1, 2, 3, 4, 5]\nprint(numbers)"
+      - "numbers: list[int] = [10, 20, 30]\nprint(len(numbers))"
+    mock_output: |
+      [1, 2, 3, 4, 5]
+    hints:
+      - ru: "numbers: list[int] = [...]"
+        en: "numbers: list[int] = [...]"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию с Optional возвратом: find_user(id: int) -> str | None"
+      en: "Create function with Optional return: find_user(id: int) -> str | None"
+    solution:
+      - "def find_user(id: int) -> str | None:\n    if id == 1:\n        return 'Alice'\n    return None\n\nprint(find_user(1))"
+      - "def find_user(user_id: int) -> str | None:\n    users = {1: 'Alice', 2: 'Bob'}\n    return users.get(user_id)\n\nprint(find_user(2))"
+    mock_output: |
+      Alice
+    hints:
+      - ru: "-> str | None для возврата str или None"
+        en: "-> str | None for returning str or None"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию sum_list(nums: list[int]) -> int"
+      en: "Create function sum_list(nums: list[int]) -> int"
+    solution:
+      - "def sum_list(nums: list[int]) -> int:\n    return sum(nums)\n\nresult = sum_list([1, 2, 3, 4, 5])\nprint(result)"
+      - "def sum_list(numbers: list[int]) -> int:\n    total = 0\n    for n in numbers:\n        total += n\n    return total\n\nprint(sum_list([10, 20, 30]))"
+    mock_output: |
+      15
+    hints:
+      - ru: "def sum_list(nums: list[int]) -> int:"
+        en: "def sum_list(nums: list[int]) -> int:"
+    multiline: true

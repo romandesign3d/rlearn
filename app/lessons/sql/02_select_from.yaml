@@ -1,0 +1,224 @@
+id: 2
+order: 2
+topic: sql
+
+title:
+  ru: "SELECT: Базовые запросы"
+  en: "SELECT: Basic queries"
+
+description:
+  ru: "Изучаем оператор SELECT для выборки данных из таблиц"
+  en: "Learning SELECT statement to retrieve data from tables"
+
+theory:
+  - content:
+      ru: |
+        # SELECT - основа SQL
+        
+        Оператор `SELECT` - это самая важная команда в SQL.
+        Она позволяет **получать данные из таблиц**.
+        
+        **Базовый синтаксис:**
+        ```sql
+        SELECT column1, column2, ...
+        FROM table_name;
+        ```
+        
+        **Выбрать все столбцы:**
+        ```sql
+        SELECT * FROM table_name;
+        ```
+        
+        Символ `*` означает "все столбцы".
+      en: |
+        # SELECT - SQL foundation
+        
+        The `SELECT` statement is the most important command in SQL.
+        It allows you to **retrieve data from tables**.
+        
+        **Basic syntax:**
+        ```sql
+        SELECT column1, column2, ...
+        FROM table_name;
+        ```
+        
+        **Select all columns:**
+        ```sql
+        SELECT * FROM table_name;
+        ```
+        
+        The `*` symbol means "all columns".
+    examples:
+      - command: "SELECT * FROM users;"
+        output: |
+          id | name     | email
+          ---|----------|------------------
+           1 | Alice    | alice@example.com
+           2 | Bob      | bob@example.com
+           3 | Charlie  | charlie@example.com
+        description:
+          ru: "Получили все столбцы из таблицы users"
+          en: "Retrieved all columns from users table"
+
+  - content:
+      ru: |
+        ## Выбор конкретных столбцов
+        
+        Чтобы выбрать только нужные столбцы, перечислите их через запятую:
+        
+        ```sql
+        SELECT name, email FROM users;
+        ```
+        
+        Это эффективнее, чем `SELECT *`, когда нужны не все данные.
+        
+        **Несколько столбцов:**
+        ```sql
+        SELECT id, name, created_at FROM users;
+        ```
+      en: |
+        ## Selecting specific columns
+        
+        To select only needed columns, list them separated by comma:
+        
+        ```sql
+        SELECT name, email FROM users;
+        ```
+        
+        This is more efficient than `SELECT *` when you don't need all data.
+    examples:
+      - command: "SELECT name, email FROM users;"
+        output: |
+          name     | email
+          ---------|------------------
+          Alice    | alice@example.com
+          Bob      | bob@example.com
+          Charlie  | charlie@example.com
+        description:
+          ru: "Выбрали только имя и email"
+          en: "Selected only name and email"
+
+  - content:
+      ru: |
+        ## Точка с запятой
+        
+        В SQL каждый запрос заканчивается точкой с запятой `;`
+        
+        Это обязательно в скриптах и рекомендуется всегда.
+        
+        ```sql
+        SELECT * FROM users;
+        SELECT name FROM products;
+        ```
+      en: |
+        ## Semicolon
+        
+        In SQL each query ends with semicolon `;`
+        
+        This is required in scripts and recommended always.
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите все столбцы из таблицы users"
+      en: "Select all columns from users table"
+    solution:
+      - "SELECT * FROM users;"
+      - "SELECT * FROM users"
+      - "select * from users;"
+      - "select * from users"
+    mock_output: |
+      id | name     | email
+      ---|----------|------------------
+       1 | Alice    | alice@example.com
+       2 | Bob      | bob@example.com
+    hints:
+      - ru: "Используйте SELECT * FROM table_name"
+        en: "Use SELECT * FROM table_name"
+      - ru: "SQL не чувствителен к регистру"
+        en: "SQL is case-insensitive"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите только столбец name из таблицы users"
+      en: "Select only name column from users table"
+    solution:
+      - "SELECT name FROM users;"
+      - "SELECT name FROM users"
+      - "select name from users;"
+      - "select name from users"
+    mock_output: |
+      name
+      ---------
+      Alice
+      Bob
+      Charlie
+    hints:
+      - ru: "SELECT column_name FROM table_name"
+        en: "SELECT column_name FROM table_name"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите столбцы name и email из таблицы users"
+      en: "Select name and email columns from users table"
+    solution:
+      - "SELECT name, email FROM users;"
+      - "SELECT name, email FROM users"
+      - "select name, email from users;"
+      - "select name, email from users"
+      - "SELECT name,email FROM users;"
+      - "SELECT name,email FROM users"
+    mock_output: |
+      name     | email
+      ---------|------------------
+      Alice    | alice@example.com
+      Bob      | bob@example.com
+    hints:
+      - ru: "Перечислите столбцы через запятую"
+        en: "List columns separated by comma"
+      - ru: "SELECT col1, col2 FROM table_name"
+        en: "SELECT col1, col2 FROM table_name"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите все столбцы из таблицы products"
+      en: "Select all columns from products table"
+    solution:
+      - "SELECT * FROM products;"
+      - "SELECT * FROM products"
+      - "select * from products;"
+      - "select * from products"
+    mock_output: |
+      id | name       | price
+      ---|------------|-------
+       1 | Laptop     | 999.99
+       2 | Mouse      | 29.99
+       3 | Keyboard   | 79.99
+    hints:
+      - ru: "Используйте * для всех столбцов"
+        en: "Use * for all columns"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите столбцы id, name и price из таблицы products"
+      en: "Select id, name and price columns from products table"
+    solution:
+      - "SELECT id, name, price FROM products;"
+      - "SELECT id, name, price FROM products"
+      - "select id, name, price from products;"
+      - "select id, name, price from products"
+      - "SELECT id,name,price FROM products;"
+      - "SELECT id,name,price FROM products"
+    mock_output: |
+      id | name       | price
+      ---|------------|-------
+       1 | Laptop     | 999.99
+       2 | Mouse      | 29.99
+    hints:
+      - ru: "SELECT id, name, price FROM ..."
+        en: "SELECT id, name, price FROM ..."
+    multiline: true

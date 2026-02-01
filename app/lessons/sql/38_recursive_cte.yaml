@@ -1,0 +1,394 @@
+id: 38
+order: 38
+topic: sql
+
+title:
+  ru: "Рекурсивные CTE"
+  en: "Recursive CTEs"
+
+description:
+  ru: "Обход иерархических структур и генерация последовательностей"
+  en: "Traversing hierarchies and generating sequences"
+
+theory:
+  - content:
+      ru: |
+        # Рекурсивный CTE
+        
+        **Рекурсивный CTE** вызывает сам себя для обработки иерархий и последовательностей.
+        
+        **Синтаксис:**
+        ```sql
+        WITH RECURSIVE cte_name AS (
+          -- Базовый случай (anchor)
+          SELECT ...
+          UNION ALL
+          -- Рекурсивный случай
+          SELECT ... FROM cte_name WHERE ...
+        )
+        SELECT * FROM cte_name;
+        ```
+        
+        **Как работает:**
+        1. Выполняется базовый запрос (anchor)
+        2. Результат используется в рекурсивном запросе
+        3. Повторяется, пока рекурсия не вернёт 0 строк
+      en: |
+        # Recursive CTE
+        
+        **Recursive CTE** calls itself to process hierarchies and sequences.
+        
+        **Syntax:**
+        ```sql
+        WITH RECURSIVE cte_name AS (
+          -- Base case (anchor)
+          SELECT ...
+          UNION ALL
+          -- Recursive case
+          SELECT ... FROM cte_name WHERE ...
+        )
+        SELECT * FROM cte_name;
+        ```
+        
+        **How it works:**
+        1. Base query executes (anchor)
+        2. Result used in recursive query
+        3. Repeats until recursion returns 0 rows
+
+  - content:
+      ru: |
+        ## Пример: генерация чисел от 1 до 10
+        
+        ```sql
+        WITH RECURSIVE numbers AS (
+          -- Базовый случай: начинаем с 1
+          SELECT 1 AS n
+          UNION ALL
+          -- Рекурсия: добавляем n+1, пока n < 10
+          SELECT n + 1
+          FROM numbers
+          WHERE n < 10
+        )
+        SELECT * FROM numbers;
+        ```
+        
+        **Результат:**
+        ```
+        n
+        ---
+        1
+        2
+        3
+        ...
+        10
+        ```
+        
+        **Шаги:**
+        1. Anchor: `n = 1`
+        2. Рекурсия: `n = 2` (1+1)
+        3. Рекурсия: `n = 3` (2+1)
+        4. ...
+        5. Рекурсия: `n = 10` (9+1)
+        6. Стоп (WHERE n < 10 не выполнено)
+      en: |
+        ## Example: generate numbers 1 to 10
+        
+        ```sql
+        WITH RECURSIVE numbers AS (
+          -- Base case: start with 1
+          SELECT 1 AS n
+          UNION ALL
+          -- Recursion: add n+1 while n < 10
+          SELECT n + 1
+          FROM numbers
+          WHERE n < 10
+        )
+        SELECT * FROM numbers;
+        ```
+        
+        **Result:**
+        ```
+        n
+        ---
+        1
+        2
+        3
+        ...
+        10
+        ```
+        
+        **Steps:**
+        1. Anchor: `n = 1`
+        2. Recursion: `n = 2` (1+1)
+        3. Recursion: `n = 3` (2+1)
+        4. ...
+        5. Recursion: `n = 10` (9+1)
+        6. Stop (WHERE n < 10 not met)
+    examples:
+      - command: "WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM nums WHERE n < 5) SELECT * FROM nums;"
+        output: |
+          n
+          ---
+          1
+          2
+          3
+          4
+          5
+        description:
+          ru: "Числа от 1 до 5"
+          en: "Numbers 1 to 5"
+
+  - content:
+      ru: |
+        ## Иерархии: обход дерева сотрудников
+        
+        **Таблица employees:**
+        ```
+        id | name    | manager_id
+        ---|---------|------------
+         1 | CEO     | NULL
+         2 | Manager | 1
+         3 | Dev1    | 2
+         4 | Dev2    | 2
+        ```
+        
+        **Запрос — все подчинённые CEO:**
+        ```sql
+        WITH RECURSIVE subordinates AS (
+          -- Базовый случай: начинаем с CEO
+          SELECT id, name, manager_id, 1 AS level
+          FROM employees
+          WHERE id = 1
+          
+          UNION ALL
+          
+          -- Рекурсия: находим подчинённых
+          SELECT e.id, e.name, e.manager_id, s.level + 1
+          FROM employees e
+          JOIN subordinates s ON e.manager_id = s.id
+        )
+        SELECT * FROM subordinates;
+        ```
+        
+        **Результат:**
+        ```
+        id | name    | manager_id | level
+        ---|---------|------------|-------
+         1 | CEO     | NULL       | 1
+         2 | Manager | 1          | 2
+         3 | Dev1    | 2          | 3
+         4 | Dev2    | 2          | 3
+        ```
+      en: |
+        ## Hierarchies: traversing employee tree
+        
+        **Table employees:**
+        ```
+        id | name    | manager_id
+        ---|---------|------------
+         1 | CEO     | NULL
+         2 | Manager | 1
+         3 | Dev1    | 2
+         4 | Dev2    | 2
+        ```
+        
+        **Query — all CEO subordinates:**
+        ```sql
+        WITH RECURSIVE subordinates AS (
+          -- Base case: start with CEO
+          SELECT id, name, manager_id, 1 AS level
+          FROM employees
+          WHERE id = 1
+          
+          UNION ALL
+          
+          -- Recursion: find subordinates
+          SELECT e.id, e.name, e.manager_id, s.level + 1
+          FROM employees e
+          JOIN subordinates s ON e.manager_id = s.id
+        )
+        SELECT * FROM subordinates;
+        ```
+        
+        **Result:**
+        ```
+        id | name    | manager_id | level
+        ---|---------|------------|-------
+         1 | CEO     | NULL       | 1
+         2 | Manager | 1          | 2
+         3 | Dev1    | 2          | 3
+         4 | Dev2    | 2          | 3
+        ```
+
+  - content:
+      ru: |
+        ## Защита от бесконечной рекурсии
+        
+        **Проблема: если в данных цикл (A → B → A):**
+        ```sql
+        -- ОПАСНО! Может зациклиться
+        WITH RECURSIVE bad_example AS (
+          SELECT id FROM table WHERE id = 1
+          UNION ALL
+          SELECT t.id FROM table t JOIN bad_example b ON t.parent_id = b.id
+        )
+        SELECT * FROM bad_example;
+        ```
+        
+        **Решение 1: Ограничить глубину:**
+        ```sql
+        WITH RECURSIVE safe AS (
+          SELECT id, 1 AS depth FROM table WHERE id = 1
+          UNION ALL
+          SELECT t.id, s.depth + 1
+          FROM table t
+          JOIN safe s ON t.parent_id = s.id
+          WHERE s.depth < 100  -- максимум 100 уровней
+        )
+        SELECT * FROM safe;
+        ```
+        
+        **Решение 2: Отслеживать посещённые узлы (PostgreSQL):**
+        ```sql
+        WITH RECURSIVE safe AS (
+          SELECT id, ARRAY[id] AS path
+          FROM table WHERE id = 1
+          UNION ALL
+          SELECT t.id, s.path || t.id
+          FROM table t
+          JOIN safe s ON t.parent_id = s.id
+          WHERE NOT (t.id = ANY(s.path))  -- избегаем циклов
+        )
+        SELECT * FROM safe;
+        ```
+      en: |
+        ## Protection from infinite recursion
+        
+        **Problem: if data has cycle (A → B → A):**
+        ```sql
+        -- DANGEROUS! Can loop infinitely
+        WITH RECURSIVE bad_example AS (
+          SELECT id FROM table WHERE id = 1
+          UNION ALL
+          SELECT t.id FROM table t JOIN bad_example b ON t.parent_id = b.id
+        )
+        SELECT * FROM bad_example;
+        ```
+        
+        **Solution 1: Limit depth:**
+        ```sql
+        WITH RECURSIVE safe AS (
+          SELECT id, 1 AS depth FROM table WHERE id = 1
+          UNION ALL
+          SELECT t.id, s.depth + 1
+          FROM table t
+          JOIN safe s ON t.parent_id = s.id
+          WHERE s.depth < 100  -- max 100 levels
+        )
+        SELECT * FROM safe;
+        ```
+        
+        **Solution 2: Track visited nodes (PostgreSQL):**
+        ```sql
+        WITH RECURSIVE safe AS (
+          SELECT id, ARRAY[id] AS path
+          FROM table WHERE id = 1
+          UNION ALL
+          SELECT t.id, s.path || t.id
+          FROM table t
+          JOIN safe s ON t.parent_id = s.id
+          WHERE NOT (t.id = ANY(s.path))  -- avoid cycles
+        )
+        SELECT * FROM safe;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте рекурсивный CTE для генерации чисел от 1 до 10"
+      en: "Create recursive CTE to generate numbers 1 to 10"
+    solution:
+      - "WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM nums WHERE n < 10) SELECT * FROM nums;"
+      - "WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM nums WHERE n < 10) SELECT * FROM nums"
+      - "with recursive nums as (select 1 as n union all select n + 1 from nums where n < 10) select * from nums;"
+      - "with recursive nums as (select 1 as n union all select n + 1 from nums where n < 10) select * from nums"
+    mock_output: |
+      n
+      ---
+      1
+      2
+      3
+      ...
+      10
+    hints:
+      - ru: "WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL ...)"
+        en: "WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL ...)"
+      - ru: "SELECT n + 1 FROM nums WHERE n < 10"
+        en: "SELECT n + 1 FROM nums WHERE n < 10"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте рекурсивный CTE для чисел от 1 до 100 с шагом 10 (1, 11, 21, ...)"
+      en: "Create recursive CTE for numbers 1 to 100 with step 10 (1, 11, 21, ...)"
+    solution:
+      - "WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL SELECT n + 10 FROM nums WHERE n < 100) SELECT * FROM nums;"
+      - "WITH RECURSIVE nums AS (SELECT 1 AS n UNION ALL SELECT n + 10 FROM nums WHERE n < 100) SELECT * FROM nums"
+      - "with recursive nums as (select 1 as n union all select n + 10 from nums where n < 100) select * from nums;"
+      - "with recursive nums as (select 1 as n union all select n + 10 from nums where n < 100) select * from nums"
+    mock_output: |
+      n
+      ---
+      1
+      11
+      21
+      ...
+      91
+    hints:
+      - ru: "SELECT n + 10 FROM nums WHERE n < 100"
+        en: "SELECT n + 10 FROM nums WHERE n < 100"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите всех подчинённых сотрудника с id=1 (используйте рекурсивный CTE с manager_id)"
+      en: "Find all subordinates of employee id=1 (use recursive CTE with manager_id)"
+    solution:
+      - "WITH RECURSIVE subs AS (SELECT id, name, manager_id FROM employees WHERE id = 1 UNION ALL SELECT e.id, e.name, e.manager_id FROM employees e JOIN subs s ON e.manager_id = s.id) SELECT * FROM subs;"
+      - "WITH RECURSIVE subs AS (SELECT id, name, manager_id FROM employees WHERE id = 1 UNION ALL SELECT e.id, e.name, e.manager_id FROM employees e JOIN subs s ON e.manager_id = s.id) SELECT * FROM subs"
+      - "WITH RECURSIVE subordinates AS (SELECT * FROM employees WHERE id = 1 UNION ALL SELECT e.* FROM employees e JOIN subordinates s ON e.manager_id = s.id) SELECT * FROM subordinates;"
+      - "WITH RECURSIVE subordinates AS (SELECT * FROM employees WHERE id = 1 UNION ALL SELECT e.* FROM employees e JOIN subordinates s ON e.manager_id = s.id) SELECT * FROM subordinates"
+    mock_output: |
+      id | name    | manager_id
+      ---|---------|------------
+       1 | CEO     | NULL
+       2 | Manager | 1
+       3 | Dev1    | 2
+    hints:
+      - ru: "Базовый случай: WHERE id = 1"
+        en: "Base case: WHERE id = 1"
+      - ru: "Рекурсия: JOIN subordinates s ON e.manager_id = s.id"
+        en: "Recursion: JOIN subordinates s ON e.manager_id = s.id"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте рекурсивный CTE для подчинённых с уровнем вложенности (level)"
+      en: "Create recursive CTE for subordinates with nesting level"
+    solution:
+      - "WITH RECURSIVE subs AS (SELECT id, name, manager_id, 1 AS level FROM employees WHERE id = 1 UNION ALL SELECT e.id, e.name, e.manager_id, s.level + 1 FROM employees e JOIN subs s ON e.manager_id = s.id) SELECT * FROM subs;"
+      - "WITH RECURSIVE subs AS (SELECT id, name, manager_id, 1 AS level FROM employees WHERE id = 1 UNION ALL SELECT e.id, e.name, e.manager_id, s.level + 1 FROM employees e JOIN subs s ON e.manager_id = s.id) SELECT * FROM subs"
+      - "WITH RECURSIVE subordinates AS (SELECT *, 1 AS level FROM employees WHERE id = 1 UNION ALL SELECT e.*, s.level + 1 FROM employees e JOIN subordinates s ON e.manager_id = s.id) SELECT * FROM subordinates;"
+      - "WITH RECURSIVE subordinates AS (SELECT *, 1 AS level FROM employees WHERE id = 1 UNION ALL SELECT e.*, s.level + 1 FROM employees e JOIN subordinates s ON e.manager_id = s.id) SELECT * FROM subordinates"
+    mock_output: |
+      id | name    | manager_id | level
+      ---|---------|------------|-------
+       1 | CEO     | NULL       | 1
+       2 | Manager | 1          | 2
+       3 | Dev1    | 2          | 3
+    hints:
+      - ru: "SELECT id, name, manager_id, 1 AS level в базовом случае"
+        en: "SELECT id, name, manager_id, 1 AS level in base case"
+      - ru: "s.level + 1 в рекурсии"
+        en: "s.level + 1 in recursion"
+    multiline: true

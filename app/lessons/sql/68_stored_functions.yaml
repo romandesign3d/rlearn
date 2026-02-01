@@ -1,0 +1,522 @@
+id: 68
+order: 68
+topic: sql
+
+title:
+  ru: "Хранимые функции"
+  en: "Stored Functions"
+
+description:
+  ru: "Создание и использование функций"
+  en: "Creating and using functions"
+
+theory:
+  - content:
+      ru: |
+        # Хранимые функции в PostgreSQL
+        
+        **Функция** — сохранённый блок кода, который можно вызывать.
+        
+        **Синтаксис:**
+        ```sql
+        CREATE FUNCTION function_name(parameters)
+        RETURNS return_type AS $$
+        DECLARE
+          -- переменные
+        BEGIN
+          -- код
+          RETURN value;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **Простой пример:**
+        ```sql
+        CREATE FUNCTION add_numbers(a INT, b INT)
+        RETURNS INT AS $$
+        BEGIN
+          RETURN a + b;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Вызов:
+        SELECT add_numbers(5, 3);  -- 8
+        ```
+        
+        **Зачем нужны функции:**
+        - Переиспользование кода
+        - Упрощение сложной логики
+        - Инкапсуляция бизнес-логики
+        - Вызов из SQL запросов
+      en: |
+        # Stored Functions in PostgreSQL
+        
+        **Function** — saved code block that can be called.
+        
+        **Syntax:**
+        ```sql
+        CREATE FUNCTION function_name(parameters)
+        RETURNS return_type AS $$
+        DECLARE
+          -- variables
+        BEGIN
+          -- code
+          RETURN value;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **Simple example:**
+        ```sql
+        CREATE FUNCTION add_numbers(a INT, b INT)
+        RETURNS INT AS $$
+        BEGIN
+          RETURN a + b;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Call:
+        SELECT add_numbers(5, 3);  -- 8
+        ```
+        
+        **Why functions needed:**
+        - Code reuse
+        - Simplify complex logic
+        - Encapsulate business logic
+        - Call from SQL queries
+
+  - content:
+      ru: |
+        ## Параметры функции
+        
+        **Входные параметры:**
+        ```sql
+        CREATE FUNCTION greet_user(username TEXT)
+        RETURNS TEXT AS $$
+        BEGIN
+          RETURN 'Hello, ' || username || '!';
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT greet_user('Alice');  -- 'Hello, Alice!'
+        ```
+        
+        **Несколько параметров:**
+        ```sql
+        CREATE FUNCTION calculate_total(price NUMERIC, quantity INT, tax_rate NUMERIC)
+        RETURNS NUMERIC AS $$
+        DECLARE
+          subtotal NUMERIC;
+          total NUMERIC;
+        BEGIN
+          subtotal := price * quantity;
+          total := subtotal * (1 + tax_rate);
+          RETURN total;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT calculate_total(100, 5, 0.2);  -- 600
+        ```
+        
+        **Параметры с типом столбца:**
+        ```sql
+        CREATE FUNCTION get_user_email(user_id users.id%TYPE)
+        RETURNS users.email%TYPE AS $$
+        DECLARE
+          user_email users.email%TYPE;
+        BEGIN
+          SELECT email INTO user_email FROM users WHERE id = user_id;
+          RETURN user_email;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+      en: |
+        ## Function parameters
+        
+        **Input parameters:**
+        ```sql
+        CREATE FUNCTION greet_user(username TEXT)
+        RETURNS TEXT AS $$
+        BEGIN
+          RETURN 'Hello, ' || username || '!';
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT greet_user('Alice');  -- 'Hello, Alice!'
+        ```
+        
+        **Multiple parameters:**
+        ```sql
+        CREATE FUNCTION calculate_total(price NUMERIC, quantity INT, tax_rate NUMERIC)
+        RETURNS NUMERIC AS $$
+        DECLARE
+          subtotal NUMERIC;
+          total NUMERIC;
+        BEGIN
+          subtotal := price * quantity;
+          total := subtotal * (1 + tax_rate);
+          RETURN total;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT calculate_total(100, 5, 0.2);  -- 600
+        ```
+        
+        **Parameters with column type:**
+        ```sql
+        CREATE FUNCTION get_user_email(user_id users.id%TYPE)
+        RETURNS users.email%TYPE AS $$
+        DECLARE
+          user_email users.email%TYPE;
+        BEGIN
+          SELECT email INTO user_email FROM users WHERE id = user_id;
+          RETURN user_email;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+
+  - content:
+      ru: |
+        ## Функции с SQL запросами
+        
+        **Чтение данных:**
+        ```sql
+        CREATE FUNCTION get_user_count()
+        RETURNS INT AS $$
+        DECLARE
+          user_count INT;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users;
+          RETURN user_count;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT get_user_count();  -- 1000
+        ```
+        
+        **С параметром:**
+        ```sql
+        CREATE FUNCTION get_active_users_count(status_filter TEXT)
+        RETURNS INT AS $$
+        DECLARE
+          count_result INT;
+        BEGIN
+          SELECT COUNT(*) INTO count_result 
+          FROM users 
+          WHERE status = status_filter;
+          RETURN count_result;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT get_active_users_count('active');
+        ```
+        
+        **Изменение данных:**
+        ```sql
+        CREATE FUNCTION deactivate_old_users(days_inactive INT)
+        RETURNS INT AS $$
+        DECLARE
+          affected_rows INT;
+        BEGIN
+          UPDATE users 
+          SET status = 'inactive'
+          WHERE last_login < CURRENT_DATE - days_inactive
+          AND status = 'active';
+          
+          GET DIAGNOSTICS affected_rows = ROW_COUNT;
+          RETURN affected_rows;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT deactivate_old_users(365);  -- деактивировано 50 пользователей
+        ```
+      en: |
+        ## Functions with SQL queries
+        
+        **Reading data:**
+        ```sql
+        CREATE FUNCTION get_user_count()
+        RETURNS INT AS $$
+        DECLARE
+          user_count INT;
+        BEGIN
+          SELECT COUNT(*) INTO user_count FROM users;
+          RETURN user_count;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT get_user_count();  -- 1000
+        ```
+        
+        **With parameter:**
+        ```sql
+        CREATE FUNCTION get_active_users_count(status_filter TEXT)
+        RETURNS INT AS $$
+        DECLARE
+          count_result INT;
+        BEGIN
+          SELECT COUNT(*) INTO count_result 
+          FROM users 
+          WHERE status = status_filter;
+          RETURN count_result;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT get_active_users_count('active');
+        ```
+        
+        **Modifying data:**
+        ```sql
+        CREATE FUNCTION deactivate_old_users(days_inactive INT)
+        RETURNS INT AS $$
+        DECLARE
+          affected_rows INT;
+        BEGIN
+          UPDATE users 
+          SET status = 'inactive'
+          WHERE last_login < CURRENT_DATE - days_inactive
+          AND status = 'active';
+          
+          GET DIAGNOSTICS affected_rows = ROW_COUNT;
+          RETURN affected_rows;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT deactivate_old_users(365);  -- deactivated 50 users
+        ```
+
+  - content:
+      ru: |
+        ## Управление функциями
+        
+        **Создать или заменить:**
+        ```sql
+        CREATE OR REPLACE FUNCTION function_name(...)
+        RETURNS ... AS $$
+        ...
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **Удалить функцию:**
+        ```sql
+        DROP FUNCTION function_name;
+        DROP FUNCTION IF EXISTS function_name;
+        
+        -- С параметрами (если несколько перегрузок):
+        DROP FUNCTION add_numbers(INT, INT);
+        ```
+        
+        **Просмотр функций:**
+        ```sql
+        -- Список функций
+        SELECT proname, proargnames, prosrc 
+        FROM pg_proc 
+        WHERE proname = 'function_name';
+        
+        -- Или через psql:
+        \df function_name
+        ```
+        
+        **Описание функции:**
+        ```sql
+        \df+ function_name
+        ```
+      en: |
+        ## Managing functions
+        
+        **Create or replace:**
+        ```sql
+        CREATE OR REPLACE FUNCTION function_name(...)
+        RETURNS ... AS $$
+        ...
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **Drop function:**
+        ```sql
+        DROP FUNCTION function_name;
+        DROP FUNCTION IF EXISTS function_name;
+        
+        -- With parameters (if multiple overloads):
+        DROP FUNCTION add_numbers(INT, INT);
+        ```
+        
+        **View functions:**
+        ```sql
+        -- List functions
+        SELECT proname, proargnames, prosrc 
+        FROM pg_proc 
+        WHERE proname = 'function_name';
+        
+        -- Or via psql:
+        \df function_name
+        ```
+        
+        **Function description:**
+        ```sql
+        \df+ function_name
+        ```
+
+  - content:
+      ru: |
+        ## RETURNS VOID — без возврата
+        
+        **Процедура (функция без возврата):**
+        ```sql
+        CREATE FUNCTION log_user_action(
+          user_id INT,
+          action TEXT
+        )
+        RETURNS VOID AS $$
+        BEGIN
+          INSERT INTO user_logs (user_id, action, created_at)
+          VALUES (user_id, action, NOW());
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Вызов:
+        SELECT log_user_action(1, 'login');
+        ```
+        
+        **PROCEDURE (PostgreSQL 11+):**
+        ```sql
+        CREATE PROCEDURE cleanup_old_data()
+        LANGUAGE plpgsql AS $$
+        BEGIN
+          DELETE FROM logs WHERE created_at < CURRENT_DATE - 365;
+          VACUUM ANALYZE logs;
+        END;
+        $$;
+        
+        -- Вызов:
+        CALL cleanup_old_data();
+        ```
+        
+        **Отличия FUNCTION vs PROCEDURE:**
+        - FUNCTION: можно вызывать из SELECT, должна возвращать значение
+        - PROCEDURE: вызывается через CALL, может делать COMMIT/ROLLBACK
+      en: |
+        ## RETURNS VOID — no return
+        
+        **Procedure (function without return):**
+        ```sql
+        CREATE FUNCTION log_user_action(
+          user_id INT,
+          action TEXT
+        )
+        RETURNS VOID AS $$
+        BEGIN
+          INSERT INTO user_logs (user_id, action, created_at)
+          VALUES (user_id, action, NOW());
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Call:
+        SELECT log_user_action(1, 'login');
+        ```
+        
+        **PROCEDURE (PostgreSQL 11+):**
+        ```sql
+        CREATE PROCEDURE cleanup_old_data()
+        LANGUAGE plpgsql AS $$
+        BEGIN
+          DELETE FROM logs WHERE created_at < CURRENT_DATE - 365;
+          VACUUM ANALYZE logs;
+        END;
+        $$;
+        
+        -- Call:
+        CALL cleanup_old_data();
+        ```
+        
+        **Differences FUNCTION vs PROCEDURE:**
+        - FUNCTION: can call from SELECT, must return value
+        - PROCEDURE: called via CALL, can do COMMIT/ROLLBACK
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте функцию square(n INT), которая возвращает квадрат числа"
+      en: "Create function square(n INT) that returns square of number"
+    solution:
+      - "CREATE FUNCTION square(n INT) RETURNS INT AS $$ BEGIN RETURN n * n; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION square(n INT) RETURNS INT AS $$ BEGIN RETURN n * n; END; $$ LANGUAGE plpgsql"
+      - "create function square(n int) returns int as $$ begin return n * n; end; $$ language plpgsql;"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "CREATE FUNCTION name(param type) RETURNS type AS $$"
+        en: "CREATE FUNCTION name(param type) RETURNS type AS $$"
+      - ru: "RETURN выражение"
+        en: "RETURN expression"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию get_user_name(user_id INT), которая возвращает имя пользователя"
+      en: "Create function get_user_name(user_id INT) that returns user name"
+    solution:
+      - "CREATE FUNCTION get_user_name(user_id INT) RETURNS TEXT AS $$ DECLARE username TEXT; BEGIN SELECT name INTO username FROM users WHERE id = user_id; RETURN username; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION get_user_name(user_id INT) RETURNS TEXT AS $$ DECLARE username TEXT; BEGIN SELECT name INTO username FROM users WHERE id = user_id; RETURN username; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "SELECT ... INTO variable"
+        en: "SELECT ... INTO variable"
+      - ru: "RETURN variable"
+        en: "RETURN variable"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Вызовите функцию square(5)"
+      en: "Call function square(5)"
+    solution:
+      - "SELECT square(5);"
+      - "SELECT square(5)"
+      - "select square(5);"
+      - "select square(5)"
+    mock_output: |
+      square
+      -------
+      25
+    hints:
+      - ru: "SELECT function_name(arguments)"
+        en: "SELECT function_name(arguments)"
+      - ru: "Функции вызываются через SELECT"
+        en: "Functions called via SELECT"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию count_orders(user_id INT), которая возвращает количество заказов пользователя"
+      en: "Create function count_orders(user_id INT) that returns user order count"
+    solution:
+      - "CREATE FUNCTION count_orders(user_id INT) RETURNS INT AS $$ DECLARE order_count INT; BEGIN SELECT COUNT(*) INTO order_count FROM orders WHERE user_id = user_id; RETURN order_count; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION count_orders(p_user_id INT) RETURNS INT AS $$ DECLARE order_count INT; BEGIN SELECT COUNT(*) INTO order_count FROM orders WHERE user_id = p_user_id; RETURN order_count; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "SELECT COUNT(*) INTO variable"
+        en: "SELECT COUNT(*) INTO variable"
+      - ru: "⚠️ Избегайте конфликта имён параметра и столбца"
+        en: "⚠️ Avoid parameter-column name conflict"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Удалите функцию square"
+      en: "Drop function square"
+    solution:
+      - "DROP FUNCTION square;"
+      - "DROP FUNCTION square"
+      - "DROP FUNCTION IF EXISTS square;"
+      - "drop function square;"
+    mock_output: |
+      DROP FUNCTION
+    hints:
+      - ru: "DROP FUNCTION function_name"
+        en: "DROP FUNCTION function_name"
+      - ru: "IF EXISTS для безопасного удаления"
+        en: "IF EXISTS for safe drop"
+    multiline: true

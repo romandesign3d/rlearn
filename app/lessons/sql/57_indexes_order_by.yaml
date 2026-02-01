@@ -1,0 +1,345 @@
+id: 57
+order: 57
+topic: sql
+
+title:
+  ru: "Индексы и ORDER BY"
+  en: "Indexes and ORDER BY"
+
+description:
+  ru: "Как индексы ускоряют сортировку"
+  en: "How indexes speed up sorting"
+
+theory:
+  - content:
+      ru: |
+        # Индексы и ORDER BY
+        
+        **Индекс хранит данные отсортированными** → можно использовать для ORDER BY!
+        
+        **Без индекса:**
+        ```sql
+        SELECT * FROM users ORDER BY created_at;
+        
+        EXPLAIN:
+        Sort (cost=69.83..71.33 rows=600)  ← Сортировка!
+          Sort Key: created_at
+          -> Seq Scan on users (cost=0.00..15.00)
+        ```
+        
+        **С индексом:**
+        ```sql
+        CREATE INDEX idx_created ON users(created_at);
+        
+        SELECT * FROM users ORDER BY created_at;
+        
+        EXPLAIN:
+        Index Scan using idx_created on users  ← Без сортировки!
+        ```
+        
+        **Преимущества:**
+        - Нет операции Sort
+        - Быстрее, особенно для больших таблиц
+        - Можно использовать LIMIT эффективно
+      en: |
+        # Indexes and ORDER BY
+        
+        **Index stores data sorted** → can use for ORDER BY!
+        
+        **Without index:**
+        ```sql
+        SELECT * FROM users ORDER BY created_at;
+        
+        EXPLAIN:
+        Sort (cost=69.83..71.33 rows=600)  ← Sorting!
+          Sort Key: created_at
+          -> Seq Scan on users (cost=0.00..15.00)
+        ```
+        
+        **With index:**
+        ```sql
+        CREATE INDEX idx_created ON users(created_at);
+        
+        SELECT * FROM users ORDER BY created_at;
+        
+        EXPLAIN:
+        Index Scan using idx_created on users  ← No sorting!
+        ```
+        
+        **Advantages:**
+        - No Sort operation
+        - Faster, especially for large tables
+        - Can use LIMIT efficiently
+
+  - content:
+      ru: |
+        ## Направление сортировки: ASC и DESC
+        
+        **По умолчанию индекс отсортирован ASC (по возрастанию).**
+        
+        **✅ Работает:**
+        ```sql
+        CREATE INDEX idx_price ON products(price);
+        
+        SELECT * FROM products ORDER BY price;       -- ASC (по умолчанию)
+        SELECT * FROM products ORDER BY price ASC;   -- ASC явно
+        SELECT * FROM products ORDER BY price DESC;  -- DESC (обратный порядок)
+        ```
+        
+        **PostgreSQL может читать индекс в обратном порядке!**
+        
+        **Явное указание направления:**
+        ```sql
+        CREATE INDEX idx_price_desc ON products(price DESC);
+        -- Оптимизация для DESC запросов
+        ```
+        
+        **Когда полезно:**
+        ```sql
+        -- Часто запрашиваем последние записи
+        CREATE INDEX idx_created_desc ON logs(created_at DESC);
+        
+        SELECT * FROM logs ORDER BY created_at DESC LIMIT 100;
+        -- Использует индекс idx_created_desc
+        ```
+      en: |
+        ## Sort direction: ASC and DESC
+        
+        **By default index sorted ASC (ascending).**
+        
+        **✅ Works:**
+        ```sql
+        CREATE INDEX idx_price ON products(price);
+        
+        SELECT * FROM products ORDER BY price;       -- ASC (default)
+        SELECT * FROM products ORDER BY price ASC;   -- ASC explicit
+        SELECT * FROM products ORDER BY price DESC;  -- DESC (reverse order)
+        ```
+        
+        **PostgreSQL can read index in reverse!**
+        
+        **Explicit direction:**
+        ```sql
+        CREATE INDEX idx_price_desc ON products(price DESC);
+        -- Optimization for DESC queries
+        ```
+        
+        **When useful:**
+        ```sql
+        -- Often query latest records
+        CREATE INDEX idx_created_desc ON logs(created_at DESC);
+        
+        SELECT * FROM logs ORDER BY created_at DESC LIMIT 100;
+        -- Uses index idx_created_desc
+        ```
+
+  - content:
+      ru: |
+        ## ORDER BY с несколькими столбцами
+        
+        **Составной индекс поддерживает сортировку по нескольким столбцам.**
+        
+        **Пример:**
+        ```sql
+        CREATE INDEX idx_user_date ON orders(user_id, order_date);
+        ```
+        
+        **✅ Индекс работает:**
+        ```sql
+        ORDER BY user_id, order_date
+        ORDER BY user_id
+        ```
+        
+        **❌ Индекс НЕ работает:**
+        ```sql
+        ORDER BY order_date             -- Пропущен user_id
+        ORDER BY order_date, user_id    -- Неправильный порядок
+        ```
+        
+        **Правило левого префикса для ORDER BY!**
+        
+        **Смешанные направления:**
+        ```sql
+        CREATE INDEX idx_cat_price ON products(category ASC, price DESC);
+        
+        -- ✅ Работает:
+        SELECT * FROM products ORDER BY category ASC, price DESC;
+        
+        -- ❌ Не работает (другие направления):
+        SELECT * FROM products ORDER BY category DESC, price ASC;
+        ```
+      en: |
+        ## ORDER BY with multiple columns
+        
+        **Composite index supports sorting by multiple columns.**
+        
+        **Example:**
+        ```sql
+        CREATE INDEX idx_user_date ON orders(user_id, order_date);
+        ```
+        
+        **✅ Index works:**
+        ```sql
+        ORDER BY user_id, order_date
+        ORDER BY user_id
+        ```
+        
+        **❌ Index DOESN'T work:**
+        ```sql
+        ORDER BY order_date             -- Skipped user_id
+        ORDER BY order_date, user_id    -- Wrong order
+        ```
+        
+        **Left-prefix rule for ORDER BY!**
+        
+        **Mixed directions:**
+        ```sql
+        CREATE INDEX idx_cat_price ON products(category ASC, price DESC);
+        
+        -- ✅ Works:
+        SELECT * FROM products ORDER BY category ASC, price DESC;
+        
+        -- ❌ Doesn't work (different directions):
+        SELECT * FROM products ORDER BY category DESC, price ASC;
+        ```
+
+  - content:
+      ru: |
+        ## ORDER BY + LIMIT — максимальная эффективность
+        
+        **Индекс + LIMIT = очень быстро!**
+        
+        **Без индекса:**
+        ```sql
+        SELECT * FROM logs ORDER BY created_at DESC LIMIT 10;
+        
+        EXPLAIN:
+        Limit (cost=1234.56..1234.58 rows=10)
+          -> Sort (cost=1234.56..1489.78 rows=100000)  ← Сортирует ВСЕ!
+               Sort Key: created_at DESC
+               -> Seq Scan on logs
+        ```
+        
+        **С индексом:**
+        ```sql
+        CREATE INDEX idx_created ON logs(created_at);
+        
+        SELECT * FROM logs ORDER BY created_at DESC LIMIT 10;
+        
+        EXPLAIN:
+        Limit (cost=0.29..0.85 rows=10)
+          -> Index Scan Backward using idx_created  ← Берёт только 10!
+        ```
+        
+        **Результат:**
+        - Без индекса: сортирует 100 000 строк, возвращает 10
+        - С индексом: берёт первые 10 из отсортированного индекса
+        
+        **Ускорение в 1000+ раз!**
+      en: |
+        ## ORDER BY + LIMIT — maximum efficiency
+        
+        **Index + LIMIT = very fast!**
+        
+        **Without index:**
+        ```sql
+        SELECT * FROM logs ORDER BY created_at DESC LIMIT 10;
+        
+        EXPLAIN:
+        Limit (cost=1234.56..1234.58 rows=10)
+          -> Sort (cost=1234.56..1489.78 rows=100000)  ← Sorts ALL!
+               Sort Key: created_at DESC
+               -> Seq Scan on logs
+        ```
+        
+        **With index:**
+        ```sql
+        CREATE INDEX idx_created ON logs(created_at);
+        
+        SELECT * FROM logs ORDER BY created_at DESC LIMIT 10;
+        
+        EXPLAIN:
+        Limit (cost=0.29..0.85 rows=10)
+          -> Index Scan Backward using idx_created  ← Takes only 10!
+        ```
+        
+        **Result:**
+        - Without index: sorts 100,000 rows, returns 10
+        - With index: takes first 10 from sorted index
+        
+        **1000+ times faster!**
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте индекс на created_at для ускорения ORDER BY created_at"
+      en: "Create index on created_at to speed up ORDER BY created_at"
+    solution:
+      - "CREATE INDEX idx_users_created ON users(created_at);"
+      - "CREATE INDEX idx_users_created ON users(created_at)"
+      - "CREATE INDEX ON users(created_at);"
+      - "CREATE INDEX ON users(created_at)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(column)"
+        en: "CREATE INDEX ON table(column)"
+      - ru: "Индекс ускоряет ORDER BY"
+        en: "Index speeds up ORDER BY"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Проверьте EXPLAIN для запроса с ORDER BY created_at (есть ли операция Sort?)"
+      en: "Check EXPLAIN for query with ORDER BY created_at (is there Sort operation?)"
+    solution:
+      - "EXPLAIN SELECT * FROM users ORDER BY created_at;"
+      - "EXPLAIN SELECT * FROM users ORDER BY created_at"
+      - "explain select * from users order by created_at;"
+      - "explain select * from users order by created_at"
+    mock_output: |
+      Index Scan using idx_users_created on users
+        (no Sort operation!)
+    hints:
+      - ru: "Без Sort → индекс используется"
+        en: "No Sort → index used"
+      - ru: "Index Scan вместо Sort"
+        en: "Index Scan instead of Sort"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте индекс на (category, price DESC) для запросов с ORDER BY category, price DESC"
+      en: "Create index on (category, price DESC) for queries with ORDER BY category, price DESC"
+    solution:
+      - "CREATE INDEX idx_products_cat_price ON products(category, price DESC);"
+      - "CREATE INDEX idx_products_cat_price ON products(category, price DESC)"
+      - "CREATE INDEX ON products(category ASC, price DESC);"
+      - "CREATE INDEX ON products(category ASC, price DESC)"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "Можно указать направление: column ASC/DESC"
+        en: "Can specify direction: column ASC/DESC"
+      - ru: "Составной индекс для сортировки по двум столбцам"
+        en: "Composite index for sorting by two columns"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Проверьте EXPLAIN для запроса с ORDER BY + LIMIT (используется ли Index Scan Backward?)"
+      en: "Check EXPLAIN for query with ORDER BY + LIMIT (is Index Scan Backward used?)"
+    solution:
+      - "EXPLAIN SELECT * FROM users ORDER BY created_at DESC LIMIT 10;"
+      - "EXPLAIN SELECT * FROM users ORDER BY created_at DESC LIMIT 10"
+      - "explain select * from users order by created_at desc limit 10;"
+      - "explain select * from users order by created_at desc limit 10"
+    mock_output: |
+      Limit (cost=0.29..0.85 rows=10)
+        -> Index Scan Backward using idx_users_created on users
+    hints:
+      - ru: "Index Scan Backward для DESC"
+        en: "Index Scan Backward for DESC"
+      - ru: "LIMIT + индекс = очень быстро"
+        en: "LIMIT + index = very fast"
+    multiline: true

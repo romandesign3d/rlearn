@@ -1,0 +1,257 @@
+id: 3
+order: 3
+topic: python
+
+title:
+  ru: "Операции и выражения"
+  en: "Operations and Expressions"
+
+description:
+  ru: "Арифметические и логические операторы"
+  en: "Arithmetic and logical operators"
+
+theory:
+  - content:
+      ru: |
+        # Арифметические операции
+        
+        **Основные операторы:**
+        ```python
+        # Сложение
+        10 + 5      # 15
+        
+        # Вычитание
+        10 - 3      # 7
+        
+        # Умножение
+        4 * 5       # 20
+        
+        # Деление (всегда float)
+        10 / 3      # 3.3333...
+        
+        # Целочисленное деление
+        10 // 3     # 3
+        
+        # Остаток от деления
+        10 % 3      # 1
+        
+        # Возведение в степень
+        2 ** 8      # 256
+        ```
+      en: |
+        # Arithmetic operations
+        
+        **Main operators:**
+        ```python
+        # Addition
+        10 + 5      # 15
+        
+        # Subtraction
+        10 - 3      # 7
+        
+        # Multiplication
+        4 * 5       # 20
+        
+        # Division (always float)
+        10 / 3      # 3.3333...
+        
+        # Floor division
+        10 // 3     # 3
+        
+        # Modulo (remainder)
+        10 % 3      # 1
+        
+        # Exponentiation
+        2 ** 8      # 256
+        ```
+
+  - content:
+      ru: |
+        ## Операторы сравнения
+        
+        **Возвращают True или False:**
+        ```python
+        5 == 5      # True  (равно)
+        5 != 3      # True  (не равно)
+        5 > 3       # True  (больше)
+        5 < 3       # False (меньше)
+        5 >= 5      # True  (больше или равно)
+        5 <= 4      # False (меньше или равно)
+        ```
+        
+        **Сравнение строк:**
+        ```python
+        "hello" == "hello"  # True
+        "a" < "b"           # True (лексикографически)
+        "A" < "a"           # True (заглавные меньше)
+        ```
+        
+        **Цепочки сравнений:**
+        ```python
+        1 < 5 < 10          # True
+        x = 7
+        0 < x < 100         # True
+        ```
+      en: |
+        ## Comparison operators
+        
+        **Return True or False:**
+        ```python
+        5 == 5      # True  (equal)
+        5 != 3      # True  (not equal)
+        5 > 3       # True  (greater)
+        5 < 3       # False (less)
+        5 >= 5      # True  (greater or equal)
+        5 <= 4      # False (less or equal)
+        ```
+        
+        **String comparison:**
+        ```python
+        "hello" == "hello"  # True
+        "a" < "b"           # True (lexicographic)
+        "A" < "a"           # True (uppercase less)
+        ```
+        
+        **Chained comparisons:**
+        ```python
+        1 < 5 < 10          # True
+        x = 7
+        0 < x < 100         # True
+        ```
+
+  - content:
+      ru: |
+        ## Составные операторы присваивания
+        
+        **Сокращённая форма:**
+        ```python
+        x = 10
+        x += 5      # x = x + 5  → 15
+        x -= 3      # x = x - 3  → 12
+        x *= 2      # x = x * 2  → 24
+        x /= 4      # x = x / 4  → 6.0
+        x //= 2     # x = x // 2 → 3.0
+        x %= 2      # x = x % 2  → 1.0
+        x **= 3     # x = x ** 3 → 1.0
+        ```
+        
+        **Приоритет операций:**
+        ```python
+        2 + 3 * 4       # 14 (сначала *)
+        (2 + 3) * 4     # 20 (скобки важнее)
+        2 ** 3 ** 2     # 512 (справа налево)
+        2 ** (3 ** 2)   # 512
+        (2 ** 3) ** 2   # 64
+        ```
+        
+        **Преобразование типов:**
+        ```python
+        5 + 3.2         # 8.2 (int → float)
+        "3" + "5"       # "35" (конкатенация строк)
+        int("42")       # 42
+        float("3.14")   # 3.14
+        str(100)        # "100"
+        ```
+      en: |
+        ## Compound assignment operators
+        
+        **Short form:**
+        ```python
+        x = 10
+        x += 5      # x = x + 5  → 15
+        x -= 3      # x = x - 3  → 12
+        x *= 2      # x = x * 2  → 24
+        x /= 4      # x = x / 4  → 6.0
+        x //= 2     # x = x // 2 → 3.0
+        x %= 2      # x = x % 2  → 1.0
+        x **= 3     # x = x ** 3 → 1.0
+        ```
+        
+        **Operator precedence:**
+        ```python
+        2 + 3 * 4       # 14 (* first)
+        (2 + 3) * 4     # 20 (parentheses first)
+        2 ** 3 ** 2     # 512 (right to left)
+        2 ** (3 ** 2)   # 512
+        (2 ** 3) ** 2   # 64
+        ```
+        
+        **Type conversion:**
+        ```python
+        5 + 3.2         # 8.2 (int → float)
+        "3" + "5"       # "35" (string concatenation)
+        int("42")       # 42
+        float("3.14")   # 3.14
+        str(100)        # "100"
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Вычислите 15 * 7"
+      en: "Calculate 15 * 7"
+    solution:
+      - "15 * 7"
+      - "print(15 * 7)"
+    mock_output: |
+      105
+    hints:
+      - ru: "Используйте оператор *"
+        en: "Use * operator"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Вычислите остаток от деления 17 на 5"
+      en: "Calculate remainder of 17 divided by 5"
+    solution:
+      - "17 % 5"
+      - "print(17 % 5)"
+    mock_output: |
+      2
+    hints:
+      - ru: "Оператор % (модуло)"
+        en: "Operator % (modulo)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Проверьте, что 10 больше 5"
+      en: "Check that 10 is greater than 5"
+    solution:
+      - "10 > 5"
+      - "print(10 > 5)"
+    mock_output: |
+      True
+    hints:
+      - ru: "Используйте оператор >"
+        en: "Use operator >"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте x=10, увеличьте на 5 (используйте +=)"
+      en: "Create x=10, increase by 5 (use +=)"
+    solution:
+      - "x = 10\nx += 5\nprint(x)"
+      - "x = 10\nx = x + 5\nprint(x)"
+    mock_output: |
+      15
+    hints:
+      - ru: "x += 5 эквивалентно x = x + 5"
+        en: "x += 5 equivalent to x = x + 5"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Преобразуйте строку '100' в число и прибавьте 50"
+      en: "Convert string '100' to number and add 50"
+    solution:
+      - "int('100') + 50"
+      - "print(int('100') + 50)"
+    mock_output: |
+      150
+    hints:
+      - ru: "int() для преобразования в число"
+        en: "int() to convert to number"
+    multiline: true

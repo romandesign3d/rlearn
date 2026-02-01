@@ -1,0 +1,365 @@
+id: 11
+order: 11
+topic: python
+
+title:
+  ru: "Списки (list)"
+  en: "Lists (list)"
+
+description:
+  ru: "Индексация и slicing"
+  en: "Indexing and slicing"
+
+theory:
+  - content:
+      ru: |
+        # Списки (list)
+        
+        **Список** — упорядоченная изменяемая коллекция элементов.
+        
+        **Создание списков:**
+        ```python
+        numbers = [1, 2, 3, 4, 5]
+        fruits = ["apple", "banana", "orange"]
+        mixed = [1, "hello", 3.14, True]
+        empty = []
+        ```
+        
+        **Доступ по индексу:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        fruits[0]    # 'apple' (первый элемент)
+        fruits[1]    # 'banana'
+        fruits[-1]   # 'orange' (последний)
+        fruits[-2]   # 'banana' (предпоследний)
+        ```
+        
+        **Длина списка:**
+        ```python
+        len([1, 2, 3, 4, 5])  # 5
+        len([])               # 0
+        ```
+      en: |
+        # Lists (list)
+        
+        **List** — ordered mutable collection of elements.
+        
+        **Create lists:**
+        ```python
+        numbers = [1, 2, 3, 4, 5]
+        fruits = ["apple", "banana", "orange"]
+        mixed = [1, "hello", 3.14, True]
+        empty = []
+        ```
+        
+        **Access by index:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        fruits[0]    # 'apple' (first element)
+        fruits[1]    # 'banana'
+        fruits[-1]   # 'orange' (last)
+        fruits[-2]   # 'banana' (second-to-last)
+        ```
+        
+        **List length:**
+        ```python
+        len([1, 2, 3, 4, 5])  # 5
+        len([])               # 0
+        ```
+
+  - content:
+      ru: |
+        ## Срезы (slicing)
+        
+        **Базовый синтаксис: list[start:stop:step]**
+        ```python
+        numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        
+        numbers[2:5]    # [2, 3, 4]
+        numbers[:3]     # [0, 1, 2] (с начала)
+        numbers[5:]     # [5, 6, 7, 8, 9] (до конца)
+        numbers[:]      # [0, 1, ..., 9] (копия)
+        numbers[::2]    # [0, 2, 4, 6, 8] (каждый второй)
+        numbers[1::2]   # [1, 3, 5, 7, 9] (нечётные индексы)
+        numbers[::-1]   # [9, 8, ..., 0] (реверс)
+        ```
+        
+        **Отрицательные индексы в срезах:**
+        ```python
+        numbers = [0, 1, 2, 3, 4, 5]
+        
+        numbers[-3:]    # [3, 4, 5] (последние 3)
+        numbers[:-2]    # [0, 1, 2, 3] (без последних 2)
+        numbers[-4:-1]  # [2, 3, 4]
+        ```
+      en: |
+        ## Slicing
+        
+        **Basic syntax: list[start:stop:step]**
+        ```python
+        numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        
+        numbers[2:5]    # [2, 3, 4]
+        numbers[:3]     # [0, 1, 2] (from start)
+        numbers[5:]     # [5, 6, 7, 8, 9] (to end)
+        numbers[:]      # [0, 1, ..., 9] (copy)
+        numbers[::2]    # [0, 2, 4, 6, 8] (every second)
+        numbers[1::2]   # [1, 3, 5, 7, 9] (odd indexes)
+        numbers[::-1]   # [9, 8, ..., 0] (reverse)
+        ```
+        
+        **Negative indexes in slices:**
+        ```python
+        numbers = [0, 1, 2, 3, 4, 5]
+        
+        numbers[-3:]    # [3, 4, 5] (last 3)
+        numbers[:-2]    # [0, 1, 2, 3] (without last 2)
+        numbers[-4:-1]  # [2, 3, 4]
+        ```
+
+  - content:
+      ru: |
+        ## Изменение списков
+        
+        **Изменение элементов:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        fruits[1] = "grape"
+        print(fruits)  # ['apple', 'grape', 'orange']
+        ```
+        
+        **Добавление элементов:**
+        ```python
+        # append() — добавить в конец
+        fruits = ["apple"]
+        fruits.append("banana")
+        # ['apple', 'banana']
+        
+        # insert() — вставить на позицию
+        fruits.insert(1, "orange")
+        # ['apple', 'orange', 'banana']
+        
+        # extend() — добавить несколько
+        fruits.extend(["grape", "kiwi"])
+        # ['apple', 'orange', 'banana', 'grape', 'kiwi']
+        ```
+        
+        **Удаление элементов:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        # remove() — удалить по значению
+        fruits.remove("banana")
+        # ['apple', 'orange']
+        
+        # pop() — удалить по индексу
+        last = fruits.pop()  # 'orange'
+        # ['apple']
+        
+        # del — удалить по индексу
+        del fruits[0]
+        # []
+        ```
+      en: |
+        ## Modifying lists
+        
+        **Change elements:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        fruits[1] = "grape"
+        print(fruits)  # ['apple', 'grape', 'orange']
+        ```
+        
+        **Add elements:**
+        ```python
+        # append() — add to end
+        fruits = ["apple"]
+        fruits.append("banana")
+        # ['apple', 'banana']
+        
+        # insert() — insert at position
+        fruits.insert(1, "orange")
+        # ['apple', 'orange', 'banana']
+        
+        # extend() — add multiple
+        fruits.extend(["grape", "kiwi"])
+        # ['apple', 'orange', 'banana', 'grape', 'kiwi']
+        ```
+        
+        **Remove elements:**
+        ```python
+        fruits = ["apple", "banana", "orange"]
+        
+        # remove() — remove by value
+        fruits.remove("banana")
+        # ['apple', 'orange']
+        
+        # pop() — remove by index
+        last = fruits.pop()  # 'orange'
+        # ['apple']
+        
+        # del — remove by index
+        del fruits[0]
+        # []
+        ```
+
+  - content:
+      ru: |
+        ## Операции со списками
+        
+        **Конкатенация:**
+        ```python
+        [1, 2] + [3, 4]  # [1, 2, 3, 4]
+        ```
+        
+        **Повторение:**
+        ```python
+        [1, 2] * 3  # [1, 2, 1, 2, 1, 2]
+        ```
+        
+        **Проверка наличия:**
+        ```python
+        3 in [1, 2, 3]     # True
+        5 not in [1, 2, 3] # True
+        ```
+        
+        **Методы списков:**
+        ```python
+        numbers = [3, 1, 4, 1, 5]
+        
+        numbers.count(1)    # 2 (количество)
+        numbers.index(4)    # 2 (индекс первого)
+        numbers.sort()      # [1, 1, 3, 4, 5]
+        numbers.reverse()   # [5, 4, 3, 1, 1]
+        ```
+        
+        **Копирование:**
+        ```python
+        # ❌ Ссылка (не копия!)
+        a = [1, 2, 3]
+        b = a
+        b[0] = 99
+        print(a)  # [99, 2, 3]
+        
+        # ✅ Копия
+        a = [1, 2, 3]
+        b = a.copy()  # или a[:]
+        b[0] = 99
+        print(a)  # [1, 2, 3]
+        ```
+      en: |
+        ## List operations
+        
+        **Concatenation:**
+        ```python
+        [1, 2] + [3, 4]  # [1, 2, 3, 4]
+        ```
+        
+        **Repetition:**
+        ```python
+        [1, 2] * 3  # [1, 2, 1, 2, 1, 2]
+        ```
+        
+        **Membership:**
+        ```python
+        3 in [1, 2, 3]     # True
+        5 not in [1, 2, 3] # True
+        ```
+        
+        **List methods:**
+        ```python
+        numbers = [3, 1, 4, 1, 5]
+        
+        numbers.count(1)    # 2 (count)
+        numbers.index(4)    # 2 (index of first)
+        numbers.sort()      # [1, 1, 3, 4, 5]
+        numbers.reverse()   # [5, 4, 3, 1, 1]
+        ```
+        
+        **Copying:**
+        ```python
+        # ❌ Reference (not copy!)
+        a = [1, 2, 3]
+        b = a
+        b[0] = 99
+        print(a)  # [99, 2, 3]
+        
+        # ✅ Copy
+        a = [1, 2, 3]
+        b = a.copy()  # or a[:]
+        b[0] = 99
+        print(a)  # [1, 2, 3]
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте список [1, 2, 3, 4, 5] и получите третий элемент"
+      en: "Create list [1, 2, 3, 4, 5] and get third element"
+    solution:
+      - "numbers = [1, 2, 3, 4, 5]\nprint(numbers[2])"
+      - "[1, 2, 3, 4, 5][2]"
+    mock_output: |
+      3
+    hints:
+      - ru: "Индексы начинаются с 0"
+        en: "Indexes start from 0"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите срез [2, 3, 4] из списка [1, 2, 3, 4, 5]"
+      en: "Get slice [2, 3, 4] from list [1, 2, 3, 4, 5]"
+    solution:
+      - "[1, 2, 3, 4, 5][1:4]"
+      - "numbers = [1, 2, 3, 4, 5]\nprint(numbers[1:4])"
+    mock_output: |
+      [2, 3, 4]
+    hints:
+      - ru: "list[start:stop] не включает stop"
+        en: "list[start:stop] doesn't include stop"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Добавьте элемент 6 в конец списка [1, 2, 3]"
+      en: "Add element 6 to end of list [1, 2, 3]"
+    solution:
+      - "numbers = [1, 2, 3]\nnumbers.append(6)\nprint(numbers)"
+      - "lst = [1, 2, 3]\nlst.append(6)\nprint(lst)"
+    mock_output: |
+      [1, 2, 3, 6]
+    hints:
+      - ru: "Используйте метод .append()"
+        en: "Use method .append()"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Реверсируйте список [1, 2, 3, 4, 5] (используйте срез)"
+      en: "Reverse list [1, 2, 3, 4, 5] (use slice)"
+    solution:
+      - "[1, 2, 3, 4, 5][::-1]"
+      - "print([1, 2, 3, 4, 5][::-1])"
+    mock_output: |
+      [5, 4, 3, 2, 1]
+    hints:
+      - ru: "[::-1] для реверса"
+        en: "[::-1] for reverse"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте, что 3 есть в списке [1, 2, 3, 4]"
+      en: "Check that 3 is in list [1, 2, 3, 4]"
+    solution:
+      - "3 in [1, 2, 3, 4]"
+      - "print(3 in [1, 2, 3, 4])"
+    mock_output: |
+      True
+    hints:
+      - ru: "Используйте оператор in"
+        en: "Use in operator"
+    multiline: true

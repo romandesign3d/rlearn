@@ -1,0 +1,547 @@
+id: 32
+order: 32
+topic: python
+
+title:
+  ru: "map / filter / reduce"
+  en: "map / filter / reduce"
+
+description:
+  ru: "Функциональное программирование"
+  en: "Functional programming"
+
+theory:
+  - content:
+      ru: |
+        # map / filter / reduce
+        
+        **Функциональное программирование** — стиль программирования с функциями высшего порядка.
+        
+        **map()** — применяет функцию ко всем элементам.
+        **filter()** — фильтрует элементы по условию.
+        **reduce()** — сворачивает последовательность в одно значение.
+        
+        **Преимущества:**
+        - Чистый, декларативный код
+        - Нет побочных эффектов
+        - Легко читать и тестировать
+        - Композиция функций
+      en: |
+        # map / filter / reduce
+        
+        **Functional programming** — programming style with higher-order functions.
+        
+        **map()** — applies function to all elements.
+        **filter()** — filters elements by condition.
+        **reduce()** — reduces sequence to single value.
+        
+        **Advantages:**
+        - Clean, declarative code
+        - No side effects
+        - Easy to read and test
+        - Function composition
+
+  - content:
+      ru: |
+        ## map()
+        
+        **map(function, iterable)** — применяет функцию к каждому элементу.
+        
+        **Синтаксис:**
+        ```python
+        map(function, iterable)
+        ```
+        
+        **Простой пример:**
+        ```python
+        numbers = [1, 2, 3, 4, 5]
+        
+        # Императивный стиль
+        squared = []
+        for n in numbers:
+            squared.append(n ** 2)
+        
+        # Функциональный стиль
+        squared = list(map(lambda x: x ** 2, numbers))
+        # [1, 4, 9, 16, 25]
+        ```
+        
+        **С функцией:**
+        ```python
+        def double(x):
+            return x * 2
+        
+        numbers = [1, 2, 3, 4, 5]
+        doubled = list(map(double, numbers))
+        # [2, 4, 6, 8, 10]
+        ```
+        
+        **Несколько итерируемых:**
+        ```python
+        a = [1, 2, 3]
+        b = [10, 20, 30]
+        
+        result = list(map(lambda x, y: x + y, a, b))
+        # [11, 22, 33]
+        ```
+        
+        **Преобразование типов:**
+        ```python
+        strings = ["1", "2", "3", "4", "5"]
+        numbers = list(map(int, strings))
+        # [1, 2, 3, 4, 5]
+        
+        numbers = [1, 2, 3]
+        strings = list(map(str, numbers))
+        # ["1", "2", "3"]
+        ```
+      en: |
+        ## map()
+        
+        **map(function, iterable)** — applies function to each element.
+        
+        **Syntax:**
+        ```python
+        map(function, iterable)
+        ```
+        
+        **Simple example:**
+        ```python
+        numbers = [1, 2, 3, 4, 5]
+        
+        # Imperative style
+        squared = []
+        for n in numbers:
+            squared.append(n ** 2)
+        
+        # Functional style
+        squared = list(map(lambda x: x ** 2, numbers))
+        # [1, 4, 9, 16, 25]
+        ```
+        
+        **With function:**
+        ```python
+        def double(x):
+            return x * 2
+        
+        numbers = [1, 2, 3, 4, 5]
+        doubled = list(map(double, numbers))
+        # [2, 4, 6, 8, 10]
+        ```
+        
+        **Multiple iterables:**
+        ```python
+        a = [1, 2, 3]
+        b = [10, 20, 30]
+        
+        result = list(map(lambda x, y: x + y, a, b))
+        # [11, 22, 33]
+        ```
+        
+        **Type conversion:**
+        ```python
+        strings = ["1", "2", "3", "4", "5"]
+        numbers = list(map(int, strings))
+        # [1, 2, 3, 4, 5]
+        
+        numbers = [1, 2, 3]
+        strings = list(map(str, numbers))
+        # ["1", "2", "3"]
+        ```
+
+  - content:
+      ru: |
+        ## filter()
+        
+        **filter(function, iterable)** — фильтрует элементы по условию.
+        
+        **Синтаксис:**
+        ```python
+        filter(predicate, iterable)
+        ```
+        
+        **Простой пример:**
+        ```python
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Императивный стиль
+        evens = []
+        for n in numbers:
+            if n % 2 == 0:
+                evens.append(n)
+        
+        # Функциональный стиль
+        evens = list(filter(lambda x: x % 2 == 0, numbers))
+        # [2, 4, 6, 8, 10]
+        ```
+        
+        **С функцией:**
+        ```python
+        def is_positive(x):
+            return x > 0
+        
+        numbers = [-2, -1, 0, 1, 2, 3]
+        positives = list(filter(is_positive, numbers))
+        # [1, 2, 3]
+        ```
+        
+        **Фильтрация строк:**
+        ```python
+        words = ["python", "is", "awesome", "!"]
+        
+        # Только слова длиннее 2 символов
+        long_words = list(filter(lambda w: len(w) > 2, words))
+        # ["python", "awesome"]
+        
+        # Только буквенные строки
+        alpha_only = list(filter(str.isalpha, words))
+        # ["python", "is", "awesome"]
+        ```
+        
+        **filter(None, iterable):**
+        ```python
+        # Удаляет falsy значения
+        values = [0, 1, False, True, "", "hello", None, [], [1, 2]]
+        truthy = list(filter(None, values))
+        # [1, True, "hello", [1, 2]]
+        ```
+      en: |
+        ## filter()
+        
+        **filter(function, iterable)** — filters elements by condition.
+        
+        **Syntax:**
+        ```python
+        filter(predicate, iterable)
+        ```
+        
+        **Simple example:**
+        ```python
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Imperative style
+        evens = []
+        for n in numbers:
+            if n % 2 == 0:
+                evens.append(n)
+        
+        # Functional style
+        evens = list(filter(lambda x: x % 2 == 0, numbers))
+        # [2, 4, 6, 8, 10]
+        ```
+        
+        **With function:**
+        ```python
+        def is_positive(x):
+            return x > 0
+        
+        numbers = [-2, -1, 0, 1, 2, 3]
+        positives = list(filter(is_positive, numbers))
+        # [1, 2, 3]
+        ```
+        
+        **Filter strings:**
+        ```python
+        words = ["python", "is", "awesome", "!"]
+        
+        # Only words longer than 2 chars
+        long_words = list(filter(lambda w: len(w) > 2, words))
+        # ["python", "awesome"]
+        
+        # Only alphabetic strings
+        alpha_only = list(filter(str.isalpha, words))
+        # ["python", "is", "awesome"]
+        ```
+        
+        **filter(None, iterable):**
+        ```python
+        # Removes falsy values
+        values = [0, 1, False, True, "", "hello", None, [], [1, 2]]
+        truthy = list(filter(None, values))
+        # [1, True, "hello", [1, 2]]
+        ```
+
+  - content:
+      ru: |
+        ## reduce()
+        
+        **reduce(function, iterable, initial)** — сворачивает последовательность в одно значение.
+        
+        **Импорт:**
+        ```python
+        from functools import reduce
+        ```
+        
+        **Синтаксис:**
+        ```python
+        reduce(function, iterable, initializer=None)
+        ```
+        
+        **Простой пример:**
+        ```python
+        from functools import reduce
+        
+        numbers = [1, 2, 3, 4, 5]
+        
+        # Сумма
+        total = reduce(lambda acc, x: acc + x, numbers)
+        # ((((1 + 2) + 3) + 4) + 5) = 15
+        
+        # То же самое с начальным значением
+        total = reduce(lambda acc, x: acc + x, numbers, 0)
+        ```
+        
+        **Произведение:**
+        ```python
+        from functools import reduce
+        
+        numbers = [1, 2, 3, 4, 5]
+        product = reduce(lambda acc, x: acc * x, numbers)
+        # 120
+        ```
+        
+        **Максимум:**
+        ```python
+        from functools import reduce
+        
+        numbers = [3, 7, 2, 9, 1, 5]
+        maximum = reduce(lambda a, b: a if a > b else b, numbers)
+        # 9
+        ```
+        
+        **Конкатенация:**
+        ```python
+        from functools import reduce
+        
+        words = ["Hello", " ", "World", "!"]
+        sentence = reduce(lambda a, b: a + b, words)
+        # "Hello World!"
+        ```
+        
+        **Когда использовать reduce:**
+        - Свертка последовательности
+        - Аккумуляция значений
+        - ⚠️ Часто можно заменить на `sum()`, `max()`, `min()` и т.д.
+      en: |
+        ## reduce()
+        
+        **reduce(function, iterable, initial)** — reduces sequence to single value.
+        
+        **Import:**
+        ```python
+        from functools import reduce
+        ```
+        
+        **Syntax:**
+        ```python
+        reduce(function, iterable, initializer=None)
+        ```
+        
+        **Simple example:**
+        ```python
+        from functools import reduce
+        
+        numbers = [1, 2, 3, 4, 5]
+        
+        # Sum
+        total = reduce(lambda acc, x: acc + x, numbers)
+        # ((((1 + 2) + 3) + 4) + 5) = 15
+        
+        # Same with initial value
+        total = reduce(lambda acc, x: acc + x, numbers, 0)
+        ```
+        
+        **Product:**
+        ```python
+        from functools import reduce
+        
+        numbers = [1, 2, 3, 4, 5]
+        product = reduce(lambda acc, x: acc * x, numbers)
+        # 120
+        ```
+        
+        **Maximum:**
+        ```python
+        from functools import reduce
+        
+        numbers = [3, 7, 2, 9, 1, 5]
+        maximum = reduce(lambda a, b: a if a > b else b, numbers)
+        # 9
+        ```
+        
+        **Concatenation:**
+        ```python
+        from functools import reduce
+        
+        words = ["Hello", " ", "World", "!"]
+        sentence = reduce(lambda a, b: a + b, words)
+        # "Hello World!"
+        ```
+        
+        **When to use reduce:**
+        - Sequence folding
+        - Value accumulation
+        - ⚠️ Often can be replaced with `sum()`, `max()`, `min()`, etc.
+
+  - content:
+      ru: |
+        ## Композиция функций
+        
+        **Цепочка map/filter:**
+        ```python
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Только чётные, затем квадраты
+        result = list(map(lambda x: x ** 2, 
+                         filter(lambda x: x % 2 == 0, numbers)))
+        # [4, 16, 36, 64, 100]
+        ```
+        
+        **map + filter + reduce:**
+        ```python
+        from functools import reduce
+        
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Сумма квадратов чётных чисел
+        result = reduce(
+            lambda acc, x: acc + x,
+            map(lambda x: x ** 2,
+                filter(lambda x: x % 2 == 0, numbers))
+        )
+        # 220
+        ```
+        
+        **vs List Comprehensions:**
+        ```python
+        # С map/filter
+        result = list(map(lambda x: x ** 2,
+                         filter(lambda x: x % 2 == 0, numbers)))
+        
+        # С list comprehension (более питонично)
+        result = [x ** 2 for x in numbers if x % 2 == 0]
+        
+        # Оба дают одинаковый результат
+        ```
+        
+        **Рекомендации:**
+        - List comprehensions обычно читабельнее
+        - map/filter/reduce полезны для функциональной композиции
+        - Для простых случаев: используйте comprehensions
+        - Для цепочек функций: map/filter может быть удобнее
+      en: |
+        ## Function composition
+        
+        **Chain map/filter:**
+        ```python
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Only even, then squares
+        result = list(map(lambda x: x ** 2, 
+                         filter(lambda x: x % 2 == 0, numbers)))
+        # [4, 16, 36, 64, 100]
+        ```
+        
+        **map + filter + reduce:**
+        ```python
+        from functools import reduce
+        
+        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        
+        # Sum of squares of even numbers
+        result = reduce(
+            lambda acc, x: acc + x,
+            map(lambda x: x ** 2,
+                filter(lambda x: x % 2 == 0, numbers))
+        )
+        # 220
+        ```
+        
+        **vs List Comprehensions:**
+        ```python
+        # With map/filter
+        result = list(map(lambda x: x ** 2,
+                         filter(lambda x: x % 2 == 0, numbers)))
+        
+        # With list comprehension (more pythonic)
+        result = [x ** 2 for x in numbers if x % 2 == 0]
+        
+        # Both give same result
+        ```
+        
+        **Recommendations:**
+        - List comprehensions usually more readable
+        - map/filter/reduce useful for functional composition
+        - For simple cases: use comprehensions
+        - For function chains: map/filter may be more convenient
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте map для удвоения чисел [1, 2, 3, 4, 5]"
+      en: "Use map to double numbers [1, 2, 3, 4, 5]"
+    solution:
+      - "numbers = [1, 2, 3, 4, 5]\ndoubled = list(map(lambda x: x * 2, numbers))\nprint(doubled)"
+      - "result = list(map(lambda n: n * 2, [1, 2, 3, 4, 5]))\nprint(result)"
+    mock_output: |
+      [2, 4, 6, 8, 10]
+    hints:
+      - ru: "map(lambda x: x * 2, numbers)"
+        en: "map(lambda x: x * 2, numbers)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте filter для получения только положительных чисел"
+      en: "Use filter to get only positive numbers"
+    solution:
+      - "numbers = [-2, -1, 0, 1, 2, 3]\npositives = list(filter(lambda x: x > 0, numbers))\nprint(positives)"
+      - "nums = [-2, -1, 0, 1, 2, 3]\nresult = list(filter(lambda n: n > 0, nums))\nprint(result)"
+    mock_output: |
+      [1, 2, 3]
+    hints:
+      - ru: "filter(lambda x: x > 0, numbers)"
+        en: "filter(lambda x: x > 0, numbers)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте reduce для вычисления произведения [1, 2, 3, 4, 5]"
+      en: "Use reduce to calculate product of [1, 2, 3, 4, 5]"
+    solution:
+      - "from functools import reduce\nnumbers = [1, 2, 3, 4, 5]\nproduct = reduce(lambda a, b: a * b, numbers)\nprint(product)"
+      - "from functools import reduce\nresult = reduce(lambda x, y: x * y, [1, 2, 3, 4, 5])\nprint(result)"
+    mock_output: |
+      120
+    hints:
+      - ru: "reduce(lambda a, b: a * b, numbers)"
+        en: "reduce(lambda a, b: a * b, numbers)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте map для преобразования ['1', '2', '3'] в int"
+      en: "Use map to convert ['1', '2', '3'] to int"
+    solution:
+      - "strings = ['1', '2', '3']\nnumbers = list(map(int, strings))\nprint(numbers)"
+      - "result = list(map(int, ['1', '2', '3']))\nprint(result)"
+    mock_output: |
+      [1, 2, 3]
+    hints:
+      - ru: "map(int, strings)"
+        en: "map(int, strings)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Цепочка: только чётные, затем квадраты из [1,2,3,4,5,6]"
+      en: "Chain: only even, then squares from [1,2,3,4,5,6]"
+    solution:
+      - "numbers = [1, 2, 3, 4, 5, 6]\nresult = list(map(lambda x: x ** 2, filter(lambda x: x % 2 == 0, numbers)))\nprint(result)"
+      - "nums = [1, 2, 3, 4, 5, 6]\nevens = filter(lambda x: x % 2 == 0, nums)\nsquares = map(lambda x: x * x, evens)\nprint(list(squares))"
+    mock_output: |
+      [4, 16, 36]
+    hints:
+      - ru: "map(..., filter(..., numbers))"
+        en: "map(..., filter(..., numbers))"
+    multiline: true

@@ -1,0 +1,341 @@
+id: 14
+order: 14
+topic: sql
+
+title:
+  ru: "Встроенные функции PostgreSQL"
+  en: "PostgreSQL Built-in Functions"
+
+description:
+  ru: "Полезные функции для работы со строками, числами и датами"
+  en: "Useful functions for strings, numbers and dates"
+
+theory:
+  - content:
+      ru: |
+        # Строковые функции
+        
+        **UPPER / LOWER — регистр:**
+        ```sql
+        SELECT UPPER('hello');        -- 'HELLO'
+        SELECT LOWER('WORLD');        -- 'world'
+        ```
+        
+        **LENGTH — длина строки:**
+        ```sql
+        SELECT LENGTH('PostgreSQL');  -- 10
+        ```
+        
+        **TRIM — удаление пробелов:**
+        ```sql
+        SELECT TRIM('  hello  ');     -- 'hello'
+        SELECT LTRIM(' hello');       -- 'hello'
+        SELECT RTRIM('hello ');       -- 'hello'
+        ```
+        
+        **CONCAT / || — конкатенация:**
+        ```sql
+        SELECT CONCAT('Hello', ' ', 'World');  -- 'Hello World'
+        SELECT 'Hello' || ' ' || 'World';      -- 'Hello World'
+        ```
+      en: |
+        # String functions
+        
+        **UPPER / LOWER — case:**
+        ```sql
+        SELECT UPPER('hello');        -- 'HELLO'
+        SELECT LOWER('WORLD');        -- 'world'
+        ```
+        
+        **LENGTH — string length:**
+        ```sql
+        SELECT LENGTH('PostgreSQL');  -- 10
+        ```
+        
+        **TRIM — remove spaces:**
+        ```sql
+        SELECT TRIM('  hello  ');     -- 'hello'
+        SELECT LTRIM(' hello');       -- 'hello'
+        SELECT RTRIM('hello ');       -- 'hello'
+        ```
+        
+        **CONCAT / || — concatenation:**
+        ```sql
+        SELECT CONCAT('Hello', ' ', 'World');  -- 'Hello World'
+        SELECT 'Hello' || ' ' || 'World';      -- 'Hello World'
+        ```
+    examples:
+      - command: "SELECT UPPER(name) AS upper_name FROM users;"
+        output: |
+          upper_name
+          -----------
+          ALICE
+          BOB
+        description:
+          ru: "Имена в верхнем регистре"
+          en: "Names in upper case"
+
+  - content:
+      ru: |
+        ## Подстроки и позиции
+        
+        **SUBSTRING — извлечение подстроки:**
+        ```sql
+        SELECT SUBSTRING('PostgreSQL' FROM 1 FOR 4);  -- 'Post'
+        SELECT SUBSTRING('PostgreSQL', 1, 4);         -- 'Post'
+        ```
+        
+        **POSITION — поиск позиции:**
+        ```sql
+        SELECT POSITION('SQL' IN 'PostgreSQL');  -- 9
+        SELECT POSITION('abc' IN 'hello');       -- 0 (не найдено)
+        ```
+        
+        **LEFT / RIGHT — крайние символы:**
+        ```sql
+        SELECT LEFT('PostgreSQL', 4);   -- 'Post'
+        SELECT RIGHT('PostgreSQL', 3);  -- 'SQL'
+        ```
+        
+        **REPLACE — замена:**
+        ```sql
+        SELECT REPLACE('Hello World', 'World', 'SQL');  -- 'Hello SQL'
+        ```
+      en: |
+        ## Substrings and positions
+        
+        **SUBSTRING — extract substring:**
+        ```sql
+        SELECT SUBSTRING('PostgreSQL' FROM 1 FOR 4);  -- 'Post'
+        SELECT SUBSTRING('PostgreSQL', 1, 4);         -- 'Post'
+        ```
+        
+        **POSITION — find position:**
+        ```sql
+        SELECT POSITION('SQL' IN 'PostgreSQL');  -- 9
+        SELECT POSITION('abc' IN 'hello');       -- 0 (not found)
+        ```
+        
+        **LEFT / RIGHT — edge characters:**
+        ```sql
+        SELECT LEFT('PostgreSQL', 4);   -- 'Post'
+        SELECT RIGHT('PostgreSQL', 3);  -- 'SQL'
+        ```
+        
+        **REPLACE — replace:**
+        ```sql
+        SELECT REPLACE('Hello World', 'World', 'SQL');  -- 'Hello SQL'
+        ```
+
+  - content:
+      ru: |
+        # Математические функции
+        
+        **ROUND — округление:**
+        ```sql
+        SELECT ROUND(123.456);        -- 123
+        SELECT ROUND(123.456, 1);     -- 123.5
+        SELECT ROUND(123.456, 2);     -- 123.46
+        ```
+        
+        **CEIL / FLOOR — округление вверх/вниз:**
+        ```sql
+        SELECT CEIL(123.1);   -- 124
+        SELECT FLOOR(123.9);  -- 123
+        ```
+        
+        **ABS — модуль:**
+        ```sql
+        SELECT ABS(-15);      -- 15
+        SELECT ABS(15);       -- 15
+        ```
+        
+        **MOD — остаток от деления:**
+        ```sql
+        SELECT MOD(10, 3);    -- 1
+        SELECT 10 % 3;        -- 1 (то же самое)
+        ```
+        
+        **POWER — возведение в степень:**
+        ```sql
+        SELECT POWER(2, 3);   -- 8
+        SELECT 2 ^ 3;         -- 8 (то же самое)
+        ```
+      en: |
+        # Math functions
+        
+        **ROUND — rounding:**
+        ```sql
+        SELECT ROUND(123.456);        -- 123
+        SELECT ROUND(123.456, 1);     -- 123.5
+        SELECT ROUND(123.456, 2);     -- 123.46
+        ```
+        
+        **CEIL / FLOOR — round up/down:**
+        ```sql
+        SELECT CEIL(123.1);   -- 124
+        SELECT FLOOR(123.9);  -- 123
+        ```
+        
+        **ABS — absolute value:**
+        ```sql
+        SELECT ABS(-15);      -- 15
+        SELECT ABS(15);       -- 15
+        ```
+        
+        **MOD — modulo:**
+        ```sql
+        SELECT MOD(10, 3);    -- 1
+        SELECT 10 % 3;        -- 1 (same)
+        ```
+        
+        **POWER — power:**
+        ```sql
+        SELECT POWER(2, 3);   -- 8
+        SELECT 2 ^ 3;         -- 8 (same)
+        ```
+
+  - content:
+      ru: |
+        # Функции дат
+        
+        **NOW / CURRENT_DATE / CURRENT_TIME:**
+        ```sql
+        SELECT NOW();                    -- 2024-01-31 14:30:25
+        SELECT CURRENT_DATE;             -- 2024-01-31
+        SELECT CURRENT_TIME;             -- 14:30:25
+        ```
+        
+        **AGE — разница дат:**
+        ```sql
+        SELECT AGE('2024-01-31', '2023-01-31');  -- 1 year
+        SELECT AGE(birth_date) FROM users;       -- возраст от текущей даты
+        ```
+        
+        **DATE_TRUNC — усечение даты:**
+        ```sql
+        SELECT DATE_TRUNC('year', '2024-06-15'::DATE);   -- 2024-01-01
+        SELECT DATE_TRUNC('month', '2024-06-15'::DATE);  -- 2024-06-01
+        SELECT DATE_TRUNC('day', NOW());                 -- сегодня 00:00:00
+        ```
+      en: |
+        # Date functions
+        
+        **NOW / CURRENT_DATE / CURRENT_TIME:**
+        ```sql
+        SELECT NOW();                    -- 2024-01-31 14:30:25
+        SELECT CURRENT_DATE;             -- 2024-01-31
+        SELECT CURRENT_TIME;             -- 14:30:25
+        ```
+        
+        **AGE — date difference:**
+        ```sql
+        SELECT AGE('2024-01-31', '2023-01-31');  -- 1 year
+        SELECT AGE(birth_date) FROM users;       -- age from current date
+        ```
+        
+        **DATE_TRUNC — truncate date:**
+        ```sql
+        SELECT DATE_TRUNC('year', '2024-06-15'::DATE);   -- 2024-01-01
+        SELECT DATE_TRUNC('month', '2024-06-15'::DATE);  -- 2024-06-01
+        SELECT DATE_TRUNC('day', NOW());                 -- today 00:00:00
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите имена пользователей в верхнем регистре (используйте UPPER)"
+      en: "Select user names in upper case (use UPPER)"
+    solution:
+      - "SELECT UPPER(name) AS upper_name FROM users;"
+      - "SELECT UPPER(name) AS upper_name FROM users"
+      - "select upper(name) as upper_name from users;"
+      - "select upper(name) as upper_name from users"
+    mock_output: |
+      upper_name
+      -----------
+      ALICE
+      BOB
+      CHARLIE
+    hints:
+      - ru: "UPPER(name)"
+        en: "UPPER(name)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите имя товара и длину его названия (используйте LENGTH)"
+      en: "Select product name and length of its name (use LENGTH)"
+    solution:
+      - "SELECT name, LENGTH(name) AS name_length FROM products;"
+      - "SELECT name, LENGTH(name) AS name_length FROM products"
+      - "select name, length(name) as name_length from products;"
+      - "select name, length(name) as name_length from products"
+    mock_output: |
+      name     | name_length
+      ---------|-------------
+      Laptop   | 6
+      Mouse    | 5
+      Keyboard | 8
+    hints:
+      - ru: "LENGTH(name)"
+        en: "LENGTH(name)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Округлите цену товара до целого числа (используйте ROUND)"
+      en: "Round product price to integer (use ROUND)"
+    solution:
+      - "SELECT name, ROUND(price) AS rounded_price FROM products;"
+      - "SELECT name, ROUND(price) AS rounded_price FROM products"
+      - "select name, round(price) as rounded_price from products;"
+      - "select name, round(price) as rounded_price from products"
+    mock_output: |
+      name     | rounded_price
+      ---------|---------------
+      Laptop   | 1000
+      Mouse    | 30
+      Keyboard | 80
+    hints:
+      - ru: "ROUND(price)"
+        en: "ROUND(price)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите имя и первые 3 символа названия (используйте LEFT)"
+      en: "Select name and first 3 characters of name (use LEFT)"
+    solution:
+      - "SELECT name, LEFT(name, 3) AS short_name FROM products;"
+      - "SELECT name, LEFT(name, 3) AS short_name FROM products"
+      - "select name, left(name, 3) as short_name from products;"
+      - "select name, left(name, 3) as short_name from products"
+    mock_output: |
+      name     | short_name
+      ---------|------------
+      Laptop   | Lap
+      Mouse    | Mou
+      Keyboard | Key
+    hints:
+      - ru: "LEFT(name, 3)"
+        en: "LEFT(name, 3)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите текущую дату"
+      en: "Select current date"
+    solution:
+      - "SELECT CURRENT_DATE;"
+      - "SELECT CURRENT_DATE"
+      - "select current_date;"
+      - "select current_date"
+    mock_output: |
+      date
+      ------------
+      2024-01-31
+    hints:
+      - ru: "CURRENT_DATE"
+        en: "CURRENT_DATE"
+    multiline: true

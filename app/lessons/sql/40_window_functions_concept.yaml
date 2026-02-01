@@ -1,0 +1,344 @@
+id: 40
+order: 40
+topic: sql
+
+title:
+  ru: "Оконные функции: Концепция"
+  en: "Window Functions: Concept"
+
+description:
+  ru: "Вычисления по группам без группировки строк"
+  en: "Calculations over groups without grouping rows"
+
+theory:
+  - content:
+      ru: |
+        # Что такое оконные функции?
+        
+        **Оконная функция** выполняет вычисления для набора строк (окна), связанных с текущей строкой.
+        
+        **Главное отличие от GROUP BY:**
+        - GROUP BY сворачивает строки в группы
+        - Оконные функции сохраняют все строки
+        
+        **Пример:**
+        ```
+        orders:
+        id | user_id | amount
+        ---|---------|--------
+         1 | 1       | 100
+         2 | 1       | 200
+         3 | 2       | 150
+        ```
+        
+        **С GROUP BY (3 строки → 2):**
+        ```sql
+        SELECT user_id, SUM(amount) FROM orders GROUP BY user_id;
+        -- Результат: 2 строки (user_id: 1, 2)
+        ```
+        
+        **С оконной функцией (3 строки → 3):**
+        ```sql
+        SELECT *, SUM(amount) OVER (PARTITION BY user_id) FROM orders;
+        -- Результат: 3 строки (все сохранены!)
+        ```
+      en: |
+        # What are window functions?
+        
+        **Window function** performs calculations for a set of rows (window) related to current row.
+        
+        **Main difference from GROUP BY:**
+        - GROUP BY collapses rows into groups
+        - Window functions preserve all rows
+        
+        **Example:**
+        ```
+        orders:
+        id | user_id | amount
+        ---|---------|--------
+         1 | 1       | 100
+         2 | 1       | 200
+         3 | 2       | 150
+        ```
+        
+        **With GROUP BY (3 rows → 2):**
+        ```sql
+        SELECT user_id, SUM(amount) FROM orders GROUP BY user_id;
+        -- Result: 2 rows (user_id: 1, 2)
+        ```
+        
+        **With window function (3 rows → 3):**
+        ```sql
+        SELECT *, SUM(amount) OVER (PARTITION BY user_id) FROM orders;
+        -- Result: 3 rows (all preserved!)
+        ```
+
+  - content:
+      ru: |
+        ## Синтаксис оконных функций
+        
+        ```sql
+        SELECT
+          column,
+          FUNCTION() OVER (
+            [PARTITION BY column]
+            [ORDER BY column]
+            [ROWS/RANGE frame_clause]
+          ) AS result
+        FROM table;
+        ```
+        
+        **Компоненты:**
+        - **FUNCTION()** — агрегатная или специальная оконная функция
+        - **OVER()** — определяет окно
+        - **PARTITION BY** — разбивает на группы (необязательно)
+        - **ORDER BY** — сортирует внутри окна (необязательно)
+        
+        **Простейший пример:**
+        ```sql
+        SELECT
+          name,
+          price,
+          AVG(price) OVER () AS avg_price
+        FROM products;
+        ```
+        
+        Для каждой строки вычисляется средняя цена по всей таблице.
+      en: |
+        ## Window function syntax
+        
+        ```sql
+        SELECT
+          column,
+          FUNCTION() OVER (
+            [PARTITION BY column]
+            [ORDER BY column]
+            [ROWS/RANGE frame_clause]
+          ) AS result
+        FROM table;
+        ```
+        
+        **Components:**
+        - **FUNCTION()** — aggregate or special window function
+        - **OVER()** — defines window
+        - **PARTITION BY** — splits into groups (optional)
+        - **ORDER BY** — sorts within window (optional)
+        
+        **Simplest example:**
+        ```sql
+        SELECT
+          name,
+          price,
+          AVG(price) OVER () AS avg_price
+        FROM products;
+        ```
+        
+        For each row calculates average price across entire table.
+    examples:
+      - command: "SELECT name, price, AVG(price) OVER () AS avg_price FROM products;"
+        output: |
+          name   | price | avg_price
+          -------|-------|----------
+          Laptop | 1500  | 733.33
+          Mouse  | 20    | 733.33
+          Phone  | 900   | 733.33
+        description:
+          ru: "Средняя цена для каждой строки"
+          en: "Average price for each row"
+
+  - content:
+      ru: |
+        ## Зачем нужны оконные функции?
+        
+        **1. Сравнение строки с группой:**
+        ```sql
+        -- Товары и отклонение от средней цены категории
+        SELECT
+          name,
+          category,
+          price,
+          AVG(price) OVER (PARTITION BY category) AS cat_avg,
+          price - AVG(price) OVER (PARTITION BY category) AS diff
+        FROM products;
+        ```
+        
+        **2. Ранжирование (TOP-N):**
+        ```sql
+        -- Топ-3 товара в каждой категории
+        SELECT *
+        FROM (
+          SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank
+          FROM products
+        ) ranked
+        WHERE rank <= 3;
+        ```
+        
+        **3. Накопительные итоги:**
+        ```sql
+        -- Running total продаж
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+      en: |
+        ## Why use window functions?
+        
+        **1. Compare row with group:**
+        ```sql
+        -- Products and deviation from category average
+        SELECT
+          name,
+          category,
+          price,
+          AVG(price) OVER (PARTITION BY category) AS cat_avg,
+          price - AVG(price) OVER (PARTITION BY category) AS diff
+        FROM products;
+        ```
+        
+        **2. Ranking (TOP-N):**
+        ```sql
+        -- Top-3 products in each category
+        SELECT *
+        FROM (
+          SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS rank
+          FROM products
+        ) ranked
+        WHERE rank <= 3;
+        ```
+        
+        **3. Running totals:**
+        ```sql
+        -- Running total of sales
+        SELECT
+          date,
+          amount,
+          SUM(amount) OVER (ORDER BY date) AS running_total
+        FROM sales;
+        ```
+
+  - content:
+      ru: |
+        ## Доступные оконные функции
+        
+        **Агрегатные (SUM, AVG, COUNT, MIN, MAX):**
+        ```sql
+        SUM(amount) OVER (...)
+        AVG(price) OVER (...)
+        COUNT(*) OVER (...)
+        ```
+        
+        **Ранжирующие:**
+        - `ROW_NUMBER()` — уникальный номер строки
+        - `RANK()` — ранг с пропусками
+        - `DENSE_RANK()` — ранг без пропусков
+        - `NTILE(n)` — разбивка на n групп
+        
+        **Смещения:**
+        - `LAG()` — предыдущее значение
+        - `LEAD()` — следующее значение
+        - `FIRST_VALUE()` — первое в окне
+        - `LAST_VALUE()` — последнее в окне
+      en: |
+        ## Available window functions
+        
+        **Aggregate (SUM, AVG, COUNT, MIN, MAX):**
+        ```sql
+        SUM(amount) OVER (...)
+        AVG(price) OVER (...)
+        COUNT(*) OVER (...)
+        ```
+        
+        **Ranking:**
+        - `ROW_NUMBER()` — unique row number
+        - `RANK()` — rank with gaps
+        - `DENSE_RANK()` — rank without gaps
+        - `NTILE(n)` — split into n groups
+        
+        **Offset:**
+        - `LAG()` — previous value
+        - `LEAD()` — next value
+        - `FIRST_VALUE()` — first in window
+        - `LAST_VALUE()` — last in window
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите товары и среднюю цену по всей таблице для каждой строки"
+      en: "Get products and average price across table for each row"
+    solution:
+      - "SELECT name, price, AVG(price) OVER () AS avg_price FROM products;"
+      - "SELECT name, price, AVG(price) OVER () AS avg_price FROM products"
+      - "SELECT *, AVG(price) OVER () AS avg_price FROM products;"
+      - "SELECT *, AVG(price) OVER () AS avg_price FROM products"
+    mock_output: |
+      name   | price | avg_price
+      -------|-------|----------
+      Laptop | 1500  | 733.33
+      Mouse  | 20    | 733.33
+    hints:
+      - ru: "AVG(price) OVER () — средняя по всей таблице"
+        en: "AVG(price) OVER () — average across table"
+      - ru: "OVER() без PARTITION BY работает со всеми строками"
+        en: "OVER() without PARTITION BY works with all rows"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите пользователей и общее количество пользователей для каждой строки"
+      en: "Get users and total user count for each row"
+    solution:
+      - "SELECT name, age, COUNT(*) OVER () AS total_users FROM users;"
+      - "SELECT name, age, COUNT(*) OVER () AS total_users FROM users"
+      - "SELECT *, COUNT(*) OVER () AS total_users FROM users;"
+      - "SELECT *, COUNT(*) OVER () AS total_users FROM users"
+    mock_output: |
+      name  | age | total_users
+      ------|-----|-------------
+      Alice | 25  | 10
+      Bob   | 30  | 10
+      Carol | 28  | 10
+    hints:
+      - ru: "COUNT(*) OVER () для всей таблицы"
+        en: "COUNT(*) OVER () for entire table"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Получите товары с максимальной ценой по всей таблице"
+      en: "Get products with maximum price across table"
+    solution:
+      - "SELECT name, price, MAX(price) OVER () AS max_price FROM products;"
+      - "SELECT name, price, MAX(price) OVER () AS max_price FROM products"
+      - "SELECT *, MAX(price) OVER () AS max_price FROM products;"
+      - "SELECT *, MAX(price) OVER () AS max_price FROM products"
+    mock_output: |
+      name   | price | max_price
+      -------|-------|----------
+      Laptop | 1500  | 1500
+      Mouse  | 20    | 1500
+    hints:
+      - ru: "MAX(price) OVER ()"
+        en: "MAX(price) OVER ()"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите заказы с общей суммой всех заказов для каждой строки"
+      en: "Get orders with total amount of all orders for each row"
+    solution:
+      - "SELECT user_id, amount, SUM(amount) OVER () AS total FROM orders;"
+      - "SELECT user_id, amount, SUM(amount) OVER () AS total FROM orders"
+      - "SELECT *, SUM(amount) OVER () AS total FROM orders;"
+      - "SELECT *, SUM(amount) OVER () AS total FROM orders"
+    mock_output: |
+      user_id | amount | total
+      --------|--------|-------
+      1       | 100    | 450
+      1       | 200    | 450
+      2       | 150    | 450
+    hints:
+      - ru: "SUM(amount) OVER () — сумма по всем строкам"
+        en: "SUM(amount) OVER () — sum across all rows"
+    multiline: true

@@ -1,0 +1,253 @@
+id: 75
+order: 75
+topic: python
+
+title:
+  ru: "End-to-end пайплайн"
+  en: "End-to-end Pipeline"
+
+description:
+  ru: "SQL → pandas → обработка → результат"
+  en: "SQL → pandas → processing → result"
+
+theory:
+  - content:
+      ru: |
+        # Полный пайплайн обработки данных
+        
+        **Шаги:**
+        ```python
+        import pandas as pd
+        import sqlite3
+        
+        # 1. Подключение к БД
+        conn = sqlite3.connect('sales.db')
+        
+        # 2. Загрузка данных
+        df = pd.read_sql('''
+            SELECT 
+                product_name,
+                quantity,
+                price,
+                sale_date
+            FROM sales
+            WHERE sale_date >= '2024-01-01'
+        ''', conn)
+        
+        # 3. Обработка
+        df['total'] = df['quantity'] * df['price']
+        df['sale_date'] = pd.to_datetime(df['sale_date'])
+        df['month'] = df['sale_date'].dt.month
+        
+        # 4. Агрегация
+        result = df.groupby('month')['total'].agg([
+            'sum', 'mean', 'count'
+        ])
+        
+        # 5. Сохранение результата
+        result.to_sql('monthly_sales', conn, 
+                     if_exists='replace', index=True)
+        
+        # 6. Или в CSV
+        result.to_csv('monthly_sales.csv')
+        
+        conn.close()
+        ```
+      en: |
+        # Complete data processing pipeline
+        
+        **Steps:**
+        ```python
+        import pandas as pd
+        import sqlite3
+        
+        # 1. Connect to DB
+        conn = sqlite3.connect('sales.db')
+        
+        # 2. Load data
+        df = pd.read_sql('''
+            SELECT 
+                product_name,
+                quantity,
+                price,
+                sale_date
+            FROM sales
+            WHERE sale_date >= '2024-01-01'
+        ''', conn)
+        
+        # 3. Processing
+        df['total'] = df['quantity'] * df['price']
+        df['sale_date'] = pd.to_datetime(df['sale_date'])
+        df['month'] = df['sale_date'].dt.month
+        
+        # 4. Aggregation
+        result = df.groupby('month')['total'].agg([
+            'sum', 'mean', 'count'
+        ])
+        
+        # 5. Save result
+        result.to_sql('monthly_sales', conn, 
+                     if_exists='replace', index=True)
+        
+        # 6. Or to CSV
+        result.to_csv('monthly_sales.csv')
+        
+        conn.close()
+        ```
+
+  - content:
+      ru: |
+        ## Практический пример
+        
+        **ETL процесс:**
+        ```python
+        import pandas as pd
+        import sqlite3
+        
+        def process_sales_data():
+            # Extract
+            conn = sqlite3.connect('database.db')
+            df = pd.read_sql('SELECT * FROM raw_sales', conn)
+            
+            # Transform
+            # Очистка
+            df = df.dropna()
+            df['price'] = pd.to_numeric(df['price'], errors='coerce')
+            
+            # Вычисления
+            df['total'] = df['quantity'] * df['price']
+            df['discount'] = df['total'] * 0.1
+            df['final_price'] = df['total'] - df['discount']
+            
+            # Фильтрация
+            df = df[df['final_price'] > 0]
+            
+            # Группировка
+            summary = df.groupby('category').agg({
+                'final_price': ['sum', 'mean'],
+                'quantity': 'sum'
+            })
+            
+            # Load
+            summary.to_sql('sales_summary', conn, 
+                          if_exists='replace')
+            
+            conn.close()
+            return summary
+        
+        # Запуск
+        result = process_sales_data()
+        print(result)
+        ```
+      en: |
+        ## Practical example
+        
+        **ETL process:**
+        ```python
+        import pandas as pd
+        import sqlite3
+        
+        def process_sales_data():
+            # Extract
+            conn = sqlite3.connect('database.db')
+            df = pd.read_sql('SELECT * FROM raw_sales', conn)
+            
+            # Transform
+            # Cleaning
+            df = df.dropna()
+            df['price'] = pd.to_numeric(df['price'], errors='coerce')
+            
+            # Calculations
+            df['total'] = df['quantity'] * df['price']
+            df['discount'] = df['total'] * 0.1
+            df['final_price'] = df['total'] - df['discount']
+            
+            # Filtering
+            df = df[df['final_price'] > 0]
+            
+            # Grouping
+            summary = df.groupby('category').agg({
+                'final_price': ['sum', 'mean'],
+                'quantity': 'sum'
+            })
+            
+            # Load
+            summary.to_sql('sales_summary', conn, 
+                          if_exists='replace')
+            
+            conn.close()
+            return summary
+        
+        # Run
+        result = process_sales_data()
+        print(result)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте простой ETL: загрузка → обработка → сохранение"
+      en: "Create simple ETL: load → process → save"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE data (value INTEGER)')\nconn.execute('INSERT INTO data VALUES (10)')\ndf = pd.read_sql('SELECT * FROM data', conn)\ndf['doubled'] = df['value'] * 2\ndf.to_sql('result', conn, index=False)\nprint('ETL complete')\nconn.close()"
+    mock_output: |
+      ETL complete
+    hints:
+      - ru: "read_sql → обработка → to_sql"
+        en: "read_sql → processing → to_sql"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Загрузите, создайте вычисляемую колонку, сохраните"
+      en: "Load, create calculated column, save"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE sales (qty INTEGER, price INTEGER)')\nconn.execute('INSERT INTO sales VALUES (2, 100)')\ndf = pd.read_sql('SELECT * FROM sales', conn)\ndf['total'] = df['qty'] * df['price']\nprint(df)\nconn.close()"
+    mock_output: |
+         qty  price  total
+      0    2    100    200
+    hints:
+      - ru: "df['new'] = df['col1'] * df['col2']"
+        en: "df['new'] = df['col1'] * df['col2']"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Загрузите данные и сгруппируйте"
+      en: "Load data and group"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE data (category TEXT, value INTEGER)')\nconn.execute(\"INSERT INTO data VALUES ('A', 10)\")\nconn.execute(\"INSERT INTO data VALUES ('A', 20)\")\ndf = pd.read_sql('SELECT * FROM data', conn)\nresult = df.groupby('category')['value'].sum()\nprint(result)\nconn.close()"
+    mock_output: |
+      category
+      A    30
+    hints:
+      - ru: "groupby().sum()"
+        en: "groupby().sum()"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Полный цикл: SQL → pandas → обработка → CSV"
+      en: "Full cycle: SQL → pandas → processing → CSV"
+    solution:
+      - "import pandas as pd\nimport sqlite3\nfrom io import StringIO\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE data (value INTEGER)')\nconn.execute('INSERT INTO data VALUES (10)')\ndf = pd.read_sql('SELECT * FROM data', conn)\ndf['doubled'] = df['value'] * 2\ncsv = df.to_csv(index=False)\nprint(csv)\nconn.close()"
+    mock_output: |
+      value,doubled
+      10,20
+    hints:
+      - ru: "read_sql → обработка → to_csv"
+        en: "read_sql → processing → to_csv"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию ETL pipeline"
+      en: "Create ETL pipeline function"
+    solution:
+      - "import pandas as pd\nimport sqlite3\n\ndef etl_pipeline():\n    conn = sqlite3.connect(':memory:')\n    conn.execute('CREATE TABLE data (value INTEGER)')\n    conn.execute('INSERT INTO data VALUES (5)')\n    df = pd.read_sql('SELECT * FROM data', conn)\n    df['result'] = df['value'] * 2\n    df.to_sql('output', conn, index=False)\n    conn.close()\n    return 'Complete'\n\nprint(etl_pipeline())"
+    mock_output: |
+      Complete
+    hints:
+      - ru: "Функция с Extract-Transform-Load"
+        en: "Function with Extract-Transform-Load"
+    multiline: true

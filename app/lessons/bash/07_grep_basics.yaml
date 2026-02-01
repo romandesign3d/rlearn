@@ -1,0 +1,508 @@
+id: 7
+order: 7
+topic: bash
+title:
+  ru: "Команда grep - поиск текста в файлах"
+  en: "grep command - searching text in files"
+
+description:
+  ru: "Изучаем мощный инструмент поиска текста"
+  en: "Learning the powerful text search tool"
+
+theory:
+  - content:
+      ru: |
+        # Команда grep
+        
+        `grep` (Global Regular Expression Print) - инструмент для поиска текста в файлах.
+        Одна из самых важных команд в Linux!
+        
+        **Базовое использование:**
+        ```bash
+        grep "pattern" file.txt
+        ```
+        
+        Выводит все строки, содержащие "pattern".
+      en: |
+        # The grep command
+        
+        `grep` (Global Regular Expression Print) - tool for searching text in files.
+        One of the most important Linux commands!
+        
+        **Basic usage:**
+        ```bash
+        grep "pattern" file.txt
+        ```
+        
+        Outputs all lines containing "pattern".
+    examples:
+      - command: "grep 'error' log.txt"
+        output: |
+          $ grep 'error' log.txt
+          [2026-01-28] ERROR: Connection failed
+          [2026-01-28] ERROR: File not found
+        description:
+          ru: "Нашли все строки с 'error'"
+          en: "Found all lines with 'error'"
+
+  - content:
+      ru: |
+        ## Флаг -i (--ignore-case)
+        
+        Флаг `-i` делает поиск нечувствительным к регистру.
+        
+        **Использование:**
+        ```bash
+        grep -i "error" file.txt
+        ```
+        
+        Найдёт: error, Error, ERROR, eRRoR и т.д.
+      en: |
+        ## The -i (--ignore-case) flag
+        
+        The `-i` flag makes search case-insensitive.
+        
+        **Usage:**
+        ```bash
+        grep -i "error" file.txt
+        ```
+        
+        Will find: error, Error, ERROR, eRRoR etc.
+    examples:
+      - command: "grep -i 'hello' file.txt"
+        output: |
+          $ grep -i 'hello' file.txt
+          Hello World
+          HELLO there
+          hello everyone
+        description:
+          ru: "Нашли все варианты 'hello' независимо от регистра"
+          en: "Found all variants of 'hello' regardless of case"
+
+  - content:
+      ru: |
+        ## Флаг -v (--invert-match)
+        
+        Флаг `-v` инвертирует поиск - показывает строки, НЕ содержащие паттерн.
+        
+        **Использование:**
+        ```bash
+        grep -v "pattern" file.txt
+        ```
+        
+        Полезно для фильтрации нежелательных строк.
+      en: |
+        ## The -v (--invert-match) flag
+        
+        The `-v` flag inverts search - shows lines NOT containing pattern.
+        
+        **Usage:**
+        ```bash
+        grep -v "pattern" file.txt
+        ```
+        
+        Useful for filtering out unwanted lines.
+    examples:
+      - command: "grep -v '^#' config.txt"
+        output: |
+          $ grep -v '^#' config.txt
+          server=localhost
+          port=8080
+          debug=false
+        description:
+          ru: "Исключили строки комментариев (начинающиеся с #)"
+          en: "Excluded comment lines (starting with #)"
+
+  - content:
+      ru: |
+        ## Флаг -n (--line-number)
+        
+        Флаг `-n` показывает номера строк.
+        
+        **Использование:**
+        ```bash
+        grep -n "pattern" file.txt
+        ```
+      en: |
+        ## The -n (--line-number) flag
+        
+        The `-n` flag shows line numbers.
+        
+        **Usage:**
+        ```bash
+        grep -n "pattern" file.txt
+        ```
+    examples:
+      - command: "grep -n 'error' log.txt"
+        output: |
+          $ grep -n 'error' log.txt
+          5:[2026-01-28] ERROR: Connection failed
+          12:[2026-01-28] ERROR: File not found
+        description:
+          ru: "Показали номера строк с ошибками"
+          en: "Showed line numbers with errors"
+
+  - content:
+      ru: |
+        ## Флаг -c (--count)
+        
+        Флаг `-c` подсчитывает количество совпадений.
+        
+        **Использование:**
+        ```bash
+        grep -c "pattern" file.txt
+        ```
+        
+        Выводит только число, а не сами строки.
+      en: |
+        ## The -c (--count) flag
+        
+        The `-c` flag counts number of matches.
+        
+        **Usage:**
+        ```bash
+        grep -c "pattern" file.txt
+        ```
+        
+        Outputs only number, not lines themselves.
+    examples:
+      - command: "grep -c 'error' log.txt"
+        output: |
+          $ grep -c 'error' log.txt
+          7
+        description:
+          ru: "Подсчитали количество строк с 'error'"
+          en: "Counted lines with 'error'"
+
+  - content:
+      ru: |
+        ## Флаг -r (--recursive)
+        
+        Флаг `-r` ищет рекурсивно во всех файлах директории.
+        
+        **Использование:**
+        ```bash
+        grep -r "pattern" /path/to/dir
+        ```
+        
+        Очень полезно для поиска в проектах!
+      en: |
+        ## The -r (--recursive) flag
+        
+        The `-r` flag searches recursively in all directory files.
+        
+        **Usage:**
+        ```bash
+        grep -r "pattern" /path/to/dir
+        ```
+        
+        Very useful for searching in projects!
+    examples:
+      - command: "grep -r 'TODO' src/"
+        output: |
+          $ grep -r 'TODO' src/
+          src/main.py:# TODO: implement error handling
+          src/utils.py:# TODO: optimize this function
+          src/app.py:# TODO: add logging
+        description:
+          ru: "Нашли все TODO комментарии в проекте"
+          en: "Found all TODO comments in project"
+
+  - content:
+      ru: |
+        ## Флаг -l (--files-with-matches)
+        
+        Флаг `-l` показывает только имена файлов с совпадениями.
+        
+        **Использование:**
+        ```bash
+        grep -l "pattern" *.txt
+        ```
+      en: |
+        ## The -l (--files-with-matches) flag
+        
+        The `-l` flag shows only filenames with matches.
+        
+        **Usage:**
+        ```bash
+        grep -l "pattern" *.txt
+        ```
+    examples:
+      - command: "grep -l 'error' *.log"
+        output: |
+          $ grep -l 'error' *.log
+          app.log
+          system.log
+          debug.log
+        description:
+          ru: "Нашли файлы, содержащие 'error'"
+          en: "Found files containing 'error'"
+
+  - content:
+      ru: |
+        ## Флаг -w (--word-regexp)
+        
+        Флаг `-w` ищет только целые слова.
+        
+        **Использование:**
+        ```bash
+        grep -w "cat" file.txt
+        ```
+        
+        Найдёт "cat", но не "category" или "concatenate".
+      en: |
+        ## The -w (--word-regexp) flag
+        
+        The `-w` flag searches for whole words only.
+        
+        **Usage:**
+        ```bash
+        grep -w "cat" file.txt
+        ```
+        
+        Will find "cat", but not "category" or "concatenate".
+    examples:
+      - command: "grep -w 'test' file.txt"
+        output: |
+          $ grep -w 'test' file.txt
+          This is a test
+          Run the test again
+        description:
+          ru: "Нашли только целое слово 'test', пропустили 'testing'"
+          en: "Found only whole word 'test', skipped 'testing'"
+
+  - content:
+      ru: |
+        ## Флаги контекста: -A, -B, -C
+        
+        Эти флаги показывают строки вокруг совпадения:
+        
+        - `-A n` — n строк **после** (After)
+        - `-B n` — n строк **до** (Before)  
+        - `-C n` — n строк **до и после** (Context)
+        
+        **Использование:**
+        ```bash
+        grep -A 2 "error" log.txt    # 2 строки после
+        grep -B 1 "error" log.txt    # 1 строка до
+        grep -C 3 "error" log.txt    # 3 строки до и после
+        ```
+      en: |
+        ## Context flags: -A, -B, -C
+        
+        These flags show lines around the match:
+        
+        - `-A n` — n lines **after**
+        - `-B n` — n lines **before**
+        - `-C n` — n lines **before and after** (Context)
+        
+        **Usage:**
+        ```bash
+        grep -A 2 "error" log.txt    # 2 lines after
+        grep -B 1 "error" log.txt    # 1 line before
+        grep -C 3 "error" log.txt    # 3 lines before and after
+        ```
+    examples:
+      - command: "grep -C 1 'ERROR' log.txt"
+        output: |
+          $ grep -C 1 'ERROR' log.txt
+          [10:30] INFO: Starting process
+          [10:31] ERROR: Connection failed
+          [10:32] INFO: Retrying...
+        description:
+          ru: "Показали строку с ошибкой и по одной строке вокруг"
+          en: "Showed error line with one line around it"
+
+  - content:
+      ru: |
+        ## Комбинирование флагов
+        
+        Флаги можно комбинировать для более мощного поиска:
+        
+        ```bash
+        grep -rni "error" /var/log/    # рекурсивно, с номерами, без учета регистра
+        grep -v -e '^#' -e '^$' config # исключить комментарии и пустые строки
+        grep -Ril "TODO" src/          # рекурсивно, только файлы, без учета регистра
+        ```
+      en: |
+        ## Combining flags
+        
+        Flags can be combined for more powerful searches:
+        
+        ```bash
+        grep -rni "error" /var/log/    # recursive, with numbers, case-insensitive
+        grep -v -e '^#' -e '^$' config # exclude comments and empty lines
+        grep -Ril "TODO" src/          # recursive, files only, case-insensitive
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Найдите все строки, содержащие слово 'error' в файле log.txt"
+      en: "Find all lines containing word 'error' in file log.txt"
+    solution:
+      - "grep 'error' log.txt"
+      - "grep \"error\" log.txt"
+      - "grep error log.txt"
+    mock_output: |
+      $ grep 'error' log.txt
+      [2026-01-28] ERROR: Connection failed
+      [2026-01-28] ERROR: File not found
+    hints:
+      - ru: "Используйте grep с паттерном и именем файла"
+        en: "Use grep with pattern and filename"
+
+  - id: 2
+    description:
+      ru: "Найдите все строки с 'error' независимо от регистра в file.txt"
+      en: "Find all lines with 'error' case-insensitively in file.txt"
+    solution:
+      - "grep -i 'error' file.txt"
+      - "grep -i \"error\" file.txt"
+      - "grep -i error file.txt"
+    mock_output: |
+      $ grep -i 'error' file.txt
+      Error occurred
+      ERROR: Failed
+      System error
+    hints:
+      - ru: "Используйте флаг -i для поиска без учета регистра"
+        en: "Use -i flag for case-insensitive search"
+
+  - id: 3
+    description:
+      ru: "Подсчитайте количество строк, содержащих 'warning' в log.txt"
+      en: "Count lines containing 'warning' in log.txt"
+    solution:
+      - "grep -c 'warning' log.txt"
+      - "grep -c \"warning\" log.txt"
+      - "grep -c warning log.txt"
+    mock_output: |
+      $ grep -c 'warning' log.txt
+      5
+    hints:
+      - ru: "Используйте флаг -c для подсчета совпадений"
+        en: "Use -c flag to count matches"
+
+  - id: 4
+    description:
+      ru: "Найдите строки с 'error' и покажите их номера в app.log"
+      en: "Find lines with 'error' and show their numbers in app.log"
+    solution:
+      - "grep -n 'error' app.log"
+      - "grep -n \"error\" app.log"
+      - "grep -n error app.log"
+    mock_output: |
+      $ grep -n 'error' app.log
+      5:[2026-01-28] ERROR: Connection failed
+      12:[2026-01-28] ERROR: Timeout
+    hints:
+      - ru: "Используйте флаг -n для показа номеров строк"
+        en: "Use -n flag to show line numbers"
+
+  - id: 5
+    description:
+      ru: "Найдите все строки, НЕ содержащие символ '#' в config.txt"
+      en: "Find all lines NOT containing '#' character in config.txt"
+    solution:
+      - "grep -v '#' config.txt"
+      - "grep -v \"#\" config.txt"
+      - "grep -v # config.txt"
+    mock_output: |
+      $ grep -v '#' config.txt
+      server=localhost
+      port=8080
+      debug=false
+    hints:
+      - ru: "Используйте флаг -v для инверсии поиска"
+        en: "Use -v flag to invert search"
+
+  - id: 6
+    description:
+      ru: "Найдите рекурсивно все вхождения 'TODO' в директории src"
+      en: "Find recursively all occurrences of 'TODO' in src directory"
+    solution:
+      - "grep -r 'TODO' src"
+      - "grep -r \"TODO\" src"
+      - "grep -r TODO src"
+      - "grep -r 'TODO' src/"
+      - "grep -r \"TODO\" src/"
+    mock_output: |
+      $ grep -r 'TODO' src
+      src/main.py:# TODO: implement feature
+      src/utils.py:# TODO: optimize
+    hints:
+      - ru: "Используйте флаг -r для рекурсивного поиска"
+        en: "Use -r flag for recursive search"
+
+  - id: 7
+    description:
+      ru: "Найдите только целое слово 'test' (не 'testing', не 'contest') в file.txt"
+      en: "Find only whole word 'test' (not 'testing', not 'contest') in file.txt"
+    solution:
+      - "grep -w 'test' file.txt"
+      - "grep -w \"test\" file.txt"
+      - "grep -w test file.txt"
+    mock_output: |
+      $ grep -w 'test' file.txt
+      This is a test
+      Run the test
+    hints:
+      - ru: "Используйте флаг -w для поиска целых слов"
+        en: "Use -w flag to search for whole words"
+
+  - id: 8
+    description:
+      ru: "Найдите все файлы .txt, содержащие слово 'error'"
+      en: "Find all .txt files containing word 'error'"
+    solution:
+      - "grep -l 'error' *.txt"
+      - "grep -l \"error\" *.txt"
+      - "grep -l error *.txt"
+    mock_output: |
+      $ grep -l 'error' *.txt
+      app.txt
+      log.txt
+      debug.txt
+    hints:
+      - ru: "Используйте флаг -l для показа только имен файлов"
+        en: "Use -l flag to show only filenames"
+
+  - id: 9
+    description:
+      ru: "Найдите 'error' с 2 строками контекста до и после в log.txt"
+      en: "Find 'error' with 2 lines of context before and after in log.txt"
+    solution:
+      - "grep -C 2 'error' log.txt"
+      - "grep -C 2 \"error\" log.txt"
+      - "grep -C 2 error log.txt"
+    mock_output: |
+      $ grep -C 2 'error' log.txt
+      [2026-01-28] INFO: Starting application
+      [2026-01-28] INFO: Connecting to database
+      [2026-01-28] ERROR: Connection failed
+      [2026-01-28] INFO: Retrying connection
+      [2026-01-28] INFO: Connection successful
+    hints:
+      - ru: "Используйте флаг -C с числом строк контекста"
+        en: "Use -C flag with number of context lines"
+
+  - id: 10
+    description:
+      ru: "Найдите строки с 'warning' без учета регистра и с номерами строк в system.log"
+      en: "Find lines with 'warning' case-insensitively with line numbers in system.log"
+    solution:
+      - "grep -in 'warning' system.log"
+      - "grep -in \"warning\" system.log"
+      - "grep -in warning system.log"
+      - "grep -ni 'warning' system.log"
+      - "grep -ni \"warning\" system.log"
+      - "grep -ni warning system.log"
+    mock_output: |
+      $ grep -in 'warning' system.log
+      3:WARNING: Low memory
+      7:Warning: High CPU usage
+      15:warning: disk space low
+    hints:
+      - ru: "Комбинируйте флаги -i (без учета регистра) и -n (номера строк)"
+        en: "Combine flags -i (case-insensitive) and -n (line numbers)"

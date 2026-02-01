@@ -1,0 +1,378 @@
+id: 43
+order: 43
+topic: sql
+
+title:
+  ru: "LAG и LEAD"
+  en: "LAG and LEAD"
+
+description:
+  ru: "Доступ к предыдущим и следующим строкам"
+  en: "Access to previous and next rows"
+
+theory:
+  - content:
+      ru: |
+        # LAG и LEAD — доступ к соседним строкам
+        
+        **LAG()** — получить значение из **предыдущей** строки
+        **LEAD()** — получить значение из **следующей** строки
+        
+        **Синтаксис:**
+        ```sql
+        LAG(column, offset, default) OVER (ORDER BY ...)
+        LEAD(column, offset, default) OVER (ORDER BY ...)
+        ```
+        
+        - **column** — столбец для получения значения
+        - **offset** — смещение (по умолчанию 1)
+        - **default** — значение, если строки нет (по умолчанию NULL)
+        
+        **Пример данных:**
+        ```
+        sales:
+        date       | amount
+        -----------|--------
+        2024-01-01 | 100
+        2024-01-02 | 150
+        2024-01-03 | 130
+        ```
+      en: |
+        # LAG and LEAD — access to neighboring rows
+        
+        **LAG()** — get value from **previous** row
+        **LEAD()** — get value from **next** row
+        
+        **Syntax:**
+        ```sql
+        LAG(column, offset, default) OVER (ORDER BY ...)
+        LEAD(column, offset, default) OVER (ORDER BY ...)
+        ```
+        
+        - **column** — column to get value from
+        - **offset** — offset (default 1)
+        - **default** — value if row doesn't exist (default NULL)
+        
+        **Example data:**
+        ```
+        sales:
+        date       | amount
+        -----------|--------
+        2024-01-01 | 100
+        2024-01-02 | 150
+        2024-01-03 | 130
+        ```
+
+  - content:
+      ru: |
+        ## LAG() — предыдущее значение
+        
+        **Получить продажи за предыдущий день:**
+        
+        ```sql
+        SELECT
+          date,
+          amount,
+          LAG(amount) OVER (ORDER BY date) AS prev_day_amount
+        FROM sales;
+        ```
+        
+        **Результат:**
+        ```
+        date       | amount | prev_day_amount
+        -----------|--------|----------------
+        2024-01-01 | 100    | NULL           ← первая строка, нет предыдущей
+        2024-01-02 | 150    | 100
+        2024-01-03 | 130    | 150
+        ```
+        
+        **С default значением:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          LAG(amount, 1, 0) OVER (ORDER BY date) AS prev_day_amount
+        FROM sales;
+        -- Вместо NULL будет 0
+        ```
+      en: |
+        ## LAG() — previous value
+        
+        **Get sales from previous day:**
+        
+        ```sql
+        SELECT
+          date,
+          amount,
+          LAG(amount) OVER (ORDER BY date) AS prev_day_amount
+        FROM sales;
+        ```
+        
+        **Result:**
+        ```
+        date       | amount | prev_day_amount
+        -----------|--------|----------------
+        2024-01-01 | 100    | NULL           ← first row, no previous
+        2024-01-02 | 150    | 100
+        2024-01-03 | 130    | 150
+        ```
+        
+        **With default value:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          LAG(amount, 1, 0) OVER (ORDER BY date) AS prev_day_amount
+        FROM sales;
+        -- Instead of NULL will be 0
+        ```
+    examples:
+      - command: "SELECT date, amount, LAG(amount) OVER (ORDER BY date) AS prev FROM sales;"
+        output: |
+          date       | amount | prev
+          -----------|--------|------
+          2024-01-01 | 100    | NULL
+          2024-01-02 | 150    | 100
+          2024-01-03 | 130    | 150
+        description:
+          ru: "Предыдущее значение"
+          en: "Previous value"
+
+  - content:
+      ru: |
+        ## LEAD() — следующее значение
+        
+        **Получить продажи за следующий день:**
+        
+        ```sql
+        SELECT
+          date,
+          amount,
+          LEAD(amount) OVER (ORDER BY date) AS next_day_amount
+        FROM sales;
+        ```
+        
+        **Результат:**
+        ```
+        date       | amount | next_day_amount
+        -----------|--------|----------------
+        2024-01-01 | 100    | 150
+        2024-01-02 | 150    | 130
+        2024-01-03 | 130    | NULL           ← последняя строка, нет следующей
+        ```
+        
+        **Смещение больше 1:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          LEAD(amount, 2) OVER (ORDER BY date) AS after_2_days
+        FROM sales;
+        -- Получить значение через 2 дня
+        ```
+      en: |
+        ## LEAD() — next value
+        
+        **Get sales from next day:**
+        
+        ```sql
+        SELECT
+          date,
+          amount,
+          LEAD(amount) OVER (ORDER BY date) AS next_day_amount
+        FROM sales;
+        ```
+        
+        **Result:**
+        ```
+        date       | amount | next_day_amount
+        -----------|--------|----------------
+        2024-01-01 | 100    | 150
+        2024-01-02 | 150    | 130
+        2024-01-03 | 130    | NULL           ← last row, no next
+        ```
+        
+        **Offset greater than 1:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          LEAD(amount, 2) OVER (ORDER BY date) AS after_2_days
+        FROM sales;
+        -- Get value 2 days ahead
+        ```
+
+  - content:
+      ru: |
+        ## Практическое применение
+        
+        **1. Изменение по сравнению с предыдущим:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          amount - LAG(amount) OVER (ORDER BY date) AS change,
+          ROUND(100.0 * (amount - LAG(amount) OVER (ORDER BY date)) / LAG(amount) OVER (ORDER BY date), 2) AS change_pct
+        FROM sales;
+        ```
+        
+        **2. Сравнение с будущим:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          LEAD(amount) OVER (ORDER BY date) - amount AS next_day_diff
+        FROM sales;
+        ```
+        
+        **3. С PARTITION BY (по группам):**
+        ```sql
+        SELECT
+          user_id,
+          order_date,
+          amount,
+          LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date) AS prev_order_date
+        FROM orders;
+        -- Предыдущая дата заказа для каждого пользователя
+        ```
+      en: |
+        ## Practical applications
+        
+        **1. Change from previous:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          amount - LAG(amount) OVER (ORDER BY date) AS change,
+          ROUND(100.0 * (amount - LAG(amount) OVER (ORDER BY date)) / LAG(amount) OVER (ORDER BY date), 2) AS change_pct
+        FROM sales;
+        ```
+        
+        **2. Compare with future:**
+        ```sql
+        SELECT
+          date,
+          amount,
+          LEAD(amount) OVER (ORDER BY date) - amount AS next_day_diff
+        FROM sales;
+        ```
+        
+        **3. With PARTITION BY (by groups):**
+        ```sql
+        SELECT
+          user_id,
+          order_date,
+          amount,
+          LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date) AS prev_order_date
+        FROM orders;
+        -- Previous order date for each user
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите продажи и продажи за предыдущий день (используйте LAG)"
+      en: "Get sales and previous day sales (use LAG)"
+    solution:
+      - "SELECT date, amount, LAG(amount) OVER (ORDER BY date) AS prev_day FROM sales;"
+      - "SELECT date, amount, LAG(amount) OVER (ORDER BY date) AS prev_day FROM sales"
+      - "SELECT *, LAG(amount) OVER (ORDER BY date) AS prev_day FROM sales;"
+      - "SELECT *, LAG(amount) OVER (ORDER BY date) AS prev_day FROM sales"
+    mock_output: |
+      date       | amount | prev_day
+      -----------|--------|----------
+      2024-01-01 | 100    | NULL
+      2024-01-02 | 150    | 100
+      2024-01-03 | 130    | 150
+    hints:
+      - ru: "LAG(amount) OVER (ORDER BY date)"
+        en: "LAG(amount) OVER (ORDER BY date)"
+      - ru: "ORDER BY date для правильного порядка"
+        en: "ORDER BY date for correct order"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите продажи и продажи за следующий день (используйте LEAD)"
+      en: "Get sales and next day sales (use LEAD)"
+    solution:
+      - "SELECT date, amount, LEAD(amount) OVER (ORDER BY date) AS next_day FROM sales;"
+      - "SELECT date, amount, LEAD(amount) OVER (ORDER BY date) AS next_day FROM sales"
+      - "SELECT *, LEAD(amount) OVER (ORDER BY date) AS next_day FROM sales;"
+      - "SELECT *, LEAD(amount) OVER (ORDER BY date) AS next_day FROM sales"
+    mock_output: |
+      date       | amount | next_day
+      -----------|--------|----------
+      2024-01-01 | 100    | 150
+      2024-01-02 | 150    | 130
+      2024-01-03 | 130    | NULL
+    hints:
+      - ru: "LEAD(amount) OVER (ORDER BY date)"
+        en: "LEAD(amount) OVER (ORDER BY date)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Вычислите изменение продаж по сравнению с предыдущим днём"
+      en: "Calculate sales change compared to previous day"
+    solution:
+      - "SELECT date, amount, amount - LAG(amount) OVER (ORDER BY date) AS change FROM sales;"
+      - "SELECT date, amount, amount - LAG(amount) OVER (ORDER BY date) AS change FROM sales"
+      - "SELECT date, amount, amount - LAG(amount, 1, 0) OVER (ORDER BY date) AS change FROM sales;"
+      - "SELECT date, amount, amount - LAG(amount, 1, 0) OVER (ORDER BY date) AS change FROM sales"
+    mock_output: |
+      date       | amount | change
+      -----------|--------|--------
+      2024-01-01 | 100    | NULL
+      2024-01-02 | 150    | 50
+      2024-01-03 | 130    | -20
+    hints:
+      - ru: "amount - LAG(amount) OVER (ORDER BY date)"
+        en: "amount - LAG(amount) OVER (ORDER BY date)"
+      - ru: "Текущее значение минус предыдущее"
+        en: "Current value minus previous"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите заказы и дату предыдущего заказа для каждого пользователя (PARTITION BY user_id)"
+      en: "Get orders and previous order date per user (PARTITION BY user_id)"
+    solution:
+      - "SELECT user_id, order_date, amount, LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date) AS prev_order FROM orders;"
+      - "SELECT user_id, order_date, amount, LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date) AS prev_order FROM orders"
+      - "SELECT *, LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date) AS prev_order FROM orders;"
+      - "SELECT *, LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date) AS prev_order FROM orders"
+    mock_output: |
+      user_id | order_date | amount | prev_order
+      --------|------------|--------|------------
+      1       | 2024-01-01 | 100    | NULL
+      1       | 2024-01-05 | 200    | 2024-01-01
+      2       | 2024-01-02 | 150    | NULL
+    hints:
+      - ru: "LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date)"
+        en: "LAG(order_date) OVER (PARTITION BY user_id ORDER BY order_date)"
+      - ru: "PARTITION BY для раздельной обработки пользователей"
+        en: "PARTITION BY for separate user processing"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Получите продажи через 2 дня вперёд (LEAD с offset=2)"
+      en: "Get sales 2 days ahead (LEAD with offset=2)"
+    solution:
+      - "SELECT date, amount, LEAD(amount, 2) OVER (ORDER BY date) AS after_2_days FROM sales;"
+      - "SELECT date, amount, LEAD(amount, 2) OVER (ORDER BY date) AS after_2_days FROM sales"
+      - "SELECT *, LEAD(amount, 2) OVER (ORDER BY date) AS after_2_days FROM sales;"
+      - "SELECT *, LEAD(amount, 2) OVER (ORDER BY date) AS after_2_days FROM sales"
+    mock_output: |
+      date       | amount | after_2_days
+      -----------|--------|-------------
+      2024-01-01 | 100    | 130
+      2024-01-02 | 150    | NULL
+      2024-01-03 | 130    | NULL
+    hints:
+      - ru: "LEAD(amount, 2) OVER (ORDER BY date)"
+        en: "LEAD(amount, 2) OVER (ORDER BY date)"
+      - ru: "Второй параметр — смещение"
+        en: "Second parameter — offset"
+    multiline: true

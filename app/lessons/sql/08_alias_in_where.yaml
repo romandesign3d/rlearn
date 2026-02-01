@@ -1,0 +1,317 @@
+id: 8
+order: 8
+topic: sql
+
+title:
+  ru: "Почему alias нельзя в WHERE"
+  en: "Why alias can't be used in WHERE"
+
+description:
+  ru: "Подробное объяснение ограничения на использование алиасов"
+  en: "Detailed explanation of alias usage limitations"
+
+theory:
+  - content:
+      ru: |
+        # Проблема: алиас в WHERE
+        
+        Это **не работает**:
+        
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE discounted < 50;  -- ❌ ОШИБКА!
+        ```
+        
+        **Ошибка:** `column "discounted" does not exist`
+        
+        PostgreSQL говорит: "Я не знаю, что такое `discounted`!"
+      en: |
+        # Problem: alias in WHERE
+        
+        This **doesn't work**:
+        
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE discounted < 50;  -- ❌ ERROR!
+        ```
+        
+        **Error:** `column "discounted" does not exist`
+        
+        PostgreSQL says: "I don't know what `discounted` is!"
+
+  - content:
+      ru: |
+        ## Почему не работает?
+        
+        **Логический порядок выполнения запроса:**
+        
+        1. **FROM** products ← берём таблицу
+        2. **WHERE** ... ← фильтруем строки
+        3. **SELECT** ... AS discounted ← создаём алиас
+        
+        Когда БД выполняет `WHERE`, алиас `discounted` **ещё не существует**!
+        
+        Он будет создан только на шаге 3 (SELECT), а WHERE — это шаг 2.
+      en: |
+        ## Why doesn't it work?
+        
+        **Logical query execution order:**
+        
+        1. **FROM** products ← get table
+        2. **WHERE** ... ← filter rows
+        3. **SELECT** ... AS discounted ← create alias
+        
+        When DB executes `WHERE`, alias `discounted` **doesn't exist yet**!
+        
+        It will be created only at step 3 (SELECT), but WHERE is step 2.
+
+  - content:
+      ru: |
+        ## Правильное решение
+        
+        **Вариант 1:** Повторить вычисление в WHERE
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE price * 0.85 < 50;  -- ✅ Работает
+        ```
+        
+        **Вариант 2:** Использовать подзапрос (позже)
+        ```sql
+        SELECT * FROM (
+          SELECT price * 0.85 AS discounted
+          FROM products
+        ) AS subquery
+        WHERE discounted < 50;
+        ```
+        
+        **Вариант 3:** Использовать CTE (WITH, позже)
+        ```sql
+        WITH discounted_products AS (
+          SELECT price * 0.85 AS discounted
+          FROM products
+        )
+        SELECT * FROM discounted_products
+        WHERE discounted < 50;
+        ```
+        
+        **Для начала используйте вариант 1!**
+      en: |
+        ## Correct solution
+        
+        **Option 1:** Repeat calculation in WHERE
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE price * 0.85 < 50;  -- ✅ Works
+        ```
+        
+        **Option 2:** Use subquery (later)
+        ```sql
+        SELECT * FROM (
+          SELECT price * 0.85 AS discounted
+          FROM products
+        ) AS subquery
+        WHERE discounted < 50;
+        ```
+        
+        **Option 3:** Use CTE (WITH, later)
+        ```sql
+        WITH discounted_products AS (
+          SELECT price * 0.85 AS discounted
+          FROM products
+        )
+        SELECT * FROM discounted_products
+        WHERE discounted < 50;
+        ```
+        
+        **For now use option 1!**
+
+  - content:
+      ru: |
+        ## Где МОЖНО использовать алиасы?
+        
+        **✅ В ORDER BY** (выполняется после SELECT):
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        ORDER BY discounted;  -- ✅ Работает!
+        ```
+        
+        **❌ В WHERE** (выполняется до SELECT):
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE discounted < 50;  -- ❌ Не работает!
+        ```
+        
+        **❌ В HAVING** (выполняется до SELECT):
+        ```sql
+        SELECT city, AVG(age) AS avg_age
+        FROM users
+        GROUP BY city
+        HAVING avg_age > 30;  -- ❌ Не работает!
+        ```
+        
+        (О HAVING узнаете позже)
+      en: |
+        ## Where CAN you use aliases?
+        
+        **✅ In ORDER BY** (executes after SELECT):
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        ORDER BY discounted;  -- ✅ Works!
+        ```
+        
+        **❌ In WHERE** (executes before SELECT):
+        ```sql
+        SELECT price * 0.85 AS discounted
+        FROM products
+        WHERE discounted < 50;  -- ❌ Doesn't work!
+        ```
+        
+        **❌ In HAVING** (executes before SELECT):
+        ```sql
+        SELECT city, AVG(age) AS avg_age
+        FROM users
+        GROUP BY city
+        HAVING avg_age > 30;  -- ❌ Doesn't work!
+        ```
+        
+        (More on HAVING later)
+
+  - content:
+      ru: |
+        ## Практический пример
+        
+        **Задача:** Найти товары со скидкой 15%, где цена со скидкой < 70
+        
+        **Неправильно:**
+        ```sql
+        SELECT name, price * 0.85 AS sale_price
+        FROM products
+        WHERE sale_price < 70;  -- ❌
+        ```
+        
+        **Правильно:**
+        ```sql
+        SELECT name, price * 0.85 AS sale_price
+        FROM products
+        WHERE price * 0.85 < 70;  -- ✅
+        ```
+        
+        **Или (более читаемо):**
+        ```sql
+        SELECT name, price * 0.85 AS sale_price
+        FROM products
+        WHERE price < 70 / 0.85;  -- ✅ (~ price < 82.35)
+        ```
+      en: |
+        ## Practical example
+        
+        **Task:** Find products with 15% discount where discounted price < 70
+        
+        **Wrong:**
+        ```sql
+        SELECT name, price * 0.85 AS sale_price
+        FROM products
+        WHERE sale_price < 70;  -- ❌
+        ```
+        
+        **Correct:**
+        ```sql
+        SELECT name, price * 0.85 AS sale_price
+        FROM products
+        WHERE price * 0.85 < 70;  -- ✅
+        ```
+        
+        **Or (more readable):**
+        ```sql
+        SELECT name, price * 0.85 AS sale_price
+        FROM products
+        WHERE price < 70 / 0.85;  -- ✅ (~ price < 82.35)
+        ```
+    examples:
+      - command: "SELECT name, price * 0.85 AS sale_price FROM products WHERE price * 0.85 < 70;"
+        output: |
+          name  | sale_price
+          ------|------------
+          Mouse | 25.49
+        description:
+          ru: "Товары со скидочной ценой < 70"
+          en: "Products with discounted price < 70"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выберите имя и удвоенную цену (назовите doubled) для товаров, где удвоенная цена > 150"
+      en: "Select name and doubled price (call it doubled) for products where doubled price > 150"
+    solution:
+      - "SELECT name, price * 2 AS doubled FROM products WHERE price * 2 > 150;"
+      - "SELECT name, price * 2 AS doubled FROM products WHERE price * 2 > 150"
+      - "select name, price * 2 as doubled from products where price * 2 > 150;"
+      - "select name, price * 2 as doubled from products where price * 2 > 150"
+      - "SELECT name, price * 2.0 AS doubled FROM products WHERE price * 2.0 > 150;"
+      - "SELECT name, price * 2.0 AS doubled FROM products WHERE price * 2.0 > 150"
+    mock_output: |
+      name     | doubled
+      ---------|----------
+      Laptop   | 1999.98
+      Keyboard | 159.98
+    hints:
+      - ru: "Повторите price * 2 в WHERE"
+        en: "Repeat price * 2 in WHERE"
+      - ru: "WHERE price * 2 > 150"
+        en: "WHERE price * 2 > 150"
+      - ru: "Нельзя использовать алиас doubled в WHERE!"
+        en: "Can't use alias doubled in WHERE!"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите имя и возраст+10 (назовите age_in_10_years) для пользователей, где возраст+10 > 35"
+      en: "Select name and age+10 (call it age_in_10_years) for users where age+10 > 35"
+    solution:
+      - "SELECT name, age + 10 AS age_in_10_years FROM users WHERE age + 10 > 35;"
+      - "SELECT name, age + 10 AS age_in_10_years FROM users WHERE age + 10 > 35"
+      - "select name, age + 10 as age_in_10_years from users where age + 10 > 35;"
+      - "select name, age + 10 as age_in_10_years from users where age + 10 > 35"
+    mock_output: |
+      name    | age_in_10_years
+      --------|------------------
+      Bob     | 40
+      Charlie | 45
+    hints:
+      - ru: "WHERE age + 10 > 35"
+        en: "WHERE age + 10 > 35"
+      - ru: "Повторите вычисление в WHERE"
+        en: "Repeat calculation in WHERE"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Выберите имя товара и половину цены (half_price), где половина цены < 40, отсортируйте по half_price"
+      en: "Select product name and half price (half_price), where half price < 40, sort by half_price"
+    solution:
+      - "SELECT name, price / 2 AS half_price FROM products WHERE price / 2 < 40 ORDER BY half_price;"
+      - "SELECT name, price / 2 AS half_price FROM products WHERE price / 2 < 40 ORDER BY half_price"
+      - "SELECT name, price / 2.0 AS half_price FROM products WHERE price / 2.0 < 40 ORDER BY half_price;"
+      - "SELECT name, price / 2.0 AS half_price FROM products WHERE price / 2.0 < 40 ORDER BY half_price"
+      - "select name, price / 2 as half_price from products where price / 2 < 40 order by half_price;"
+      - "select name, price / 2 as half_price from products where price / 2 < 40 order by half_price"
+    mock_output: |
+      name     | half_price
+      ---------|------------
+      Mouse    | 14.99
+      Keyboard | 39.99
+    hints:
+      - ru: "WHERE price / 2 < 40 (не half_price!)"
+        en: "WHERE price / 2 < 40 (not half_price!)"
+      - ru: "ORDER BY half_price (это разрешено!)"
+        en: "ORDER BY half_price (this is allowed!)"
+      - ru: "WHERE выполняется до SELECT, ORDER BY — после"
+        en: "WHERE executes before SELECT, ORDER BY — after"
+    multiline: true

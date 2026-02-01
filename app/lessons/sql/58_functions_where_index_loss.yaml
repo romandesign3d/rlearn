@@ -1,0 +1,383 @@
+id: 58
+order: 58
+topic: sql
+
+title:
+  ru: "Функции в WHERE и потеря индекса"
+  en: "Functions in WHERE and Index Loss"
+
+description:
+  ru: "Почему функции делают индексы бесполезными"
+  en: "Why functions make indexes useless"
+
+theory:
+  - content:
+      ru: |
+        # Проблема: функции в WHERE
+        
+        **Индекс на столбец ≠ индекс на функцию от столбца.**
+        
+        **Проблема:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Seq Scan! Индекс НЕ используется!
+        ```
+        
+        **Почему?**
+        ```
+        Индекс idx_email:              Запрос:
+        ┌──────────────────┐           WHERE LOWER(email) = ...
+        │alice@Example.com │           ↓
+        │Bob@Test.com      │           Нужно применить LOWER()
+        │CAROL@X.RU        │           к каждой строке!
+        └──────────────────┘           ↓
+                                       Seq Scan (читаем всё)
+        ```
+        
+        **PostgreSQL не может:**
+        - Применить функцию к индексу
+        - Использовать индекс для поиска
+        
+        **Результат:** Seq Scan вместо Index Scan.
+      en: |
+        # Problem: functions in WHERE
+        
+        **Index on column ≠ index on function of column.**
+        
+        **Problem:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Seq Scan! Index NOT used!
+        ```
+        
+        **Why?**
+        ```
+        Index idx_email:               Query:
+        ┌──────────────────┐           WHERE LOWER(email) = ...
+        │alice@Example.com │           ↓
+        │Bob@Test.com      │           Need to apply LOWER()
+        │CAROL@X.RU        │           to each row!
+        └──────────────────┘           ↓
+                                       Seq Scan (read all)
+        ```
+        
+        **PostgreSQL can't:**
+        - Apply function to index
+        - Use index for search
+        
+        **Result:** Seq Scan instead of Index Scan.
+
+  - content:
+      ru: |
+        ## Примеры функций, убивающих индекс
+        
+        **1. Регистронезависимый поиск:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        -- ❌ Не использует индекс:
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        SELECT * FROM users WHERE UPPER(name) = 'ALICE';
+        ```
+        
+        **2. Арифметические операции:**
+        ```sql
+        CREATE INDEX idx_price ON products(price);
+        
+        -- ❌ Не использует индекс:
+        SELECT * FROM products WHERE price * 1.2 > 100;
+        SELECT * FROM products WHERE price + discount > 500;
+        ```
+        
+        **3. Извлечение частей даты:**
+        ```sql
+        CREATE INDEX idx_created ON orders(created_at);
+        
+        -- ❌ Не использует индекс:
+        SELECT * FROM orders WHERE EXTRACT(YEAR FROM created_at) = 2024;
+        SELECT * FROM orders WHERE DATE_TRUNC('day', created_at) = '2024-01-01';
+        ```
+        
+        **4. Строковые функции:**
+        ```sql
+        CREATE INDEX idx_name ON users(name);
+        
+        -- ❌ Не использует индекс:
+        SELECT * FROM users WHERE SUBSTRING(name, 1, 3) = 'Ali';
+        SELECT * FROM users WHERE LENGTH(name) > 10;
+        ```
+      en: |
+        ## Examples of functions killing index
+        
+        **1. Case-insensitive search:**
+        ```sql
+        CREATE INDEX idx_email ON users(email);
+        
+        -- ❌ Doesn't use index:
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        SELECT * FROM users WHERE UPPER(name) = 'ALICE';
+        ```
+        
+        **2. Arithmetic operations:**
+        ```sql
+        CREATE INDEX idx_price ON products(price);
+        
+        -- ❌ Doesn't use index:
+        SELECT * FROM products WHERE price * 1.2 > 100;
+        SELECT * FROM products WHERE price + discount > 500;
+        ```
+        
+        **3. Date part extraction:**
+        ```sql
+        CREATE INDEX idx_created ON orders(created_at);
+        
+        -- ❌ Doesn't use index:
+        SELECT * FROM orders WHERE EXTRACT(YEAR FROM created_at) = 2024;
+        SELECT * FROM orders WHERE DATE_TRUNC('day', created_at) = '2024-01-01';
+        ```
+        
+        **4. String functions:**
+        ```sql
+        CREATE INDEX idx_name ON users(name);
+        
+        -- ❌ Doesn't use index:
+        SELECT * FROM users WHERE SUBSTRING(name, 1, 3) = 'Ali';
+        SELECT * FROM users WHERE LENGTH(name) > 10;
+        ```
+
+  - content:
+      ru: |
+        ## Решение 1: Индекс на выражении
+        
+        **Создайте индекс на результате функции:**
+        
+        **Для LOWER/UPPER:**
+        ```sql
+        CREATE INDEX idx_email_lower ON users(LOWER(email));
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Index Scan using idx_email_lower!
+        ```
+        
+        **Для арифметики:**
+        ```sql
+        CREATE INDEX idx_price_with_tax ON products((price * 1.2));
+        
+        SELECT * FROM products WHERE price * 1.2 > 100;
+        -- Index Scan!
+        ```
+        
+        **Для дат:**
+        ```sql
+        CREATE INDEX idx_created_year ON orders((EXTRACT(YEAR FROM created_at)));
+        
+        SELECT * FROM orders WHERE EXTRACT(YEAR FROM created_at) = 2024;
+        -- Index Scan!
+        ```
+        
+        **⚠️ Обратите внимание:** выражение в скобках `(expression)`.
+      en: |
+        ## Solution 1: Index on expression
+        
+        **Create index on function result:**
+        
+        **For LOWER/UPPER:**
+        ```sql
+        CREATE INDEX idx_email_lower ON users(LOWER(email));
+        
+        SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';
+        -- Index Scan using idx_email_lower!
+        ```
+        
+        **For arithmetic:**
+        ```sql
+        CREATE INDEX idx_price_with_tax ON products((price * 1.2));
+        
+        SELECT * FROM products WHERE price * 1.2 > 100;
+        -- Index Scan!
+        ```
+        
+        **For dates:**
+        ```sql
+        CREATE INDEX idx_created_year ON orders((EXTRACT(YEAR FROM created_at)));
+        
+        SELECT * FROM orders WHERE EXTRACT(YEAR FROM created_at) = 2024;
+        -- Index Scan!
+        ```
+        
+        **⚠️ Note:** expression in parentheses `(expression)`.
+
+  - content:
+      ru: |
+        ## Решение 2: Переписать запрос
+        
+        **Часто можно избежать функций:**
+        
+        **1. Регистронезависимый поиск → ILIKE или текст в одном регистре:**
+        ```sql
+        -- ❌ Плохо:
+        WHERE LOWER(email) = 'alice@example.com'
+        
+        -- ✅ Лучше:
+        WHERE email ILIKE 'alice@example.com'  -- Может использовать триграммы
+        
+        -- ✅ Или сохраняйте в нижнем регистре:
+        INSERT INTO users (email) VALUES (LOWER('Alice@Example.com'));
+        WHERE email = 'alice@example.com'  -- Индекс работает!
+        ```
+        
+        **2. Арифметика → перенести на другую сторону:**
+        ```sql
+        -- ❌ Плохо:
+        WHERE price * 1.2 > 100
+        
+        -- ✅ Лучше:
+        WHERE price > 100 / 1.2  -- price > 83.33
+        -- Индекс на price работает!
+        ```
+        
+        **3. Год из даты → диапазон:**
+        ```sql
+        -- ❌ Плохо:
+        WHERE EXTRACT(YEAR FROM created_at) = 2024
+        
+        -- ✅ Лучше:
+        WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01'
+        -- Индекс на created_at работает!
+        ```
+      en: |
+        ## Solution 2: Rewrite query
+        
+        **Often can avoid functions:**
+        
+        **1. Case-insensitive search → ILIKE or text in one case:**
+        ```sql
+        -- ❌ Bad:
+        WHERE LOWER(email) = 'alice@example.com'
+        
+        -- ✅ Better:
+        WHERE email ILIKE 'alice@example.com'  -- Can use trigrams
+        
+        -- ✅ Or store in lowercase:
+        INSERT INTO users (email) VALUES (LOWER('Alice@Example.com'));
+        WHERE email = 'alice@example.com'  -- Index works!
+        ```
+        
+        **2. Arithmetic → move to other side:**
+        ```sql
+        -- ❌ Bad:
+        WHERE price * 1.2 > 100
+        
+        -- ✅ Better:
+        WHERE price > 100 / 1.2  -- price > 83.33
+        -- Index on price works!
+        ```
+        
+        **3. Year from date → range:**
+        ```sql
+        -- ❌ Bad:
+        WHERE EXTRACT(YEAR FROM created_at) = 2024
+        
+        -- ✅ Better:
+        WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01'
+        -- Index on created_at works!
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Проверьте EXPLAIN для запроса WHERE LOWER(email) = '...' (используется ли индекс?)"
+      en: "Check EXPLAIN for query WHERE LOWER(email) = '...' (is index used?)"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';"
+      - "EXPLAIN SELECT * FROM users WHERE LOWER(email) = 'alice@example.com'"
+      - "explain select * from users where lower(email) = 'alice@example.com';"
+      - "explain select * from users where lower(email) = 'alice@example.com'"
+    mock_output: |
+      Seq Scan on users (cost=0.00..155.00 rows=50)
+        Filter: (lower(email) = 'alice@example.com')
+    hints:
+      - ru: "Seq Scan → индекс НЕ используется"
+        en: "Seq Scan → index NOT used"
+      - ru: "Функция LOWER делает индекс бесполезным"
+        en: "LOWER function makes index useless"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте индекс на выражении LOWER(email)"
+      en: "Create index on expression LOWER(email)"
+    solution:
+      - "CREATE INDEX idx_email_lower ON users(LOWER(email));"
+      - "CREATE INDEX idx_email_lower ON users(LOWER(email))"
+      - "CREATE INDEX ON users(LOWER(email));"
+      - "CREATE INDEX ON users(LOWER(email))"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "CREATE INDEX ON table(FUNCTION(column))"
+        en: "CREATE INDEX ON table(FUNCTION(column))"
+      - ru: "Индекс на выражении"
+        en: "Index on expression"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Перепишите запрос WHERE EXTRACT(YEAR FROM created_at) = 2024 с использованием диапазона дат"
+      en: "Rewrite query WHERE EXTRACT(YEAR FROM created_at) = 2024 using date range"
+    solution:
+      - "SELECT * FROM orders WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01';"
+      - "SELECT * FROM orders WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01'"
+      - "select * from orders where created_at >= '2024-01-01' and created_at < '2025-01-01';"
+      - "SELECT * FROM orders WHERE created_at BETWEEN '2024-01-01' AND '2024-12-31';"
+    mock_output: |
+      id | amount | created_at
+      ---|--------|------------
+      ... matching rows ...
+    hints:
+      - ru: "created_at >= '2024-01-01' AND created_at < '2025-01-01'"
+        en: "created_at >= '2024-01-01' AND created_at < '2025-01-01'"
+      - ru: "Индекс на created_at будет работать"
+        en: "Index on created_at will work"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте индекс на выражении (price * 1.2) для запросов с WHERE price * 1.2 > ..."
+      en: "Create index on expression (price * 1.2) for queries with WHERE price * 1.2 > ..."
+    solution:
+      - "CREATE INDEX idx_price_with_tax ON products((price * 1.2));"
+      - "CREATE INDEX idx_price_with_tax ON products((price * 1.2))"
+      - "CREATE INDEX ON products((price * 1.2));"
+      - "CREATE INDEX ON products((price * 1.2))"
+    mock_output: |
+      INDEX created
+    hints:
+      - ru: "Двойные скобки: ((expression))"
+        en: "Double parentheses: ((expression))"
+      - ru: "Индекс на арифметическое выражение"
+        en: "Index on arithmetic expression"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Проверьте, что индекс на LOWER(email) используется в запросе WHERE LOWER(email) = '...'"
+      en: "Check that index on LOWER(email) is used in query WHERE LOWER(email) = '...'"
+    solution:
+      - "EXPLAIN SELECT * FROM users WHERE LOWER(email) = 'alice@example.com';"
+      - "EXPLAIN SELECT * FROM users WHERE LOWER(email) = 'alice@example.com'"
+      - "explain select * from users where lower(email) = 'alice@example.com';"
+      - "explain select * from users where lower(email) = 'alice@example.com'"
+    mock_output: |
+      Index Scan using idx_email_lower on users
+        Index Cond: (lower(email) = 'alice@example.com')
+    hints:
+      - ru: "Index Scan → индекс используется!"
+        en: "Index Scan → index used!"
+      - ru: "Индекс на выражении работает"
+        en: "Index on expression works"
+    multiline: true

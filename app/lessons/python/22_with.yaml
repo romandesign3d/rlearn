@@ -1,0 +1,389 @@
+id: 22
+order: 22
+topic: python
+
+title:
+  ru: "Контекстный менеджер with"
+  en: "Context Manager with"
+
+description:
+  ru: "Автоматическое закрытие ресурсов"
+  en: "Automatic resource cleanup"
+
+theory:
+  - content:
+      ru: |
+        # Контекстный менеджер with
+        
+        **Проблема без with:**
+        ```python
+        file = open("data.txt", "r")
+        content = file.read()
+        # Если произойдёт ошибка, file.close() не выполнится!
+        file.close()
+        ```
+        
+        **Решение с with:**
+        ```python
+        with open("data.txt", "r") as file:
+            content = file.read()
+            # file автоматически закроется
+        
+        # Файл уже закрыт здесь
+        ```
+        
+        **Преимущества:**
+        - Автоматическое закрытие
+        - Работает даже при ошибках
+        - Чище и короче код
+        - Гарантия освобождения ресурсов
+      en: |
+        # Context Manager with
+        
+        **Problem without with:**
+        ```python
+        file = open("data.txt", "r")
+        content = file.read()
+        # If error occurs, file.close() won't execute!
+        file.close()
+        ```
+        
+        **Solution with with:**
+        ```python
+        with open("data.txt", "r") as file:
+            content = file.read()
+            # file automatically closes
+        
+        # File already closed here
+        ```
+        
+        **Advantages:**
+        - Automatic closing
+        - Works even with errors
+        - Cleaner shorter code
+        - Guaranteed resource cleanup
+
+  - content:
+      ru: |
+        ## Чтение с with
+        
+        **Чтение всего файла:**
+        ```python
+        with open("data.txt", "r") as file:
+            content = file.read()
+            print(content)
+        ```
+        
+        **Построчное чтение:**
+        ```python
+        with open("data.txt", "r") as file:
+            for line in file:
+                print(line.strip())
+        ```
+        
+        **readlines():**
+        ```python
+        with open("data.txt", "r") as file:
+            lines = file.readlines()
+            print(len(lines))
+        ```
+        
+        **Кодировка:**
+        ```python
+        with open("data.txt", "r", encoding="utf-8") as file:
+            content = file.read()
+        ```
+      en: |
+        ## Reading with with
+        
+        **Read entire file:**
+        ```python
+        with open("data.txt", "r") as file:
+            content = file.read()
+            print(content)
+        ```
+        
+        **Line by line:**
+        ```python
+        with open("data.txt", "r") as file:
+            for line in file:
+                print(line.strip())
+        ```
+        
+        **readlines():**
+        ```python
+        with open("data.txt", "r") as file:
+            lines = file.readlines()
+            print(len(lines))
+        ```
+        
+        **Encoding:**
+        ```python
+        with open("data.txt", "r", encoding="utf-8") as file:
+            content = file.read()
+        ```
+
+  - content:
+      ru: |
+        ## Запись с with
+        
+        **Запись в файл:**
+        ```python
+        with open("output.txt", "w") as file:
+            file.write("Line 1\n")
+            file.write("Line 2\n")
+        ```
+        
+        **Запись списка:**
+        ```python
+        lines = ["line1\n", "line2\n", "line3\n"]
+        with open("output.txt", "w") as file:
+            file.writelines(lines)
+        ```
+        
+        **Добавление:**
+        ```python
+        with open("log.txt", "a") as file:
+            file.write("New log entry\n")
+        ```
+        
+        **Запись данных:**
+        ```python
+        data = ["Alice", "Bob", "Charlie"]
+        with open("names.txt", "w") as file:
+            for name in data:
+                file.write(f"{name}\n")
+        ```
+      en: |
+        ## Writing with with
+        
+        **Write to file:**
+        ```python
+        with open("output.txt", "w") as file:
+            file.write("Line 1\n")
+            file.write("Line 2\n")
+        ```
+        
+        **Write list:**
+        ```python
+        lines = ["line1\n", "line2\n", "line3\n"]
+        with open("output.txt", "w") as file:
+            file.writelines(lines)
+        ```
+        
+        **Append:**
+        ```python
+        with open("log.txt", "a") as file:
+            file.write("New log entry\n")
+        ```
+        
+        **Write data:**
+        ```python
+        data = ["Alice", "Bob", "Charlie"]
+        with open("names.txt", "w") as file:
+            for name in data:
+                file.write(f"{name}\n")
+        ```
+
+  - content:
+      ru: |
+        ## Множественные файлы
+        
+        **Несколько файлов:**
+        ```python
+        with open("input.txt", "r") as infile, \
+             open("output.txt", "w") as outfile:
+            content = infile.read()
+            outfile.write(content.upper())
+        ```
+        
+        **Копирование файла:**
+        ```python
+        with open("source.txt", "r") as src, \
+             open("destination.txt", "w") as dst:
+            for line in src:
+                dst.write(line)
+        ```
+        
+        **Обработка нескольких файлов:**
+        ```python
+        files = ["file1.txt", "file2.txt", "file3.txt"]
+        
+        with open("combined.txt", "w") as output:
+            for filename in files:
+                with open(filename, "r") as input_file:
+                    output.write(input_file.read())
+                    output.write("\n---\n")
+        ```
+      en: |
+        ## Multiple files
+        
+        **Several files:**
+        ```python
+        with open("input.txt", "r") as infile, \
+             open("output.txt", "w") as outfile:
+            content = infile.read()
+            outfile.write(content.upper())
+        ```
+        
+        **Copy file:**
+        ```python
+        with open("source.txt", "r") as src, \
+             open("destination.txt", "w") as dst:
+            for line in src:
+                dst.write(line)
+        ```
+        
+        **Process multiple files:**
+        ```python
+        files = ["file1.txt", "file2.txt", "file3.txt"]
+        
+        with open("combined.txt", "w") as output:
+            for filename in files:
+                with open(filename, "r") as input_file:
+                    output.write(input_file.read())
+                    output.write("\n---\n")
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Подсчёт строк:**
+        ```python
+        with open("data.txt", "r") as file:
+            line_count = sum(1 for line in file)
+        print(f"Lines: {line_count}")
+        ```
+        
+        **Фильтрация строк:**
+        ```python
+        with open("input.txt", "r") as infile, \
+             open("output.txt", "w") as outfile:
+            for line in infile:
+                if not line.startswith("#"):
+                    outfile.write(line)
+        ```
+        
+        **CSV данные:**
+        ```python
+        with open("data.csv", "w") as file:
+            file.write("Name,Age,City\n")
+            file.write("Alice,30,NYC\n")
+            file.write("Bob,25,LA\n")
+        ```
+        
+        **Логирование:**
+        ```python
+        from datetime import datetime
+        
+        with open("app.log", "a") as log:
+            timestamp = datetime.now()
+            log.write(f"[{timestamp}] Application started\n")
+        ```
+      en: |
+        ## Practical examples
+        
+        **Count lines:**
+        ```python
+        with open("data.txt", "r") as file:
+            line_count = sum(1 for line in file)
+        print(f"Lines: {line_count}")
+        ```
+        
+        **Filter lines:**
+        ```python
+        with open("input.txt", "r") as infile, \
+             open("output.txt", "w") as outfile:
+            for line in infile:
+                if not line.startswith("#"):
+                    outfile.write(line)
+        ```
+        
+        **CSV data:**
+        ```python
+        with open("data.csv", "w") as file:
+            file.write("Name,Age,City\n")
+            file.write("Alice,30,NYC\n")
+            file.write("Bob,25,LA\n")
+        ```
+        
+        **Logging:**
+        ```python
+        from datetime import datetime
+        
+        with open("app.log", "a") as log:
+            timestamp = datetime.now()
+            log.write(f"[{timestamp}] Application started\n")
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Прочитайте файл 'data.txt' используя with"
+      en: "Read file 'data.txt' using with"
+    solution:
+      - "with open('data.txt', 'r') as file:\n    content = file.read()\n    print(content)"
+      - "with open('data.txt', 'r') as f:\n    print(f.read())"
+    mock_output: |
+      File content
+    hints:
+      - ru: "with open(...) as file:"
+        en: "with open(...) as file:"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Запишите 'Hello, with!' в файл 'output.txt' используя with"
+      en: "Write 'Hello, with!' to file 'output.txt' using with"
+    solution:
+      - "with open('output.txt', 'w') as file:\n    file.write('Hello, with!')"
+      - "with open('output.txt', 'w') as f:\n    f.write('Hello, with!\\n')"
+    mock_output: |
+      
+    hints:
+      - ru: "with open('file', 'w') as file:"
+        en: "with open('file', 'w') as file:"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Скопируйте содержимое 'input.txt' в 'output.txt'"
+      en: "Copy content from 'input.txt' to 'output.txt'"
+    solution:
+      - "with open('input.txt', 'r') as src, open('output.txt', 'w') as dst:\n    dst.write(src.read())"
+      - "with open('input.txt', 'r') as f1, open('output.txt', 'w') as f2:\n    for line in f1:\n        f2.write(line)"
+    mock_output: |
+      
+    hints:
+      - ru: "Используйте два open() через запятую"
+        en: "Use two open() separated by comma"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Подсчитайте количество строк в файле"
+      en: "Count number of lines in file"
+    solution:
+      - "with open('data.txt', 'r') as file:\n    count = sum(1 for line in file)\n    print(count)"
+      - "with open('data.txt', 'r') as f:\n    lines = f.readlines()\n    print(len(lines))"
+    mock_output: |
+      42
+    hints:
+      - ru: "sum(1 for line in file)"
+        en: "sum(1 for line in file)"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Запишите список ['A', 'B', 'C'] построчно в файл"
+      en: "Write list ['A', 'B', 'C'] line by line to file"
+    solution:
+      - "with open('letters.txt', 'w') as file:\n    for letter in ['A', 'B', 'C']:\n        file.write(letter + '\\n')"
+      - "items = ['A', 'B', 'C']\nwith open('letters.txt', 'w') as f:\n    f.writelines([i + '\\n' for i in items])"
+    mock_output: |
+      
+    hints:
+      - ru: "Цикл for внутри with"
+        en: "Loop for inside with"
+    multiline: true

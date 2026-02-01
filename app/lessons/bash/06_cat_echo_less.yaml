@@ -1,0 +1,506 @@
+id: 6
+order: 6
+topic: bash
+title:
+  ru: "Команды cat, echo, less, more - просмотр содержимого"
+  en: "cat, echo, less, more commands - viewing content"
+
+description:
+  ru: "Учимся просматривать и выводить содержимое файлов"
+  en: "Learning to view and output file contents"
+
+theory:
+  - content:
+      ru: |
+        # Команда cat
+        
+        Команда `cat` (concatenate) выводит содержимое файлов и объединяет их.
+        
+        **Базовое использование:**
+        ```bash
+        cat filename
+        ```
+        
+        Выводит весь файл на экран.
+      en: |
+        # The cat command
+        
+        The `cat` (concatenate) command outputs file contents and concatenates them.
+        
+        **Basic usage:**
+        ```bash
+        cat filename
+        ```
+        
+        Outputs entire file to screen.
+    examples:
+      - command: "cat readme.txt"
+        output: |
+          $ cat readme.txt
+          Welcome to the project!
+          This is a sample file.
+          Last updated: 2026-01-28
+        description:
+          ru: "Вывели содержимое файла"
+          en: "Displayed file contents"
+
+  - content:
+      ru: |
+        ## Просмотр нескольких файлов
+        
+        `cat` может объединять и выводить несколько файлов подряд:
+        
+        ```bash
+        cat file1.txt file2.txt file3.txt
+        ```
+        
+        Все файлы выводятся один за другим.
+      en: |
+        ## Viewing multiple files
+        
+        `cat` can concatenate and output multiple files:
+        
+        ```bash
+        cat file1.txt file2.txt file3.txt
+        ```
+        
+        All files are output one after another.
+    examples:
+      - command: "cat intro.txt body.txt outro.txt"
+        output: |
+          $ cat intro.txt body.txt outro.txt
+          This is the introduction.
+          This is the main body.
+          This is the conclusion.
+        description:
+          ru: "Вывели три файла подряд"
+          en: "Output three files in sequence"
+
+  - content:
+      ru: |
+        ## Флаг -n (--number)
+        
+        Флаг `-n` добавляет номера строк к выводу.
+        
+        **Использование:**
+        ```bash
+        cat -n filename
+        ```
+      en: |
+        ## The -n (--number) flag
+        
+        The `-n` flag adds line numbers to output.
+        
+        **Usage:**
+        ```bash
+        cat -n filename
+        ```
+    examples:
+      - command: "cat -n script.sh"
+        output: |
+          $ cat -n script.sh
+               1  #!/bin/bash
+               2  echo "Hello World"
+               3  
+               4  exit 0
+        description:
+          ru: "Вывели файл с номерами строк"
+          en: "Output file with line numbers"
+
+  - content:
+      ru: |
+        ## Флаг -b (--number-nonblank)
+        
+        Флаг `-b` нумерует только непустые строки.
+        
+        **Использование:**
+        ```bash
+        cat -b filename
+        ```
+      en: |
+        ## The -b (--number-nonblank) flag
+        
+        The `-b` flag numbers only non-empty lines.
+        
+        **Usage:**
+        ```bash
+        cat -b filename
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -A (--show-all)
+        
+        Флаг `-A` показывает все непечатаемые символы:
+        - `$` в конце строк
+        - `^I` для табуляции
+        - `^M` для возврата каретки (Windows)
+        
+        **Использование:**
+        ```bash
+        cat -A filename
+        ```
+        
+        Полезно для отладки проблем с форматированием.
+      en: |
+        ## The -A (--show-all) flag
+        
+        The `-A` flag shows all non-printable characters:
+        - `$` at end of lines
+        - `^I` for tabs
+        - `^M` for carriage return (Windows)
+        
+        **Usage:**
+        ```bash
+        cat -A filename
+        ```
+        
+        Useful for debugging formatting issues.
+
+  - content:
+      ru: |
+        # Команда echo
+        
+        Команда `echo` выводит текст или значения переменных.
+        
+        **Базовое использование:**
+        ```bash
+        echo "Hello World"
+        ```
+      en: |
+        # The echo command
+        
+        The `echo` command outputs text or variable values.
+        
+        **Basic usage:**
+        ```bash
+        echo "Hello World"
+        ```
+    examples:
+      - command: "echo 'Hello, Bash!'"
+        output: |
+          $ echo 'Hello, Bash!'
+          Hello, Bash!
+        description:
+          ru: "Вывели текст на экран"
+          en: "Output text to screen"
+
+  - content:
+      ru: |
+        ## Флаг -n (без новой строки)
+        
+        Флаг `-n` выводит текст без перевода строки в конце.
+        
+        **Использование:**
+        ```bash
+        echo -n "Text"
+        ```
+      en: |
+        ## The -n flag (no newline)
+        
+        The `-n` flag outputs text without newline at the end.
+        
+        **Usage:**
+        ```bash
+        echo -n "Text"
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -e (интерпретация escape-последовательностей)
+        
+        Флаг `-e` позволяет использовать escape-последовательности:
+        - `\n` - новая строка
+        - `\t` - табуляция
+        - `\\` - обратный слэш
+        
+        **Использование:**
+        ```bash
+        echo -e "Line1\nLine2\nLine3"
+        ```
+      en: |
+        ## The -e flag (interpret escape sequences)
+        
+        The `-e` flag enables escape sequences:
+        - `\n` - newline
+        - `\t` - tab
+        - `\\` - backslash
+        
+        **Usage:**
+        ```bash
+        echo -e "Line1\nLine2\nLine3"
+        ```
+    examples:
+      - command: "echo -e 'First\nSecond\nThird'"
+        output: |
+          $ echo -e 'First\nSecond\nThird'
+          First
+          Second
+          Third
+        description:
+          ru: "Вывели текст с переносами строк"
+          en: "Output text with newlines"
+
+  - content:
+      ru: |
+        # Команда less
+        
+        Команда `less` - это пейджер для просмотра больших файлов постранично.
+        
+        **Базовое использование:**
+        ```bash
+        less filename
+        ```
+        
+        **Управление в less:**
+        - `Space` или `Page Down` - следующая страница
+        - `b` или `Page Up` - предыдущая страница
+        - `/pattern` - поиск вперёд
+        - `?pattern` - поиск назад
+        - `n` - следующее совпадение
+        - `N` - предыдущее совпадение
+        - `q` - выход
+        - `G` - в конец файла
+        - `g` - в начало файла
+      en: |
+        # The less command
+        
+        The `less` command is a pager for viewing large files page by page.
+        
+        **Basic usage:**
+        ```bash
+        less filename
+        ```
+        
+        **Controls in less:**
+        - `Space` or `Page Down` - next page
+        - `b` or `Page Up` - previous page
+        - `/pattern` - search forward
+        - `?pattern` - search backward
+        - `n` - next match
+        - `N` - previous match
+        - `q` - quit
+        - `G` - go to end
+        - `g` - go to beginning
+
+  - content:
+      ru: |
+        ## Флаг -N (показывать номера строк)
+        
+        Флаг `-N` показывает номера строк в `less`.
+        
+        **Использование:**
+        ```bash
+        less -N filename
+        ```
+      en: |
+        ## The -N flag (show line numbers)
+        
+        The `-N` flag shows line numbers in `less`.
+        
+        **Usage:**
+        ```bash
+        less -N filename
+        ```
+
+  - content:
+      ru: |
+        ## Флаг -S (без переноса строк)
+        
+        Флаг `-S` отключает автоматический перенос длинных строк.
+        Используйте стрелки влево/вправо для прокрутки.
+        
+        **Использование:**
+        ```bash
+        less -S filename
+        ```
+      en: |
+        ## The -S flag (no line wrapping)
+        
+        The `-S` flag disables automatic line wrapping.
+        Use left/right arrows to scroll.
+        
+        **Usage:**
+        ```bash
+        less -S filename
+        ```
+
+  - content:
+      ru: |
+        # Команда more
+        
+        Команда `more` - старый пейджер для просмотра файлов.
+        Работает проще, чем `less`, но с меньшими возможностями.
+        
+        **Базовое использование:**
+        ```bash
+        more filename
+        ```
+        
+        **Управление:**
+        - `Space` - следующая страница
+        - `Enter` - следующая строка
+        - `q` - выход
+        
+        **Примечание:** `less` более функциональный. "less is more than more" 😊
+      en: |
+        # The more command
+        
+        The `more` command is an older pager for viewing files.
+        Simpler than `less`, but with fewer features.
+        
+        **Basic usage:**
+        ```bash
+        more filename
+        ```
+        
+        **Controls:**
+        - `Space` - next page
+        - `Enter` - next line
+        - `q` - quit
+        
+        **Note:** `less` is more functional. "less is more than more" 😊
+
+  - content:
+      ru: |
+        ## Сравнение cat, less и more
+        
+        **cat:**
+        - ✓ Выводит весь файл сразу
+        - ✓ Быстро для небольших файлов
+        - ✗ Неудобно для больших файлов
+        
+        **less:**
+        - ✓ Постраничный просмотр
+        - ✓ Поиск, навигация вперёд и назад
+        - ✓ Не загружает весь файл в память
+        - Рекомендуется для больших файлов
+        
+        **more:**
+        - ✓ Простой постраничный просмотр
+        - ✗ Только вперёд, нельзя назад
+        - ✗ Меньше функций чем у less
+      en: |
+        ## Comparison of cat, less and more
+        
+        **cat:**
+        - ✓ Outputs entire file at once
+        - ✓ Fast for small files
+        - ✗ Inconvenient for large files
+        
+        **less:**
+        - ✓ Page-by-page viewing
+        - ✓ Search, forward and backward navigation
+        - ✓ Doesn't load entire file into memory
+        - Recommended for large files
+        
+        **more:**
+        - ✓ Simple page-by-page viewing
+        - ✗ Only forward, can't go back
+        - ✗ Fewer features than less
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите содержимое файла readme.txt"
+      en: "Display contents of file readme.txt"
+    solution: "cat readme.txt"
+    mock_output: |
+      $ cat readme.txt
+      Welcome to the project!
+      This file contains important information.
+    hints:
+      - ru: "Используйте команду cat с именем файла"
+        en: "Use cat command with filename"
+
+  - id: 2
+    description:
+      ru: "Выведите содержимое файла script.sh с номерами строк"
+      en: "Display contents of file script.sh with line numbers"
+    solution: "cat -n script.sh"
+    mock_output: |
+      $ cat -n script.sh
+           1  #!/bin/bash
+           2  echo "Starting script"
+           3  exit 0
+    hints:
+      - ru: "Используйте флаг -n для нумерации строк"
+        en: "Use -n flag for line numbering"
+
+  - id: 3
+    description:
+      ru: "Объедините и выведите содержимое файлов part1.txt и part2.txt"
+      en: "Concatenate and display contents of files part1.txt and part2.txt"
+    solution:
+      - "cat part1.txt part2.txt"
+      - "cat part{1,2}.txt"
+      - "cat part[1-2].txt"
+      - "cat part?.txt"
+    mock_output: |
+      $ cat part1.txt part2.txt
+      Content of part 1
+      Content of part 2
+    hints:
+      - ru: "Перечислите оба файла через пробел"
+        en: "List both files separated by space"
+      - ru: "Можно использовать wildcards: {1,2}, [1-2], ? или *"
+        en: "You can use wildcards: {1,2}, [1-2], ? or *"
+
+  - id: 4
+    description:
+      ru: "Выведите текст 'Hello World' на экран"
+      en: "Output text 'Hello World' to screen"
+    solution:
+      - "echo 'Hello World'"
+      - "echo \"Hello World\""
+    mock_output: |
+      $ echo 'Hello World'
+      Hello World
+    hints:
+      - ru: "Используйте команду echo с текстом в кавычках"
+        en: "Use echo command with text in quotes"
+
+  - id: 5
+    description:
+      ru: "Выведите три строки текста используя escape-последовательности: First, Second, Third"
+      en: "Output three lines of text using escape sequences: First, Second, Third"
+    solution:
+      - 'echo -e ''First\nSecond\nThird'''
+      - 'echo -e "First\nSecond\nThird"'
+    mock_output: |
+      $ echo -e 'First\nSecond\nThird'
+      First
+      Second
+      Third
+    hints:
+      - ru: 'Используйте флаг -e и \n для переноса строки'
+        en: 'Use -e flag and \n for newline'
+      - ru: 'Синтаксис: echo -e ''Line1\nLine2\nLine3'''
+        en: "Syntax: echo -e 'Line1\\nLine2\\nLine3'"
+
+  - id: 6
+    description:
+      ru: "Откройте файл largefile.txt в постраничном режиме с помощью less"
+      en: "Open file largefile.txt in pager mode using less"
+    solution: "less largefile.txt"
+    mock_output: |
+      $ less largefile.txt
+      (opens file in pager mode - press 'q' to quit)
+    hints:
+      - ru: "Используйте команду less с именем файла"
+        en: "Use less command with filename"
+
+  - id: 7
+    description:
+      ru: "Откройте файл code.py в less с отображением номеров строк"
+      en: "Open file code.py in less with line numbers displayed"
+    solution: "less -N code.py"
+    mock_output: |
+      $ less -N code.py
+      1 def hello():
+      2     print("Hello")
+      3
+      (pager mode with line numbers)
+    hints:
+      - ru: "Используйте флаг -N для показа номеров строк"
+        en: "Use -N flag to show line numbers"

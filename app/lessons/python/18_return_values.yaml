@@ -1,0 +1,407 @@
+id: 18
+order: 18
+topic: python
+
+title:
+  ru: "Возвращаемые значения"
+  en: "Return Values"
+
+description:
+  ru: "return, множественный возврат"
+  en: "return, multiple returns"
+
+theory:
+  - content:
+      ru: |
+        # Возвращаемые значения
+        
+        **return — возврат значения из функции:**
+        ```python
+        def square(x):
+            return x ** 2
+        
+        result = square(5)
+        print(result)  # 25
+        ```
+        
+        **Без return:**
+        ```python
+        def greet(name):
+            print(f"Hello, {name}!")
+        
+        result = greet("Alice")
+        print(result)  # None
+        ```
+        
+        **return завершает функцию:**
+        ```python
+        def check_age(age):
+            if age < 18:
+                return "Minor"
+            return "Adult"
+        
+        print(check_age(15))  # Minor
+        print(check_age(25))  # Adult
+        ```
+      en: |
+        # Return Values
+        
+        **return — return value from function:**
+        ```python
+        def square(x):
+            return x ** 2
+        
+        result = square(5)
+        print(result)  # 25
+        ```
+        
+        **Without return:**
+        ```python
+        def greet(name):
+            print(f"Hello, {name}!")
+        
+        result = greet("Alice")
+        print(result)  # None
+        ```
+        
+        **return terminates function:**
+        ```python
+        def check_age(age):
+            if age < 18:
+                return "Minor"
+            return "Adult"
+        
+        print(check_age(15))  # Minor
+        print(check_age(25))  # Adult
+        ```
+
+  - content:
+      ru: |
+        ## Множественный возврат
+        
+        **Возврат кортежа:**
+        ```python
+        def min_max(numbers):
+            return min(numbers), max(numbers)
+        
+        result = min_max([1, 5, 3, 9, 2])
+        print(result)  # (1, 9)
+        print(type(result))  # <class 'tuple'>
+        ```
+        
+        **Распаковка результата:**
+        ```python
+        def get_user():
+            return "Alice", 30, "NYC"
+        
+        name, age, city = get_user()
+        print(name)  # Alice
+        print(age)   # 30
+        print(city)  # NYC
+        ```
+        
+        **Возврат dict:**
+        ```python
+        def get_stats(numbers):
+            return {
+                "count": len(numbers),
+                "sum": sum(numbers),
+                "avg": sum(numbers) / len(numbers)
+            }
+        
+        stats = get_stats([1, 2, 3, 4, 5])
+        print(stats["avg"])  # 3.0
+        ```
+      en: |
+        ## Multiple returns
+        
+        **Return tuple:**
+        ```python
+        def min_max(numbers):
+            return min(numbers), max(numbers)
+        
+        result = min_max([1, 5, 3, 9, 2])
+        print(result)  # (1, 9)
+        print(type(result))  # <class 'tuple'>
+        ```
+        
+        **Unpack result:**
+        ```python
+        def get_user():
+            return "Alice", 30, "NYC"
+        
+        name, age, city = get_user()
+        print(name)  # Alice
+        print(age)   # 30
+        print(city)  # NYC
+        ```
+        
+        **Return dict:**
+        ```python
+        def get_stats(numbers):
+            return {
+                "count": len(numbers),
+                "sum": sum(numbers),
+                "avg": sum(numbers) / len(numbers)
+            }
+        
+        stats = get_stats([1, 2, 3, 4, 5])
+        print(stats["avg"])  # 3.0
+        ```
+
+  - content:
+      ru: |
+        ## Ранний выход
+        
+        **return для выхода:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                return None  # Ранний выход
+            return a / b
+        
+        print(divide(10, 2))  # 5.0
+        print(divide(10, 0))  # None
+        ```
+        
+        **Несколько return:**
+        ```python
+        def get_grade(score):
+            if score >= 90:
+                return "A"
+            elif score >= 80:
+                return "B"
+            elif score >= 70:
+                return "C"
+            elif score >= 60:
+                return "D"
+            else:
+                return "F"
+        
+        print(get_grade(85))  # B
+        ```
+        
+        **Guard clauses:**
+        ```python
+        def process_user(user):
+            if not user:
+                return "Error: No user"
+            if not user.get("email"):
+                return "Error: No email"
+            if not user.get("age") or user["age"] < 18:
+                return "Error: Invalid age"
+            
+            # Основная логика
+            return f"Welcome, {user['email']}"
+        ```
+      en: |
+        ## Early exit
+        
+        **return for exit:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                return None  # Early exit
+            return a / b
+        
+        print(divide(10, 2))  # 5.0
+        print(divide(10, 0))  # None
+        ```
+        
+        **Multiple returns:**
+        ```python
+        def get_grade(score):
+            if score >= 90:
+                return "A"
+            elif score >= 80:
+                return "B"
+            elif score >= 70:
+                return "C"
+            elif score >= 60:
+                return "D"
+            else:
+                return "F"
+        
+        print(get_grade(85))  # B
+        ```
+        
+        **Guard clauses:**
+        ```python
+        def process_user(user):
+            if not user:
+                return "Error: No user"
+            if not user.get("email"):
+                return "Error: No email"
+            if not user.get("age") or user["age"] < 18:
+                return "Error: Invalid age"
+            
+            # Main logic
+            return f"Welcome, {user['email']}"
+        ```
+
+  - content:
+      ru: |
+        ## Типичные паттерны
+        
+        **Фильтрация с return:**
+        ```python
+        def is_even(n):
+            return n % 2 == 0
+        
+        numbers = [1, 2, 3, 4, 5]
+        even = [n for n in numbers if is_even(n)]
+        print(even)  # [2, 4]
+        ```
+        
+        **Преобразование с return:**
+        ```python
+        def double(x):
+            return x * 2
+        
+        numbers = [1, 2, 3]
+        doubled = [double(n) for n in numbers]
+        print(doubled)  # [2, 4, 6]
+        ```
+        
+        **Валидация с return:**
+        ```python
+        def validate_email(email):
+            if not email:
+                return False, "Email is empty"
+            if "@" not in email:
+                return False, "Invalid format"
+            return True, "Valid email"
+        
+        is_valid, message = validate_email("test@example.com")
+        print(is_valid, message)  # True Valid email
+        ```
+        
+        **Цепочка вызовов:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        def multiply(a, b):
+            return a * b
+        
+        result = multiply(add(2, 3), 4)
+        print(result)  # 20
+        ```
+      en: |
+        ## Common patterns
+        
+        **Filter with return:**
+        ```python
+        def is_even(n):
+            return n % 2 == 0
+        
+        numbers = [1, 2, 3, 4, 5]
+        even = [n for n in numbers if is_even(n)]
+        print(even)  # [2, 4]
+        ```
+        
+        **Transform with return:**
+        ```python
+        def double(x):
+            return x * 2
+        
+        numbers = [1, 2, 3]
+        doubled = [double(n) for n in numbers]
+        print(doubled)  # [2, 4, 6]
+        ```
+        
+        **Validation with return:**
+        ```python
+        def validate_email(email):
+            if not email:
+                return False, "Email is empty"
+            if "@" not in email:
+                return False, "Invalid format"
+            return True, "Valid email"
+        
+        is_valid, message = validate_email("test@example.com")
+        print(is_valid, message)  # True Valid email
+        ```
+        
+        **Chain calls:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        def multiply(a, b):
+            return a * b
+        
+        result = multiply(add(2, 3), 4)
+        print(result)  # 20
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте функцию square(x), возвращающую квадрат числа"
+      en: "Create function square(x) returning square of number"
+    solution:
+      - "def square(x):\n    return x ** 2\n\nprint(square(5))"
+      - "def square(x):\n    return x * x\n\nprint(square(4))"
+    mock_output: |
+      25
+    hints:
+      - ru: "return x ** 2"
+        en: "return x ** 2"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию, возвращающую минимум и максимум из списка"
+      en: "Create function returning minimum and maximum from list"
+    solution:
+      - "def min_max(lst):\n    return min(lst), max(lst)\n\nprint(min_max([1, 5, 3, 9]))"
+      - "def min_max(numbers):\n    return min(numbers), max(numbers)\n\nprint(min_max([2, 8, 4]))"
+    mock_output: |
+      (1, 9)
+    hints:
+      - ru: "return min(lst), max(lst)"
+        en: "return min(lst), max(lst)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте функцию divide(a, b), возвращающую None при делении на ноль"
+      en: "Create function divide(a, b) returning None when dividing by zero"
+    solution:
+      - "def divide(a, b):\n    if b == 0:\n        return None\n    return a / b\n\nprint(divide(10, 0))"
+      - "def divide(a, b):\n    return None if b == 0 else a / b\n\nprint(divide(10, 0))"
+    mock_output: |
+      None
+    hints:
+      - ru: "Проверьте b == 0 перед делением"
+        en: "Check b == 0 before division"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию, возвращающую словарь с count и sum"
+      en: "Create function returning dictionary with count and sum"
+    solution:
+      - "def stats(numbers):\n    return {'count': len(numbers), 'sum': sum(numbers)}\n\nprint(stats([1, 2, 3]))"
+      - "def stats(lst):\n    return {'count': len(lst), 'sum': sum(lst)}\n\nprint(stats([10, 20]))"
+    mock_output: |
+      {'count': 3, 'sum': 6}
+    hints:
+      - ru: "return {'key': value}"
+        en: "return {'key': value}"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию is_positive(n), возвращающую True/False"
+      en: "Create function is_positive(n) returning True/False"
+    solution:
+      - "def is_positive(n):\n    return n > 0\n\nprint(is_positive(5))"
+      - "def is_positive(n):\n    if n > 0:\n        return True\n    return False\n\nprint(is_positive(-3))"
+    mock_output: |
+      True
+    hints:
+      - ru: "return n > 0"
+        en: "return n > 0"
+    multiline: true

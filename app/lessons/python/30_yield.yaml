@@ -1,0 +1,447 @@
+id: 30
+order: 30
+topic: python
+
+title:
+  ru: "yield и ленивые вычисления"
+  en: "yield and Lazy Evaluation"
+
+description:
+  ru: "Эффективность через отложенные вычисления"
+  en: "Efficiency through lazy evaluation"
+
+theory:
+  - content:
+      ru: |
+        # yield и ленивые вычисления
+        
+        **Ленивые вычисления (Lazy Evaluation)** — элементы вычисляются только когда нужны.
+        
+        **Проблема:**
+        ```python
+        # Весь список в памяти
+        def squares_list(n):
+            result = []
+            for i in range(n):
+                result.append(i * i)
+            return result
+        
+        data = squares_list(1000000)  # 1M элементов в памяти!
+        ```
+        
+        **Решение с yield:**
+        ```python
+        # Элементы по запросу
+        def squares_gen(n):
+            for i in range(n):
+                yield i * i
+        
+        data = squares_gen(1000000)  # Только генератор, ~100 байт
+        ```
+        
+        **yield приостанавливает функцию:**
+        ```python
+        def counter():
+            print("Start")
+            yield 1
+            print("Continue")
+            yield 2
+            print("End")
+            yield 3
+        
+        gen = counter()
+        print(next(gen))  # Start, затем 1
+        print(next(gen))  # Continue, затем 2
+        print(next(gen))  # End, затем 3
+        ```
+      en: |
+        # yield and Lazy Evaluation
+        
+        **Lazy Evaluation** — elements computed only when needed.
+        
+        **Problem:**
+        ```python
+        # Entire list in memory
+        def squares_list(n):
+            result = []
+            for i in range(n):
+                result.append(i * i)
+            return result
+        
+        data = squares_list(1000000)  # 1M elements in memory!
+        ```
+        
+        **Solution with yield:**
+        ```python
+        # Elements on demand
+        def squares_gen(n):
+            for i in range(n):
+                yield i * i
+        
+        data = squares_gen(1000000)  # Only generator, ~100 bytes
+        ```
+        
+        **yield pauses function:**
+        ```python
+        def counter():
+            print("Start")
+            yield 1
+            print("Continue")
+            yield 2
+            print("End")
+            yield 3
+        
+        gen = counter()
+        print(next(gen))  # Start, then 1
+        print(next(gen))  # Continue, then 2
+        print(next(gen))  # End, then 3
+        ```
+
+  - content:
+      ru: |
+        ## Состояние генератора
+        
+        **Генератор хранит состояние:**
+        ```python
+        def fibonacci(n):
+            a, b = 0, 1
+            count = 0
+            while count < n:
+                yield a
+                a, b = b, a + b
+                count += 1
+        
+        # Каждый next() продолжает с того же места
+        fib = fibonacci(10)
+        print(next(fib))  # 0
+        print(next(fib))  # 1
+        print(next(fib))  # 1
+        print(next(fib))  # 2
+        ```
+        
+        **Генератор исчерпывается:**
+        ```python
+        gen = fibonacci(3)
+        print(list(gen))  # [0, 1, 1]
+        print(list(gen))  # [] — уже исчерпан!
+        
+        # Нужно создать новый
+        gen = fibonacci(3)
+        print(list(gen))  # [0, 1, 1]
+        ```
+        
+        **yield from — делегирование:**
+        ```python
+        def gen1():
+            yield 1
+            yield 2
+        
+        def gen2():
+            yield from gen1()  # Делегирует gen1
+            yield 3
+        
+        print(list(gen2()))  # [1, 2, 3]
+        ```
+      en: |
+        ## Generator state
+        
+        **Generator stores state:**
+        ```python
+        def fibonacci(n):
+            a, b = 0, 1
+            count = 0
+            while count < n:
+                yield a
+                a, b = b, a + b
+                count += 1
+        
+        # Each next() continues from same place
+        fib = fibonacci(10)
+        print(next(fib))  # 0
+        print(next(fib))  # 1
+        print(next(fib))  # 1
+        print(next(fib))  # 2
+        ```
+        
+        **Generator exhausts:**
+        ```python
+        gen = fibonacci(3)
+        print(list(gen))  # [0, 1, 1]
+        print(list(gen))  # [] — already exhausted!
+        
+        # Need to create new
+        gen = fibonacci(3)
+        print(list(gen))  # [0, 1, 1]
+        ```
+        
+        **yield from — delegation:**
+        ```python
+        def gen1():
+            yield 1
+            yield 2
+        
+        def gen2():
+            yield from gen1()  # Delegates to gen1
+            yield 3
+        
+        print(list(gen2()))  # [1, 2, 3]
+        ```
+
+  - content:
+      ru: |
+        ## Бесконечные генераторы
+        
+        **Бесконечная последовательность:**
+        ```python
+        def infinite_counter(start=0):
+            n = start
+            while True:
+                yield n
+                n += 1
+        
+        # Использование с ограничением
+        counter = infinite_counter()
+        for i in range(5):
+            print(next(counter))  # 0, 1, 2, 3, 4
+        ```
+        
+        **Бесконечный повтор:**
+        ```python
+        def repeat(value):
+            while True:
+                yield value
+        
+        ones = repeat(1)
+        print([next(ones) for _ in range(5)])  # [1, 1, 1, 1, 1]
+        ```
+        
+        **Цикл по значениям:**
+        ```python
+        def cycle(items):
+            while True:
+                for item in items:
+                    yield item
+        
+        colors = cycle(['red', 'green', 'blue'])
+        print([next(colors) for _ in range(7)])
+        # ['red', 'green', 'blue', 'red', 'green', 'blue', 'red']
+        ```
+      en: |
+        ## Infinite generators
+        
+        **Infinite sequence:**
+        ```python
+        def infinite_counter(start=0):
+            n = start
+            while True:
+                yield n
+                n += 1
+        
+        # Usage with limit
+        counter = infinite_counter()
+        for i in range(5):
+            print(next(counter))  # 0, 1, 2, 3, 4
+        ```
+        
+        **Infinite repeat:**
+        ```python
+        def repeat(value):
+            while True:
+                yield value
+        
+        ones = repeat(1)
+        print([next(ones) for _ in range(5)])  # [1, 1, 1, 1, 1]
+        ```
+        
+        **Cycle through values:**
+        ```python
+        def cycle(items):
+            while True:
+                for item in items:
+                    yield item
+        
+        colors = cycle(['red', 'green', 'blue'])
+        print([next(colors) for _ in range(7)])
+        # ['red', 'green', 'blue', 'red', 'green', 'blue', 'red']
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Чтение больших файлов:**
+        ```python
+        def read_large_file(filename):
+            with open(filename, 'r') as f:
+                for line in f:
+                    yield line.strip()
+        
+        # Обрабатываем по одной строке
+        for line in read_large_file('big_file.txt'):
+            process(line)  # Вся память не нужна
+        ```
+        
+        **Пакетная обработка:**
+        ```python
+        def batch(items, size):
+            batch = []
+            for item in items:
+                batch.append(item)
+                if len(batch) == size:
+                    yield batch
+                    batch = []
+            if batch:
+                yield batch
+        
+        for group in batch(range(10), 3):
+            print(group)
+        # [0, 1, 2]
+        # [3, 4, 5]
+        # [6, 7, 8]
+        # [9]
+        ```
+        
+        **Фильтрация потока:**
+        ```python
+        def filter_even(numbers):
+            for n in numbers:
+                if n % 2 == 0:
+                    yield n
+        
+        def filter_large(numbers, threshold):
+            for n in numbers:
+                if n > threshold:
+                    yield n
+        
+        # Цепочка генераторов
+        data = range(100)
+        evens = filter_even(data)
+        large_evens = filter_large(evens, 50)
+        
+        print(list(large_evens))
+        ```
+      en: |
+        ## Practical examples
+        
+        **Read large files:**
+        ```python
+        def read_large_file(filename):
+            with open(filename, 'r') as f:
+                for line in f:
+                    yield line.strip()
+        
+        # Process line by line
+        for line in read_large_file('big_file.txt'):
+            process(line)  # Don't need all memory
+        ```
+        
+        **Batch processing:**
+        ```python
+        def batch(items, size):
+            batch = []
+            for item in items:
+                batch.append(item)
+                if len(batch) == size:
+                    yield batch
+                    batch = []
+            if batch:
+                yield batch
+        
+        for group in batch(range(10), 3):
+            print(group)
+        # [0, 1, 2]
+        # [3, 4, 5]
+        # [6, 7, 8]
+        # [9]
+        ```
+        
+        **Stream filtering:**
+        ```python
+        def filter_even(numbers):
+            for n in numbers:
+                if n % 2 == 0:
+                    yield n
+        
+        def filter_large(numbers, threshold):
+            for n in numbers:
+                if n > threshold:
+                    yield n
+        
+        # Chain generators
+        data = range(100)
+        evens = filter_even(data)
+        large_evens = filter_large(evens, 50)
+        
+        print(list(large_evens))
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте генератор чисел Фибоначчи до n элементов"
+      en: "Create Fibonacci generator up to n elements"
+    solution:
+      - "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b\n\nprint(list(fibonacci(7)))"
+      - "def fib(n):\n    a, b = 0, 1\n    count = 0\n    while count < n:\n        yield a\n        a, b = b, a + b\n        count += 1\n\nprint(list(fib(7)))"
+    mock_output: |
+      [0, 1, 1, 2, 3, 5, 8]
+    hints:
+      - ru: "a, b = 0, 1; затем a, b = b, a + b"
+        en: "a, b = 0, 1; then a, b = b, a + b"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте бесконечный генератор чётных чисел"
+      en: "Create infinite generator of even numbers"
+    solution:
+      - "def evens():\n    n = 0\n    while True:\n        yield n\n        n += 2\n\ngen = evens()\nprint([next(gen) for _ in range(5)])"
+      - "def even_numbers():\n    i = 0\n    while True:\n        yield i * 2\n        i += 1\n\ng = even_numbers()\nprint([next(g) for _ in range(5)])"
+    mock_output: |
+      [0, 2, 4, 6, 8]
+    hints:
+      - ru: "while True: yield n"
+        en: "while True: yield n"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте генератор, повторяющий значение n раз"
+      en: "Create generator repeating value n times"
+    solution:
+      - "def repeat(value, times):\n    for _ in range(times):\n        yield value\n\nprint(list(repeat('A', 5)))"
+      - "def rep(val, n):\n    count = 0\n    while count < n:\n        yield val\n        count += 1\n\nprint(list(rep('X', 3)))"
+    mock_output: |
+      ['A', 'A', 'A', 'A', 'A']
+    hints:
+      - ru: "for _ in range(times): yield value"
+        en: "for _ in range(times): yield value"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте генератор для пакетной обработки (batch) списка"
+      en: "Create batch generator for list processing"
+    solution:
+      - "def batch(items, size):\n    batch_items = []\n    for item in items:\n        batch_items.append(item)\n        if len(batch_items) == size:\n            yield batch_items\n            batch_items = []\n    if batch_items:\n        yield batch_items\n\nprint(list(batch([1,2,3,4,5], 2)))"
+      - "def batches(lst, n):\n    for i in range(0, len(lst), n):\n        yield lst[i:i+n]\n\nprint(list(batches([1,2,3,4,5], 2)))"
+    mock_output: |
+      [[1, 2], [3, 4], [5]]
+    hints:
+      - ru: "Накапливайте элементы, yield при достижении size"
+        en: "Accumulate elements, yield when reaching size"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Используйте yield from для делегирования двух генераторов"
+      en: "Use yield from to delegate two generators"
+    solution:
+      - "def gen1():\n    yield 1\n    yield 2\n\ndef gen2():\n    yield 3\n    yield 4\n\ndef combined():\n    yield from gen1()\n    yield from gen2()\n\nprint(list(combined()))"
+      - "def a():\n    yield 'A'\n    yield 'B'\n\ndef b():\n    yield 'C'\n\ndef all():\n    yield from a()\n    yield from b()\n\nprint(list(all()))"
+    mock_output: |
+      [1, 2, 3, 4]
+    hints:
+      - ru: "yield from generator()"
+        en: "yield from generator()"
+    multiline: true

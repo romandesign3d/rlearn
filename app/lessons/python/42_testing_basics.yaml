@@ -1,0 +1,515 @@
+id: 42
+order: 42
+topic: python
+
+title:
+  ru: "Базовое тестирование"
+  en: "Basic Testing"
+
+description:
+  ru: "Концепция тестирования кода"
+  en: "Code testing concept"
+
+theory:
+  - content:
+      ru: |
+        # Тестирование кода
+        
+        **Зачем тестировать:**
+        - Проверить что код работает правильно
+        - Обнаружить ошибки до production
+        - Упростить рефакторинг
+        - Документация через примеры
+        
+        **Типы тестов:**
+        - **Unit-тесты** — тестирование отдельных функций/классов
+        - **Интеграционные** — тестирование взаимодействия компонентов
+        - **End-to-end** — тестирование всего приложения
+        
+        **Ручное тестирование:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        # Ручная проверка
+        print(add(2, 3))  # Ожидаем 5
+        print(add(0, 0))  # Ожидаем 0
+        print(add(-1, 1)) # Ожидаем 0
+        
+        # Проблема: нужно проверять вручную каждый раз
+        ```
+      en: |
+        # Code Testing
+        
+        **Why test:**
+        - Verify code works correctly
+        - Find bugs before production
+        - Simplify refactoring
+        - Documentation through examples
+        
+        **Test types:**
+        - **Unit tests** — testing individual functions/classes
+        - **Integration** — testing component interaction
+        - **End-to-end** — testing entire application
+        
+        **Manual testing:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        # Manual check
+        print(add(2, 3))  # Expect 5
+        print(add(0, 0))  # Expect 0
+        print(add(-1, 1)) # Expect 0
+        
+        # Problem: need to check manually every time
+        ```
+
+  - content:
+      ru: |
+        ## assert — простейший тест
+        
+        **assert проверяет условие:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        # Тесты с assert
+        assert add(2, 3) == 5, "2 + 3 должно быть 5"
+        assert add(0, 0) == 0, "0 + 0 должно быть 0"
+        assert add(-1, 1) == 0, "-1 + 1 должно быть 0"
+        
+        print("Все тесты прошли!")
+        ```
+        
+        **При ошибке:**
+        ```python
+        def buggy_add(a, b):
+            return a + b + 1  # Ошибка!
+        
+        assert buggy_add(2, 3) == 5
+        # AssertionError!
+        ```
+        
+        **Тестирование исключений:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                raise ValueError("Деление на ноль")
+            return a / b
+        
+        # Проверка что исключение выбрасывается
+        try:
+            divide(10, 0)
+            assert False, "Должно было выброситься исключение"
+        except ValueError:
+            pass  # Ожидаемое поведение
+        ```
+      en: |
+        ## assert — simplest test
+        
+        **assert checks condition:**
+        ```python
+        def add(a, b):
+            return a + b
+        
+        # Tests with assert
+        assert add(2, 3) == 5, "2 + 3 should be 5"
+        assert add(0, 0) == 0, "0 + 0 should be 0"
+        assert add(-1, 1) == 0, "-1 + 1 should be 0"
+        
+        print("All tests passed!")
+        ```
+        
+        **On error:**
+        ```python
+        def buggy_add(a, b):
+            return a + b + 1  # Bug!
+        
+        assert buggy_add(2, 3) == 5
+        # AssertionError!
+        ```
+        
+        **Testing exceptions:**
+        ```python
+        def divide(a, b):
+            if b == 0:
+                raise ValueError("Division by zero")
+            return a / b
+        
+        # Check that exception is raised
+        try:
+            divide(10, 0)
+            assert False, "Should have raised exception"
+        except ValueError:
+            pass  # Expected behavior
+        ```
+
+  - content:
+      ru: |
+        ## Организация тестов
+        
+        **Отдельные функции для тестов:**
+        ```python
+        # calculator.py
+        def add(a, b):
+            return a + b
+        
+        def multiply(a, b):
+            return a * b
+        
+        # test_calculator.py
+        def test_add():
+            assert add(2, 3) == 5
+            assert add(0, 0) == 0
+            assert add(-1, 1) == 0
+        
+        def test_multiply():
+            assert multiply(2, 3) == 6
+            assert multiply(0, 5) == 0
+            assert multiply(-2, 3) == -6
+        
+        # Запуск тестов
+        if __name__ == "__main__":
+            test_add()
+            test_multiply()
+            print("Все тесты прошли!")
+        ```
+        
+        **Граничные случаи:**
+        ```python
+        def test_edge_cases():
+            # Нулевые значения
+            assert add(0, 0) == 0
+            
+            # Отрицательные числа
+            assert add(-5, -3) == -8
+            
+            # Большие числа
+            assert add(1000000, 1000000) == 2000000
+            
+            # Дроби
+            assert add(0.1, 0.2) == 0.3  # ⚠️ Осторожно с float!
+        ```
+      en: |
+        ## Test organization
+        
+        **Separate functions for tests:**
+        ```python
+        # calculator.py
+        def add(a, b):
+            return a + b
+        
+        def multiply(a, b):
+            return a * b
+        
+        # test_calculator.py
+        def test_add():
+            assert add(2, 3) == 5
+            assert add(0, 0) == 0
+            assert add(-1, 1) == 0
+        
+        def test_multiply():
+            assert multiply(2, 3) == 6
+            assert multiply(0, 5) == 0
+            assert multiply(-2, 3) == -6
+        
+        # Run tests
+        if __name__ == "__main__":
+            test_add()
+            test_multiply()
+            print("All tests passed!")
+        ```
+        
+        **Edge cases:**
+        ```python
+        def test_edge_cases():
+            # Zero values
+            assert add(0, 0) == 0
+            
+            # Negative numbers
+            assert add(-5, -3) == -8
+            
+            # Large numbers
+            assert add(1000000, 1000000) == 2000000
+            
+            # Floats
+            assert add(0.1, 0.2) == 0.3  # ⚠️ Careful with float!
+        ```
+
+  - content:
+      ru: |
+        ## pytest — фреймворк для тестирования
+        
+        **Установка:**
+        ```bash
+        pip install pytest
+        ```
+        
+        **Простой тест:**
+        ```python
+        # test_example.py
+        def add(a, b):
+            return a + b
+        
+        def test_add():
+            assert add(2, 3) == 5
+            assert add(0, 0) == 0
+        
+        def test_add_negative():
+            assert add(-1, -1) == -2
+        ```
+        
+        **Запуск:**
+        ```bash
+        pytest test_example.py
+        ```
+        
+        **Преимущества pytest:**
+        - Автоматически находит тесты
+        - Красивый вывод
+        - Много дополнительных возможностей
+        - Fixtures для подготовки данных
+        
+        **Пример с pytest:**
+        ```python
+        # test_calculator.py
+        import pytest
+        
+        def divide(a, b):
+            if b == 0:
+                raise ValueError("Деление на ноль")
+            return a / b
+        
+        def test_divide():
+            assert divide(10, 2) == 5
+            assert divide(9, 3) == 3
+        
+        def test_divide_by_zero():
+            with pytest.raises(ValueError):
+                divide(10, 0)
+        ```
+      en: |
+        ## pytest — testing framework
+        
+        **Installation:**
+        ```bash
+        pip install pytest
+        ```
+        
+        **Simple test:**
+        ```python
+        # test_example.py
+        def add(a, b):
+            return a + b
+        
+        def test_add():
+            assert add(2, 3) == 5
+            assert add(0, 0) == 0
+        
+        def test_add_negative():
+            assert add(-1, -1) == -2
+        ```
+        
+        **Run:**
+        ```bash
+        pytest test_example.py
+        ```
+        
+        **pytest advantages:**
+        - Automatically finds tests
+        - Beautiful output
+        - Many additional features
+        - Fixtures for data preparation
+        
+        **pytest example:**
+        ```python
+        # test_calculator.py
+        import pytest
+        
+        def divide(a, b):
+            if b == 0:
+                raise ValueError("Division by zero")
+            return a / b
+        
+        def test_divide():
+            assert divide(10, 2) == 5
+            assert divide(9, 3) == 3
+        
+        def test_divide_by_zero():
+            with pytest.raises(ValueError):
+                divide(10, 0)
+        ```
+
+  - content:
+      ru: |
+        ## Принципы хорошего тестирования
+        
+        **1. Тестируйте поведение, а не реализацию:**
+        ```python
+        # Хорошо: тест не зависит от внутренней реализации
+        def test_user_full_name():
+            user = User("Alice", "Smith")
+            assert user.get_full_name() == "Alice Smith"
+        
+        # Плохо: тест зависит от внутренней структуры
+        def test_user_attributes():
+            user = User("Alice", "Smith")
+            assert user._first_name == "Alice"  # Плохо!
+        ```
+        
+        **2. Один тест — одна проверка:**
+        ```python
+        # Хорошо: отдельные тесты
+        def test_add_positive():
+            assert add(2, 3) == 5
+        
+        def test_add_negative():
+            assert add(-2, -3) == -5
+        
+        # Плохо: всё в одном тесте
+        def test_add_all():
+            assert add(2, 3) == 5
+            assert add(-2, -3) == -5
+            assert add(0, 0) == 0
+            # Если первый assert упадёт, остальные не выполнятся
+        ```
+        
+        **3. Тесты должны быть независимыми:**
+        ```python
+        # Каждый тест не должен зависеть от других
+        def test_1():
+            user = User("Alice")  # Свои данные
+            assert user.name == "Alice"
+        
+        def test_2():
+            user = User("Bob")    # Свои данные
+            assert user.name == "Bob"
+        ```
+        
+        **4. Тестируйте граничные случаи:**
+        - Пустые значения (0, "", [], None)
+        - Отрицательные числа
+        - Очень большие числа
+        - Некорректный ввод
+      en: |
+        ## Good testing principles
+        
+        **1. Test behavior, not implementation:**
+        ```python
+        # Good: test doesn't depend on internal implementation
+        def test_user_full_name():
+            user = User("Alice", "Smith")
+            assert user.get_full_name() == "Alice Smith"
+        
+        # Bad: test depends on internal structure
+        def test_user_attributes():
+            user = User("Alice", "Smith")
+            assert user._first_name == "Alice"  # Bad!
+        ```
+        
+        **2. One test — one check:**
+        ```python
+        # Good: separate tests
+        def test_add_positive():
+            assert add(2, 3) == 5
+        
+        def test_add_negative():
+            assert add(-2, -3) == -5
+        
+        # Bad: everything in one test
+        def test_add_all():
+            assert add(2, 3) == 5
+            assert add(-2, -3) == -5
+            assert add(0, 0) == 0
+            # If first assert fails, others won't execute
+        ```
+        
+        **3. Tests should be independent:**
+        ```python
+        # Each test shouldn't depend on others
+        def test_1():
+            user = User("Alice")  # Own data
+            assert user.name == "Alice"
+        
+        def test_2():
+            user = User("Bob")    # Own data
+            assert user.name == "Bob"
+        ```
+        
+        **4. Test edge cases:**
+        - Empty values (0, "", [], None)
+        - Negative numbers
+        - Very large numbers
+        - Invalid input
+
+tasks:
+  - id: 1
+    description:
+      ru: "Используйте assert для проверки add(5, 3) == 8"
+      en: "Use assert to check add(5, 3) == 8"
+    solution:
+      - "def add(a, b):\n    return a + b\n\nassert add(5, 3) == 8\nprint('Test passed')"
+      - "def add(a, b):\n    return a + b\n\nassert add(5, 3) == 8, 'Failed'\nprint('OK')"
+    mock_output: |
+      Test passed
+    hints:
+      - ru: "assert условие"
+        en: "assert condition"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте функцию test_multiply() с тремя assert"
+      en: "Create function test_multiply() with three asserts"
+    solution:
+      - "def multiply(a, b):\n    return a * b\n\ndef test_multiply():\n    assert multiply(2, 3) == 6\n    assert multiply(0, 5) == 0\n    assert multiply(-2, 3) == -6\n\ntest_multiply()\nprint('All tests passed')"
+      - "def multiply(a, b):\n    return a * b\n\ndef test_multiply():\n    assert multiply(2, 2) == 4\n    assert multiply(5, 5) == 25\n    assert multiply(1, 10) == 10\n\ntest_multiply()\nprint('OK')"
+    mock_output: |
+      All tests passed
+    hints:
+      - ru: "Три assert в функции"
+        en: "Three asserts in function"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Проверьте что divide(10, 0) выбрасывает ValueError"
+      en: "Check that divide(10, 0) raises ValueError"
+    solution:
+      - "def divide(a, b):\n    if b == 0:\n        raise ValueError('Division by zero')\n    return a / b\n\ntry:\n    divide(10, 0)\n    assert False, 'Should raise'\nexcept ValueError:\n    print('Test passed')"
+      - "def divide(a, b):\n    if b == 0:\n        raise ValueError('Zero')\n    return a / b\n\ntry:\n    divide(10, 0)\nexcept ValueError:\n    print('OK')"
+    mock_output: |
+      Test passed
+    hints:
+      - ru: "try-except для проверки исключений"
+        en: "try-except to check exceptions"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте test_is_even() для функции is_even()"
+      en: "Create test_is_even() for function is_even()"
+    solution:
+      - "def is_even(n):\n    return n % 2 == 0\n\ndef test_is_even():\n    assert is_even(2) == True\n    assert is_even(3) == False\n    assert is_even(0) == True\n\ntest_is_even()\nprint('Tests passed')"
+      - "def is_even(n):\n    return n % 2 == 0\n\ndef test_is_even():\n    assert is_even(4)\n    assert not is_even(5)\n    assert is_even(100)\n\ntest_is_even()\nprint('OK')"
+    mock_output: |
+      Tests passed
+    hints:
+      - ru: "Проверьте чётные и нечётные числа"
+        en: "Check even and odd numbers"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте тест для граничных случаев функции abs_value()"
+      en: "Create test for edge cases of abs_value()"
+    solution:
+      - "def abs_value(n):\n    return n if n >= 0 else -n\n\ndef test_abs():\n    assert abs_value(5) == 5\n    assert abs_value(-5) == 5\n    assert abs_value(0) == 0\n\ntest_abs()\nprint('Tests passed')"
+      - "def abs_value(n):\n    if n < 0:\n        return -n\n    return n\n\ndef test_abs():\n    assert abs_value(10) == 10\n    assert abs_value(-10) == 10\n    assert abs_value(0) == 0\n\ntest_abs()\nprint('OK')"
+    mock_output: |
+      Tests passed
+    hints:
+      - ru: "Проверьте положительные, отрицательные и ноль"
+        en: "Check positive, negative and zero"
+    multiline: true

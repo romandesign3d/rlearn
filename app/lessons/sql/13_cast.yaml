@@ -1,0 +1,520 @@
+id: 13
+order: 13
+topic: sql
+
+title:
+  ru: "CAST: Приведение типов"
+  en: "CAST: Type Conversion"
+
+description:
+  ru: "Преобразование данных из одного типа в другой"
+  en: "Converting data from one type to another"
+
+theory:
+  - content:
+      ru: |
+        # CAST — приведение типов
+        
+        `CAST` преобразует значение из одного типа данных в другой.
+        
+        **Синтаксис:**
+        ```sql
+        CAST(expression AS target_type)
+        ```
+        
+        **PostgreSQL также поддерживает оператор `::`:**
+        ```sql
+        expression::target_type
+        ```
+        
+        **Примеры:**
+        ```sql
+        SELECT CAST('123' AS INTEGER);        -- 123
+        SELECT CAST(123 AS TEXT);             -- '123'
+        SELECT CAST('2024-01-31' AS DATE);    -- 2024-01-31
+        
+        -- Короткий синтаксис (PostgreSQL)
+        SELECT '123'::INTEGER;                -- 123
+        SELECT 123::TEXT;                     -- '123'
+        ```
+      en: |
+        # CAST — type conversion
+        
+        `CAST` converts value from one data type to another.
+        
+        **Syntax:**
+        ```sql
+        CAST(expression AS target_type)
+        ```
+        
+        **PostgreSQL also supports `::` operator:**
+        ```sql
+        expression::target_type
+        ```
+        
+        **Examples:**
+        ```sql
+        SELECT CAST('123' AS INTEGER);        -- 123
+        SELECT CAST(123 AS TEXT);             -- '123'
+        SELECT CAST('2024-01-31' AS DATE);    -- 2024-01-31
+        
+        -- Short syntax (PostgreSQL)
+        SELECT '123'::INTEGER;                -- 123
+        SELECT 123::TEXT;                     -- '123'
+        ```
+    examples:
+      - command: "SELECT CAST('100' AS INTEGER) + 50 AS result;"
+        output: |
+          result
+          -------
+          150
+        description:
+          ru: "Преобразование строки в число для вычисления"
+          en: "Converting string to number for calculation"
+
+  - content:
+      ru: |
+        ## Числовые преобразования
+        
+        **Строка в число:**
+        ```sql
+        SELECT CAST('123' AS INTEGER);        -- 123
+        SELECT CAST('123.45' AS NUMERIC);     -- 123.45
+        SELECT CAST('123.45' AS REAL);        -- 123.45
+        SELECT '999'::BIGINT;                 -- 999
+        ```
+        
+        **Число в строку:**
+        ```sql
+        SELECT CAST(123 AS TEXT);             -- '123'
+        SELECT CAST(123.45 AS VARCHAR(10));   -- '123.45'
+        SELECT 999::TEXT;                     -- '999'
+        ```
+        
+        **Между числовыми типами:**
+        ```sql
+        SELECT CAST(123.99 AS INTEGER);       -- 123 (обрезается)
+        SELECT CAST(5 AS NUMERIC(10,2));      -- 5.00
+        SELECT 10::REAL / 3::REAL;            -- 3.33333...
+        ```
+        
+        **Ошибки при неправильном формате:**
+        ```sql
+        SELECT CAST('abc' AS INTEGER);        -- ❌ ОШИБКА!
+        SELECT CAST('12.5.3' AS NUMERIC);     -- ❌ ОШИБКА!
+        ```
+      en: |
+        ## Numeric conversions
+        
+        **String to number:**
+        ```sql
+        SELECT CAST('123' AS INTEGER);        -- 123
+        SELECT CAST('123.45' AS NUMERIC);     -- 123.45
+        SELECT CAST('123.45' AS REAL);        -- 123.45
+        SELECT '999'::BIGINT;                 -- 999
+        ```
+        
+        **Number to string:**
+        ```sql
+        SELECT CAST(123 AS TEXT);             -- '123'
+        SELECT CAST(123.45 AS VARCHAR(10));   -- '123.45'
+        SELECT 999::TEXT;                     -- '999'
+        ```
+        
+        **Between numeric types:**
+        ```sql
+        SELECT CAST(123.99 AS INTEGER);       -- 123 (truncated)
+        SELECT CAST(5 AS NUMERIC(10,2));      -- 5.00
+        SELECT 10::REAL / 3::REAL;            -- 3.33333...
+        ```
+        
+        **Errors with wrong format:**
+        ```sql
+        SELECT CAST('abc' AS INTEGER);        -- ❌ ERROR!
+        SELECT CAST('12.5.3' AS NUMERIC);     -- ❌ ERROR!
+        ```
+
+  - content:
+      ru: |
+        ## Работа с датами
+        
+        **Строка в дату:**
+        ```sql
+        SELECT CAST('2024-01-31' AS DATE);
+        SELECT '2024-01-31'::DATE;
+        SELECT '2024-01-31 14:30:00'::TIMESTAMP;
+        SELECT '14:30:00'::TIME;
+        ```
+        
+        **Дата в строку:**
+        ```sql
+        SELECT CAST(CURRENT_DATE AS TEXT);
+        SELECT CURRENT_DATE::TEXT;
+        ```
+        
+        **Между типами дат:**
+        ```sql
+        -- TIMESTAMP в DATE (отбрасывает время)
+        SELECT CAST('2024-01-31 14:30:00'::TIMESTAMP AS DATE);
+        -- Результат: 2024-01-31
+        
+        -- DATE в TIMESTAMP (добавляет 00:00:00)
+        SELECT CAST('2024-01-31'::DATE AS TIMESTAMP);
+        -- Результат: 2024-01-31 00:00:00
+        ```
+      en: |
+        ## Working with dates
+        
+        **String to date:**
+        ```sql
+        SELECT CAST('2024-01-31' AS DATE);
+        SELECT '2024-01-31'::DATE;
+        SELECT '2024-01-31 14:30:00'::TIMESTAMP;
+        SELECT '14:30:00'::TIME;
+        ```
+        
+        **Date to string:**
+        ```sql
+        SELECT CAST(CURRENT_DATE AS TEXT);
+        SELECT CURRENT_DATE::TEXT;
+        ```
+        
+        **Between date types:**
+        ```sql
+        -- TIMESTAMP to DATE (drops time)
+        SELECT CAST('2024-01-31 14:30:00'::TIMESTAMP AS DATE);
+        -- Result: 2024-01-31
+        
+        -- DATE to TIMESTAMP (adds 00:00:00)
+        SELECT CAST('2024-01-31'::DATE AS TIMESTAMP);
+        -- Result: 2024-01-31 00:00:00
+        ```
+    examples:
+      - command: "SELECT name, CAST(birth_date AS TEXT) AS birth_text FROM users;"
+        output: |
+          name  | birth_text
+          ------|------------
+          Alice | 1995-05-15
+          Bob   | 1990-12-20
+        description:
+          ru: "Преобразование даты в текст"
+          en: "Converting date to text"
+
+  - content:
+      ru: |
+        ## Boolean преобразования
+        
+        **В PostgreSQL:**
+        
+        **Строка в boolean:**
+        ```sql
+        SELECT CAST('true' AS BOOLEAN);       -- true
+        SELECT CAST('false' AS BOOLEAN);      -- false
+        SELECT CAST('t' AS BOOLEAN);          -- true
+        SELECT CAST('f' AS BOOLEAN);          -- false
+        SELECT CAST('yes' AS BOOLEAN);        -- true
+        SELECT CAST('no' AS BOOLEAN);         -- false
+        SELECT CAST('1' AS BOOLEAN);          -- true
+        SELECT CAST('0' AS BOOLEAN);          -- false
+        ```
+        
+        **Число в boolean:**
+        ```sql
+        SELECT CAST(0 AS BOOLEAN);            -- false
+        SELECT CAST(1 AS BOOLEAN);            -- true
+        SELECT CAST(5 AS BOOLEAN);            -- true (любое не 0)
+        ```
+        
+        **Boolean в число/текст:**
+        ```sql
+        SELECT CAST(true AS INTEGER);         -- 1
+        SELECT CAST(false AS INTEGER);        -- 0
+        SELECT CAST(true AS TEXT);            -- 'true'
+        ```
+      en: |
+        ## Boolean conversions
+        
+        **In PostgreSQL:**
+        
+        **String to boolean:**
+        ```sql
+        SELECT CAST('true' AS BOOLEAN);       -- true
+        SELECT CAST('false' AS BOOLEAN);      -- false
+        SELECT CAST('t' AS BOOLEAN);          -- true
+        SELECT CAST('f' AS BOOLEAN);          -- false
+        SELECT CAST('yes' AS BOOLEAN);        -- true
+        SELECT CAST('no' AS BOOLEAN);         -- false
+        SELECT CAST('1' AS BOOLEAN);          -- true
+        SELECT CAST('0' AS BOOLEAN);          -- false
+        ```
+        
+        **Number to boolean:**
+        ```sql
+        SELECT CAST(0 AS BOOLEAN);            -- false
+        SELECT CAST(1 AS BOOLEAN);            -- true
+        SELECT CAST(5 AS BOOLEAN);            -- true (any non-zero)
+        ```
+        
+        **Boolean to number/text:**
+        ```sql
+        SELECT CAST(true AS INTEGER);         -- 1
+        SELECT CAST(false AS INTEGER);        -- 0
+        SELECT CAST(true AS TEXT);            -- 'true'
+        ```
+
+  - content:
+      ru: |
+        ## Практическое применение
+        
+        **1. Работа со строковыми столбцами, содержащими числа:**
+        ```sql
+        SELECT name, CAST(zip_code AS INTEGER) AS zip
+        FROM addresses
+        WHERE CAST(zip_code AS INTEGER) > 100000;
+        ```
+        
+        **2. Форматирование вывода:**
+        ```sql
+        SELECT
+          name,
+          CAST(price AS NUMERIC(10,2)) AS formatted_price
+        FROM products;
+        ```
+        
+        **3. Объединение разных типов:**
+        ```sql
+        SELECT
+          'User #' || CAST(id AS TEXT) || ': ' || name AS user_info
+        FROM users;
+        -- Результат: 'User #1: Alice'
+        ```
+        
+        **4. Вычисления с точностью:**
+        ```sql
+        SELECT
+          total_amount,
+          CAST(total_amount AS NUMERIC(10,2)) / 
+          CAST(quantity AS NUMERIC(10,2)) AS price_per_item
+        FROM orders;
+        ```
+      en: |
+        ## Practical applications
+        
+        **1. Working with string columns containing numbers:**
+        ```sql
+        SELECT name, CAST(zip_code AS INTEGER) AS zip
+        FROM addresses
+        WHERE CAST(zip_code AS INTEGER) > 100000;
+        ```
+        
+        **2. Output formatting:**
+        ```sql
+        SELECT
+          name,
+          CAST(price AS NUMERIC(10,2)) AS formatted_price
+        FROM products;
+        ```
+        
+        **3. Concatenating different types:**
+        ```sql
+        SELECT
+          'User #' || CAST(id AS TEXT) || ': ' || name AS user_info
+        FROM users;
+        -- Result: 'User #1: Alice'
+        ```
+        
+        **4. Precise calculations:**
+        ```sql
+        SELECT
+          total_amount,
+          CAST(total_amount AS NUMERIC(10,2)) / 
+          CAST(quantity AS NUMERIC(10,2)) AS price_per_item
+        FROM orders;
+        ```
+
+  - content:
+      ru: |
+        ## CAST vs :: в PostgreSQL
+        
+        **Оба способа работают одинаково:**
+        ```sql
+        -- Стандартный SQL (работает везде)
+        SELECT CAST('123' AS INTEGER);
+        
+        -- PostgreSQL shortcut (короче и удобнее)
+        SELECT '123'::INTEGER;
+        ```
+        
+        **Когда использовать что?**
+        - `CAST(...)` — универсальный, работает во всех БД
+        - `::` — удобнее для PostgreSQL, короче писать
+        
+        **В сложных выражениях `::` может быть удобнее:**
+        ```sql
+        SELECT (price * 1.2)::NUMERIC(10,2) AS price_with_tax
+        FROM products;
+        ```
+      en: |
+        ## CAST vs :: in PostgreSQL
+        
+        **Both ways work the same:**
+        ```sql
+        -- Standard SQL (works everywhere)
+        SELECT CAST('123' AS INTEGER);
+        
+        -- PostgreSQL shortcut (shorter and more convenient)
+        SELECT '123'::INTEGER;
+        ```
+        
+        **When to use what?**
+        - `CAST(...)` — universal, works in all DBs
+        - `::` — more convenient for PostgreSQL, shorter
+        
+        **In complex expressions `::` can be more convenient:**
+        ```sql
+        SELECT (price * 1.2)::NUMERIC(10,2) AS price_with_tax
+        FROM products;
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Преобразуйте строку '250' в INTEGER"
+      en: "Convert string '250' to INTEGER"
+    solution:
+      - "SELECT CAST('250' AS INTEGER);"
+      - "SELECT CAST('250' AS INTEGER)"
+      - "SELECT '250'::INTEGER;"
+      - "SELECT '250'::INTEGER"
+      - "select cast('250' as integer);"
+      - "select cast('250' as integer)"
+      - "select '250'::integer;"
+      - "select '250'::integer"
+    mock_output: |
+      int4
+      ------
+      250
+    hints:
+      - ru: "Используйте CAST('250' AS INTEGER)"
+        en: "Use CAST('250' AS INTEGER)"
+      - ru: "Или короткий синтаксис: '250'::INTEGER"
+        en: "Or short syntax: '250'::INTEGER"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Выберите имя товара и цену, преобразованную в TEXT"
+      en: "Select product name and price converted to TEXT"
+    solution:
+      - "SELECT name, CAST(price AS TEXT) AS price_text FROM products;"
+      - "SELECT name, CAST(price AS TEXT) AS price_text FROM products"
+      - "SELECT name, price::TEXT AS price_text FROM products;"
+      - "SELECT name, price::TEXT AS price_text FROM products"
+      - "select name, cast(price as text) as price_text from products;"
+      - "select name, cast(price as text) as price_text from products"
+    mock_output: |
+      name     | price_text
+      ---------|------------
+      Laptop   | 999.99
+      Mouse    | 29.99
+    hints:
+      - ru: "CAST(price AS TEXT)"
+        en: "CAST(price AS TEXT)"
+      - ru: "Или price::TEXT"
+        en: "Or price::TEXT"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Преобразуйте строку '2024-01-31' в DATE"
+      en: "Convert string '2024-01-31' to DATE"
+    solution:
+      - "SELECT CAST('2024-01-31' AS DATE);"
+      - "SELECT CAST('2024-01-31' AS DATE)"
+      - "SELECT '2024-01-31'::DATE;"
+      - "SELECT '2024-01-31'::DATE"
+      - "select cast('2024-01-31' as date);"
+      - "select cast('2024-01-31' as date)"
+      - "select '2024-01-31'::date;"
+      - "select '2024-01-31'::date"
+    mock_output: |
+      date
+      ------------
+      2024-01-31
+    hints:
+      - ru: "CAST('2024-01-31' AS DATE)"
+        en: "CAST('2024-01-31' AS DATE)"
+      - ru: "Формат даты: YYYY-MM-DD"
+        en: "Date format: YYYY-MM-DD"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выберите имя и строку вида 'User #[id]: [name]' (преобразуйте id в TEXT)"
+      en: "Select name and string like 'User #[id]: [name]' (convert id to TEXT)"
+    solution:
+      - "SELECT name, 'User #' || CAST(id AS TEXT) || ': ' || name AS user_info FROM users;"
+      - "SELECT name, 'User #' || CAST(id AS TEXT) || ': ' || name AS user_info FROM users"
+      - "SELECT name, 'User #' || id::TEXT || ': ' || name AS user_info FROM users;"
+      - "SELECT name, 'User #' || id::TEXT || ': ' || name AS user_info FROM users"
+      - "select name, 'User #' || cast(id as text) || ': ' || name as user_info from users;"
+      - "select name, 'User #' || cast(id as text) || ': ' || name as user_info from users"
+    mock_output: |
+      name  | user_info
+      ------|---------------
+      Alice | User #1: Alice
+      Bob   | User #2: Bob
+    hints:
+      - ru: "Используйте || для конкатенации строк"
+        en: "Use || for string concatenation"
+      - ru: "'User #' || CAST(id AS TEXT) || ': ' || name"
+        en: "'User #' || CAST(id AS TEXT) || ': ' || name"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Выберите имя товара и цену с налогом 20%, преобразованную в NUMERIC(10,2)"
+      en: "Select product name and price with 20% tax, converted to NUMERIC(10,2)"
+    solution:
+      - "SELECT name, CAST(price * 1.2 AS NUMERIC(10,2)) AS price_with_tax FROM products;"
+      - "SELECT name, CAST(price * 1.2 AS NUMERIC(10,2)) AS price_with_tax FROM products"
+      - "SELECT name, (price * 1.2)::NUMERIC(10,2) AS price_with_tax FROM products;"
+      - "SELECT name, (price * 1.2)::NUMERIC(10,2) AS price_with_tax FROM products"
+      - "select name, cast(price * 1.2 as numeric(10,2)) as price_with_tax from products;"
+      - "select name, cast(price * 1.2 as numeric(10,2)) as price_with_tax from products"
+    mock_output: |
+      name     | price_with_tax
+      ---------|----------------
+      Laptop   | 1199.99
+      Mouse    | 35.99
+      Keyboard | 95.99
+    hints:
+      - ru: "CAST(price * 1.2 AS NUMERIC(10,2))"
+        en: "CAST(price * 1.2 AS NUMERIC(10,2))"
+      - ru: "NUMERIC(10,2) означает 10 цифр всего, 2 после запятой"
+        en: "NUMERIC(10,2) means 10 digits total, 2 after decimal"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Преобразуйте строку '150' в INTEGER и прибавьте 50"
+      en: "Convert string '150' to INTEGER and add 50"
+    solution:
+      - "SELECT CAST('150' AS INTEGER) + 50;"
+      - "SELECT CAST('150' AS INTEGER) + 50"
+      - "SELECT '150'::INTEGER + 50;"
+      - "SELECT '150'::INTEGER + 50"
+      - "select cast('150' as integer) + 50;"
+      - "select cast('150' as integer) + 50"
+      - "select '150'::integer + 50;"
+      - "select '150'::integer + 50"
+    mock_output: |
+      ?column?
+      ---------
+      200
+    hints:
+      - ru: "CAST('150' AS INTEGER) + 50"
+        en: "CAST('150' AS INTEGER) + 50"
+      - ru: "Сначала преобразуем, потом складываем"
+        en: "First convert, then add"
+    multiline: true

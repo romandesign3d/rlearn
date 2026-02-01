@@ -1,0 +1,231 @@
+id: 20
+order: 20
+topic: sql
+
+title:
+  ru: "DISTINCT внутри агрегатов"
+  en: "DISTINCT Inside Aggregates"
+
+description:
+  ru: "Подсчёт уникальных значений в агрегатных функциях"
+  en: "Counting unique values in aggregate functions"
+
+theory:
+  - content:
+      ru: |
+        # DISTINCT в агрегатах
+        
+        **DISTINCT можно использовать ВНУТРИ агрегатных функций:**
+        
+        ```sql
+        -- Количество уникальных городов
+        SELECT COUNT(DISTINCT city) FROM users;
+        
+        -- Сумма уникальных цен
+        SELECT SUM(DISTINCT price) FROM products;
+        
+        -- Среднее уникальных возрастов
+        SELECT AVG(DISTINCT age) FROM users;
+        ```
+        
+        **Разница:**
+        - `COUNT(city)` — считает все НЕ NULL значения (с дубликатами)
+        - `COUNT(DISTINCT city)` — считает только уникальные значения
+      en: |
+        # DISTINCT in aggregates
+        
+        **DISTINCT can be used INSIDE aggregate functions:**
+        
+        ```sql
+        -- Number of unique cities
+        SELECT COUNT(DISTINCT city) FROM users;
+        
+        -- Sum of unique prices
+        SELECT SUM(DISTINCT price) FROM products;
+        
+        -- Average of unique ages
+        SELECT AVG(DISTINCT age) FROM users;
+        ```
+        
+        **Difference:**
+        - `COUNT(city)` — counts all NOT NULL values (with duplicates)
+        - `COUNT(DISTINCT city)` — counts only unique values
+    examples:
+      - command: "SELECT COUNT(city) AS total, COUNT(DISTINCT city) AS unique_cities FROM users;"
+        output: |
+          total | unique_cities
+          ------|---------------
+          10    | 3
+        description:
+          ru: "Всего значений vs уникальных"
+          en: "Total values vs unique"
+
+  - content:
+      ru: |
+        ## COUNT DISTINCT
+        
+        **Самый частый случай — подсчёт уникальных:**
+        
+        ```sql
+        -- Количество уникальных покупателей
+        SELECT COUNT(DISTINCT customer_id) FROM orders;
+        
+        -- Уникальные города по категориям
+        SELECT category, COUNT(DISTINCT city)
+        FROM users
+        GROUP BY category;
+        ```
+        
+        **С несколькими столбцами:**
+        ```sql
+        -- Уникальные комбинации (город, возраст)
+        SELECT COUNT(DISTINCT (city, age)) FROM users;
+        
+        -- В PostgreSQL можно так:
+        SELECT COUNT(DISTINCT city || '-' || age) FROM users;
+        ```
+      en: |
+        ## COUNT DISTINCT
+        
+        **Most common case — counting unique:**
+        
+        ```sql
+        -- Number of unique customers
+        SELECT COUNT(DISTINCT customer_id) FROM orders;
+        
+        -- Unique cities per category
+        SELECT category, COUNT(DISTINCT city)
+        FROM users
+        GROUP BY category;
+        ```
+        
+        **With multiple columns:**
+        ```sql
+        -- Unique combinations (city, age)
+        SELECT COUNT(DISTINCT (city, age)) FROM users;
+        
+        -- In PostgreSQL you can:
+        SELECT COUNT(DISTINCT city || '-' || age) FROM users;
+        ```
+
+  - content:
+      ru: |
+        ## SUM/AVG DISTINCT
+        
+        **SUM DISTINCT — сумма уникальных:**
+        ```sql
+        -- Если есть дубликаты цен, посчитает каждую только раз
+        SELECT SUM(DISTINCT price) FROM products;
+        ```
+        
+        **AVG DISTINCT — среднее уникальных:**
+        ```sql
+        -- Среднее уникальных зарплат
+        SELECT AVG(DISTINCT salary) FROM employees;
+        ```
+        
+        **Пример:**
+        ```
+        Данные: [100, 100, 200, 300]
+        SUM(salary)          = 700  (100+100+200+300)
+        SUM(DISTINCT salary) = 600  (100+200+300)
+        AVG(salary)          = 175  (700/4)
+        AVG(DISTINCT salary) = 200  (600/3)
+        ```
+      en: |
+        ## SUM/AVG DISTINCT
+        
+        **SUM DISTINCT — sum of unique:**
+        ```sql
+        -- If price duplicates exist, counts each only once
+        SELECT SUM(DISTINCT price) FROM products;
+        ```
+        
+        **AVG DISTINCT — average of unique:**
+        ```sql
+        -- Average of unique salaries
+        SELECT AVG(DISTINCT salary) FROM employees;
+        ```
+        
+        **Example:**
+        ```
+        Data: [100, 100, 200, 300]
+        SUM(salary)          = 700  (100+100+200+300)
+        SUM(DISTINCT salary) = 600  (100+200+300)
+        AVG(salary)          = 175  (700/4)
+        AVG(DISTINCT salary) = 200  (600/3)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Подсчитайте количество уникальных городов пользователей"
+      en: "Count number of unique user cities"
+    solution:
+      - "SELECT COUNT(DISTINCT city) FROM users;"
+      - "SELECT COUNT(DISTINCT city) FROM users"
+      - "select count(distinct city) from users;"
+      - "select count(distinct city) from users"
+    mock_output: |
+      count
+      -------
+      3
+    hints:
+      - ru: "COUNT(DISTINCT city)"
+        en: "COUNT(DISTINCT city)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите количество всех email и количество уникальных email"
+      en: "Find count of all emails and count of unique emails"
+    solution:
+      - "SELECT COUNT(email) AS total, COUNT(DISTINCT email) AS unique_emails FROM users;"
+      - "SELECT COUNT(email) AS total, COUNT(DISTINCT email) AS unique_emails FROM users"
+      - "select count(email) as total, count(distinct email) as unique_emails from users;"
+      - "select count(email) as total, count(distinct email) as unique_emails from users"
+    mock_output: |
+      total | unique_emails
+      ------|---------------
+      10    | 9
+    hints:
+      - ru: "COUNT(email) и COUNT(DISTINCT email)"
+        en: "COUNT(email) and COUNT(DISTINCT email)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Подсчитайте количество уникальных возрастов по городам"
+      en: "Count number of unique ages per city"
+    solution:
+      - "SELECT city, COUNT(DISTINCT age) FROM users GROUP BY city;"
+      - "SELECT city, COUNT(DISTINCT age) FROM users GROUP BY city"
+      - "select city, count(distinct age) from users group by city;"
+      - "select city, count(distinct age) from users group by city"
+    mock_output: |
+      city   | count
+      -------|-------
+      Moscow | 3
+      SPB    | 2
+    hints:
+      - ru: "COUNT(DISTINCT age) с GROUP BY city"
+        en: "COUNT(DISTINCT age) with GROUP BY city"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Найдите количество уникальных категорий и среднюю уникальную цену"
+      en: "Find number of unique categories and average unique price"
+    solution:
+      - "SELECT COUNT(DISTINCT category) AS categories, AVG(DISTINCT price) AS avg_unique_price FROM products;"
+      - "SELECT COUNT(DISTINCT category) AS categories, AVG(DISTINCT price) AS avg_unique_price FROM products"
+      - "select count(distinct category) as categories, avg(distinct price) as avg_unique_price from products;"
+      - "select count(distinct category) as categories, avg(distinct price) as avg_unique_price from products"
+    mock_output: |
+      categories | avg_unique_price
+      -----------|------------------
+      3          | 269.99
+    hints:
+      - ru: "COUNT(DISTINCT category), AVG(DISTINCT price)"
+        en: "COUNT(DISTINCT category), AVG(DISTINCT price)"
+    multiline: true

@@ -1,0 +1,502 @@
+id: 59
+order: 59
+topic: python
+
+title:
+  ru: "NumPy vs списки Python"
+  en: "NumPy vs Python Lists"
+
+description:
+  ru: "Сравнение и выбор"
+  en: "Comparison and choice"
+
+theory:
+  - content:
+      ru: |
+        # NumPy vs списки Python
+        
+        **Основные различия:**
+        
+        **Списки Python:**
+        ```python
+        # Разные типы данных
+        mixed_list = [1, "text", 3.14, True]
+        
+        # Динамический размер
+        my_list = [1, 2, 3]
+        my_list.append(4)
+        
+        # Вложенные структуры
+        nested = [[1, 2], [3, 4, 5], "text"]
+        ```
+        
+        **NumPy массивы:**
+        ```python
+        import numpy as np
+        
+        # Только один тип
+        arr = np.array([1, 2, 3, 4])  # int64
+        
+        # Фиксированный размер (при изменении создаётся новый)
+        arr = np.append(arr, 5)  # Создаёт новый массив
+        
+        # Однородные многомерные структуры
+        matrix = np.array([[1, 2], [3, 4]])  # Всё int
+        ```
+        
+        **Когда использовать списки:**
+        - Малые объёмы данных (< 100 элементов)
+        - Нужны разные типы данных
+        - Частое добавление/удаление элементов
+        - Неоднородные структуры
+        
+        **Когда использовать NumPy:**
+        - Большие объёмы данных
+        - Численные вычисления
+        - Математические операции
+        - Машинное обучение
+        - Обработка изображений
+      en: |
+        # NumPy vs Python Lists
+        
+        **Main differences:**
+        
+        **Python lists:**
+        ```python
+        # Different data types
+        mixed_list = [1, "text", 3.14, True]
+        
+        # Dynamic size
+        my_list = [1, 2, 3]
+        my_list.append(4)
+        
+        # Nested structures
+        nested = [[1, 2], [3, 4, 5], "text"]
+        ```
+        
+        **NumPy arrays:**
+        ```python
+        import numpy as np
+        
+        # Only one type
+        arr = np.array([1, 2, 3, 4])  # int64
+        
+        # Fixed size (new array created on change)
+        arr = np.append(arr, 5)  # Creates new array
+        
+        # Homogeneous multi-dimensional structures
+        matrix = np.array([[1, 2], [3, 4]])  # All int
+        ```
+        
+        **When to use lists:**
+        - Small data volumes (< 100 elements)
+        - Need different data types
+        - Frequent adding/removing elements
+        - Heterogeneous structures
+        
+        **When to use NumPy:**
+        - Large data volumes
+        - Numerical computations
+        - Mathematical operations
+        - Machine learning
+        - Image processing
+
+  - content:
+      ru: |
+        ## Сравнение операций
+        
+        **Арифметика:**
+        ```python
+        # Списки Python
+        list1 = [1, 2, 3]
+        list2 = [4, 5, 6]
+        
+        # Нужен цикл или comprehension
+        result = [a + b for a, b in zip(list1, list2)]
+        # [5, 7, 9]
+        
+        # NumPy
+        import numpy as np
+        arr1 = np.array([1, 2, 3])
+        arr2 = np.array([4, 5, 6])
+        
+        # Просто +
+        result = arr1 + arr2
+        # [5 7 9]
+        ```
+        
+        **Умножение:**
+        ```python
+        # Списки: повторение
+        list1 = [1, 2, 3]
+        result = list1 * 2
+        # [1, 2, 3, 1, 2, 3]
+        
+        # NumPy: умножение элементов
+        arr = np.array([1, 2, 3])
+        result = arr * 2
+        # [2 4 6]
+        ```
+        
+        **Срезы:**
+        ```python
+        # Списки: копия
+        list1 = [1, 2, 3, 4, 5]
+        slice1 = list1[1:4]
+        slice1[0] = 999
+        print(list1)  # [1, 2, 3, 4, 5] - не изменился
+        
+        # NumPy: view (ссылка)
+        arr = np.array([1, 2, 3, 4, 5])
+        slice_arr = arr[1:4]
+        slice_arr[0] = 999
+        print(arr)  # [1 999 3 4 5] - изменился!
+        ```
+      en: |
+        ## Operation comparison
+        
+        **Arithmetic:**
+        ```python
+        # Python lists
+        list1 = [1, 2, 3]
+        list2 = [4, 5, 6]
+        
+        # Need loop or comprehension
+        result = [a + b for a, b in zip(list1, list2)]
+        # [5, 7, 9]
+        
+        # NumPy
+        import numpy as np
+        arr1 = np.array([1, 2, 3])
+        arr2 = np.array([4, 5, 6])
+        
+        # Just +
+        result = arr1 + arr2
+        # [5 7 9]
+        ```
+        
+        **Multiplication:**
+        ```python
+        # Lists: repetition
+        list1 = [1, 2, 3]
+        result = list1 * 2
+        # [1, 2, 3, 1, 2, 3]
+        
+        # NumPy: element multiplication
+        arr = np.array([1, 2, 3])
+        result = arr * 2
+        # [2 4 6]
+        ```
+        
+        **Slices:**
+        ```python
+        # Lists: copy
+        list1 = [1, 2, 3, 4, 5]
+        slice1 = list1[1:4]
+        slice1[0] = 999
+        print(list1)  # [1, 2, 3, 4, 5] - not changed
+        
+        # NumPy: view (reference)
+        arr = np.array([1, 2, 3, 4, 5])
+        slice_arr = arr[1:4]
+        slice_arr[0] = 999
+        print(arr)  # [1 999 3 4 5] - changed!
+        ```
+
+  - content:
+      ru: |
+        ## Производительность
+        
+        **Скорость операций:**
+        ```python
+        import numpy as np
+        import time
+        
+        # Списки Python
+        n = 1000000
+        python_list = list(range(n))
+        
+        start = time.time()
+        result = [x * 2 for x in python_list]
+        python_time = time.time() - start
+        print(f"Python list: {python_time:.4f}s")
+        
+        # NumPy
+        numpy_array = np.arange(n)
+        
+        start = time.time()
+        result = numpy_array * 2
+        numpy_time = time.time() - start
+        print(f"NumPy array: {numpy_time:.4f}s")
+        
+        print(f"NumPy быстрее в {python_time / numpy_time:.1f} раз")
+        # NumPy быстрее в 10-50 раз
+        ```
+        
+        **Использование памяти:**
+        ```python
+        import sys
+        import numpy as np
+        
+        # Список Python
+        python_list = list(range(1000))
+        list_size = sys.getsizeof(python_list)
+        print(f"List: {list_size} bytes")
+        
+        # NumPy массив
+        numpy_array = np.arange(1000)
+        array_size = numpy_array.nbytes
+        print(f"Array: {array_size} bytes")
+        
+        # NumPy использует меньше памяти
+        ```
+      en: |
+        ## Performance
+        
+        **Operation speed:**
+        ```python
+        import numpy as np
+        import time
+        
+        # Python lists
+        n = 1000000
+        python_list = list(range(n))
+        
+        start = time.time()
+        result = [x * 2 for x in python_list]
+        python_time = time.time() - start
+        print(f"Python list: {python_time:.4f}s")
+        
+        # NumPy
+        numpy_array = np.arange(n)
+        
+        start = time.time()
+        result = numpy_array * 2
+        numpy_time = time.time() - start
+        print(f"NumPy array: {numpy_time:.4f}s")
+        
+        print(f"NumPy faster by {python_time / numpy_time:.1f}x")
+        # NumPy faster by 10-50x
+        ```
+        
+        **Memory usage:**
+        ```python
+        import sys
+        import numpy as np
+        
+        # Python list
+        python_list = list(range(1000))
+        list_size = sys.getsizeof(python_list)
+        print(f"List: {list_size} bytes")
+        
+        # NumPy array
+        numpy_array = np.arange(1000)
+        array_size = numpy_array.nbytes
+        print(f"Array: {array_size} bytes")
+        
+        # NumPy uses less memory
+        ```
+
+  - content:
+      ru: |
+        ## Преобразование между типами
+        
+        **Список → NumPy:**
+        ```python
+        import numpy as np
+        
+        # Одномерный
+        python_list = [1, 2, 3, 4, 5]
+        arr = np.array(python_list)
+        
+        # Двумерный
+        matrix_list = [[1, 2, 3],
+                      [4, 5, 6]]
+        matrix = np.array(matrix_list)
+        ```
+        
+        **NumPy → Список:**
+        ```python
+        # Одномерный
+        arr = np.array([1, 2, 3, 4, 5])
+        python_list = arr.tolist()
+        
+        # Двумерный
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        matrix_list = matrix.tolist()
+        ```
+        
+        **Таблица выбора:**
+        ```
+        Задача                          | Выбор
+        --------------------------------|--------
+        Малый объём данных              | Список
+        Разные типы данных              | Список
+        Частые добавления/удаления      | Список
+        Математические операции         | NumPy
+        Большой объём данных            | NumPy
+        Матричные операции              | NumPy
+        Машинное обучение               | NumPy
+        Статистика                      | NumPy
+        Обработка изображений           | NumPy
+        Простые итерации                | Список
+        Производительность критична     | NumPy
+        ```
+        
+        **Гибридный подход:**
+        ```python
+        # Часто используют вместе
+        import numpy as np
+        
+        # Списки для гибкости
+        data_collector = []
+        for i in range(100):
+            data_collector.append(some_calculation())
+        
+        # NumPy для обработки
+        data_array = np.array(data_collector)
+        processed = (data_array - data_array.mean()) / data_array.std()
+        
+        # Обратно в список при необходимости
+        result = processed.tolist()
+        ```
+      en: |
+        ## Converting between types
+        
+        **List → NumPy:**
+        ```python
+        import numpy as np
+        
+        # One-dimensional
+        python_list = [1, 2, 3, 4, 5]
+        arr = np.array(python_list)
+        
+        # Two-dimensional
+        matrix_list = [[1, 2, 3],
+                      [4, 5, 6]]
+        matrix = np.array(matrix_list)
+        ```
+        
+        **NumPy → List:**
+        ```python
+        # One-dimensional
+        arr = np.array([1, 2, 3, 4, 5])
+        python_list = arr.tolist()
+        
+        # Two-dimensional
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        matrix_list = matrix.tolist()
+        ```
+        
+        **Selection table:**
+        ```
+        Task                            | Choice
+        --------------------------------|--------
+        Small data volume               | List
+        Different data types            | List
+        Frequent add/remove             | List
+        Mathematical operations         | NumPy
+        Large data volume               | NumPy
+        Matrix operations               | NumPy
+        Machine learning                | NumPy
+        Statistics                      | NumPy
+        Image processing                | NumPy
+        Simple iterations               | List
+        Performance critical            | NumPy
+        ```
+        
+        **Hybrid approach:**
+        ```python
+        # Often used together
+        import numpy as np
+        
+        # Lists for flexibility
+        data_collector = []
+        for i in range(100):
+            data_collector.append(some_calculation())
+        
+        # NumPy for processing
+        data_array = np.array(data_collector)
+        processed = (data_array - data_array.mean()) / data_array.std()
+        
+        # Back to list if needed
+        result = processed.tolist()
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте список и NumPy массив, выведите их типы"
+      en: "Create list and NumPy array, print their types"
+    solution:
+      - "import numpy as np\npython_list = [1, 2, 3]\nprint(type(python_list))\nnumpy_arr = np.array([1, 2, 3])\nprint(type(numpy_arr))"
+      - "import numpy as np\nlist1 = [1, 2]\narr1 = np.array([1, 2])\nprint(type(list1), type(arr1))"
+    mock_output: |
+      <class 'list'>
+      <class 'numpy.ndarray'>
+    hints:
+      - ru: "type(объект)"
+        en: "type(object)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Преобразуйте список в NumPy массив"
+      en: "Convert list to NumPy array"
+    solution:
+      - "import numpy as np\npython_list = [1, 2, 3, 4, 5]\narr = np.array(python_list)\nprint(arr)\nprint(type(arr))"
+      - "import numpy as np\nlist1 = [10, 20, 30]\nprint(np.array(list1))"
+    mock_output: |
+      [1 2 3 4 5]
+      <class 'numpy.ndarray'>
+    hints:
+      - ru: "np.array(список)"
+        en: "np.array(list)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Преобразуйте NumPy массив в список"
+      en: "Convert NumPy array to list"
+    solution:
+      - "import numpy as np\narr = np.array([1, 2, 3, 4, 5])\npython_list = arr.tolist()\nprint(python_list)\nprint(type(python_list))"
+      - "import numpy as np\na = np.array([1, 2, 3])\nprint(a.tolist())"
+    mock_output: |
+      [1, 2, 3, 4, 5]
+      <class 'list'>
+    hints:
+      - ru: "arr.tolist()"
+        en: "arr.tolist()"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Сравните результат умножения списка и массива на 2"
+      en: "Compare result of multiplying list and array by 2"
+    solution:
+      - "import numpy as np\npython_list = [1, 2, 3]\nprint('List:', python_list * 2)\narr = np.array([1, 2, 3])\nprint('Array:', arr * 2)"
+      - "import numpy as np\nlist1 = [1, 2]\narr1 = np.array([1, 2])\nprint(list1 * 2, arr1 * 2)"
+    mock_output: |
+      List: [1, 2, 3, 1, 2, 3]
+      Array: [2 4 6]
+    hints:
+      - ru: "list * 2 vs arr * 2"
+        en: "list * 2 vs arr * 2"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Покажите разницу между срезами списка и массива"
+      en: "Show difference between list and array slicing"
+    solution:
+      - "import numpy as np\nlist1 = [1, 2, 3, 4, 5]\nslice_list = list1[1:3]\nslice_list[0] = 999\nprint('List:', list1)\n\narr = np.array([1, 2, 3, 4, 5])\nslice_arr = arr[1:3]\nslice_arr[0] = 999\nprint('Array:', arr)"
+      - "import numpy as np\nl = [1, 2, 3]\ns = l[0:2]\ns[0] = 9\nprint('List:', l)\na = np.array([1, 2, 3])\nsa = a[0:2]\nsa[0] = 9\nprint('Array:', a)"
+    mock_output: |
+      List: [1, 2, 3, 4, 5]
+      Array: [1 999 3 4 5]
+    hints:
+      - ru: "Списки копируются, массивы - view"
+        en: "Lists copied, arrays - view"
+    multiline: true

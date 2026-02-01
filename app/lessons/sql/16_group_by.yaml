@@ -1,0 +1,451 @@
+id: 16
+order: 16
+topic: sql
+
+title:
+  ru: "GROUP BY: Группировка данных"
+  en: "GROUP BY: Data Grouping"
+
+description:
+  ru: "Группировка строк и вычисление агрегатов по группам"
+  en: "Grouping rows and calculating aggregates per group"
+
+theory:
+  - content:
+      ru: |
+        # GROUP BY — группировка
+        
+        `GROUP BY` **объединяет строки в группы** по значению столбца и вычисляет агрегатные функции для каждой группы.
+        
+        **Без GROUP BY (одно значение на всю таблицу):**
+        ```sql
+        SELECT COUNT(*) FROM users;
+        -- Результат: 10 (всего пользователей)
+        ```
+        
+        **С GROUP BY (по значениям для каждой группы):**
+        ```sql
+        SELECT city, COUNT(*) FROM users
+        GROUP BY city;
+        -- Результат:
+        -- Moscow | 4
+        -- SPB    | 3
+        -- Kazan  | 3
+        ```
+        
+        **GROUP BY разделяет данные на группы!**
+      en: |
+        # GROUP BY — grouping
+        
+        `GROUP BY` **combines rows into groups** by column value and calculates aggregate functions for each group.
+        
+        **Without GROUP BY (one value for entire table):**
+        ```sql
+        SELECT COUNT(*) FROM users;
+        -- Result: 10 (total users)
+        ```
+        
+        **With GROUP BY (values per group):**
+        ```sql
+        SELECT city, COUNT(*) FROM users
+        GROUP BY city;
+        -- Result:
+        -- Moscow | 4
+        -- SPB    | 3
+        -- Kazan  | 3
+        ```
+        
+        **GROUP BY divides data into groups!**
+    examples:
+      - command: "SELECT city, COUNT(*) AS user_count FROM users GROUP BY city;"
+        output: |
+          city   | user_count
+          -------|------------
+          Moscow | 4
+          SPB    | 3
+          Kazan  | 3
+        description:
+          ru: "Количество пользователей по городам"
+          en: "Number of users per city"
+
+  - content:
+      ru: |
+        ## Правила GROUP BY
+        
+        **Правило 1:** Все столбцы в SELECT (кроме агрегатных функций) должны быть в GROUP BY
+        
+        ```sql
+        -- ❌ НЕПРАВИЛЬНО: name не в GROUP BY
+        SELECT city, name, COUNT(*)
+        FROM users
+        GROUP BY city;
+        
+        -- ✅ ПРАВИЛЬНО: только city и агрегат
+        SELECT city, COUNT(*)
+        FROM users
+        GROUP BY city;
+        
+        -- ✅ ПРАВИЛЬНО: city и name в GROUP BY
+        SELECT city, name, COUNT(*)
+        FROM users
+        GROUP BY city, name;
+        ```
+        
+        **Почему?** PostgreSQL не знает, какой `name` выбрать, если в группе их несколько!
+      en: |
+        ## GROUP BY rules
+        
+        **Rule 1:** All columns in SELECT (except aggregates) must be in GROUP BY
+        
+        ```sql
+        -- ❌ WRONG: name not in GROUP BY
+        SELECT city, name, COUNT(*)
+        FROM users
+        GROUP BY city;
+        
+        -- ✅ CORRECT: only city and aggregate
+        SELECT city, COUNT(*)
+        FROM users
+        GROUP BY city;
+        
+        -- ✅ CORRECT: city and name in GROUP BY
+        SELECT city, name, COUNT(*)
+        FROM users
+        GROUP BY city, name;
+        ```
+        
+        **Why?** PostgreSQL doesn't know which `name` to select if group has multiple!
+
+  - content:
+      ru: |
+        ## GROUP BY с агрегатными функциями
+        
+        **Можно использовать любые агрегатные функции:**
+        
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS total_users,
+          AVG(age) AS avg_age,
+          MIN(age) AS youngest,
+          MAX(age) AS oldest
+        FROM users
+        GROUP BY city;
+        ```
+        
+        **Результат — одна строка на группу:**
+        ```
+        city   | total_users | avg_age | youngest | oldest
+        -------|-------------|---------|----------|--------
+        Moscow | 4           | 28      | 25       | 35
+        SPB    | 3           | 30      | 27       | 32
+        ```
+      en: |
+        ## GROUP BY with aggregate functions
+        
+        **Can use any aggregate functions:**
+        
+        ```sql
+        SELECT
+          city,
+          COUNT(*) AS total_users,
+          AVG(age) AS avg_age,
+          MIN(age) AS youngest,
+          MAX(age) AS oldest
+        FROM users
+        GROUP BY city;
+        ```
+        
+        **Result — one row per group:**
+        ```
+        city   | total_users | avg_age | youngest | oldest
+        -------|-------------|---------|----------|--------
+        Moscow | 4           | 28      | 25       | 35
+        SPB    | 3           | 30      | 27       | 32
+        ```
+    examples:
+      - command: "SELECT category, COUNT(*) AS count, AVG(price) AS avg_price FROM products GROUP BY category;"
+        output: |
+          category    | count | avg_price
+          ------------|-------|----------
+          Electronics | 5     | 450.00
+          Books       | 3     | 25.50
+        description:
+          ru: "Статистика по категориям"
+          en: "Statistics per category"
+
+  - content:
+      ru: |
+        ## GROUP BY с WHERE
+        
+        **WHERE фильтрует ПЕРЕД группировкой:**
+        
+        ```sql
+        SELECT city, COUNT(*)
+        FROM users
+        WHERE age > 25
+        GROUP BY city;
+        ```
+        
+        **Порядок выполнения:**
+        1. FROM users
+        2. WHERE age > 25 (фильтруем строки)
+        3. GROUP BY city (группируем оставшиеся)
+        4. SELECT city, COUNT(*) (считаем по группам)
+        
+        **WHERE работает со строками ДО группировки!**
+      en: |
+        ## GROUP BY with WHERE
+        
+        **WHERE filters BEFORE grouping:**
+        
+        ```sql
+        SELECT city, COUNT(*)
+        FROM users
+        WHERE age > 25
+        GROUP BY city;
+        ```
+        
+        **Execution order:**
+        1. FROM users
+        2. WHERE age > 25 (filter rows)
+        3. GROUP BY city (group remaining)
+        4. SELECT city, COUNT(*) (count per group)
+        
+        **WHERE works with rows BEFORE grouping!**
+
+  - content:
+      ru: |
+        ## HAVING — фильтр после группировки
+        
+        **HAVING фильтрует результаты ПОСЛЕ группировки:**
+        
+        ```sql
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        GROUP BY city
+        HAVING COUNT(*) > 3;
+        -- Только города с более чем 3 пользователями
+        ```
+        
+        **Разница WHERE vs HAVING:**
+        - `WHERE` — фильтрует строки ДО группировки
+        - `HAVING` — фильтрует группы ПОСЛЕ группировки
+        
+        ```sql
+        SELECT city, AVG(age) AS avg_age
+        FROM users
+        WHERE age > 18              -- фильтр строк
+        GROUP BY city
+        HAVING AVG(age) > 25;       -- фильтр групп
+        ```
+      en: |
+        ## HAVING — filter after grouping
+        
+        **HAVING filters results AFTER grouping:**
+        
+        ```sql
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        GROUP BY city
+        HAVING COUNT(*) > 3;
+        -- Only cities with more than 3 users
+        ```
+        
+        **Difference WHERE vs HAVING:**
+        - `WHERE` — filters rows BEFORE grouping
+        - `HAVING` — filters groups AFTER grouping
+        
+        ```sql
+        SELECT city, AVG(age) AS avg_age
+        FROM users
+        WHERE age > 18              -- filter rows
+        GROUP BY city
+        HAVING AVG(age) > 25;       -- filter groups
+        ```
+    examples:
+      - command: "SELECT city, COUNT(*) AS count FROM users GROUP BY city HAVING COUNT(*) >= 3;"
+        output: |
+          city   | count
+          -------|-------
+          Moscow | 4
+          SPB    | 3
+          Kazan  | 3
+        description:
+          ru: "Города с 3+ пользователями"
+          en: "Cities with 3+ users"
+
+  - content:
+      ru: |
+        ## ORDER BY после GROUP BY
+        
+        **Можно сортировать результаты группировки:**
+        
+        ```sql
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        GROUP BY city
+        ORDER BY user_count DESC;
+        -- Сортировка по количеству (от большего к меньшему)
+        ```
+        
+        ```sql
+        SELECT city, AVG(age) AS avg_age
+        FROM users
+        GROUP BY city
+        ORDER BY avg_age;
+        -- Сортировка по среднему возрасту
+        ```
+      en: |
+        ## ORDER BY after GROUP BY
+        
+        **Can sort grouping results:**
+        
+        ```sql
+        SELECT city, COUNT(*) AS user_count
+        FROM users
+        GROUP BY city
+        ORDER BY user_count DESC;
+        -- Sort by count (descending)
+        ```
+        
+        ```sql
+        SELECT city, AVG(age) AS avg_age
+        FROM users
+        GROUP BY city
+        ORDER BY avg_age;
+        -- Sort by average age
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Подсчитайте количество пользователей по городам"
+      en: "Count number of users per city"
+    solution:
+      - "SELECT city, COUNT(*) FROM users GROUP BY city;"
+      - "SELECT city, COUNT(*) FROM users GROUP BY city"
+      - "select city, count(*) from users group by city;"
+      - "select city, count(*) from users group by city"
+    mock_output: |
+      city   | count
+      -------|-------
+      Moscow | 4
+      SPB    | 3
+      Kazan  | 3
+    hints:
+      - ru: "SELECT city, COUNT(*) FROM users GROUP BY city"
+        en: "SELECT city, COUNT(*) FROM users GROUP BY city"
+      - ru: "city должен быть в GROUP BY"
+        en: "city must be in GROUP BY"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Вычислите средний возраст пользователей по городам"
+      en: "Calculate average user age per city"
+    solution:
+      - "SELECT city, AVG(age) FROM users GROUP BY city;"
+      - "SELECT city, AVG(age) FROM users GROUP BY city"
+      - "select city, avg(age) from users group by city;"
+      - "select city, avg(age) from users group by city"
+    mock_output: |
+      city   | avg
+      -------|------
+      Moscow | 28.5
+      SPB    | 30.0
+      Kazan  | 32.3
+    hints:
+      - ru: "AVG(age)"
+        en: "AVG(age)"
+      - ru: "GROUP BY city"
+        en: "GROUP BY city"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Найдите минимальную и максимальную цену по категориям товаров"
+      en: "Find minimum and maximum price per product category"
+    solution:
+      - "SELECT category, MIN(price), MAX(price) FROM products GROUP BY category;"
+      - "SELECT category, MIN(price), MAX(price) FROM products GROUP BY category"
+      - "select category, min(price), max(price) from products group by category;"
+      - "select category, min(price), max(price) from products group by category"
+    mock_output: |
+      category    | min    | max
+      ------------|--------|--------
+      Electronics | 29.99  | 999.99
+      Books       | 9.99   | 49.99
+    hints:
+      - ru: "MIN(price), MAX(price)"
+        en: "MIN(price), MAX(price)"
+      - ru: "GROUP BY category"
+        en: "GROUP BY category"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Подсчитайте количество товаров по категориям, показав только категории с более чем 2 товарами (используйте HAVING)"
+      en: "Count products per category, showing only categories with more than 2 products (use HAVING)"
+    solution:
+      - "SELECT category, COUNT(*) FROM products GROUP BY category HAVING COUNT(*) > 2;"
+      - "SELECT category, COUNT(*) FROM products GROUP BY category HAVING COUNT(*) > 2"
+      - "select category, count(*) from products group by category having count(*) > 2;"
+      - "select category, count(*) from products group by category having count(*) > 2"
+    mock_output: |
+      category    | count
+      ------------|-------
+      Electronics | 5
+      Books       | 3
+    hints:
+      - ru: "HAVING COUNT(*) > 2"
+        en: "HAVING COUNT(*) > 2"
+      - ru: "HAVING фильтрует после группировки"
+        en: "HAVING filters after grouping"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Подсчитайте количество пользователей старше 25 лет по городам"
+      en: "Count users older than 25 per city"
+    solution:
+      - "SELECT city, COUNT(*) FROM users WHERE age > 25 GROUP BY city;"
+      - "SELECT city, COUNT(*) FROM users WHERE age > 25 GROUP BY city"
+      - "select city, count(*) from users where age > 25 group by city;"
+      - "select city, count(*) from users where age > 25 group by city"
+    mock_output: |
+      city   | count
+      -------|-------
+      Moscow | 2
+      SPB    | 2
+      Kazan  | 3
+    hints:
+      - ru: "WHERE фильтрует ДО группировки"
+        en: "WHERE filters BEFORE grouping"
+      - ru: "WHERE age > 25 ... GROUP BY city"
+        en: "WHERE age > 25 ... GROUP BY city"
+    multiline: true
+
+  - id: 6
+    description:
+      ru: "Подсчитайте количество пользователей по городам и отсортируйте по убыванию количества"
+      en: "Count users per city and sort by count descending"
+    solution:
+      - "SELECT city, COUNT(*) AS count FROM users GROUP BY city ORDER BY count DESC;"
+      - "SELECT city, COUNT(*) AS count FROM users GROUP BY city ORDER BY count DESC"
+      - "SELECT city, COUNT(*) FROM users GROUP BY city ORDER BY COUNT(*) DESC;"
+      - "SELECT city, COUNT(*) FROM users GROUP BY city ORDER BY COUNT(*) DESC"
+      - "select city, count(*) as count from users group by city order by count desc;"
+      - "select city, count(*) as count from users group by city order by count desc"
+    mock_output: |
+      city   | count
+      -------|-------
+      Moscow | 4
+      SPB    | 3
+      Kazan  | 3
+    hints:
+      - ru: "ORDER BY count DESC"
+        en: "ORDER BY count DESC"
+      - ru: "Можно использовать алиас count в ORDER BY"
+        en: "Can use alias count in ORDER BY"
+    multiline: true

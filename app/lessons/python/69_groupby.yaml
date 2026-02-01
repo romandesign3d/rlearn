@@ -1,0 +1,144 @@
+id: 69
+order: 69
+topic: python
+
+title:
+  ru: "groupby и агрегации"
+  en: "groupby and Aggregations"
+
+description:
+  ru: "Группировка данных"
+  en: "Data grouping"
+
+theory:
+  - content:
+      ru: |
+        # groupby
+        
+        **Группировка:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'City': ['NYC', 'LA', 'NYC', 'LA'],
+            'Sales': [100, 150, 200, 180]
+        })
+        
+        # Сумма по городам
+        result = df.groupby('City')['Sales'].sum()
+        # City
+        # LA     330
+        # NYC    300
+        
+        # Среднее
+        result = df.groupby('City')['Sales'].mean()
+        ```
+        
+        **Несколько агрегаций:**
+        ```python
+        result = df.groupby('City')['Sales'].agg(['sum', 'mean', 'count'])
+        ```
+      en: |
+        # groupby
+        
+        **Grouping:**
+        ```python
+        import pandas as pd
+        
+        df = pd.DataFrame({
+            'City': ['NYC', 'LA', 'NYC', 'LA'],
+            'Sales': [100, 150, 200, 180]
+        })
+        
+        # Sum by city
+        result = df.groupby('City')['Sales'].sum()
+        # City
+        # LA     330
+        # NYC    300
+        
+        # Mean
+        result = df.groupby('City')['Sales'].mean()
+        ```
+        
+        **Multiple aggregations:**
+        ```python
+        result = df.groupby('City')['Sales'].agg(['sum', 'mean', 'count'])
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Сгруппируйте по City и найдите сумму Sales"
+      en: "Group by City and find sum of Sales"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC'], 'Sales': [100, 150, 200]})\nresult = df.groupby('City')['Sales'].sum()\nprint(result)"
+    mock_output: |
+      City
+      LA     150
+      NYC    300
+    hints:
+      - ru: "df.groupby('City')['Sales'].sum()"
+        en: "df.groupby('City')['Sales'].sum()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Найдите среднее по группам"
+      en: "Find mean by groups"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC'], 'Sales': [100, 150, 200]})\nresult = df.groupby('City')['Sales'].mean()\nprint(result)"
+    mock_output: |
+      City
+      LA     150.0
+      NYC    150.0
+    hints:
+      - ru: "groupby().mean()"
+        en: "groupby().mean()"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте agg для нескольких агрегаций"
+      en: "Use agg for multiple aggregations"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC'], 'Sales': [100, 150, 200]})\nresult = df.groupby('City')['Sales'].agg(['sum', 'mean'])\nprint(result)"
+    mock_output: |
+            sum   mean
+      City             
+      LA    150  150.0
+      NYC   300  150.0
+    hints:
+      - ru: "groupby().agg(['sum', 'mean'])"
+        en: "groupby().agg(['sum', 'mean'])"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Посчитайте количество записей в группах"
+      en: "Count records in groups"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC', 'LA']})\nresult = df.groupby('City').size()\nprint(result)"
+    mock_output: |
+      City
+      LA     2
+      NYC    2
+    hints:
+      - ru: "groupby().size()"
+        en: "groupby().size()"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Группировка по двум колонкам"
+      en: "Group by two columns"
+    solution:
+      - "import pandas as pd\ndf = pd.DataFrame({'City': ['NYC', 'LA', 'NYC'], 'Year': [2020, 2020, 2021], 'Sales': [100, 150, 200]})\nresult = df.groupby(['City', 'Year'])['Sales'].sum()\nprint(result)"
+    mock_output: |
+      City  Year
+      LA    2020    150
+      NYC   2020    100
+            2021    200
+    hints:
+      - ru: "groupby(['col1', 'col2'])"
+        en: "groupby(['col1', 'col2'])"
+    multiline: true

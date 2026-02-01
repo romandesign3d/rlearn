@@ -1,0 +1,403 @@
+id: 7
+order: 7
+topic: python
+
+title:
+  ru: "Логические операторы"
+  en: "Logical Operators"
+
+description:
+  ru: "and, or, not"
+  en: "and, or, not"
+
+theory:
+  - content:
+      ru: |
+        # Логические операторы
+        
+        **and — И (оба условия True):**
+        ```python
+        age = 25
+        has_license = True
+        
+        if age >= 18 and has_license:
+            print("Может водить")
+        ```
+        
+        **Таблица истинности and:**
+        ```
+        True  and True  → True
+        True  and False → False
+        False and True  → False
+        False and False → False
+        ```
+        
+        **or — ИЛИ (хотя бы одно True):**
+        ```python
+        is_weekend = True
+        is_holiday = False
+        
+        if is_weekend or is_holiday:
+            print("Выходной!")
+        ```
+        
+        **Таблица истинности or:**
+        ```
+        True  or True  → True
+        True  or False → True
+        False or True  → True
+        False or False → False
+        ```
+      en: |
+        # Logical operators
+        
+        **and — AND (both conditions True):**
+        ```python
+        age = 25
+        has_license = True
+        
+        if age >= 18 and has_license:
+            print("Can drive")
+        ```
+        
+        **Truth table and:**
+        ```
+        True  and True  → True
+        True  and False → False
+        False and True  → False
+        False and False → False
+        ```
+        
+        **or — OR (at least one True):**
+        ```python
+        is_weekend = True
+        is_holiday = False
+        
+        if is_weekend or is_holiday:
+            print("Day off!")
+        ```
+        
+        **Truth table or:**
+        ```
+        True  or True  → True
+        True  or False → True
+        False or True  → True
+        False or False → False
+        ```
+
+  - content:
+      ru: |
+        ## Оператор not
+        
+        **not — НЕ (инверсия):**
+        ```python
+        is_raining = False
+        
+        if not is_raining:
+            print("Можно гулять")
+        ```
+        
+        **Таблица истинности not:**
+        ```
+        not True  → False
+        not False → True
+        ```
+        
+        **Примеры:**
+        ```python
+        x = 10
+        
+        # Проверка на отрицательное
+        if not x > 0:
+            print("Отрицательное")
+        
+        # То же самое:
+        if x <= 0:
+            print("Отрицательное")
+        ```
+        
+        **not с пустыми значениями:**
+        ```python
+        name = ""
+        
+        if not name:
+            print("Имя не введено")
+        
+        items = []
+        if not items:
+            print("Список пуст")
+        ```
+      en: |
+        ## Operator not
+        
+        **not — NOT (inversion):**
+        ```python
+        is_raining = False
+        
+        if not is_raining:
+            print("Can go out")
+        ```
+        
+        **Truth table not:**
+        ```
+        not True  → False
+        not False → True
+        ```
+        
+        **Examples:**
+        ```python
+        x = 10
+        
+        # Check for negative
+        if not x > 0:
+            print("Negative")
+        
+        # Same as:
+        if x <= 0:
+            print("Negative")
+        ```
+        
+        **not with empty values:**
+        ```python
+        name = ""
+        
+        if not name:
+            print("Name not entered")
+        
+        items = []
+        if not items:
+            print("List is empty")
+        ```
+
+  - content:
+      ru: |
+        ## Комбинирование операторов
+        
+        **Несколько условий:**
+        ```python
+        age = 25
+        income = 50000
+        has_job = True
+        
+        if age >= 18 and has_job and income > 30000:
+            print("Может взять кредит")
+        ```
+        
+        **Приоритет операторов:**
+        ```
+        1. not (высший)
+        2. and
+        3. or (низший)
+        ```
+        
+        ```python
+        # Без скобок
+        True or False and False
+        # = True or (False and False)
+        # = True or False
+        # = True
+        
+        # Со скобками
+        (True or False) and False
+        # = True and False
+        # = False
+        ```
+        
+        **Сложные условия:**
+        ```python
+        x = 5
+        
+        # ✅ Читаемо
+        if (x > 0 and x < 10) or (x > 100 and x < 200):
+            print("В диапазоне")
+        
+        # Упрощение через цепочку
+        if 0 < x < 10 or 100 < x < 200:
+            print("В диапазоне")
+        ```
+      en: |
+        ## Combining operators
+        
+        **Multiple conditions:**
+        ```python
+        age = 25
+        income = 50000
+        has_job = True
+        
+        if age >= 18 and has_job and income > 30000:
+            print("Can get loan")
+        ```
+        
+        **Operator precedence:**
+        ```
+        1. not (highest)
+        2. and
+        3. or (lowest)
+        ```
+        
+        ```python
+        # Without parentheses
+        True or False and False
+        # = True or (False and False)
+        # = True or False
+        # = True
+        
+        # With parentheses
+        (True or False) and False
+        # = True and False
+        # = False
+        ```
+        
+        **Complex conditions:**
+        ```python
+        x = 5
+        
+        # ✅ Readable
+        if (x > 0 and x < 10) or (x > 100 and x < 200):
+            print("In range")
+        
+        # Simplify with chaining
+        if 0 < x < 10 or 100 < x < 200:
+            print("In range")
+        ```
+
+  - content:
+      ru: |
+        ## Короткое замыкание (Short-circuit)
+        
+        **and — останавливается на первом False:**
+        ```python
+        x = 0
+        
+        # Второе условие не проверяется!
+        if x != 0 and 10 / x > 2:
+            print("OK")
+        # Безопасно, т.к. 10/x не выполняется
+        ```
+        
+        **or — останавливается на первом True:**
+        ```python
+        name = "Alice"
+        
+        # Второе условие не проверяется!
+        if name or expensive_check():
+            print("OK")
+        # expensive_check() не вызывается
+        ```
+        
+        **Значение по умолчанию:**
+        ```python
+        # Вернуть первое истинное значение
+        result = value1 or value2 or "default"
+        
+        name = ""
+        display_name = name or "Anonymous"  # "Anonymous"
+        
+        name = "Alice"
+        display_name = name or "Anonymous"  # "Alice"
+        ```
+      en: |
+        ## Short-circuit evaluation
+        
+        **and — stops at first False:**
+        ```python
+        x = 0
+        
+        # Second condition not checked!
+        if x != 0 and 10 / x > 2:
+            print("OK")
+        # Safe, because 10/x not executed
+        ```
+        
+        **or — stops at first True:**
+        ```python
+        name = "Alice"
+        
+        # Second condition not checked!
+        if name or expensive_check():
+            print("OK")
+        # expensive_check() not called
+        ```
+        
+        **Default value:**
+        ```python
+        # Return first truthy value
+        result = value1 or value2 or "default"
+        
+        name = ""
+        display_name = name or "Anonymous"  # "Anonymous"
+        
+        name = "Alice"
+        display_name = name or "Anonymous"  # "Alice"
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Проверьте, что x > 0 AND x < 10"
+      en: "Check that x > 0 AND x < 10"
+    solution:
+      - "x = 5\nif x > 0 and x < 10:\n    print('In range')"
+      - "x = 5\nif 0 < x < 10:\n    print('In range')"
+    mock_output: |
+      In range
+    hints:
+      - ru: "Используйте оператор and"
+        en: "Use and operator"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Проверьте, что x < 0 OR x > 100"
+      en: "Check that x < 0 OR x > 100"
+    solution:
+      - "x = 150\nif x < 0 or x > 100:\n    print('Out of range')"
+      - "x = -5\nif x < 0 or x > 100:\n    print('Out of range')"
+    mock_output: |
+      Out of range
+    hints:
+      - ru: "Используйте оператор or"
+        en: "Use or operator"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Используйте not для проверки, что список пустой"
+      en: "Use not to check that list is empty"
+    solution:
+      - "items = []\nif not items:\n    print('Empty')"
+      - "items = []\nif not items:\n    print('List is empty')"
+    mock_output: |
+      Empty
+    hints:
+      - ru: "not items проверяет пустоту"
+        en: "not items checks emptiness"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Проверьте: возраст >= 18 И (имеет работу ИЛИ имеет поручителя)"
+      en: "Check: age >= 18 AND (has_job OR has_guarantor)"
+    solution:
+      - "age = 20\nhas_job = False\nhas_guarantor = True\nif age >= 18 and (has_job or has_guarantor):\n    print('Approved')"
+      - "age = 20\nhas_job = True\nhas_guarantor = False\nif age >= 18 and (has_job or has_guarantor):\n    print('Approved')"
+    mock_output: |
+      Approved
+    hints:
+      - ru: "Используйте скобки для группировки"
+        en: "Use parentheses for grouping"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Используйте or для значения по умолчанию: name or 'Anonymous'"
+      en: "Use or for default value: name or 'Anonymous'"
+    solution:
+      - "name = ''\ndisplay_name = name or 'Anonymous'\nprint(display_name)"
+      - "name = None\ndisplay_name = name or 'Anonymous'\nprint(display_name)"
+    mock_output: |
+      Anonymous
+    hints:
+      - ru: "or возвращает первое истинное значение"
+        en: "or returns first truthy value"
+    multiline: true

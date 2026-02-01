@@ -1,0 +1,509 @@
+id: 58
+order: 58
+topic: python
+
+title:
+  ru: "reshape и формы массивов"
+  en: "reshape and Array Shapes"
+
+description:
+  ru: "Изменение формы массивов"
+  en: "Changing array shapes"
+
+theory:
+  - content:
+      ru: |
+        # reshape — изменение формы
+        
+        **reshape** изменяет форму массива без изменения данных.
+        
+        **Основы:**
+        ```python
+        import numpy as np
+        
+        # Одномерный массив
+        arr = np.array([1, 2, 3, 4, 5, 6])
+        print(arr.shape)  # (6,)
+        
+        # Преобразовать в матрицу 2x3
+        matrix = arr.reshape(2, 3)
+        print(matrix)
+        # [[1 2 3]
+        #  [4 5 6]]
+        print(matrix.shape)  # (2, 3)
+        
+        # Преобразовать в матрицу 3x2
+        matrix = arr.reshape(3, 2)
+        print(matrix)
+        # [[1 2]
+        #  [3 4]
+        #  [5 6]]
+        ```
+        
+        **Важно:**
+        ```python
+        # Общее количество элементов должно совпадать!
+        arr = np.arange(12)  # 12 элементов
+        
+        # ✓ OK: 3 * 4 = 12
+        arr.reshape(3, 4)
+        
+        # ✓ OK: 2 * 6 = 12
+        arr.reshape(2, 6)
+        
+        # ✗ Ошибка: 3 * 5 = 15 != 12
+        # arr.reshape(3, 5)  # ValueError!
+        ```
+      en: |
+        # reshape — changing shape
+        
+        **reshape** changes array shape without changing data.
+        
+        **Basics:**
+        ```python
+        import numpy as np
+        
+        # One-dimensional array
+        arr = np.array([1, 2, 3, 4, 5, 6])
+        print(arr.shape)  # (6,)
+        
+        # Transform to 2x3 matrix
+        matrix = arr.reshape(2, 3)
+        print(matrix)
+        # [[1 2 3]
+        #  [4 5 6]]
+        print(matrix.shape)  # (2, 3)
+        
+        # Transform to 3x2 matrix
+        matrix = arr.reshape(3, 2)
+        print(matrix)
+        # [[1 2]
+        #  [3 4]
+        #  [5 6]]
+        ```
+        
+        **Important:**
+        ```python
+        # Total number of elements must match!
+        arr = np.arange(12)  # 12 elements
+        
+        # ✓ OK: 3 * 4 = 12
+        arr.reshape(3, 4)
+        
+        # ✓ OK: 2 * 6 = 12
+        arr.reshape(2, 6)
+        
+        # ✗ Error: 3 * 5 = 15 != 12
+        # arr.reshape(3, 5)  # ValueError!
+        ```
+
+  - content:
+      ru: |
+        ## Автоматический размер (-1)
+        
+        **-1 означает "вычислить автоматически":**
+        ```python
+        import numpy as np
+        
+        arr = np.arange(12)  # [0, 1, 2, ..., 11]
+        
+        # 3 строки, колонки вычислить автоматически
+        matrix = arr.reshape(3, -1)
+        print(matrix.shape)  # (3, 4)
+        print(matrix)
+        # [[ 0  1  2  3]
+        #  [ 4  5  6  7]
+        #  [ 8  9 10 11]]
+        
+        # Строки вычислить, 4 колонки
+        matrix = arr.reshape(-1, 4)
+        print(matrix.shape)  # (3, 4)
+        
+        # Превратить в одномерный
+        flat = matrix.reshape(-1)
+        print(flat.shape)  # (12,)
+        ```
+        
+        **Можно использовать только один -1:**
+        ```python
+        # ✓ OK
+        arr.reshape(3, -1)
+        arr.reshape(-1, 4)
+        arr.reshape(-1)
+        
+        # ✗ Ошибка: несколько -1
+        # arr.reshape(-1, -1)  # ValueError!
+        ```
+        
+        **Практическое применение:**
+        ```python
+        # Изображения: (64, 64, 3) → (4096, 3)
+        image = np.random.rand(64, 64, 3)
+        pixels = image.reshape(-1, 3)  # Все пиксели в строки
+        
+        # Временные ряды: (100, 10) → (1000,)
+        timeseries = np.random.rand(100, 10)
+        flat = timeseries.reshape(-1)  # Одна длинная последовательность
+        ```
+      en: |
+        ## Automatic size (-1)
+        
+        **-1 means "calculate automatically":**
+        ```python
+        import numpy as np
+        
+        arr = np.arange(12)  # [0, 1, 2, ..., 11]
+        
+        # 3 rows, calculate columns automatically
+        matrix = arr.reshape(3, -1)
+        print(matrix.shape)  # (3, 4)
+        print(matrix)
+        # [[ 0  1  2  3]
+        #  [ 4  5  6  7]
+        #  [ 8  9 10 11]]
+        
+        # Calculate rows, 4 columns
+        matrix = arr.reshape(-1, 4)
+        print(matrix.shape)  # (3, 4)
+        
+        # Convert to one-dimensional
+        flat = matrix.reshape(-1)
+        print(flat.shape)  # (12,)
+        ```
+        
+        **Can use only one -1:**
+        ```python
+        # ✓ OK
+        arr.reshape(3, -1)
+        arr.reshape(-1, 4)
+        arr.reshape(-1)
+        
+        # ✗ Error: multiple -1
+        # arr.reshape(-1, -1)  # ValueError!
+        ```
+        
+        **Practical application:**
+        ```python
+        # Images: (64, 64, 3) → (4096, 3)
+        image = np.random.rand(64, 64, 3)
+        pixels = image.reshape(-1, 3)  # All pixels to rows
+        
+        # Time series: (100, 10) → (1000,)
+        timeseries = np.random.rand(100, 10)
+        flat = timeseries.reshape(-1)  # One long sequence
+        ```
+
+  - content:
+      ru: |
+        ## Другие операции с формой
+        
+        **flatten и ravel — одномерный массив:**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        # flatten — создаёт копию
+        flat = matrix.flatten()
+        print(flat)  # [1 2 3 4 5 6]
+        
+        flat[0] = 999
+        print(matrix[0, 0])  # 1 (не изменился)
+        
+        # ravel — возвращает view (если возможно)
+        flat = matrix.ravel()
+        flat[0] = 999
+        print(matrix[0, 0])  # 999 (изменился!)
+        ```
+        
+        **transpose — транспонирование:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        print(matrix.shape)  # (2, 3)
+        
+        # Транспонировать
+        transposed = matrix.T
+        print(transposed)
+        # [[1 4]
+        #  [2 5]
+        #  [3 6]]
+        print(transposed.shape)  # (3, 2)
+        ```
+        
+        **newaxis — добавить размерность:**
+        ```python
+        arr = np.array([1, 2, 3])
+        print(arr.shape)  # (3,)
+        
+        # Добавить размерность (строка)
+        row = arr[np.newaxis, :]
+        print(row.shape)  # (1, 3)
+        
+        # Добавить размерность (столбец)
+        col = arr[:, np.newaxis]
+        print(col.shape)  # (3, 1)
+        print(col)
+        # [[1]
+        #  [2]
+        #  [3]]
+        ```
+      en: |
+        ## Other shape operations
+        
+        **flatten and ravel — one-dimensional array:**
+        ```python
+        import numpy as np
+        
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        
+        # flatten — creates copy
+        flat = matrix.flatten()
+        print(flat)  # [1 2 3 4 5 6]
+        
+        flat[0] = 999
+        print(matrix[0, 0])  # 1 (not changed)
+        
+        # ravel — returns view (if possible)
+        flat = matrix.ravel()
+        flat[0] = 999
+        print(matrix[0, 0])  # 999 (changed!)
+        ```
+        
+        **transpose — transposition:**
+        ```python
+        matrix = np.array([[1, 2, 3],
+                          [4, 5, 6]])
+        print(matrix.shape)  # (2, 3)
+        
+        # Transpose
+        transposed = matrix.T
+        print(transposed)
+        # [[1 4]
+        #  [2 5]
+        #  [3 6]]
+        print(transposed.shape)  # (3, 2)
+        ```
+        
+        **newaxis — add dimension:**
+        ```python
+        arr = np.array([1, 2, 3])
+        print(arr.shape)  # (3,)
+        
+        # Add dimension (row)
+        row = arr[np.newaxis, :]
+        print(row.shape)  # (1, 3)
+        
+        # Add dimension (column)
+        col = arr[:, np.newaxis]
+        print(col.shape)  # (3, 1)
+        print(col)
+        # [[1]
+        #  [2]
+        #  [3]]
+        ```
+
+  - content:
+      ru: |
+        ## Практические примеры
+        
+        **Batch обработка:**
+        ```python
+        import numpy as np
+        
+        # 100 изображений 28x28
+        images = np.random.rand(100, 28, 28)
+        
+        # Преобразовать для нейросети (100, 784)
+        flattened = images.reshape(100, -1)
+        print(flattened.shape)  # (100, 784)
+        
+        # Обратно в изображения
+        restored = flattened.reshape(100, 28, 28)
+        ```
+        
+        **Временные ряды:**
+        ```python
+        # Данные: 365 дней
+        daily_data = np.random.rand(365)
+        
+        # Разбить на недели (52 недели, 7 дней)
+        # Отбросим 1 день для ровного числа
+        weekly = daily_data[:364].reshape(52, 7)
+        
+        # Средние значения по неделям
+        weekly_mean = weekly.mean(axis=1)
+        print(weekly_mean.shape)  # (52,)
+        ```
+        
+        **Подготовка данных для ML:**
+        ```python
+        # Признаки: 1000 сэмплов, 20 признаков
+        X = np.random.rand(1000, 20)
+        
+        # Добавить batch размерность для некоторых моделей
+        X_batched = X.reshape(10, 100, 20)  # 10 батчей по 100
+        
+        # Или добавить размерность канала
+        X_channel = X[:, :, np.newaxis]  # (1000, 20, 1)
+        ```
+        
+        **Реструктуризация:**
+        ```python
+        # Данные: 12 месяцев
+        months = np.arange(1, 13)
+        
+        # Преобразовать в кварталы (4, 3)
+        quarters = months.reshape(4, 3)
+        print(quarters)
+        # [[ 1  2  3]
+        #  [ 4  5  6]
+        #  [ 7  8  9]
+        #  [10 11 12]]
+        
+        # Сумма по кварталам
+        quarterly_sum = quarters.sum(axis=1)
+        # [ 6 15 24 33]
+        ```
+      en: |
+        ## Practical examples
+        
+        **Batch processing:**
+        ```python
+        import numpy as np
+        
+        # 100 images 28x28
+        images = np.random.rand(100, 28, 28)
+        
+        # Transform for neural network (100, 784)
+        flattened = images.reshape(100, -1)
+        print(flattened.shape)  # (100, 784)
+        
+        # Back to images
+        restored = flattened.reshape(100, 28, 28)
+        ```
+        
+        **Time series:**
+        ```python
+        # Data: 365 days
+        daily_data = np.random.rand(365)
+        
+        # Split into weeks (52 weeks, 7 days)
+        # Drop 1 day for even number
+        weekly = daily_data[:364].reshape(52, 7)
+        
+        # Weekly averages
+        weekly_mean = weekly.mean(axis=1)
+        print(weekly_mean.shape)  # (52,)
+        ```
+        
+        **Preparing data for ML:**
+        ```python
+        # Features: 1000 samples, 20 features
+        X = np.random.rand(1000, 20)
+        
+        # Add batch dimension for some models
+        X_batched = X.reshape(10, 100, 20)  # 10 batches of 100
+        
+        # Or add channel dimension
+        X_channel = X[:, :, np.newaxis]  # (1000, 20, 1)
+        ```
+        
+        **Restructuring:**
+        ```python
+        # Data: 12 months
+        months = np.arange(1, 13)
+        
+        # Transform to quarters (4, 3)
+        quarters = months.reshape(4, 3)
+        print(quarters)
+        # [[ 1  2  3]
+        #  [ 4  5  6]
+        #  [ 7  8  9]
+        #  [10 11 12]]
+        
+        # Sum by quarters
+        quarterly_sum = quarters.sum(axis=1)
+        # [ 6 15 24 33]
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Преобразуйте массив из 12 элементов в матрицу 3x4"
+      en: "Transform 12-element array to 3x4 matrix"
+    solution:
+      - "import numpy as np\narr = np.arange(12)\nmatrix = arr.reshape(3, 4)\nprint(matrix)"
+      - "import numpy as np\ndata = np.arange(12)\nprint(data.reshape(3, 4))"
+    mock_output: |
+      [[ 0  1  2  3]
+       [ 4  5  6  7]
+       [ 8  9 10 11]]
+    hints:
+      - ru: "arr.reshape(строки, колонки)"
+        en: "arr.reshape(rows, cols)"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Используйте -1 для автоопределения размера: 4 строки, ? колонок"
+      en: "Use -1 for auto size: 4 rows, ? columns"
+    solution:
+      - "import numpy as np\narr = np.arange(20)\nmatrix = arr.reshape(4, -1)\nprint(matrix.shape)"
+      - "import numpy as np\ndata = np.arange(20)\nprint(data.reshape(4, -1).shape)"
+    mock_output: |
+      (4, 5)
+    hints:
+      - ru: "arr.reshape(4, -1)"
+        en: "arr.reshape(4, -1)"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Превратите матрицу 2x3 в одномерный массив"
+      en: "Convert 2x3 matrix to one-dimensional array"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6]])\nflat = matrix.reshape(-1)\nprint(flat)"
+      - "import numpy as np\nm = np.array([[1, 2], [3, 4]])\nprint(m.flatten())"
+    mock_output: |
+      [1 2 3 4 5 6]
+    hints:
+      - ru: "matrix.reshape(-1) или flatten()"
+        en: "matrix.reshape(-1) or flatten()"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Транспонируйте матрицу 2x3"
+      en: "Transpose 2x3 matrix"
+    solution:
+      - "import numpy as np\nmatrix = np.array([[1, 2, 3], [4, 5, 6]])\ntransposed = matrix.T\nprint(transposed)\nprint(transposed.shape)"
+      - "import numpy as np\nm = np.array([[1, 2], [3, 4]])\nprint(m.T)"
+    mock_output: |
+      [[1 4]
+       [2 5]
+       [3 6]]
+      (3, 2)
+    hints:
+      - ru: "matrix.T"
+        en: "matrix.T"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Добавьте размерность к вектору (сделайте столбец)"
+      en: "Add dimension to vector (make column)"
+    solution:
+      - "import numpy as np\nvec = np.array([1, 2, 3])\ncol = vec[:, np.newaxis]\nprint(col.shape)\nprint(col)"
+      - "import numpy as np\nv = np.array([1, 2, 3])\nprint(v.reshape(-1, 1).shape)"
+    mock_output: |
+      (3, 1)
+      [[1]
+       [2]
+       [3]]
+    hints:
+      - ru: "vec[:, np.newaxis] или reshape(-1, 1)"
+        en: "vec[:, np.newaxis] or reshape(-1, 1)"
+    multiline: true

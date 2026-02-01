@@ -1,0 +1,285 @@
+id: 31
+order: 31
+topic: sql
+
+title:
+  ru: "Many-to-Many и связующие таблицы"
+  en: "Many-to-Many and Junction Tables"
+
+description:
+  ru: "Связь многие-ко-многим через промежуточную таблицу"
+  en: "Many-to-many relationship via junction table"
+
+theory:
+  - content:
+      ru: |
+        # Связь Many-to-Many
+        
+        **Проблема:** Один студент изучает много курсов, и один курс изучается многими студентами.
+        
+        **Нельзя хранить так:**
+        ```
+        students:
+        id | name  | course_ids
+        ---|-------|-------------
+         1 | Alice | [1, 2, 3]    ← массивы плохо для JOIN
+        ```
+        
+        **Решение: связующая таблица (junction table):**
+        
+        ```
+        students:           enrollments:        courses:
+        id | name           student_id | course_id   id | name
+        ---|-------         -----------|---------    ---|----------
+         1 | Alice           1 | 1                    1 | SQL
+         2 | Bob             1 | 2                    2 | Python
+                             2 | 1                    3 | Java
+                             2 | 3
+        ```
+        
+        `enrollments` связывает студентов и курсы.
+      en: |
+        # Many-to-Many Relationship
+        
+        **Problem:** One student takes many courses, and one course has many students.
+        
+        **Can't store like this:**
+        ```
+        students:
+        id | name  | course_ids
+        ---|-------|-------------
+         1 | Alice | [1, 2, 3]    ← arrays bad for JOIN
+        ```
+        
+        **Solution: junction table:**
+        
+        ```
+        students:           enrollments:        courses:
+        id | name           student_id | course_id   id | name
+        ---|-------         -----------|---------    ---|----------
+         1 | Alice           1 | 1                    1 | SQL
+         2 | Bob             1 | 2                    2 | Python
+                             2 | 1                    3 | Java
+                             2 | 3
+        ```
+        
+        `enrollments` links students and courses.
+
+  - content:
+      ru: |
+        ## Запросы с Many-to-Many
+        
+        **Получить курсы студента Alice:**
+        ```sql
+        SELECT c.name
+        FROM students s
+        JOIN enrollments e ON s.id = e.student_id
+        JOIN courses c ON e.course_id = c.id
+        WHERE s.name = 'Alice';
+        ```
+        
+        **Получить студентов курса SQL:**
+        ```sql
+        SELECT s.name
+        FROM courses c
+        JOIN enrollments e ON c.id = e.course_id
+        JOIN students s ON e.student_id = s.id
+        WHERE c.name = 'SQL';
+        ```
+        
+        **Два JOIN:**
+        1. students ⟷ enrollments
+        2. enrollments ⟷ courses
+      en: |
+        ## Queries with Many-to-Many
+        
+        **Get courses for student Alice:**
+        ```sql
+        SELECT c.name
+        FROM students s
+        JOIN enrollments e ON s.id = e.student_id
+        JOIN courses c ON e.course_id = c.id
+        WHERE s.name = 'Alice';
+        ```
+        
+        **Get students for course SQL:**
+        ```sql
+        SELECT s.name
+        FROM courses c
+        JOIN enrollments e ON c.id = e.course_id
+        JOIN students s ON e.student_id = s.id
+        WHERE c.name = 'SQL';
+        ```
+        
+        **Two JOINs:**
+        1. students ⟷ enrollments
+        2. enrollments ⟷ courses
+
+  - content:
+      ru: |
+        ## Дополнительные данные в связующей таблице
+        
+        **Можно хранить дополнительную информацию:**
+        
+        ```
+        enrollments:
+        student_id | course_id | enrolled_date | grade
+        -----------|-----------|---------------|-------
+         1         | 1         | 2024-01-15    | A
+         1         | 2         | 2024-01-20    | B+
+         2         | 1         | 2024-01-16    | A-
+        ```
+        
+        **Запрос с оценками:**
+        ```sql
+        SELECT s.name, c.name, e.grade
+        FROM students s
+        JOIN enrollments e ON s.id = e.student_id
+        JOIN courses c ON e.course_id = c.id;
+        ```
+        
+        **Результат:**
+        ```
+        name  | name   | grade
+        ------|--------|-------
+        Alice | SQL    | A
+        Alice | Python | B+
+        Bob   | SQL    | A-
+        ```
+      en: |
+        ## Additional data in junction table
+        
+        **Can store extra information:**
+        
+        ```
+        enrollments:
+        student_id | course_id | enrolled_date | grade
+        -----------|-----------|---------------|-------
+         1         | 1         | 2024-01-15    | A
+         1         | 2         | 2024-01-20    | B+
+         2         | 1         | 2024-01-16    | A-
+        ```
+        
+        **Query with grades:**
+        ```sql
+        SELECT s.name, c.name, e.grade
+        FROM students s
+        JOIN enrollments e ON s.id = e.student_id
+        JOIN courses c ON e.course_id = c.id;
+        ```
+        
+        **Result:**
+        ```
+        name  | name   | grade
+        ------|--------|-------
+        Alice | SQL    | A
+        Alice | Python | B+
+        Bob   | SQL    | A-
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Получите все курсы студента Alice (через enrollments)"
+      en: "Get all courses for student Alice (via enrollments)"
+    solution:
+      - "SELECT courses.name FROM students JOIN enrollments ON students.id = enrollments.student_id JOIN courses ON enrollments.course_id = courses.id WHERE students.name = 'Alice';"
+      - "SELECT courses.name FROM students JOIN enrollments ON students.id = enrollments.student_id JOIN courses ON enrollments.course_id = courses.id WHERE students.name = 'Alice'"
+      - "SELECT c.name FROM students s JOIN enrollments e ON s.id = e.student_id JOIN courses c ON e.course_id = c.id WHERE s.name = 'Alice';"
+      - "SELECT c.name FROM students s JOIN enrollments e ON s.id = e.student_id JOIN courses c ON e.course_id = c.id WHERE s.name = 'Alice'"
+    mock_output: |
+      name
+      --------
+      SQL
+      Python
+    hints:
+      - ru: "Два JOIN: students → enrollments → courses"
+        en: "Two JOINs: students → enrollments → courses"
+      - ru: "WHERE students.name = 'Alice'"
+        en: "WHERE students.name = 'Alice'"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Получите всех студентов курса SQL"
+      en: "Get all students for course SQL"
+    solution:
+      - "SELECT students.name FROM courses JOIN enrollments ON courses.id = enrollments.course_id JOIN students ON enrollments.student_id = students.id WHERE courses.name = 'SQL';"
+      - "SELECT students.name FROM courses JOIN enrollments ON courses.id = enrollments.course_id JOIN students ON enrollments.student_id = students.id WHERE courses.name = 'SQL'"
+      - "SELECT s.name FROM courses c JOIN enrollments e ON c.id = e.course_id JOIN students s ON e.student_id = s.id WHERE c.name = 'SQL';"
+      - "SELECT s.name FROM courses c JOIN enrollments e ON c.id = e.course_id JOIN students s ON e.student_id = s.id WHERE c.name = 'SQL'"
+    mock_output: |
+      name
+      --------
+      Alice
+      Bob
+    hints:
+      - ru: "Два JOIN: courses → enrollments → students"
+        en: "Two JOINs: courses → enrollments → students"
+      - ru: "WHERE courses.name = 'SQL'"
+        en: "WHERE courses.name = 'SQL'"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Подсчитайте количество курсов для каждого студента"
+      en: "Count courses per student"
+    solution:
+      - "SELECT students.name, COUNT(enrollments.course_id) AS course_count FROM students LEFT JOIN enrollments ON students.id = enrollments.student_id GROUP BY students.id, students.name;"
+      - "SELECT students.name, COUNT(enrollments.course_id) AS course_count FROM students LEFT JOIN enrollments ON students.id = enrollments.student_id GROUP BY students.id, students.name"
+      - "SELECT s.name, COUNT(e.course_id) AS course_count FROM students s LEFT JOIN enrollments e ON s.id = e.student_id GROUP BY s.id, s.name;"
+      - "SELECT s.name, COUNT(e.course_id) AS course_count FROM students s LEFT JOIN enrollments e ON s.id = e.student_id GROUP BY s.id, s.name"
+    mock_output: |
+      name  | course_count
+      ------|-------------
+      Alice | 2
+      Bob   | 1
+      Carol | 0
+    hints:
+      - ru: "LEFT JOIN для включения студентов без курсов"
+        en: "LEFT JOIN to include students without courses"
+      - ru: "COUNT(enrollments.course_id) GROUP BY students.id"
+        en: "COUNT(enrollments.course_id) GROUP BY students.id"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Получите студентов, их курсы и оценки"
+      en: "Get students, their courses and grades"
+    solution:
+      - "SELECT students.name, courses.name, enrollments.grade FROM students JOIN enrollments ON students.id = enrollments.student_id JOIN courses ON enrollments.course_id = courses.id;"
+      - "SELECT students.name, courses.name, enrollments.grade FROM students JOIN enrollments ON students.id = enrollments.student_id JOIN courses ON enrollments.course_id = courses.id"
+      - "SELECT s.name, c.name, e.grade FROM students s JOIN enrollments e ON s.id = e.student_id JOIN courses c ON e.course_id = c.id;"
+      - "SELECT s.name, c.name, e.grade FROM students s JOIN enrollments e ON s.id = e.student_id JOIN courses c ON e.course_id = c.id"
+    mock_output: |
+      name  | name   | grade
+      ------|--------|-------
+      Alice | SQL    | A
+      Alice | Python | B+
+      Bob   | SQL    | A-
+    hints:
+      - ru: "SELECT students.name, courses.name, enrollments.grade"
+        en: "SELECT students.name, courses.name, enrollments.grade"
+      - ru: "Два JOIN для связи через enrollments"
+        en: "Two JOINs to link via enrollments"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Найдите студентов, изучающих более 2 курсов"
+      en: "Find students taking more than 2 courses"
+    solution:
+      - "SELECT students.name, COUNT(enrollments.course_id) AS count FROM students JOIN enrollments ON students.id = enrollments.student_id GROUP BY students.id, students.name HAVING COUNT(enrollments.course_id) > 2;"
+      - "SELECT students.name, COUNT(enrollments.course_id) AS count FROM students JOIN enrollments ON students.id = enrollments.student_id GROUP BY students.id, students.name HAVING COUNT(enrollments.course_id) > 2"
+      - "SELECT s.name, COUNT(e.course_id) AS count FROM students s JOIN enrollments e ON s.id = e.student_id GROUP BY s.id, s.name HAVING COUNT(e.course_id) > 2;"
+      - "SELECT s.name, COUNT(e.course_id) AS count FROM students s JOIN enrollments e ON s.id = e.student_id GROUP BY s.id, s.name HAVING COUNT(e.course_id) > 2"
+    mock_output: |
+      name    | count
+      --------|-------
+      Charlie | 3
+    hints:
+      - ru: "HAVING COUNT(enrollments.course_id) > 2"
+        en: "HAVING COUNT(enrollments.course_id) > 2"
+      - ru: "GROUP BY students.id, students.name"
+        en: "GROUP BY students.id, students.name"
+    multiline: true

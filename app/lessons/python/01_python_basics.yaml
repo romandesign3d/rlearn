@@ -1,0 +1,309 @@
+id: 1
+order: 1
+topic: python
+
+title:
+  ru: "Что такое Python"
+  en: "What is Python"
+
+description:
+  ru: "Интерпретатор, версии, REPL"
+  en: "Interpreter, versions, REPL"
+
+theory:
+  - content:
+      ru: |
+        # Что такое Python?
+        
+        **Python** — высокоуровневый интерпретируемый язык программирования.
+        
+        **Основные характеристики:**
+        - Интерпретируемый (не нужна компиляция)
+        - Динамическая типизация
+        - Читаемый синтаксис
+        - Огромная экосистема библиотек
+        
+        **Версии:**
+        - Python 2.x — устаревшая (2020)
+        - Python 3.x — текущая версия (3.8, 3.9, 3.10, 3.11, 3.12+)
+        
+        **Проверка версии:**
+        ```bash
+        python --version
+        python3 --version
+        ```
+        
+        **Запуск Python:**
+        ```bash
+        python3           # Интерактивный режим (REPL)
+        python3 script.py # Запуск файла
+        ```
+      en: |
+        # What is Python?
+        
+        **Python** — high-level interpreted programming language.
+        
+        **Main characteristics:**
+        - Interpreted (no compilation needed)
+        - Dynamic typing
+        - Readable syntax
+        - Huge library ecosystem
+        
+        **Versions:**
+        - Python 2.x — deprecated (2020)
+        - Python 3.x — current version (3.8, 3.9, 3.10, 3.11, 3.12+)
+        
+        **Check version:**
+        ```bash
+        python --version
+        python3 --version
+        ```
+        
+        **Run Python:**
+        ```bash
+        python3           # Interactive mode (REPL)
+        python3 script.py # Run file
+        ```
+
+  - content:
+      ru: |
+        ## REPL — интерактивный режим
+        
+        **REPL** (Read-Eval-Print Loop) — интерактивная консоль Python.
+        
+        **Запуск:**
+        ```bash
+        $ python3
+        Python 3.11.0
+        >>> 2 + 2
+        4
+        >>> print("Hello")
+        Hello
+        >>> exit()
+        ```
+        
+        **Основные команды:**
+        ```python
+        >>> help()        # Справка
+        >>> help(print)   # Справка по функции
+        >>> dir()         # Список переменных
+        >>> exit()        # Выход
+        ```
+        
+        **Для вычислений:**
+        ```python
+        >>> 10 + 5
+        15
+        >>> 3 * 7
+        21
+        >>> 2 ** 8
+        256
+        ```
+        
+        **Многострочный ввод:**
+        ```python
+        >>> for i in range(3):
+        ...     print(i)
+        ...
+        0
+        1
+        2
+        ```
+      en: |
+        ## REPL — interactive mode
+        
+        **REPL** (Read-Eval-Print Loop) — interactive Python console.
+        
+        **Launch:**
+        ```bash
+        $ python3
+        Python 3.11.0
+        >>> 2 + 2
+        4
+        >>> print("Hello")
+        Hello
+        >>> exit()
+        ```
+        
+        **Main commands:**
+        ```python
+        >>> help()        # Help
+        >>> help(print)   # Help for function
+        >>> dir()         # List variables
+        >>> exit()        # Exit
+        ```
+        
+        **For calculations:**
+        ```python
+        >>> 10 + 5
+        15
+        >>> 3 * 7
+        21
+        >>> 2 ** 8
+        256
+        ```
+        
+        **Multiline input:**
+        ```python
+        >>> for i in range(3):
+        ...     print(i)
+        ...
+        0
+        1
+        2
+        ```
+
+  - content:
+      ru: |
+        ## Первая программа
+        
+        **Файл hello.py:**
+        ```python
+        print("Hello, World!")
+        ```
+        
+        **Запуск:**
+        ```bash
+        python3 hello.py
+        ```
+        
+        **Вывод:**
+        ```
+        Hello, World!
+        ```
+        
+        **Комментарии:**
+        ```python
+        # Однострочный комментарий
+        
+        """
+        Многострочный
+        комментарий
+        """
+        
+        print("Hello")  # Комментарий в конце строки
+        ```
+        
+        **Отступы важны!**
+        ```python
+        # ✅ Правильно
+        if True:
+            print("Yes")
+        
+        # ❌ Ошибка
+        if True:
+        print("Yes")  # IndentationError
+        ```
+      en: |
+        ## First program
+        
+        **File hello.py:**
+        ```python
+        print("Hello, World!")
+        ```
+        
+        **Run:**
+        ```bash
+        python3 hello.py
+        ```
+        
+        **Output:**
+        ```
+        Hello, World!
+        ```
+        
+        **Comments:**
+        ```python
+        # Single-line comment
+        
+        """
+        Multi-line
+        comment
+        """
+        
+        print("Hello")  # End-of-line comment
+        ```
+        
+        **Indentation matters!**
+        ```python
+        # ✅ Correct
+        if True:
+            print("Yes")
+        
+        # ❌ Error
+        if True:
+        print("Yes")  # IndentationError
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Выведите 'Hello, Python!'"
+      en: "Print 'Hello, Python!'"
+    solution:
+      - "print('Hello, Python!')"
+      - "print(\"Hello, Python!\")"
+    mock_output: |
+      Hello, Python!
+    hints:
+      - ru: "Используйте функцию print()"
+        en: "Use print() function"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Вычислите 2 + 2"
+      en: "Calculate 2 + 2"
+    solution:
+      - "2 + 2"
+      - "print(2 + 2)"
+    mock_output: |
+      4
+    hints:
+      - ru: "Просто введите выражение"
+        en: "Just enter expression"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Вычислите 2 в степени 10"
+      en: "Calculate 2 to the power of 10"
+    solution:
+      - "2 ** 10"
+      - "print(2 ** 10)"
+    mock_output: |
+      1024
+    hints:
+      - ru: "Используйте оператор **"
+        en: "Use ** operator"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Выведите три строки: 'A', 'B', 'C'"
+      en: "Print three lines: 'A', 'B', 'C'"
+    solution:
+      - "print('A')\nprint('B')\nprint('C')"
+      - "print('A'); print('B'); print('C')"
+    mock_output: |
+      A
+      B
+      C
+    hints:
+      - ru: "Каждый print() на новой строке"
+        en: "Each print() on new line"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте комментарий и выведите 'Test'"
+      en: "Create comment and print 'Test'"
+    solution:
+      - "# This is a comment\nprint('Test')"
+      - "# Комментарий\nprint('Test')"
+    mock_output: |
+      Test
+    hints:
+      - ru: "# для комментариев"
+        en: "# for comments"
+    multiline: true

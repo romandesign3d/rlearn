@@ -1,0 +1,465 @@
+id: 45
+order: 45
+topic: python
+
+title:
+  ru: "Кодировки, разделители, кавычки"
+  en: "Encodings, Delimiters, Quotes"
+
+description:
+  ru: "Проблемы и решения при работе с CSV"
+  en: "Problems and solutions working with CSV"
+
+theory:
+  - content:
+      ru: |
+        # Кодировки в CSV
+        
+        **Проблема:** CSV может быть в разных кодировках.
+        
+        **UTF-8 (рекомендуется):**
+        ```python
+        import csv
+        
+        # Чтение UTF-8
+        with open('data.csv', 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row)
+        ```
+        
+        **Windows-1251 (старые файлы):**
+        ```python
+        # Чтение Windows-1251
+        with open('data.csv', 'r', encoding='windows-1251') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row)
+        ```
+        
+        **Автоопределение кодировки:**
+        ```python
+        # Попробовать разные кодировки
+        encodings = ['utf-8', 'windows-1251', 'cp1252']
+        
+        for enc in encodings:
+            try:
+                with open('data.csv', 'r', encoding=enc) as file:
+                    reader = csv.DictReader(file)
+                    data = list(reader)
+                print(f"Успешно прочитано с {enc}")
+                break
+            except UnicodeDecodeError:
+                continue
+        ```
+      en: |
+        # CSV encodings
+        
+        **Problem:** CSV can be in different encodings.
+        
+        **UTF-8 (recommended):**
+        ```python
+        import csv
+        
+        # Read UTF-8
+        with open('data.csv', 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row)
+        ```
+        
+        **Windows-1251 (old files):**
+        ```python
+        # Read Windows-1251
+        with open('data.csv', 'r', encoding='windows-1251') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row)
+        ```
+        
+        **Auto-detect encoding:**
+        ```python
+        # Try different encodings
+        encodings = ['utf-8', 'windows-1251', 'cp1252']
+        
+        for enc in encodings:
+            try:
+                with open('data.csv', 'r', encoding=enc) as file:
+                    reader = csv.DictReader(file)
+                    data = list(reader)
+                print(f"Successfully read with {enc}")
+                break
+            except UnicodeDecodeError:
+                continue
+        ```
+
+  - content:
+      ru: |
+        ## Разные разделители
+        
+        **Запятая (по умолчанию):**
+        ```python
+        # data.csv: Name,Age,City
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)  # delimiter=',' по умолчанию
+            for row in reader:
+                print(row)
+        ```
+        
+        **Точка с запятой (Excel с русской локалью):**
+        ```python
+        # data.csv: Name;Age;City
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file, delimiter=';')
+            for row in reader:
+                print(row)
+        ```
+        
+        **Табуляция (TSV - Tab-Separated Values):**
+        ```python
+        # data.tsv: Name\tAge\tCity
+        
+        with open('data.tsv', 'r') as file:
+            reader = csv.DictReader(file, delimiter='\t')
+            for row in reader:
+                print(row)
+        ```
+        
+        **Автоопределение разделителя:**
+        ```python
+        # csv.Sniffer может определить разделитель
+        with open('data.csv', 'r') as file:
+            sample = file.read(1024)  # Читаем образец
+            file.seek(0)  # Возвращаемся в начало
+            
+            sniffer = csv.Sniffer()
+            delimiter = sniffer.sniff(sample).delimiter
+            
+            reader = csv.DictReader(file, delimiter=delimiter)
+            for row in reader:
+                print(row)
+        ```
+      en: |
+        ## Different delimiters
+        
+        **Comma (default):**
+        ```python
+        # data.csv: Name,Age,City
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file)  # delimiter=',' by default
+            for row in reader:
+                print(row)
+        ```
+        
+        **Semicolon (Excel with Russian locale):**
+        ```python
+        # data.csv: Name;Age;City
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(file, delimiter=';')
+            for row in reader:
+                print(row)
+        ```
+        
+        **Tab (TSV - Tab-Separated Values):**
+        ```python
+        # data.tsv: Name\tAge\tCity
+        
+        with open('data.tsv', 'r') as file:
+            reader = csv.DictReader(file, delimiter='\t')
+            for row in reader:
+                print(row)
+        ```
+        
+        **Auto-detect delimiter:**
+        ```python
+        # csv.Sniffer can detect delimiter
+        with open('data.csv', 'r') as file:
+            sample = file.read(1024)  # Read sample
+            file.seek(0)  # Return to start
+            
+            sniffer = csv.Sniffer()
+            delimiter = sniffer.sniff(sample).delimiter
+            
+            reader = csv.DictReader(file, delimiter=delimiter)
+            for row in reader:
+                print(row)
+        ```
+
+  - content:
+      ru: |
+        ## Обработка кавычек
+        
+        **Кавычки в CSV:**
+        ```csv
+        Name,Description,Price
+        Product A,"High quality product",99.99
+        Product B,"Contains: milk, eggs",49.99
+        Product C,"He said ""Hello""",29.99
+        ```
+        
+        **Чтение с кавычками (автоматически):**
+        ```python
+        with open('products.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row['Description'])
+        
+        # High quality product
+        # Contains: milk, eggs
+        # He said "Hello"
+        ```
+        
+        **Параметры quoting:**
+        ```python
+        # QUOTE_MINIMAL (по умолчанию) - только когда необходимо
+        # QUOTE_ALL - все поля
+        # QUOTE_NONNUMERIC - все нечисловые поля
+        # QUOTE_NONE - никогда (может сломать файл!)
+        
+        import csv
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(
+                file,
+                quoting=csv.QUOTE_MINIMAL
+            )
+            for row in reader:
+                print(row)
+        ```
+        
+        **Изменение символа кавычек:**
+        ```python
+        # Если используются одинарные кавычки
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(
+                file,
+                quotechar="'"
+            )
+            for row in reader:
+                print(row)
+        ```
+      en: |
+        ## Handling quotes
+        
+        **Quotes in CSV:**
+        ```csv
+        Name,Description,Price
+        Product A,"High quality product",99.99
+        Product B,"Contains: milk, eggs",49.99
+        Product C,"He said ""Hello""",29.99
+        ```
+        
+        **Reading with quotes (automatic):**
+        ```python
+        with open('products.csv', 'r') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                print(row['Description'])
+        
+        # High quality product
+        # Contains: milk, eggs
+        # He said "Hello"
+        ```
+        
+        **Quoting parameters:**
+        ```python
+        # QUOTE_MINIMAL (default) - only when necessary
+        # QUOTE_ALL - all fields
+        # QUOTE_NONNUMERIC - all non-numeric fields
+        # QUOTE_NONE - never (can break file!)
+        
+        import csv
+        
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(
+                file,
+                quoting=csv.QUOTE_MINIMAL
+            )
+            for row in reader:
+                print(row)
+        ```
+        
+        **Change quote character:**
+        ```python
+        # If single quotes are used
+        with open('data.csv', 'r') as file:
+            reader = csv.DictReader(
+                file,
+                quotechar="'"
+            )
+            for row in reader:
+                print(row)
+        ```
+
+  - content:
+      ru: |
+        ## Универсальная функция чтения
+        
+        **Функция с автоопределением параметров:**
+        ```python
+        import csv
+        
+        def read_csv_auto(filename):
+            """
+            Читает CSV с автоопределением кодировки и разделителя.
+            """
+            encodings = ['utf-8', 'windows-1251', 'cp1252']
+            
+            for encoding in encodings:
+                try:
+                    with open(filename, 'r', encoding=encoding) as file:
+                        # Читаем образец
+                        sample = file.read(1024)
+                        file.seek(0)
+                        
+                        # Определяем разделитель
+                        try:
+                            sniffer = csv.Sniffer()
+                            delimiter = sniffer.sniff(sample).delimiter
+                        except:
+                            delimiter = ','  # По умолчанию
+                        
+                        # Читаем данные
+                        reader = csv.DictReader(file, delimiter=delimiter)
+                        data = list(reader)
+                        
+                        print(f"✓ Encoding: {encoding}, Delimiter: {repr(delimiter)}")
+                        return data
+                        
+                except UnicodeDecodeError:
+                    continue
+                except Exception as e:
+                    print(f"✗ Error with {encoding}: {e}")
+                    continue
+            
+            raise ValueError("Could not read file with any encoding")
+        
+        # Использование
+        data = read_csv_auto('data.csv')
+        for row in data:
+            print(row)
+        ```
+      en: |
+        ## Universal read function
+        
+        **Function with auto-detection:**
+        ```python
+        import csv
+        
+        def read_csv_auto(filename):
+            """
+            Read CSV with auto-detect encoding and delimiter.
+            """
+            encodings = ['utf-8', 'windows-1251', 'cp1252']
+            
+            for encoding in encodings:
+                try:
+                    with open(filename, 'r', encoding=encoding) as file:
+                        # Read sample
+                        sample = file.read(1024)
+                        file.seek(0)
+                        
+                        # Detect delimiter
+                        try:
+                            sniffer = csv.Sniffer()
+                            delimiter = sniffer.sniff(sample).delimiter
+                        except:
+                            delimiter = ','  # Default
+                        
+                        # Read data
+                        reader = csv.DictReader(file, delimiter=delimiter)
+                        data = list(reader)
+                        
+                        print(f"✓ Encoding: {encoding}, Delimiter: {repr(delimiter)}")
+                        return data
+                        
+                except UnicodeDecodeError:
+                    continue
+                except Exception as e:
+                    print(f"✗ Error with {encoding}: {e}")
+                    continue
+            
+            raise ValueError("Could not read file with any encoding")
+        
+        # Usage
+        data = read_csv_auto('data.csv')
+        for row in data:
+            print(row)
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Прочитайте CSV с кодировкой utf-8"
+      en: "Read CSV with utf-8 encoding"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name,City\\nАлиса,Москва'\nreader = csv.DictReader(StringIO(data))\nfor row in reader:\n    print(row['Name'])"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Name\\nАлиса')\nfor r in csv.DictReader(csv_data):\n    print(r)"
+    mock_output: |
+      Алиса
+    hints:
+      - ru: "encoding='utf-8' в open()"
+        en: "encoding='utf-8' in open()"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Прочитайте CSV с разделителем точка с запятой"
+      en: "Read CSV with semicolon delimiter"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name;Age\\nAlice;30\\nBob;25'\nreader = csv.DictReader(StringIO(data), delimiter=';')\nfor row in reader:\n    print(row['Name'])"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Name;Age\\nAlice;30')\nfor r in csv.DictReader(csv_data, delimiter=';'):\n    print(r['Name'])"
+    mock_output: |
+      Alice
+      Bob
+    hints:
+      - ru: "delimiter=';'"
+        en: "delimiter=';'"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Прочитайте TSV (табуляция как разделитель)"
+      en: "Read TSV (tab as delimiter)"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name\\tAge\\nAlice\\t30\\nBob\\t25'\nreader = csv.DictReader(StringIO(data), delimiter='\\t')\nfor row in reader:\n    print(row['Name'])"
+      - "import csv\nimport io\n\ntsv = io.StringIO('Name\\tAge\\nAlice\\t30')\nfor r in csv.DictReader(tsv, delimiter='\\t'):\n    print(r)"
+    mock_output: |
+      Alice
+      Bob
+    hints:
+      - ru: "delimiter='\\t'"
+        en: "delimiter='\\t'"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Используйте csv.Sniffer для определения разделителя"
+      en: "Use csv.Sniffer to detect delimiter"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name;Age\\nAlice;30'\nsniffer = csv.Sniffer()\ndelimiter = sniffer.sniff(data).delimiter\nprint(delimiter)"
+      - "import csv\nimport io\n\ncsv_data = 'Name;Age;City\\nAlice;30;NYC'\nsniffer = csv.Sniffer()\ndelim = sniffer.sniff(csv_data).delimiter\nprint(repr(delim))"
+    mock_output: |
+      ;
+    hints:
+      - ru: "csv.Sniffer().sniff(sample).delimiter"
+        en: "csv.Sniffer().sniff(sample).delimiter"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Прочитайте CSV со значением в кавычках, содержащим запятую"
+      en: "Read CSV with quoted value containing comma"
+    solution:
+      - "import csv\nfrom io import StringIO\n\ndata = 'Name,City\\n\"Smith, John\",NYC'\nreader = csv.DictReader(StringIO(data))\nfor row in reader:\n    print(row['Name'])"
+      - "import csv\nimport io\n\ncsv_data = io.StringIO('Name,Desc\\nProduct,\"A, B\"')\nfor r in csv.DictReader(csv_data):\n    print(r)"
+    mock_output: |
+      Smith, John
+    hints:
+      - ru: "csv автоматически обрабатывает кавычки"
+        en: "csv automatically handles quotes"
+    multiline: true

@@ -1,0 +1,287 @@
+id: 2
+order: 2
+topic: python
+
+title:
+  ru: "Переменные и типы данных"
+  en: "Variables and Data Types"
+
+description:
+  ru: "int, float, str, bool, None"
+  en: "int, float, str, bool, None"
+
+theory:
+  - content:
+      ru: |
+        # Переменные и типы данных
+        
+        **Переменная** — имя для хранения значения.
+        
+        **Присваивание:**
+        ```python
+        x = 5
+        name = "Alice"
+        is_active = True
+        ```
+        
+        **Правила именования:**
+        - Только буквы, цифры, подчеркивание
+        - Не начинается с цифры
+        - Регистр важен (age ≠ Age)
+        - Не используйте зарезервированные слова
+        
+        ```python
+        # ✅ Правильно
+        user_name = "Alice"
+        user2 = "Bob"
+        _private = 10
+        
+        # ❌ Неправильно
+        2user = "Bob"      # Начинается с цифры
+        user-name = "Bob"  # Дефис не разрешен
+        class = "A"        # Зарезервированное слово
+        ```
+      en: |
+        # Variables and Data Types
+        
+        **Variable** — name for storing value.
+        
+        **Assignment:**
+        ```python
+        x = 5
+        name = "Alice"
+        is_active = True
+        ```
+        
+        **Naming rules:**
+        - Only letters, digits, underscore
+        - Doesn't start with digit
+        - Case sensitive (age ≠ Age)
+        - Don't use reserved words
+        
+        ```python
+        # ✅ Correct
+        user_name = "Alice"
+        user2 = "Bob"
+        _private = 10
+        
+        # ❌ Incorrect
+        2user = "Bob"      # Starts with digit
+        user-name = "Bob"  # Hyphen not allowed
+        class = "A"        # Reserved word
+        ```
+
+  - content:
+      ru: |
+        ## Основные типы данных
+        
+        **int — целые числа:**
+        ```python
+        age = 25
+        count = -10
+        big = 1000000
+        ```
+        
+        **float — числа с плавающей точкой:**
+        ```python
+        price = 19.99
+        pi = 3.14159
+        temperature = -5.5
+        ```
+        
+        **str — строки:**
+        ```python
+        name = "Alice"
+        message = 'Hello'
+        empty = ""
+        ```
+        
+        **bool — логические значения:**
+        ```python
+        is_active = True
+        is_valid = False
+        ```
+        
+        **None — отсутствие значения:**
+        ```python
+        result = None
+        ```
+      en: |
+        ## Basic data types
+        
+        **int — integers:**
+        ```python
+        age = 25
+        count = -10
+        big = 1000000
+        ```
+        
+        **float — floating-point numbers:**
+        ```python
+        price = 19.99
+        pi = 3.14159
+        temperature = -5.5
+        ```
+        
+        **str — strings:**
+        ```python
+        name = "Alice"
+        message = 'Hello'
+        empty = ""
+        ```
+        
+        **bool — boolean values:**
+        ```python
+        is_active = True
+        is_valid = False
+        ```
+        
+        **None — absence of value:**
+        ```python
+        result = None
+        ```
+
+  - content:
+      ru: |
+        ## Проверка типа
+        
+        **type() — узнать тип:**
+        ```python
+        >>> type(5)
+        <class 'int'>
+        
+        >>> type(3.14)
+        <class 'float'>
+        
+        >>> type("Hello")
+        <class 'str'>
+        
+        >>> type(True)
+        <class 'bool'>
+        
+        >>> type(None)
+        <class 'NoneType'>
+        ```
+        
+        **Динамическая типизация:**
+        ```python
+        x = 5        # int
+        x = "Hello"  # теперь str
+        x = True     # теперь bool
+        # Python разрешает менять тип!
+        ```
+        
+        **Множественное присваивание:**
+        ```python
+        a, b, c = 1, 2, 3
+        x = y = z = 0
+        
+        # Обмен значениями
+        a, b = b, a
+        ```
+      en: |
+        ## Type checking
+        
+        **type() — get type:**
+        ```python
+        >>> type(5)
+        <class 'int'>
+        
+        >>> type(3.14)
+        <class 'float'>
+        
+        >>> type("Hello")
+        <class 'str'>
+        
+        >>> type(True)
+        <class 'bool'>
+        
+        >>> type(None)
+        <class 'NoneType'>
+        ```
+        
+        **Dynamic typing:**
+        ```python
+        x = 5        # int
+        x = "Hello"  # now str
+        x = True     # now bool
+        # Python allows type change!
+        ```
+        
+        **Multiple assignment:**
+        ```python
+        a, b, c = 1, 2, 3
+        x = y = z = 0
+        
+        # Swap values
+        a, b = b, a
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте переменную age со значением 30"
+      en: "Create variable age with value 30"
+    solution:
+      - "age = 30"
+    mock_output: |
+      
+    hints:
+      - ru: "variable_name = value"
+        en: "variable_name = value"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Создайте переменную name со значением 'Alice'"
+      en: "Create variable name with value 'Alice'"
+    solution:
+      - "name = 'Alice'"
+      - "name = \"Alice\""
+    mock_output: |
+      
+    hints:
+      - ru: "Используйте кавычки для строк"
+        en: "Use quotes for strings"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Узнайте тип переменной age (используйте type())"
+      en: "Get type of variable age (use type())"
+    solution:
+      - "age = 30\ntype(age)"
+      - "age = 30\nprint(type(age))"
+    mock_output: |
+      <class 'int'>
+    hints:
+      - ru: "type(variable)"
+        en: "type(variable)"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте три переменные: x=1, y=2, z=3 одной строкой"
+      en: "Create three variables: x=1, y=2, z=3 in one line"
+    solution:
+      - "x, y, z = 1, 2, 3"
+      - "x = 1; y = 2; z = 3"
+    mock_output: |
+      
+    hints:
+      - ru: "a, b, c = 1, 2, 3"
+        en: "a, b, c = 1, 2, 3"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте переменную result со значением None"
+      en: "Create variable result with value None"
+    solution:
+      - "result = None"
+    mock_output: |
+      
+    hints:
+      - ru: "None — специальное значение"
+        en: "None — special value"
+    multiline: true

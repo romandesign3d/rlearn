@@ -1,0 +1,182 @@
+id: 28
+order: 28
+topic: bash
+title:
+  ru: "Основы скриптинга - создаем программы"
+  en: "Scripting basics - creating programs"
+
+description:
+  ru: "Учимся писать, запускать и оформлять bash скрипты"
+  en: "Learning to write, run and format bash scripts"
+
+theory:
+  - content:
+      ru: |
+        # Shebang и права доступа
+        
+        Скрипт - это файл с командами.
+        
+        **Shebang `#!/bin/bash`**:
+        Первая строка скрипта, указывающая системе, какой интерпретатор использовать.
+        
+        **Сделать исполняемым:**
+        ```bash
+        chmod +x script.sh
+        ```
+        
+        **Запуск:**
+        ```bash
+        ./script.sh
+        ```
+      en: |
+        # Shebang and permissions
+        
+        A script is a file with commands.
+        
+        **Shebang `#!/bin/bash`**:
+        First line of script telling system which interpreter to use.
+        
+        **Make executable:**
+        ```bash
+        chmod +x script.sh
+        ```
+        
+        **Run:**
+        ```bash
+        ./script.sh
+        ```
+    examples:
+      - command: "echo '#!/bin/bash' > script.sh && chmod +x script.sh"
+        output: |
+          (скрипт создан и готов к запуску)
+        description:
+          ru: "Создали базовый скрипт"
+          en: "Created basic script"
+
+  - content:
+      ru: |
+        # Форматированный вывод (printf)
+        
+        `printf` - более мощная альтернатива `echo` для форматирования.
+        
+        **Синтаксис:** `printf "format" arguments`
+        
+        **Спецификаторы:**
+        - `%s` - строка
+        - `%d` - целое число
+        - `%.2f` - число с плавающей точкой (2 знака)
+        - `\n` - новая строка (в printf её нужно писать явно!)
+        - `\t` - табуляция
+        
+        **Примеры:**
+        ```bash
+        printf "Name: %s, ID: %d\n" "Alice" 123
+        printf "Price: %.2f\n" 99.999
+        ```
+      en: |
+        # Formatted output (printf)
+        
+        `printf` is a more powerful alternative to `echo` for formatting.
+        
+        **Syntax:** `printf "format" arguments`
+        
+        **Specifiers:**
+        - `%s` - string
+        - `%d` - integer
+        - `%.2f` - float (2 decimals)
+        - `\n` - newline (must be explicit in printf!)
+        - `\t` - tab
+        
+        **Examples:**
+        ```bash
+        printf "Name: %s, ID: %d\n" "Alice" 123
+        printf "Price: %.2f\n" 99.999
+        ```
+    examples:
+      - command: "printf 'User: %s\n' $USER"
+        output: |
+          User: roman
+        description:
+          ru: "Вывели имя пользователя с форматированием"
+          en: "Printed username with formatting"
+
+  - content:
+      ru: |
+        # Работа с путями (basename, dirname)
+        
+        Полезные утилиты для работы с путями файлов:
+        
+        - **basename**: возвращает только имя файла (без пути)
+        - **dirname**: возвращает только путь к директории (без имени файла)
+        
+        ```bash
+        path="/var/log/app.log"
+        basename $path        # app.log
+        dirname $path         # /var/log
+        ```
+      en: |
+        # Path manipulation (basename, dirname)
+        
+        Useful utilities for file path execution:
+        
+        - **basename**: returns only filename (without path)
+        - **dirname**: returns only directory path (without filename)
+        
+        ```bash
+        path="/var/log/app.log"
+        basename $path        # app.log
+        dirname $path         # /var/log
+        ```
+    examples:
+      - command: "basename /home/user/docs/file.txt"
+        output: |
+          file.txt
+        description:
+          ru: "Получили имя файла"
+          en: "Got filename"
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте скрипт hello.sh, который выводит 'Hello World', и сделайте его исполняемым"
+      en: "Create script hello.sh that prints 'Hello World' and make it executable"
+    solution: "echo '#!/bin/bash' > hello.sh && echo 'echo Hello World' >> hello.sh && chmod +x hello.sh"
+    mock_output: |
+      $ ./hello.sh
+      Hello World
+    hints:
+      - ru: "Не забудьте shebang, echo и chmod +x"
+        en: "Don't forget shebang, echo and chmod +x"
+
+  - id: 2
+    description:
+      ru: "Используя printf, выведите 'Number: 42' с новой строкой"
+      en: "Using printf, print 'Number: 42' with a newline"
+    solution: "printf 'Number: %d\\n' 42"
+    mock_output: |
+      Number: 42
+    hints:
+      - ru: "Используйте %d для числа и \\n для новой строки"
+        en: "Use %d for number and \\n for newline"
+
+  - id: 3
+    description:
+      ru: "Получите имя директории из пути /etc/nginx/nginx.conf"
+      en: "Get directory name from path /etc/nginx/nginx.conf"
+    solution: "dirname /etc/nginx/nginx.conf"
+    mock_output: |
+      /etc/nginx
+    hints:
+      - ru: "Используйте команду dirname"
+        en: "Use dirname command"
+
+  - id: 4
+    description:
+      ru: "Получите имя файла из пути /usr/bin/python3"
+      en: "Get filename from path /usr/bin/python3"
+    solution: "basename /usr/bin/python3"
+    mock_output: |
+      python3
+    hints:
+      - ru: "Используйте команду basename"
+        en: "Use basename command"

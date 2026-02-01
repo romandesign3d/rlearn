@@ -1,0 +1,536 @@
+id: 69
+order: 69
+topic: sql
+
+title:
+  ru: "RETURNS TABLE"
+  en: "RETURNS TABLE"
+
+description:
+  ru: "Функции, возвращающие таблицы"
+  en: "Functions returning tables"
+
+theory:
+  - content:
+      ru: |
+        # RETURNS TABLE — возврат нескольких строк
+        
+        **Обычная функция возвращает одно значение:**
+        ```sql
+        CREATE FUNCTION get_user_name(user_id INT)
+        RETURNS TEXT AS $$
+        ...
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT get_user_name(1);  -- одно значение
+        ```
+        
+        **RETURNS TABLE возвращает набор строк:**
+        ```sql
+        CREATE FUNCTION get_all_users()
+        RETURNS TABLE(id INT, name TEXT, email TEXT) AS $$
+        BEGIN
+          RETURN QUERY SELECT id, name, email FROM users;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_all_users();  -- таблица!
+        ```
+        
+        **Зачем нужно:**
+        - Вернуть несколько строк
+        - Сложная логика выборки
+        - Комбинирование данных из разных таблиц
+        - Использовать как подзапрос
+      en: |
+        # RETURNS TABLE — return multiple rows
+        
+        **Regular function returns single value:**
+        ```sql
+        CREATE FUNCTION get_user_name(user_id INT)
+        RETURNS TEXT AS $$
+        ...
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT get_user_name(1);  -- single value
+        ```
+        
+        **RETURNS TABLE returns set of rows:**
+        ```sql
+        CREATE FUNCTION get_all_users()
+        RETURNS TABLE(id INT, name TEXT, email TEXT) AS $$
+        BEGIN
+          RETURN QUERY SELECT id, name, email FROM users;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_all_users();  -- table!
+        ```
+        
+        **Why needed:**
+        - Return multiple rows
+        - Complex selection logic
+        - Combine data from different tables
+        - Use as subquery
+
+  - content:
+      ru: |
+        ## RETURN QUERY — возврат результата запроса
+        
+        **Синтаксис:**
+        ```sql
+        CREATE FUNCTION function_name()
+        RETURNS TABLE(column1 type1, column2 type2, ...) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT col1, col2, ... FROM table WHERE ...;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **Пример:**
+        ```sql
+        CREATE FUNCTION get_active_users()
+        RETURNS TABLE(user_id INT, user_name TEXT) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT id, name 
+            FROM users 
+            WHERE status = 'active'
+            ORDER BY name;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Использование:
+        SELECT * FROM get_active_users();
+        ```
+        
+        **С параметрами:**
+        ```sql
+        CREATE FUNCTION get_users_by_status(status_filter TEXT)
+        RETURNS TABLE(user_id INT, user_name TEXT, user_email TEXT) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT id, name, email
+            FROM users
+            WHERE status = status_filter;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_users_by_status('active');
+        ```
+      en: |
+        ## RETURN QUERY — return query result
+        
+        **Syntax:**
+        ```sql
+        CREATE FUNCTION function_name()
+        RETURNS TABLE(column1 type1, column2 type2, ...) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT col1, col2, ... FROM table WHERE ...;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+        
+        **Example:**
+        ```sql
+        CREATE FUNCTION get_active_users()
+        RETURNS TABLE(user_id INT, user_name TEXT) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT id, name 
+            FROM users 
+            WHERE status = 'active'
+            ORDER BY name;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Usage:
+        SELECT * FROM get_active_users();
+        ```
+        
+        **With parameters:**
+        ```sql
+        CREATE FUNCTION get_users_by_status(status_filter TEXT)
+        RETURNS TABLE(user_id INT, user_name TEXT, user_email TEXT) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT id, name, email
+            FROM users
+            WHERE status = status_filter;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_users_by_status('active');
+        ```
+
+  - content:
+      ru: |
+        ## RETURN NEXT — построчный возврат
+        
+        **RETURN NEXT для добавления строк:**
+        ```sql
+        CREATE FUNCTION get_numbers(n INT)
+        RETURNS TABLE(num INT, square INT) AS $$
+        DECLARE
+          i INT;
+        BEGIN
+          FOR i IN 1..n LOOP
+            num := i;
+            square := i * i;
+            RETURN NEXT;  -- добавить текущую строку в результат
+          END LOOP;
+          RETURN;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_numbers(5);
+        ```
+        
+        **Результат:**
+        ```
+        num | square
+        ----|-------
+        1   | 1
+        2   | 4
+        3   | 9
+        4   | 16
+        5   | 25
+        ```
+        
+        **С условиями:**
+        ```sql
+        CREATE FUNCTION get_user_orders_summary(user_id_param INT)
+        RETURNS TABLE(order_id INT, total NUMERIC, status TEXT) AS $$
+        DECLARE
+          order_rec RECORD;
+        BEGIN
+          FOR order_rec IN 
+            SELECT id, amount, order_status FROM orders WHERE user_id = user_id_param
+          LOOP
+            order_id := order_rec.id;
+            total := order_rec.amount;
+            status := order_rec.order_status;
+            RETURN NEXT;
+          END LOOP;
+          RETURN;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+      en: |
+        ## RETURN NEXT — row-by-row return
+        
+        **RETURN NEXT to add rows:**
+        ```sql
+        CREATE FUNCTION get_numbers(n INT)
+        RETURNS TABLE(num INT, square INT) AS $$
+        DECLARE
+          i INT;
+        BEGIN
+          FOR i IN 1..n LOOP
+            num := i;
+            square := i * i;
+            RETURN NEXT;  -- add current row to result
+          END LOOP;
+          RETURN;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_numbers(5);
+        ```
+        
+        **Result:**
+        ```
+        num | square
+        ----|-------
+        1   | 1
+        2   | 4
+        3   | 9
+        4   | 16
+        5   | 25
+        ```
+        
+        **With conditions:**
+        ```sql
+        CREATE FUNCTION get_user_orders_summary(user_id_param INT)
+        RETURNS TABLE(order_id INT, total NUMERIC, status TEXT) AS $$
+        DECLARE
+          order_rec RECORD;
+        BEGIN
+          FOR order_rec IN 
+            SELECT id, amount, order_status FROM orders WHERE user_id = user_id_param
+          LOOP
+            order_id := order_rec.id;
+            total := order_rec.amount;
+            status := order_rec.order_status;
+            RETURN NEXT;
+          END LOOP;
+          RETURN;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+
+  - content:
+      ru: |
+        ## Комбинирование данных
+        
+        **Объединение из разных таблиц:**
+        ```sql
+        CREATE FUNCTION get_user_summary(user_id_param INT)
+        RETURNS TABLE(
+          user_name TEXT,
+          order_count INT,
+          total_spent NUMERIC
+        ) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT 
+              u.name,
+              COUNT(o.id)::INT,
+              COALESCE(SUM(o.amount), 0)
+            FROM users u
+            LEFT JOIN orders o ON u.id = o.user_id
+            WHERE u.id = user_id_param
+            GROUP BY u.id, u.name;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_user_summary(1);
+        ```
+        
+        **С условной логикой:**
+        ```sql
+        CREATE FUNCTION get_products_by_category(cat TEXT, min_price NUMERIC)
+        RETURNS TABLE(
+          product_name TEXT,
+          price NUMERIC,
+          discount NUMERIC
+        ) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT 
+              name,
+              price,
+              CASE 
+                WHEN price > 1000 THEN price * 0.1
+                WHEN price > 500 THEN price * 0.05
+                ELSE 0
+              END AS discount
+            FROM products
+            WHERE category = cat AND price >= min_price
+            ORDER BY price DESC;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+      en: |
+        ## Combining data
+        
+        **Join from different tables:**
+        ```sql
+        CREATE FUNCTION get_user_summary(user_id_param INT)
+        RETURNS TABLE(
+          user_name TEXT,
+          order_count INT,
+          total_spent NUMERIC
+        ) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT 
+              u.name,
+              COUNT(o.id)::INT,
+              COALESCE(SUM(o.amount), 0)
+            FROM users u
+            LEFT JOIN orders o ON u.id = o.user_id
+            WHERE u.id = user_id_param
+            GROUP BY u.id, u.name;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_user_summary(1);
+        ```
+        
+        **With conditional logic:**
+        ```sql
+        CREATE FUNCTION get_products_by_category(cat TEXT, min_price NUMERIC)
+        RETURNS TABLE(
+          product_name TEXT,
+          price NUMERIC,
+          discount NUMERIC
+        ) AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT 
+              name,
+              price,
+              CASE 
+                WHEN price > 1000 THEN price * 0.1
+                WHEN price > 500 THEN price * 0.05
+                ELSE 0
+              END AS discount
+            FROM products
+            WHERE category = cat AND price >= min_price
+            ORDER BY price DESC;
+        END;
+        $$ LANGUAGE plpgsql;
+        ```
+
+  - content:
+      ru: |
+        ## RETURNS SETOF — альтернативный синтаксис
+        
+        **RETURNS SETOF type:**
+        ```sql
+        CREATE FUNCTION get_all_users_setof()
+        RETURNS SETOF users AS $$
+        BEGIN
+          RETURN QUERY SELECT * FROM users;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_all_users_setof();
+        ```
+        
+        **RETURNS SETOF RECORD (гибкий):**
+        ```sql
+        CREATE FUNCTION get_user_data(user_id INT)
+        RETURNS SETOF RECORD AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT id, name, email, created_at
+            FROM users
+            WHERE id = user_id;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Нужно указать типы при вызове:
+        SELECT * FROM get_user_data(1) AS (id INT, name TEXT, email TEXT, created_at TIMESTAMP);
+        ```
+        
+        **TABLE vs SETOF:**
+        - `RETURNS TABLE(...)` — явно указываете столбцы (рекомендуется)
+        - `RETURNS SETOF type` — возвращает тип таблицы
+        - `RETURNS SETOF RECORD` — гибкий, но нужно указывать типы при вызове
+      en: |
+        ## RETURNS SETOF — alternative syntax
+        
+        **RETURNS SETOF type:**
+        ```sql
+        CREATE FUNCTION get_all_users_setof()
+        RETURNS SETOF users AS $$
+        BEGIN
+          RETURN QUERY SELECT * FROM users;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        SELECT * FROM get_all_users_setof();
+        ```
+        
+        **RETURNS SETOF RECORD (flexible):**
+        ```sql
+        CREATE FUNCTION get_user_data(user_id INT)
+        RETURNS SETOF RECORD AS $$
+        BEGIN
+          RETURN QUERY
+            SELECT id, name, email, created_at
+            FROM users
+            WHERE id = user_id;
+        END;
+        $$ LANGUAGE plpgsql;
+        
+        -- Must specify types when calling:
+        SELECT * FROM get_user_data(1) AS (id INT, name TEXT, email TEXT, created_at TIMESTAMP);
+        ```
+        
+        **TABLE vs SETOF:**
+        - `RETURNS TABLE(...)` — explicitly specify columns (recommended)
+        - `RETURNS SETOF type` — returns table type
+        - `RETURNS SETOF RECORD` — flexible, but need to specify types when calling
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте функцию get_all_products(), возвращающую id, name, price всех товаров"
+      en: "Create function get_all_products() returning id, name, price of all products"
+    solution:
+      - "CREATE FUNCTION get_all_products() RETURNS TABLE(product_id INT, product_name TEXT, product_price NUMERIC) AS $$ BEGIN RETURN QUERY SELECT id, name, price FROM products; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION get_all_products() RETURNS TABLE(product_id INT, product_name TEXT, product_price NUMERIC) AS $$ BEGIN RETURN QUERY SELECT id, name, price FROM products; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "RETURNS TABLE(col1 type1, col2 type2, ...)"
+        en: "RETURNS TABLE(col1 type1, col2 type2, ...)"
+      - ru: "RETURN QUERY SELECT ..."
+        en: "RETURN QUERY SELECT ..."
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Вызовите функцию get_all_products() и выведите результат"
+      en: "Call function get_all_products() and show result"
+    solution:
+      - "SELECT * FROM get_all_products();"
+      - "SELECT * FROM get_all_products()"
+      - "select * from get_all_products();"
+      - "select * from get_all_products()"
+    mock_output: |
+      product_id | product_name | product_price
+      -----------|--------------|---------------
+      1          | Laptop       | 999.99
+      2          | Mouse        | 29.99
+    hints:
+      - ru: "SELECT * FROM function_name()"
+        en: "SELECT * FROM function_name()"
+      - ru: "Функция возвращает таблицу"
+        en: "Function returns table"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте функцию get_expensive_products(min_price NUMERIC), возвращающую товары дороже min_price"
+      en: "Create function get_expensive_products(min_price NUMERIC) returning products more expensive than min_price"
+    solution:
+      - "CREATE FUNCTION get_expensive_products(min_price NUMERIC) RETURNS TABLE(id INT, name TEXT, price NUMERIC) AS $$ BEGIN RETURN QUERY SELECT id, name, price FROM products WHERE price > min_price ORDER BY price DESC; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION get_expensive_products(min_price NUMERIC) RETURNS TABLE(id INT, name TEXT, price NUMERIC) AS $$ BEGIN RETURN QUERY SELECT id, name, price FROM products WHERE price > min_price ORDER BY price DESC; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "WHERE price > min_price"
+        en: "WHERE price > min_price"
+      - ru: "Параметр можно использовать в запросе"
+        en: "Parameter can be used in query"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте функцию get_numbers_with_squares(n INT), возвращающую числа от 1 до n и их квадраты (используйте RETURN NEXT)"
+      en: "Create function get_numbers_with_squares(n INT) returning numbers from 1 to n and their squares (use RETURN NEXT)"
+    solution:
+      - "CREATE FUNCTION get_numbers_with_squares(n INT) RETURNS TABLE(num INT, square INT) AS $$ DECLARE i INT; BEGIN FOR i IN 1..n LOOP num := i; square := i * i; RETURN NEXT; END LOOP; RETURN; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION get_numbers_with_squares(n INT) RETURNS TABLE(num INT, square INT) AS $$ DECLARE i INT; BEGIN FOR i IN 1..n LOOP num := i; square := i * i; RETURN NEXT; END LOOP; RETURN; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "FOR i IN 1..n LOOP ... RETURN NEXT ... END LOOP"
+        en: "FOR i IN 1..n LOOP ... RETURN NEXT ... END LOOP"
+      - ru: "RETURN NEXT добавляет строку в результат"
+        en: "RETURN NEXT adds row to result"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Создайте функцию get_user_with_orders(user_id INT), возвращающую имя пользователя, количество и сумму заказов"
+      en: "Create function get_user_with_orders(user_id INT) returning user name, order count and total"
+    solution:
+      - "CREATE FUNCTION get_user_with_orders(user_id_param INT) RETURNS TABLE(user_name TEXT, order_count BIGINT, total_amount NUMERIC) AS $$ BEGIN RETURN QUERY SELECT u.name, COUNT(o.id), COALESCE(SUM(o.amount), 0) FROM users u LEFT JOIN orders o ON u.id = o.user_id WHERE u.id = user_id_param GROUP BY u.name; END; $$ LANGUAGE plpgsql;"
+      - "CREATE FUNCTION get_user_with_orders(user_id_param INT) RETURNS TABLE(user_name TEXT, order_count BIGINT, total_amount NUMERIC) AS $$ BEGIN RETURN QUERY SELECT u.name, COUNT(o.id), COALESCE(SUM(o.amount), 0) FROM users u LEFT JOIN orders o ON u.id = o.user_id WHERE u.id = user_id_param GROUP BY u.name; END; $$ LANGUAGE plpgsql"
+    mock_output: |
+      CREATE FUNCTION
+    hints:
+      - ru: "LEFT JOIN для включения пользователей без заказов"
+        en: "LEFT JOIN to include users without orders"
+      - ru: "COUNT(o.id), SUM(o.amount) для агрегатов"
+        en: "COUNT(o.id), SUM(o.amount) for aggregates"
+    multiline: true

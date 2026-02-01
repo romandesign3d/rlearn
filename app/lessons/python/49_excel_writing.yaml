@@ -1,0 +1,577 @@
+id: 49
+order: 49
+topic: python
+
+title:
+  ru: "Запись Excel файлов"
+  en: "Writing Excel Files"
+
+description:
+  ru: "Создание и модификация Excel"
+  en: "Creating and modifying Excel"
+
+theory:
+  - content:
+      ru: |
+        # Создание Excel файлов
+        
+        **Новый файл:**
+        ```python
+        from openpyxl import Workbook
+        
+        # Создать новую книгу
+        wb = Workbook()
+        
+        # Получить активный лист
+        sheet = wb.active
+        sheet.title = 'Data'
+        
+        # Записать значения
+        sheet['A1'] = 'Name'
+        sheet['B1'] = 'Age'
+        sheet['A2'] = 'Alice'
+        sheet['B2'] = 30
+        
+        # Сохранить файл
+        wb.save('output.xlsx')
+        ```
+        
+        **Запись по индексам:**
+        ```python
+        wb = Workbook()
+        sheet = wb.active
+        
+        # cell(row, column) - индексы с 1!
+        sheet.cell(row=1, column=1, value='Name')
+        sheet.cell(row=1, column=2, value='Age')
+        sheet.cell(row=2, column=1, value='Alice')
+        sheet.cell(row=2, column=2, value=30)
+        
+        wb.save('output.xlsx')
+        ```
+        
+        **Append - добавление строк:**
+        ```python
+        wb = Workbook()
+        sheet = wb.active
+        
+        # Добавить строку (список значений)
+        sheet.append(['Name', 'Age', 'City'])
+        sheet.append(['Alice', 30, 'NYC'])
+        sheet.append(['Bob', 25, 'LA'])
+        
+        wb.save('output.xlsx')
+        ```
+      en: |
+        # Creating Excel files
+        
+        **New file:**
+        ```python
+        from openpyxl import Workbook
+        
+        # Create new workbook
+        wb = Workbook()
+        
+        # Get active sheet
+        sheet = wb.active
+        sheet.title = 'Data'
+        
+        # Write values
+        sheet['A1'] = 'Name'
+        sheet['B1'] = 'Age'
+        sheet['A2'] = 'Alice'
+        sheet['B2'] = 30
+        
+        # Save file
+        wb.save('output.xlsx')
+        ```
+        
+        **Write by indices:**
+        ```python
+        wb = Workbook()
+        sheet = wb.active
+        
+        # cell(row, column) - indices from 1!
+        sheet.cell(row=1, column=1, value='Name')
+        sheet.cell(row=1, column=2, value='Age')
+        sheet.cell(row=2, column=1, value='Alice')
+        sheet.cell(row=2, column=2, value=30)
+        
+        wb.save('output.xlsx')
+        ```
+        
+        **Append - add rows:**
+        ```python
+        wb = Workbook()
+        sheet = wb.active
+        
+        # Add row (list of values)
+        sheet.append(['Name', 'Age', 'City'])
+        sheet.append(['Alice', 30, 'NYC'])
+        sheet.append(['Bob', 25, 'LA'])
+        
+        wb.save('output.xlsx')
+        ```
+
+  - content:
+      ru: |
+        ## Запись структурированных данных
+        
+        **Из списка списков:**
+        ```python
+        from openpyxl import Workbook
+        
+        data = [
+            ['Name', 'Age', 'City'],
+            ['Alice', 30, 'NYC'],
+            ['Bob', 25, 'LA'],
+            ['Charlie', 35, 'Chicago']
+        ]
+        
+        wb = Workbook()
+        sheet = wb.active
+        
+        # Записать все строки
+        for row in data:
+            sheet.append(row)
+        
+        wb.save('users.xlsx')
+        ```
+        
+        **Из списка словарей:**
+        ```python
+        from openpyxl import Workbook
+        
+        users = [
+            {'Name': 'Alice', 'Age': 30, 'City': 'NYC'},
+            {'Name': 'Bob', 'Age': 25, 'City': 'LA'}
+        ]
+        
+        wb = Workbook()
+        sheet = wb.active
+        
+        # Заголовки
+        headers = list(users[0].keys())
+        sheet.append(headers)
+        
+        # Данные
+        for user in users:
+            sheet.append(list(user.values()))
+        
+        wb.save('users.xlsx')
+        ```
+        
+        **Универсальная функция:**
+        ```python
+        def write_excel(filename, data, sheet_name='Sheet1'):
+            """
+            Записывает данные в Excel.
+            data - список словарей.
+            """
+            if not data:
+                return
+            
+            wb = Workbook()
+            sheet = wb.active
+            sheet.title = sheet_name
+            
+            # Заголовки
+            headers = list(data[0].keys())
+            sheet.append(headers)
+            
+            # Данные
+            for row in data:
+                sheet.append([row.get(h) for h in headers])
+            
+            wb.save(filename)
+        
+        # Использование
+        users = [
+            {'Name': 'Alice', 'Age': 30},
+            {'Name': 'Bob', 'Age': 25}
+        ]
+        write_excel('users.xlsx', users)
+        ```
+      en: |
+        ## Writing structured data
+        
+        **From list of lists:**
+        ```python
+        from openpyxl import Workbook
+        
+        data = [
+            ['Name', 'Age', 'City'],
+            ['Alice', 30, 'NYC'],
+            ['Bob', 25, 'LA'],
+            ['Charlie', 35, 'Chicago']
+        ]
+        
+        wb = Workbook()
+        sheet = wb.active
+        
+        # Write all rows
+        for row in data:
+            sheet.append(row)
+        
+        wb.save('users.xlsx')
+        ```
+        
+        **From list of dictionaries:**
+        ```python
+        from openpyxl import Workbook
+        
+        users = [
+            {'Name': 'Alice', 'Age': 30, 'City': 'NYC'},
+            {'Name': 'Bob', 'Age': 25, 'City': 'LA'}
+        ]
+        
+        wb = Workbook()
+        sheet = wb.active
+        
+        # Headers
+        headers = list(users[0].keys())
+        sheet.append(headers)
+        
+        # Data
+        for user in users:
+            sheet.append(list(user.values()))
+        
+        wb.save('users.xlsx')
+        ```
+        
+        **Universal function:**
+        ```python
+        def write_excel(filename, data, sheet_name='Sheet1'):
+            """
+            Write data to Excel.
+            data - list of dictionaries.
+            """
+            if not data:
+                return
+            
+            wb = Workbook()
+            sheet = wb.active
+            sheet.title = sheet_name
+            
+            # Headers
+            headers = list(data[0].keys())
+            sheet.append(headers)
+            
+            # Data
+            for row in data:
+                sheet.append([row.get(h) for h in headers])
+            
+            wb.save(filename)
+        
+        # Usage
+        users = [
+            {'Name': 'Alice', 'Age': 30},
+            {'Name': 'Bob', 'Age': 25}
+        ]
+        write_excel('users.xlsx', users)
+        ```
+
+  - content:
+      ru: |
+        ## Несколько листов
+        
+        **Создание нескольких листов:**
+        ```python
+        from openpyxl import Workbook
+        
+        wb = Workbook()
+        
+        # Первый лист (уже создан)
+        sheet1 = wb.active
+        sheet1.title = 'Users'
+        sheet1.append(['Name', 'Age'])
+        sheet1.append(['Alice', 30])
+        
+        # Создать второй лист
+        sheet2 = wb.create_sheet('Products')
+        sheet2.append(['Product', 'Price'])
+        sheet2.append(['Laptop', 999])
+        
+        # Создать третий лист
+        sheet3 = wb.create_sheet('Summary')
+        sheet3['A1'] = 'Total Users'
+        sheet3['B1'] = 2
+        
+        wb.save('multi_sheet.xlsx')
+        ```
+        
+        **Запись в конкретный лист:**
+        ```python
+        wb = Workbook()
+        
+        # Данные для разных листов
+        users_data = [
+            ['Name', 'Age'],
+            ['Alice', 30],
+            ['Bob', 25]
+        ]
+        
+        products_data = [
+            ['Product', 'Price'],
+            ['Laptop', 999],
+            ['Mouse', 25]
+        ]
+        
+        # Записать пользователей
+        sheet_users = wb.active
+        sheet_users.title = 'Users'
+        for row in users_data:
+            sheet_users.append(row)
+        
+        # Записать продукты
+        sheet_products = wb.create_sheet('Products')
+        for row in products_data:
+            sheet_products.append(row)
+        
+        wb.save('data.xlsx')
+        ```
+      en: |
+        ## Multiple sheets
+        
+        **Creating multiple sheets:**
+        ```python
+        from openpyxl import Workbook
+        
+        wb = Workbook()
+        
+        # First sheet (already created)
+        sheet1 = wb.active
+        sheet1.title = 'Users'
+        sheet1.append(['Name', 'Age'])
+        sheet1.append(['Alice', 30])
+        
+        # Create second sheet
+        sheet2 = wb.create_sheet('Products')
+        sheet2.append(['Product', 'Price'])
+        sheet2.append(['Laptop', 999])
+        
+        # Create third sheet
+        sheet3 = wb.create_sheet('Summary')
+        sheet3['A1'] = 'Total Users'
+        sheet3['B1'] = 2
+        
+        wb.save('multi_sheet.xlsx')
+        ```
+        
+        **Write to specific sheet:**
+        ```python
+        wb = Workbook()
+        
+        # Data for different sheets
+        users_data = [
+            ['Name', 'Age'],
+            ['Alice', 30],
+            ['Bob', 25]
+        ]
+        
+        products_data = [
+            ['Product', 'Price'],
+            ['Laptop', 999],
+            ['Mouse', 25]
+        ]
+        
+        # Write users
+        sheet_users = wb.active
+        sheet_users.title = 'Users'
+        for row in users_data:
+            sheet_users.append(row)
+        
+        # Write products
+        sheet_products = wb.create_sheet('Products')
+        for row in products_data:
+            sheet_products.append(row)
+        
+        wb.save('data.xlsx')
+        ```
+
+  - content:
+      ru: |
+        ## Модификация существующих файлов
+        
+        **Добавление данных:**
+        ```python
+        import openpyxl
+        
+        # Открыть существующий файл
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        
+        # Добавить новые строки
+        sheet.append(['Charlie', 35, 'Chicago'])
+        sheet.append(['Diana', 28, 'Boston'])
+        
+        # Сохранить изменения
+        wb.save('users.xlsx')
+        wb.close()
+        ```
+        
+        **Изменение значений:**
+        ```python
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        
+        # Изменить значение ячейки
+        sheet['B2'] = 31  # Изменить возраст Alice
+        
+        # Найти и изменить
+        for row in sheet.iter_rows(min_row=2):
+            if row[0].value == 'Bob':
+                row[1].value = 26  # Обновить возраст Bob
+                break
+        
+        wb.save('users.xlsx')
+        wb.close()
+        ```
+        
+        **Создание резервной копии:**
+        ```python
+        import openpyxl
+        from shutil import copy
+        
+        # Сделать копию
+        copy('users.xlsx', 'users_backup.xlsx')
+        
+        # Модифицировать оригинал
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        sheet.append(['New User', 40, 'Seattle'])
+        wb.save('users.xlsx')
+        wb.close()
+        ```
+      en: |
+        ## Modifying existing files
+        
+        **Adding data:**
+        ```python
+        import openpyxl
+        
+        # Open existing file
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        
+        # Add new rows
+        sheet.append(['Charlie', 35, 'Chicago'])
+        sheet.append(['Diana', 28, 'Boston'])
+        
+        # Save changes
+        wb.save('users.xlsx')
+        wb.close()
+        ```
+        
+        **Changing values:**
+        ```python
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        
+        # Change cell value
+        sheet['B2'] = 31  # Change Alice's age
+        
+        # Find and change
+        for row in sheet.iter_rows(min_row=2):
+            if row[0].value == 'Bob':
+                row[1].value = 26  # Update Bob's age
+                break
+        
+        wb.save('users.xlsx')
+        wb.close()
+        ```
+        
+        **Create backup:**
+        ```python
+        import openpyxl
+        from shutil import copy
+        
+        # Make copy
+        copy('users.xlsx', 'users_backup.xlsx')
+        
+        # Modify original
+        wb = openpyxl.load_workbook('users.xlsx')
+        sheet = wb.active
+        sheet.append(['New User', 40, 'Seattle'])
+        wb.save('users.xlsx')
+        wb.close()
+        ```
+
+tasks:
+  - id: 1
+    description:
+      ru: "Создайте mock данных: список с заголовками и данными"
+      en: "Create mock data: list with headers and data"
+    solution:
+      - "data = [\n    ['Name', 'Age'],\n    ['Alice', 30],\n    ['Bob', 25]\n]\nfor row in data:\n    print(row)"
+      - "rows = [['Product', 'Price'], ['Laptop', 999]]\nprint(rows)"
+    mock_output: |
+      ['Name', 'Age']
+      ['Alice', 30]
+      ['Bob', 25]
+    hints:
+      - ru: "Список списков"
+        en: "List of lists"
+    multiline: true
+
+  - id: 2
+    description:
+      ru: "Из списка словарей создайте список списков для Excel"
+      en: "From list of dictionaries create list of lists for Excel"
+    solution:
+      - "users = [{'Name': 'Alice', 'Age': 30}, {'Name': 'Bob', 'Age': 25}]\nheaders = list(users[0].keys())\ndata = [headers] + [list(u.values()) for u in users]\nfor row in data:\n    print(row)"
+      - "d = [{'A': '1'}, {'A': '2'}]\nh = list(d[0].keys())\nr = [h] + [list(x.values()) for x in d]\nprint(r)"
+    mock_output: |
+      ['Name', 'Age']
+      ['Alice', 30]
+      ['Bob', 25]
+    hints:
+      - ru: "[headers] + [list(u.values()) for u in users]"
+        en: "[headers] + [list(u.values()) for u in users]"
+    multiline: true
+
+  - id: 3
+    description:
+      ru: "Создайте функцию prepare_excel_data(dicts)"
+      en: "Create function prepare_excel_data(dicts)"
+    solution:
+      - "def prepare_excel_data(dicts):\n    if not dicts:\n        return []\n    headers = list(dicts[0].keys())\n    rows = [headers]\n    for d in dicts:\n        rows.append(list(d.values()))\n    return rows\n\ndata = [{'Name': 'Alice', 'Age': 30}]\nresult = prepare_excel_data(data)\nfor row in result:\n    print(row)"
+      - "def prepare_excel_data(d):\n    if not d:\n        return []\n    h = list(d[0].keys())\n    return [h] + [list(x.values()) for x in d]\n\nprint(prepare_excel_data([{'A': 1}]))"
+    mock_output: |
+      ['Name', 'Age']
+      ['Alice', 30]
+    hints:
+      - ru: "Функция возвращает список списков"
+        en: "Function returns list of lists"
+    multiline: true
+
+  - id: 4
+    description:
+      ru: "Создайте словарь с данными для нескольких листов"
+      en: "Create dictionary with data for multiple sheets"
+    solution:
+      - "sheets_data = {\n    'Users': [['Name', 'Age'], ['Alice', 30]],\n    'Products': [['Product', 'Price'], ['Laptop', 999]]\n}\nfor sheet_name, data in sheets_data.items():\n    print(f'{sheet_name}: {len(data)} rows')"
+      - "data = {'Sheet1': [['A', 'B']], 'Sheet2': [['C', 'D']]}\nprint(data)"
+    mock_output: |
+      Users: 2 rows
+      Products: 2 rows
+    hints:
+      - ru: "Словарь: {имя_листа: данные}"
+        en: "Dictionary: {sheet_name: data}"
+    multiline: true
+
+  - id: 5
+    description:
+      ru: "Добавьте строку в mock данные"
+      en: "Append row to mock data"
+    solution:
+      - "data = [['Name', 'Age'], ['Alice', 30]]\nnew_row = ['Bob', 25]\ndata.append(new_row)\nfor row in data:\n    print(row)"
+      - "d = [['A'], ['B']]\nd.append(['C'])\nprint(d)"
+    mock_output: |
+      ['Name', 'Age']
+      ['Alice', 30]
+      ['Bob', 25]
+    hints:
+      - ru: "list.append()"
+        en: "list.append()"
+    multiline: true
